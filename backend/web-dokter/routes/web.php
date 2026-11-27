@@ -20,8 +20,7 @@ Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // Protected Doctor Routes
-Route::middleware(['web'])->group(function () {
-    // If not logged in, auto-login demo doctor for development/evaluation if needed or redirect
+Route::middleware(['web', 'auth'])->group(function () {
     Route::get('/beranda', [HomeController::class, 'index'])->name('home');
 
     // Pasien & Visit
