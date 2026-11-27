@@ -6,7 +6,11 @@
 <div class="space-y-5">
     <h2 class="text-base font-bold text-slate-800">Pengaturan & Preferensi Dokter</h2>
 
-    <form action="{{ route('settings.update') }}" method="POST" class="space-y-4">
+    <form action="{{ route('settings.update') }}" method="POST" class="space-y-4"
+        data-confirm="Simpan pengaturan preferensi dokter?"
+        data-confirm-title="Simpan Pengaturan"
+        data-confirm-btn="Ya, Simpan"
+        data-confirm-cancel="Tidak">
         @csrf
         @method('PATCH')
 
@@ -63,7 +67,12 @@
     </form>
 
     <div class="pt-4">
-        <form action="{{ route('logout') }}" method="POST">
+        <form action="{{ route('logout') }}" method="POST"
+            data-confirm="Apakah Anda yakin ingin keluar dari akun DokterAzra?"
+            data-confirm-title="Konfirmasi Keluar Akun"
+            data-confirm-btn="Ya, Keluar"
+            data-confirm-cancel="Batal"
+            data-confirm-type="danger">
             @csrf
             <button type="submit" class="w-full border border-rose-400 text-rose-600 hover:bg-rose-50 font-bold py-2.5 rounded-xl text-xs transition">
                 Keluar dari Akun Dokter

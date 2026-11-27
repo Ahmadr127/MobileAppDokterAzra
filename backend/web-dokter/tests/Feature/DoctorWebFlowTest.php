@@ -67,6 +67,8 @@ class DoctorWebFlowTest extends TestCase
         $akun->assertSee($this->doctor->full_name);
         $akun->assertSee('Skala Font Aplikasi');
         $akun->assertSee('Sembunyikan Nominal Jasmed');
+        $akun->assertSee('azraConfirmModal');
+        $akun->assertSee('data-confirm', false);
 
         $update = $this->actingAs($this->doctorUser)->patch('/akun', [
             'font_scale' => 'large',
@@ -102,8 +104,9 @@ class DoctorWebFlowTest extends TestCase
         $form = $this->actingAs($this->doctorUser)->get('/cuti/ajukan');
         $form->assertStatus(200);
         $form->assertSee('Formulir Pengajuan Cuti');
-        $form->assertSee('Alasan Lainnya');
+        $form->assertSee('ALASAN LAINNYA');
         $form->assertSee('UNGGAH BERKAS BUKTI / SURAT');
+        $form->assertSee('data-confirm', false);
 
         $otherDoctor = Doctor::where('id', '!=', $this->doctor->id)->first();
 

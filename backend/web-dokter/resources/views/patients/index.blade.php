@@ -59,10 +59,14 @@
 
             <div class="mt-3 pt-3 border-t border-slate-100">
                 @if(!$item->isCompleted())
-                <form action="{{ route('patients.complete', $item->id) }}" method="POST">
+                <form action="{{ route('patients.complete', $item->id) }}" method="POST"
+                    data-confirm="Apakah Anda yakin telah menyelesaikan pemeriksaan dan visite untuk pasien {{ $item->patient->full_name }} ({{ $item->patient->location_label }})?"
+                    data-confirm-title="Konfirmasi Selesai Visite"
+                    data-confirm-btn="Ya, Selesaikan"
+                    data-confirm-cancel="Tidak">
                     @csrf
                     @method('PATCH')
-                    <button type="submit" class="w-full bg-azra-pine hover:bg-azra-dark text-white font-bold py-2 rounded-lg text-xs transition shadow-sm">
+                    <button type="submit" class="w-full bg-azra-pine hover:bg-azra-dark text-white font-bold py-2 rounded-lg text-xs transition shadow-sm cursor-pointer">
                         Tandai Sudah Visite
                     </button>
                 </form>

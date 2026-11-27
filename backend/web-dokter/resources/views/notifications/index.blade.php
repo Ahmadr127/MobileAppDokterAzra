@@ -6,7 +6,11 @@
 <div class="space-y-4 pb-20">
     <div class="flex justify-between items-center">
         <h2 class="text-base font-bold text-slate-800">Pusat Notifikasi</h2>
-        <form action="{{ route('notifications.read-all') }}" method="POST">
+        <form action="{{ route('notifications.read-all') }}" method="POST"
+            data-confirm="Apakah Anda yakin ingin menandai semua notifikasi sebagai telah dibaca?"
+            data-confirm-title="Konfirmasi Notifikasi"
+            data-confirm-btn="Ya, Tandai Semua"
+            data-confirm-cancel="Tidak">
             @csrf
             @method('PATCH')
             <button type="submit" class="text-xs font-bold text-azra-pine hover:underline">

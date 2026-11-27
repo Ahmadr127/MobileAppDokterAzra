@@ -37,7 +37,11 @@
     </div>
 
     <!-- PREFERENSI & PENGATURAN -->
-    <form action="{{ route('account.update') }}" method="POST" class="space-y-4">
+    <form action="{{ route('account.update') }}" method="POST" class="space-y-4"
+        data-confirm="Apakah Anda yakin ingin menyimpan perubahan pengaturan dan preferensi akun ini?"
+        data-confirm-title="Simpan Preferensi Akun"
+        data-confirm-btn="Ya, Simpan"
+        data-confirm-cancel="Tidak">
         @csrf
         @method('PATCH')
 
@@ -123,9 +127,14 @@
 
     <!-- KELUAR DARI AKUN DOKTER -->
     <div class="pt-2">
-        <form action="{{ route('logout') }}" method="POST">
+        <form action="{{ route('logout') }}" method="POST"
+            data-confirm="Apakah Anda yakin ingin keluar dari akun Portal DokterAzra?"
+            data-confirm-title="Konfirmasi Keluar Akun"
+            data-confirm-btn="Ya, Keluar"
+            data-confirm-cancel="Batal"
+            data-confirm-type="danger">
             @csrf
-            <button type="submit" class="w-full border-2 border-rose-300 text-rose-600 hover:bg-rose-50 font-bold py-3 rounded-xl text-xs transition flex items-center justify-center space-x-2">
+            <button type="submit" class="w-full border-2 border-rose-300 text-rose-600 hover:bg-rose-50 font-bold py-3 rounded-xl text-xs transition flex items-center justify-center space-x-2 cursor-pointer">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
                 <span>Keluar dari Akun Dokter</span>
             </button>
