@@ -1,0 +1,42 @@
+# Root .gitignore for DokterAzra Monorepo
+
+# PHP & Composer
+/backend/*/vendor/
+/backend/*/.env
+/backend/*/.env.backup
+/backend/*/.phpunit.result.cache
+/backend/*/storage/*.key
+/backend/*/storage/framework/cache/*
+/backend/*/storage/framework/sessions/*
+/backend/*/storage/framework/views/*
+/backend/*/storage/logs/*
+/backend/*/bootstrap/cache/*
+
+# Node.js
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# Flutter & Dart
+/frontend/aplikasi-mobile/.dart_tool/
+/frontend/aplikasi-mobile/.flutter-plugins
+/frontend/aplikasi-mobile/.flutter-plugins-dependencies
+/frontend/aplikasi-mobile/.packages
+/frontend/aplikasi-mobile/build/
+/frontend/aplikasi-mobile/.pub-cache/
+/frontend/aplikasi-mobile/.pub/
+
+# IDE & OS Files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Shared storage uploads (preserve directory structure)
+/storage/bukti-cuti/*
+!/storage/bukti-cuti/.gitkeep
+/storage/pengumuman/*
+!/storage/pengumuman/.gitkeep
