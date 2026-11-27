@@ -1,0 +1,80 @@
+@extends('layouts.doctor')
+
+@section('title', 'Beranda')
+@section('header_title', $doctor->full_name)
+
+@section('content')
+<div class="space-y-4">
+    <!-- HERO CARD: Jadwal Visite Terdekat (Dark Pine #074033) -->
+    @if($upcomingVisit)
+    <div class="bg-azra-dark text-white rounded-2xl p-5 shadow-lg relative overflow-hidden">
+        <div class="flex justify-between items-center mb-3">
+            <div class="flex items-center space-x-1.5 text-xs text-emerald-200">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <span class="font-bold">{{ $upcomingVisit->scheduled_at->format('H:i') }} WIB</span>
+            </div>
+            <span class="bg-white/20 text-white text-[11px] font-semibold px-2.5 py-0.5 rounded-full">
+                {{ $upcomingVisit->patient->care_type }}
+            </span>
+        </div>
+
+        <p class="text-[10px] uppercase font-bold text-emerald-300 tracking-wider">JADWAL VISITE TERDEKAT</p>
+        <h2 class="text-xl font-extrabold mt-0.5">{{ $upcomingVisit->patient->full_name }}</h2>
+        <p class="text-xs text-slate-200 mt-1">
+            {{ $upcomingVisit->patient->location_label }} • {{ $upcomingVisit->patient->medical_record_no }}
+        </p>
+
+        <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between">
+            <p class="text-xs text-emerald-100 truncate max-w-[200px]">{{ $upcomingVisit->patient->clinical_note }}</p>
+            <a href="{{ route('patients.index') }}" class="bg-white text-azra-dark font-bold text-xs px-3.5 py-1.5 rounded-lg shadow hover:bg-emerald-50 transition">
+                Lihat Pasien
+            </a>
+        </div>
+    </div>
+    @endif
+
+    <!-- RINGKASAN HARI INI -->
+    <div>
+        <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">RINGKASAN HARI INI</h3>
+        <div class="grid grid-cols-3 gap-2.5">
+            <div class="bg-white p-3.5 rounded-xl border border-azra-border text-center">
+                <div class="text-2xl font-extrabold text-azra-pine">{{ $totalInap }}</div>
+                <div class="text-[11px] font-medium text-slate-500 mt-0.5">Rawat Inap</div>
+            </div>
+            <div class="bg-white p-3.5 rounded-xl border border-azra-border text-center">
+                <div class="text-2xl font-extrabold text-amber-600">{{ $belumVisit }}</div>
+                <div class="text-[11px] font-medium text-slate-500 mt-0.5">Belum Visite</div>
+            </div>
+            <div class="bg-white p-3.5 rounded-xl border border-azra-border text-center">
+                <div class="text-2xl font-extrabold text-slate-800">{{ $poli }}</div>
+                <div class="text-[11px] font-medium text-slate-500 mt-0.5">Poliklinik</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- INFORMASI RUMAH SAKIT AZRA -->
+    <div class="pt-2">
+        <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">INFORMASI RUMAH SAKIT AZRA</h3>
+        <div class="flex space-x-2 mb-3">
+            <span class="bg-azra-pine text-white text-xs font-bold px-3 py-1.5 rounded-full">Pengumuman</span>
+            <span class="bg-white text-slate-600 border border-azra-border text-xs px-3 py-1.5 rounded-full">SOP Medis</span>
+            <span class="bg-white text-slate-600 border border-azra-border text-xs px-3 py-1.5 rounded-full">Jadwal Jaga</span>
+        </div>
+
+        <div class="space-y-3">
+            @foreach($announcements as $item)
+            <div class="bg-white p-4 rounded-xl border border-azra-border">
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="bg-azra-mint text-azra-pine text-[10px] font-bold px-2 py-0.5 rounded">
+                        {{ $item->category }}
+                    </span>
+                    <span class="text-[11px] text-slate-400">{{ $item->published_at->format('d M Y') }}</span>
+                </div>
+                <h4 class="font-bold text-sm text-slate-800">{{ $item->title }}</h4>
+                <p class="text-xs text-slate-600 mt-1 leading-relaxed">{{ $item->summary }}</p>
+            </div>
+            @endforeach
+        </div>
+    </div>
+</div>
+@endsection

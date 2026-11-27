@@ -1,0 +1,178 @@
+@extends('layouts.dashboard')
+
+@section('title', 'Approval Cuti Dokter')
+@section('page_title', 'Antrean & Persetujuan Cuti Dokter RS Azra')
+
+@section('content')
+<div class="space-y-6">
+    <!-- Stat Metrics -->
+    <div class="grid grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Antrean Level 1 (SDM)</span>
+            <div class="text-2xl font-extrabold text-amber-600 mt-1">{{ $pendingL1Count }}</div>
+            <p class="text-[11px] text-slate-400 mt-1">Verifikasi administratif & bukti</p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Antrean Level 2 (Direksi)</span>
+            <div class="text-2xl font-extrabold text-blue-600 mt-1">{{ $pendingL2Count }}</div>
+            <p class="text-[11px] text-slate-400 mt-1">Persetujuan final & potong kuota</p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Cuti Disetujui</span>
+            <div class="text-2xl font-extrabold text-emerald-600 mt-1">{{ $approvedCount }}</div>
+            <p class="text-[11px] text-slate-400 mt-1">Telah disetujui bulan ini</p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Cuti Ditolak</span>
+            <div class="text-2xl font-extrabold text-rose-600 mt-1">{{ $rejectedCount }}</div>
+            <p class="text-[11px] text-slate-400 mt-1">Tidak memenuhi syarat</p>
+        </div>
+    </div>
+
+    <!-- Table Container -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-5 border-b border-slate-200 flex justify-between items-center bg-slate-50/50">
+            <h3 class="font-bold text-sm text-slate-800">Daftar Pengajuan Cuti Dokter</h3>
+            <div class="flex space-x-2">
+                <a href="{{ route('dashboard.leaves.index') }}" class="px-3 py-1.5 rounded-lg text-xs font-semibold {{ !request('stage') ? 'bg-azra-dark text-white' : 'bg-white border text-slate-600' }}">Semua</a>
+                <a href="{{ route('dashboard.leaves.index', ['stage' => 'level_1_review']) }}" class="px-3 py-1.5 rounded-lg text-xs font-semibold {{ request('stage') == 'level_1_review' ? 'bg-azra-dark text-white' : 'bg-white border text-slate-600' }}">Review L1 (SDM)</a>
+                <a href="{{ route('dashboard.leaves.index', ['stage' => 'level_2_review']) }}" class="px-3 py-1.5 rounded-lg text-xs font-semibold {{ request('stage') == 'level_2_review' ? 'bg-azra-dark text-white' : 'bg-white border text-slate-600' }}">Review L2 (Direksi)</a>
+            </div>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+                <thead class="bg-slate-50 text-slate-600 uppercase font-bold border-b border-slate-200">
+                    <tr>
+                        <th class="py-3.5 px-4">Dokter Pemohon</th>
+                        <th class="py-3.5 px-4">Rentang & Durasi</th>
+                        <th class="py-3.5 px-4">Alasan Cuti</th>
+                        <th class="py-3.5 px-4">Dokter Pengganti</th>
+                        <th class="py-3.5 px-4">Bukti Lampiran</th>
+                        <th class="py-3.5 px-4">Tahap / Status</th>
+                        <th class="py-3.5 px-4 text-center">Aksi Keputusan</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    @forelse($leaves as $item)
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="py-3.5 px-4">
+                            <div class="font-bold text-slate-800">{{ $item->doctor->full_name }}</div>
+                            <div class="text-[11px] text-slate-500">{{ $item->doctor->specialty }} • Sisa: {{ $item->doctor->annual_leave_quota }} Hari</div>
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <div class="font-semibold text-slate-800">{{ $item->start_date->format('d M') }} - {{ $item->end_date->format('d M Y') }}</div>
+                            <div class="text-[11px] text-emerald-600 font-bold">{{ $item->duration_days }} Hari Kerja</div>
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <span class="inline-block px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold text-[10px] uppercase">{{ $item->leave_reason_category }}</span>
+                            <div class="text-[11px] text-slate-600 mt-1 max-w-[180px] truncate">{{ $item->custom_leave_reason ?? '-' }}</div>
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <div class="text-[11px]"><span class="font-bold text-slate-600">Poli:</span> {{ $item->poliReplacementDoctor->full_name ?? '-' }}</div>
+                            <div class="text-[11px]"><span class="font-bold text-slate-600">IGD:</span> {{ $item->igdVisiteReplacementDoctor->full_name ?? '-' }}</div>
+                        </td>
+                        <td class="py-3.5 px-4">
+                            @if($item->attachments->count() > 0)
+                                <a href="{{ route('dashboard.leaves.attachment', $item->id) }}" target="_blank" class="text-azra-pine hover:underline font-bold flex items-center space-x-1">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path></svg>
+                                    <span>Unduh ({{ $item->attachments->first()->file_name }})</span>
+                                </a>
+                            @else
+                                <span class="text-slate-400 italic">Tidak ada berkas</span>
+                            @endif
+                        </td>
+                        <td class="py-3.5 px-4">
+                            @if($item->status == 'pending')
+                                <span class="px-2 py-1 bg-amber-100 text-amber-800 rounded font-bold text-[10px] uppercase">
+                                    {{ $item->approval_stage == 'level_1_review' ? 'Review SDM (L1)' : 'Review Direksi (L2)' }}
+                                </span>
+                            @elseif($item->status == 'disetujui')
+                                <span class="px-2 py-1 bg-emerald-100 text-emerald-800 rounded font-bold text-[10px] uppercase">Disetujui</span>
+                            @else
+                                <span class="px-2 py-1 bg-rose-100 text-rose-800 rounded font-bold text-[10px] uppercase">Ditolak</span>
+                            @endif
+                            @if($item->reviewer_note)
+                                <div class="text-[10px] text-slate-400 mt-1 truncate max-w-[140px] italic">"{{ $item->reviewer_note }}"</div>
+                            @endif
+                        </td>
+                        <td class="py-3.5 px-4 text-center">
+                            @if($item->status == 'pending')
+                                @if($item->approval_stage == 'level_1_review' && (Auth::user()->isApproverL1() || Auth::user()->role == 'super_admin'))
+                                    <!-- Aksi SDM Level 1 -->
+                                    <div class="flex items-center justify-center space-x-2">
+                                        <form action="{{ route('dashboard.leaves.approve-l1', $item->id) }}" method="POST">
+                                            @csrf
+                                            <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-lg text-[11px] shadow">
+                                                Setujui L1
+                                            </button>
+                                        </form>
+                                        <button onclick="openRejectModal('{{ $item->id }}', '1')" class="border border-rose-400 text-rose-600 hover:bg-rose-50 font-bold px-2.5 py-1.5 rounded-lg text-[11px]">
+                                            Tolak
+                                        </button>
+                                    </div>
+                                @elseif($item->approval_stage == 'level_2_review' && (Auth::user()->isApproverL2() || Auth::user()->role == 'super_admin'))
+                                    <!-- Aksi Direksi Level 2 Final -->
+                                    <div class="flex items-center justify-center space-x-2">
+                                        <form action="{{ route('dashboard.leaves.approve-l2', $item->id) }}" method="POST">
+                                            @csrf
+                                            <button type="submit" class="bg-azra-pine hover:bg-azra-dark text-white font-bold px-3 py-1.5 rounded-lg text-[11px] shadow">
+                                                Setujui Final (L2)
+                                            </button>
+                                        </form>
+                                        <button onclick="openRejectModal('{{ $item->id }}', '2')" class="border border-rose-400 text-rose-600 hover:bg-rose-50 font-bold px-2.5 py-1.5 rounded-lg text-[11px]">
+                                            Tolak
+                                        </button>
+                                    </div>
+                                @else
+                                    <span class="text-slate-400 italic text-[11px]">Menunggu hak akses peran</span>
+                                @endif
+                            @else
+                                <span class="text-slate-400 text-[11px]">Selesai</span>
+                            @endif
+                        </td>
+                    </tr>
+                    @empty
+                    <tr>
+                        <td colspan="7" class="py-8 text-center text-slate-400 text-xs">Tidak ada data cuti dalam antrean.</td>
+                    </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Penolakan Cuti Wajib Catatan -->
+<div id="rejectModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden flex items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+        <h3 class="font-bold text-base text-slate-800">Alasan Penolakan Pengajuan Cuti</h3>
+        <p class="text-xs text-slate-500 mt-1">Catatan penolakan wajib diisi untuk menginformasikan alasan ke dokter pemohon.</p>
+
+        <form id="rejectForm" method="POST" class="mt-4 space-y-4">
+            @csrf
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Catatan Penolakan (Wajib)</label>
+                <textarea name="reviewer_note" required rows="3" placeholder="Contoh: Jadwal berbenturan dengan akreditasi atau kuota dokter pengganti tidak mencukupi..."
+                    class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs focus:ring-2 focus:ring-rose-500 focus:outline-none"></textarea>
+            </div>
+
+            <div class="flex justify-end space-x-2 pt-2">
+                <button type="button" onclick="closeRejectModal()" class="px-4 py-2 border rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50">Batal</button>
+                <button type="submit" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shadow">Konfirmasi Tolak Cuti</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openRejectModal(leaveId, level) {
+        const form = document.getElementById('rejectForm');
+        form.action = `/dashboard/leaves/${leaveId}/reject-l${level}`;
+        document.getElementById('rejectModal').classList.remove('hidden');
+    }
+    function closeRejectModal() {
+        document.getElementById('rejectModal').classList.add('hidden');
+    }
+</script>
+@endsection

@@ -1,0 +1,71 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class LeaveRequest extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'doctor_id',
+        'leave_reason_category',
+        'custom_leave_reason',
+        'start_date',
+        'end_date',
+        'duration_days',
+        'poli_replacement_doctor_id',
+        'igd_visite_replacement_doctor_id',
+        'status',
+        'approval_stage',
+        'level_1_approved_by',
+        'level_1_approved_at',
+        'level_2_approved_by',
+        'level_2_approved_at',
+        'reviewer_note',
+        'submitted_at',
+        'reviewed_at',
+    ];
+
+    protected $casts = [
+        'start_date' => 'date',
+        'end_date' => 'date',
+        'duration_days' => 'integer',
+        'level_1_approved_at' => 'datetime',
+        'level_2_approved_at' => 'datetime',
+        'submitted_at' => 'datetime',
+        'reviewed_at' => 'datetime',
+    ];
+
+    public function doctor()
+    {
+        return $this->belongsTo(Doctor::class);
+    }
+
+    public function poliReplacementDoctor()
+    {
+        return $this->belongsTo(Doctor::class, 'poli_replacement_doctor_id');
+    }
+
+    public function igdVisiteReplacementDoctor()
+    {
+        return $this->belongsTo(Doctor::class, 'igd_visite_replacement_doctor_id');
+    }
+
+    public function level1Approver()
+    {
+        return $this->belongsTo(User::class, 'level_1_approved_by');
+    }
+
+    public function level2Approver()
+    {
+        return $this->belongsTo(User::class, 'level_2_approved_by');
+    }
+
+    public function attachments()
+    {
+        return $this->hasMany(LeaveAttachment::class);
+    }
+}
