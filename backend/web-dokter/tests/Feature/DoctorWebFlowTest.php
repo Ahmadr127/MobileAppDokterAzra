@@ -69,6 +69,9 @@ class DoctorWebFlowTest extends TestCase
         $akun->assertSee('Sembunyikan Nominal Jasmed');
         $akun->assertSee('azraConfirmModal');
         $akun->assertSee('data-confirm', false);
+        $akun->assertDontSee('Sisa Kuota Cuti');
+        $akun->assertDontSee('Status Dokter');
+        $akun->assertDontSee('Tampilan & Tema');
 
         $update = $this->actingAs($this->doctorUser)->patch('/akun', [
             'font_scale' => 'large',
@@ -101,10 +104,14 @@ class DoctorWebFlowTest extends TestCase
 
     public function test_leave_create_page_renders_and_submits_leave_request()
     {
+        $cutiIndex = $this->actingAs($this->doctorUser)->get('/cuti');
+        $cutiIndex->assertStatus(200);
+        $cutiIndex->assertSee('+ Ajukan Cuti Baru');
+
         $form = $this->actingAs($this->doctorUser)->get('/cuti/ajukan');
         $form->assertStatus(200);
         $form->assertSee('Formulir Pengajuan Cuti');
-        $form->assertSee('ALASAN LAINNYA');
+        $form->assertSee('Alasan Lainnya');
         $form->assertSee('UNGGAH BERKAS BUKTI / SURAT');
         $form->assertSee('data-confirm', false);
 

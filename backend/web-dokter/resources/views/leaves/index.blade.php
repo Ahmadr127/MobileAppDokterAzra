@@ -75,7 +75,7 @@
     <div class="fixed bottom-[76px] max-w-md w-full px-4 left-1/2 -translate-x-1/2 z-20 pointer-events-none">
         <a href="{{ route('leaves.create') }}" class="pointer-events-auto w-full bg-azra-pine hover:bg-azra-dark text-white font-bold py-3.5 rounded-xl flex items-center justify-center space-x-2 shadow-xl shadow-azra-pine/30 transition transform active:scale-95">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-            <span class="text-xs tracking-wide uppercase font-extrabold">+ Ajukan Cuti Baru</span>
+            <span class="text-xs tracking-wide font-extrabold">+ Ajukan Cuti Baru</span>
         </a>
     </div>
 </div>

@@ -20,20 +20,6 @@
                 <p class="text-[11px] text-slate-400 mt-0.5">NIP: {{ $doctor->user->username ?? '-' }} • Kode: {{ $doctor->doctor_code }}</p>
             </div>
         </div>
-
-        <div class="mt-4 pt-3.5 border-t border-slate-100 grid grid-cols-2 gap-2 text-center">
-            <div class="bg-azra-mint/60 p-2.5 rounded-xl border border-azra-pine/10">
-                <span class="text-[10px] font-semibold text-slate-500 uppercase block">Sisa Kuota Cuti</span>
-                <span class="text-sm font-extrabold text-azra-pine mt-0.5 block">{{ $doctor->annual_leave_quota }} Hari Kerja</span>
-            </div>
-            <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
-                <span class="text-[10px] font-semibold text-slate-500 uppercase block">Status Dokter</span>
-                <span class="text-xs font-bold text-emerald-600 mt-1 flex items-center justify-center space-x-1">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span>Aktif Bertugas</span>
-                </span>
-            </div>
-        </div>
     </div>
 
     <!-- PREFERENSI & PENGATURAN -->
@@ -44,23 +30,6 @@
         data-confirm-cancel="Tidak">
         @csrf
         @method('PATCH')
-
-        <!-- TAMPILAN & TEMA -->
-        <div class="bg-white p-4 rounded-xl border border-azra-border space-y-2">
-            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Tampilan & Tema</label>
-            <div class="grid grid-cols-2 gap-2">
-                <label class="border border-azra-border rounded-xl p-3 text-center cursor-pointer has-[:checked]:bg-azra-mint has-[:checked]:border-azra-pine has-[:checked]:text-azra-pine flex items-center justify-center space-x-2 transition">
-                    <input type="radio" name="theme_mode" value="light" class="hidden" checked>
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
-                    <span class="text-xs font-bold">Mode Siang</span>
-                </label>
-                <label class="border border-azra-border rounded-xl p-3 text-center cursor-pointer has-[:checked]:bg-azra-dark has-[:checked]:text-white flex items-center justify-center space-x-2 transition opacity-75">
-                    <input type="radio" name="theme_mode" value="dark" class="hidden">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
-                    <span class="text-xs font-bold">Mode Malam</span>
-                </label>
-            </div>
-        </div>
 
         <!-- SKALA FONT APLIKASI -->
         <div class="bg-white p-4 rounded-xl border border-azra-border space-y-2">

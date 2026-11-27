@@ -66,9 +66,9 @@
             </select>
         </div>
 
-        <!-- ALASAN LAINNYA (Hanya muncul jika Kategori = Lainnya) -->
+        <!-- Alasan Lainnya (Hanya muncul jika Kategori = Lainnya) -->
         <div id="custom_reason_wrapper" style="{{ old('leave_reason_category') === 'lainnya' ? '' : 'display: none;' }}">
-            <label class="block text-xs font-bold text-slate-700 mb-1">ALASAN LAINNYA <span class="text-rose-500">*</span></label>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Alasan Lainnya <span class="text-rose-500">*</span></label>
             <textarea name="custom_leave_reason" id="custom_reason_input" rows="2"
                 placeholder="Tuliskan keterangan detail alasan lainnya..."
                 class="w-full bg-[#EDF4F1] border border-azra-border rounded-lg p-2.5 text-xs text-slate-800 focus:outline-none focus:ring-1 focus:ring-azra-pine">{{ old('custom_leave_reason') }}</textarea>
