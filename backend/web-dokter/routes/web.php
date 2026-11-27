@@ -7,12 +7,16 @@ use App\Http\Controllers\Web\VisitController;
 use App\Http\Controllers\Web\JasmedController;
 use App\Http\Controllers\Web\LeaveController;
 use App\Http\Controllers\Web\NotificationController;
-use App\Http\Controllers\Web\SettingController;
+use App\Http\Controllers\Web\AccountController;
 
-// Redirect root to beranda or login
+// Redirect root to splash screen
 Route::get('/', function () {
-    return redirect()->route('home');
+    return redirect()->route('splash');
 });
+
+// Splash & Onboarding
+Route::get('/splash', [AuthController::class, 'showSplash'])->name('splash');
+Route::get('/onboarding', [AuthController::class, 'showOnboarding'])->name('onboarding');
 
 // Authentication
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -41,7 +45,8 @@ Route::middleware(['web', 'auth'])->group(function () {
     Route::patch('/notifikasi/{id}/baca', [NotificationController::class, 'markAsRead'])->name('notifications.read');
     Route::patch('/notifikasi/baca-semua', [NotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
 
-    // Pengaturan Dokter
-    Route::get('/pengaturan', [SettingController::class, 'edit'])->name('settings.edit');
-    Route::patch('/pengaturan', [SettingController::class, 'update'])->name('settings.update');
+    // Akun & Profil Dokter
+    Route::get('/akun', [AccountController::class, 'index'])->name('account.index');
+    Route::patch('/akun', [AccountController::class, 'update'])->name('account.update');
+    Route::get('/pengaturan', fn() => redirect()->route('account.index'));
 });

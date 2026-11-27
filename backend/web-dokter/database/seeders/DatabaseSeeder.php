@@ -144,9 +144,10 @@ class DatabaseSeeder extends Seeder
 
         // 9. Hospital Announcements
         $announcements = [
-            ['id' => 1, 'title' => 'Pemberlakuan Alur Pelayanan Pasien Rujukan BPJS di IGD', 'summary' => 'Mulai 25 Nov 2026, verifikasi rujukan BPJS dialihkan ke sistem bridging SIMRS terpadu di Gedung A.', 'category' => 'Operasional', 'published_at' => $now->copy()->subDays(2)],
-            ['id' => 2, 'title' => 'Pelatihan Resusitasi Jantung Paru (BCLS) Tenaga Medis', 'summary' => 'Wajib diikuti oleh seluruh dokter umum dan perawat jaga shift malam pada hari Sabtu pekan ini.', 'category' => 'Pendidikan', 'published_at' => $now->copy()->subDays(5)],
-            ['id' => 3, 'title' => 'Protokol Kebersihan Tangan dan Pencegahan Infeksi (PPI)', 'summary' => 'Audit berkala kepatuhan 5 momen cuci tangan akan dilaksanakan serentak di seluruh ruang rawat inap.', 'category' => 'Kebijakan Medis', 'published_at' => $now->copy()->subDays(8)],
+            ['id' => 1, 'title' => 'Pemberlakuan Alur Pelayanan Pasien Rujukan BPJS di IGD', 'summary' => 'Mulai 25 Nov 2026, verifikasi rujukan BPJS dialihkan ke sistem bridging SIMRS terpadu di Gedung A.', 'category' => 'Pengumuman', 'published_at' => $now->copy()->subDays(2)],
+            ['id' => 2, 'title' => 'SOP Pelayanan Resusitasi Jantung Paru & Code Blue Ruang Rawat Inap', 'summary' => 'Prosedur pemanggilan tim Code Blue dan penatalaksanaan awal henti jantung di Nurse Station lantai 3-5.', 'category' => 'SOP Medis', 'published_at' => $now->copy()->subDays(3)],
+            ['id' => 3, 'title' => 'Jadwal Jaga Dokter Spesialis & IGD Shift Malam Desember 2026', 'summary' => 'Daftar dinas jaga malam dan dokter konsulen on-call SMF Penyakit Dalam dan Anak telah disahkan.', 'category' => 'Jadwal Jaga', 'published_at' => $now->copy()->subDays(4)],
+            ['id' => 4, 'title' => 'Protokol Kebersihan Tangan dan Pencegahan Infeksi (PPI)', 'summary' => 'Audit berkala kepatuhan 5 momen cuci tangan akan dilaksanakan serentak di seluruh ruang rawat inap.', 'category' => 'Pengumuman', 'published_at' => $now->copy()->subDays(8)],
         ];
         foreach ($announcements as $a) {
             DB::table('hospital_announcements')->updateOrInsert(['id' => $a['id']], array_merge($a, ['created_at' => $now, 'updated_at' => $now]));

@@ -3,7 +3,7 @@
 @section('title', 'Pusat Notifikasi')
 
 @section('content')
-<div class="space-y-4">
+<div class="space-y-4 pb-20">
     <div class="flex justify-between items-center">
         <h2 class="text-base font-bold text-slate-800">Pusat Notifikasi</h2>
         <form action="{{ route('notifications.read-all') }}" method="POST">
@@ -15,6 +15,33 @@
         </form>
     </div>
 
+    <!-- Tombol Filter Kategori Notifikasi -->
+    @php
+        $currentCategory = request('category', '');
+    @endphp
+    <div class="flex items-center space-x-2 overflow-x-auto pb-1 scrollbar-none text-xs">
+        <a href="{{ route('notifications.index') }}"
+            class="px-3.5 py-1.5 rounded-full font-bold whitespace-nowrap transition {{ $currentCategory === '' ? 'bg-azra-pine text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
+            Semua
+        </a>
+        <a href="{{ route('notifications.index', ['category' => 'visit']) }}"
+            class="px-3.5 py-1.5 rounded-full font-bold whitespace-nowrap transition {{ $currentCategory === 'visit' ? 'bg-azra-pine text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
+            Visite
+        </a>
+        <a href="{{ route('notifications.index', ['category' => 'jasmed']) }}"
+            class="px-3.5 py-1.5 rounded-full font-bold whitespace-nowrap transition {{ $currentCategory === 'jasmed' ? 'bg-azra-pine text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
+            Jasmed
+        </a>
+        <a href="{{ route('notifications.index', ['category' => 'cuti']) }}"
+            class="px-3.5 py-1.5 rounded-full font-bold whitespace-nowrap transition {{ $currentCategory === 'cuti' ? 'bg-azra-pine text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
+            Cuti
+        </a>
+        <a href="{{ route('notifications.index', ['category' => 'info_rs']) }}"
+            class="px-3.5 py-1.5 rounded-full font-bold whitespace-nowrap transition {{ $currentCategory === 'info_rs' ? 'bg-azra-pine text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
+            Info RS
+        </a>
+    </div>
+
     <!-- Notification Cards -->
     <div class="space-y-3">
         @forelse($notifications as $item)
@@ -22,8 +49,8 @@
             <div class="flex items-start justify-between">
                 <div>
                     <span class="text-[10px] font-bold px-2 py-0.5 rounded uppercase
-                        {{ $item->category == 'visit' ? 'bg-emerald-100 text-emerald-800' : ($item->category == 'jasmed' ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800') }}">
-                        {{ $item->category }}
+                        {{ $item->category == 'visit' ? 'bg-emerald-100 text-emerald-800' : ($item->category == 'jasmed' ? 'bg-amber-100 text-amber-800' : ($item->category == 'cuti' ? 'bg-purple-100 text-purple-800' : 'bg-blue-100 text-blue-800')) }}">
+                        {{ $item->category == 'visit' ? 'Visite' : ($item->category == 'jasmed' ? 'Jasa Medis' : ($item->category == 'cuti' ? 'Cuti' : 'Informasi RS')) }}
                     </span>
                     <h3 class="font-bold text-sm text-slate-800 mt-1">{{ $item->title }}</h3>
                 </div>
@@ -46,7 +73,7 @@
         </div>
         @empty
         <div class="text-center py-10 bg-white rounded-xl border border-azra-border text-slate-400 text-xs">
-            Tidak ada notifikasi baru.
+            Tidak ada notifikasi untuk kategori ini.
         </div>
         @endforelse
     </div>

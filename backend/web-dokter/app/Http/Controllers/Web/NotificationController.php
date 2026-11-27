@@ -3,18 +3,24 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Doctor;
 use App\Models\Notification;
 
 class NotificationController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $doctor = Auth::user()->doctor ?? Doctor::first();
-        $notifications = Notification::where('doctor_id', $doctor->id)
-            ->orderByDesc('created_at')
-            ->get();
+        $query = Notification::where('doctor_id', $doctor->id)
+            ->orderByDesc('created_at');
+
+        if ($request->filled('category')) {
+            $query->where('category', $request->category);
+        }
+
+        $notifications = $query->get();
 
         return view('notifications.index', compact('notifications'));
     }

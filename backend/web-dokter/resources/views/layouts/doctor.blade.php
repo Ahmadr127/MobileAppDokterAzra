@@ -29,8 +29,19 @@
             }
         }
     </script>
+    @php
+        $doctorSetting = Auth::user()->doctor->settings ?? null;
+        $fontScale = $doctorSetting->font_scale ?? 'normal';
+    @endphp
     <style>
         body { background-color: #F8FAFB; }
+        @if($fontScale === 'large')
+            html { font-size: 17px !important; }
+        @elseif($fontScale === 'extra_large')
+            html { font-size: 18.5px !important; }
+        @else
+            html { font-size: 16px !important; }
+        @endif
     </style>
 </head>
 <body class="text-slate-800 antialiased font-sans">
@@ -42,10 +53,7 @@
                 <h1 class="text-base font-bold text-azra-dark">@yield('header_title', 'dr. Andi Pratama, Sp.PD')</h1>
             </div>
             <div class="flex items-center space-x-2">
-                <a href="{{ route('settings.edit') }}" class="p-2 text-slate-600 hover:text-azra-pine rounded-full hover:bg-azra-mint">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                </a>
-                <a href="{{ route('notifications.index') }}" class="p-2 text-slate-600 hover:text-azra-pine rounded-full hover:bg-azra-mint relative">
+                <a href="{{ route('notifications.index') }}" class="p-2 text-slate-600 hover:text-azra-pine rounded-full hover:bg-azra-mint relative" title="Notifikasi">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
                     <span class="absolute top-2 right-2 w-2 h-2 bg-rose-500 rounded-full"></span>
                 </a>
@@ -89,7 +97,7 @@
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                 <span class="text-[11px] mt-0.5">Cuti</span>
             </a>
-            <a href="{{ route('settings.edit') }}" class="flex flex-col items-center py-1 px-3 {{ request()->routeIs('settings.*') ? 'text-azra-pine font-bold' : 'text-slate-500 hover:text-azra-pine' }}">
+            <a href="{{ route('account.index') }}" class="flex flex-col items-center py-1 px-3 {{ request()->routeIs('account.*') ? 'text-azra-pine font-bold' : 'text-slate-500 hover:text-azra-pine' }}">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
                 <span class="text-[11px] mt-0.5">Akun</span>
             </a>

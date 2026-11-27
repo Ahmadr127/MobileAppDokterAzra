@@ -250,7 +250,7 @@ class _CreateLeaveScreenState extends State<CreateLeaveScreen> {
               style: TextStyle(fontSize: 11, letterSpacing: 0.8, fontWeight: FontWeight.bold, color: AppColors.textMuted),
             ),
             const SizedBox(height: 8),
-            const Text('1. Pengganti Praktik Poli:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+            const Text('Pengganti Praktik Poli:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
             const SizedBox(height: 4),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -271,7 +271,7 @@ class _CreateLeaveScreenState extends State<CreateLeaveScreen> {
               ),
             ),
             const SizedBox(height: 12),
-            const Text('2. Pengganti Konsul IGD & Visite:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+            const Text('Pengganti Konsul IGD & Visite:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
             const SizedBox(height: 4),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14),

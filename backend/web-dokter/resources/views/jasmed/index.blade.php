@@ -7,13 +7,8 @@
     <!-- Header Summary Card (Dark Pine #074033) -->
     <div class="bg-azra-dark text-white rounded-2xl p-4 shadow-lg">
         <div class="flex justify-between items-center mb-3">
-            <span class="text-xs font-bold text-emerald-300 uppercase tracking-wider">Rekapitulasi Jasmed</span>
-            <form action="{{ route('jasmed.toggle-mask') }}" method="POST">
-                @csrf
-                <button type="submit" class="text-xs text-emerald-200 hover:text-white flex items-center space-x-1 bg-white/10 px-2.5 py-1 rounded-full">
-                    <span>{{ $hideAmount ? 'Tampilkan' : 'Sembunyikan' }}</span>
-                </button>
-            </form>
+            <span class="text-xs font-bold text-emerald-300 uppercase tracking-wider">Rekapitulasi Jasa Medis</span>
+            <span class="text-[11px] text-emerald-200/90 bg-white/10 px-2.5 py-0.5 rounded-full font-medium">Periode {{ $periodKey }}</span>
         </div>
 
         <div class="grid grid-cols-3 gap-2 text-center pt-1 border-t border-white/10">

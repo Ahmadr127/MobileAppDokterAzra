@@ -3,7 +3,7 @@
 @section('title', 'Formulir Cuti Baru')
 
 @section('content')
-<div class="space-y-4">
+<div class="space-y-4 pb-20">
     <div class="flex items-center space-x-2">
         <a href="{{ route('leaves.index') }}" class="text-slate-500 hover:text-azra-pine">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
@@ -20,7 +20,7 @@
     <form action="{{ route('leaves.store') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
         @csrf
         <!-- Profil Singkat -->
-        <div class="bg-white p-3.5 rounded-xl border border-azra-border flex justify-between items-center">
+        <div class="bg-white p-3.5 rounded-xl border border-azra-border flex justify-between items-center shadow-sm">
             <div>
                 <p class="font-bold text-xs text-slate-800">{{ $doctor->full_name }}</p>
                 <p class="text-[11px] text-slate-500">{{ $doctor->specialty }}</p>
@@ -36,13 +36,13 @@
             <div class="grid grid-cols-2 gap-2">
                 <div>
                     <span class="text-[10px] text-slate-500">Tanggal Mulai</span>
-                    <input type="date" name="start_date" required min="{{ date('Y-m-d') }}" value="{{ old('start_date', date('Y-m-d', strtotime('+3 days'))) }}"
-                        class="w-full bg-white border border-azra-border rounded-lg p-2 text-xs focus:ring-1 focus:ring-azra-pine">
+                    <input type="date" name="start_date" id="start_date" required min="{{ date('Y-m-d') }}" value="{{ old('start_date', date('Y-m-d', strtotime('+3 days'))) }}"
+                        class="w-full bg-[#EDF4F1] border border-azra-border rounded-lg p-2.5 text-xs text-slate-800 focus:outline-none focus:ring-1 focus:ring-azra-pine">
                 </div>
                 <div>
                     <span class="text-[10px] text-slate-500">Tanggal Selesai</span>
-                    <input type="date" name="end_date" required min="{{ date('Y-m-d') }}" value="{{ old('end_date', date('Y-m-d', strtotime('+5 days'))) }}"
-                        class="w-full bg-white border border-azra-border rounded-lg p-2 text-xs focus:ring-1 focus:ring-azra-pine">
+                    <input type="date" name="end_date" id="end_date" required min="{{ date('Y-m-d') }}" value="{{ old('end_date', date('Y-m-d', strtotime('+5 days'))) }}"
+                        class="w-full bg-[#EDF4F1] border border-azra-border rounded-lg p-2.5 text-xs text-slate-800 focus:outline-none focus:ring-1 focus:ring-azra-pine">
                 </div>
             </div>
         </div>
@@ -51,23 +51,23 @@
         <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">KATEGORI ALASAN</label>
             <select name="leave_reason_category" id="leave_category" required
-                class="w-full bg-white border border-azra-border rounded-lg p-2.5 text-xs focus:ring-1 focus:ring-azra-pine">
-                <option value="seminar">Seminar / Konferensi</option>
-                <option value="ibadah">Ibadah</option>
-                <option value="liburan">Liburan</option>
-                <option value="keluarga">Keluarga</option>
-                <option value="sakit">Sakit</option>
-                <option value="pendidikan">Pendidikan</option>
-                <option value="lainnya">Lainnya</option>
+                class="w-full bg-[#EDF4F1] border border-azra-border rounded-lg p-2.5 text-xs text-slate-800 focus:outline-none focus:ring-1 focus:ring-azra-pine">
+                <option value="seminar" {{ old('leave_reason_category') == 'seminar' ? 'selected' : '' }}>Seminar / Pelatihan</option>
+                <option value="ibadah" {{ old('leave_reason_category') == 'ibadah' ? 'selected' : '' }}>Ibadah (Umroh / Haji)</option>
+                <option value="liburan" {{ old('leave_reason_category') == 'liburan' ? 'selected' : '' }}>Liburan / Keperluan Pribadi</option>
+                <option value="keluarga" {{ old('leave_reason_category') == 'keluarga' ? 'selected' : '' }}>Keluarga</option>
+                <option value="sakit" {{ old('leave_reason_category') == 'sakit' ? 'selected' : '' }}>Sakit / Rawat</option>
+                <option value="pendidikan" {{ old('leave_reason_category') == 'pendidikan' ? 'selected' : '' }}>Pendidikan / Ujian</option>
+                <option value="lainnya" {{ old('leave_reason_category') == 'lainnya' ? 'selected' : '' }}>Lainnya</option>
             </select>
         </div>
 
-        <!-- Custom Reason (Required if lainnya) -->
-        <div id="custom_reason_wrapper">
-            <label class="block text-xs font-bold text-slate-700 mb-1">Detail Alasan (Wajib jika Lainnya)</label>
-            <input type="text" name="custom_leave_reason" id="custom_reason_input"
-                placeholder="Tuliskan keterangan detail alasan cuti..."
-                class="w-full bg-white border border-azra-border rounded-lg p-2.5 text-xs focus:ring-1 focus:ring-azra-pine">
+        <!-- Alasan Lainnya (Hanya muncul jika Kategori = Lainnya) -->
+        <div id="custom_reason_wrapper" style="{{ old('leave_reason_category') === 'lainnya' ? '' : 'display: none;' }}">
+            <label class="block text-xs font-bold text-slate-700 mb-1">Alasan Lainnya <span class="text-rose-500">*</span></label>
+            <textarea name="custom_leave_reason" id="custom_reason_input" rows="2"
+                placeholder="Tuliskan keterangan detail alasan lainnya..."
+                class="w-full bg-[#EDF4F1] border border-azra-border rounded-lg p-2.5 text-xs text-slate-800 focus:outline-none focus:ring-1 focus:ring-azra-pine">{{ old('custom_leave_reason') }}</textarea>
         </div>
 
         <!-- Dokter Pengganti (Cross-Covering) -->
@@ -75,28 +75,56 @@
             <label class="block text-xs font-bold text-slate-700">DOKTER PENGGANTI (TIDAK BOLEH DIRI SENDIRI)</label>
             <div>
                 <span class="text-[11px] text-slate-600 font-medium">1. Pengganti Praktik Poli:</span>
-                <select name="poli_replacement_doctor_id" required class="w-full bg-white border border-azra-border rounded-lg p-2 text-xs mt-1">
+                <select name="poli_replacement_doctor_id" required class="w-full bg-[#EDF4F1] border border-azra-border rounded-lg p-2.5 text-xs mt-1 text-slate-800">
                     @foreach($replacementDoctors as $rd)
-                        <option value="{{ $rd->id }}">{{ $rd->full_name }} ({{ $rd->specialty }})</option>
+                        <option value="{{ $rd->id }}" {{ old('poli_replacement_doctor_id') == $rd->id ? 'selected' : '' }}>
+                            {{ $rd->full_name }} ({{ $rd->specialty }})
+                        </option>
                     @endforeach
                 </select>
             </div>
             <div>
                 <span class="text-[11px] text-slate-600 font-medium">2. Pengganti Konsul IGD & Visite:</span>
-                <select name="igd_visite_replacement_doctor_id" required class="w-full bg-white border border-azra-border rounded-lg p-2 text-xs mt-1">
+                <select name="igd_visite_replacement_doctor_id" required class="w-full bg-[#EDF4F1] border border-azra-border rounded-lg p-2.5 text-xs mt-1 text-slate-800">
                     @foreach($replacementDoctors as $rd)
-                        <option value="{{ $rd->id }}">{{ $rd->full_name }} ({{ $rd->specialty }})</option>
+                        <option value="{{ $rd->id }}" {{ old('igd_visite_replacement_doctor_id') == $rd->id ? 'selected' : '' }}>
+                            {{ $rd->full_name }} ({{ $rd->specialty }})
+                        </option>
                     @endforeach
                 </select>
             </div>
         </div>
 
-        <!-- Unggah Berkas Bukti -->
+        <!-- Unggah Berkas Bukti (Redesigned matching mockups) -->
         <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">UNGGAH BERKAS BUKTI / SURAT (MAKS 5 MB)</label>
-            <input type="file" name="attachment" accept=".pdf,.jpg,.jpeg,.png"
-                class="w-full bg-white border border-azra-border rounded-lg p-2 text-xs file:mr-2 file:py-1 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-azra-mint file:text-azra-pine">
-            <p class="text-[10px] text-slate-400 mt-1">Format didukung: PDF, JPG, JPEG, PNG (Maksimal 5 MB)</p>
+            <label class="block text-xs font-bold text-slate-700 mb-1">UNGGAH BERKAS BUKTI / SURAT</label>
+            <div class="relative border-2 border-dashed border-azra-pine/40 rounded-xl p-4 bg-azra-mint/20 hover:bg-azra-mint/40 transition text-center cursor-pointer">
+                <input type="file" name="attachment" id="attachment_input" accept=".pdf,.jpg,.jpeg,.png"
+                    class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+                    onchange="handleFileSelect(this)">
+                
+                <div id="upload_prompt" class="space-y-2">
+                    <div class="w-10 h-10 mx-auto rounded-full bg-azra-mint flex items-center justify-center text-azra-pine">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-xs font-bold text-slate-700">Pilih Berkas atau Tarik ke Sini</p>
+                        <p class="text-[10px] text-slate-500">PDF, JPG, JPEG, PNG (Maksimal 5 MB)</p>
+                    </div>
+                </div>
+
+                <div id="file_selected_info" class="hidden mt-2 p-2 bg-white rounded-lg border border-azra-border flex items-center justify-between text-left">
+                    <div class="flex items-center space-x-2 truncate">
+                        <svg class="w-4 h-4 text-azra-pine shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        <span id="file_name_display" class="text-xs font-medium text-slate-700 truncate"></span>
+                    </div>
+                    <span id="file_size_display" class="text-[10px] text-slate-400 shrink-0"></span>
+                </div>
+            </div>
         </div>
 
         <button type="submit" class="w-full bg-azra-pine hover:bg-azra-dark text-white font-bold py-3 rounded-xl transition shadow-md shadow-azra-pine/20">
@@ -104,4 +132,39 @@
         </button>
     </form>
 </div>
+
+<script>
+    const categorySelect = document.getElementById('leave_category');
+    const customReasonWrapper = document.getElementById('custom_reason_wrapper');
+    const customReasonInput = document.getElementById('custom_reason_input');
+
+    function toggleCustomReason() {
+        if (categorySelect.value === 'lainnya') {
+            customReasonWrapper.style.display = 'block';
+            customReasonInput.setAttribute('required', 'required');
+        } else {
+            customReasonWrapper.style.display = 'none';
+            customReasonInput.removeAttribute('required');
+        }
+    }
+
+    categorySelect.addEventListener('change', toggleCustomReason);
+    toggleCustomReason();
+
+    function handleFileSelect(input) {
+        const prompt = document.getElementById('upload_prompt');
+        const info = document.getElementById('file_selected_info');
+        const nameDisplay = document.getElementById('file_name_display');
+        const sizeDisplay = document.getElementById('file_size_display');
+
+        if (input.files && input.files[0]) {
+            const file = input.files[0];
+            nameDisplay.textContent = file.name;
+            sizeDisplay.textContent = (file.size / (1024 * 1024)).toFixed(2) + ' MB';
+            info.classList.remove('hidden');
+        } else {
+            info.classList.add('hidden');
+        }
+    }
+</script>
 @endsection

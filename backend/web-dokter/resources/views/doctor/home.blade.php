@@ -55,17 +55,18 @@
     <!-- INFORMASI RUMAH SAKIT AZRA -->
     <div class="pt-2">
         <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">INFORMASI RUMAH SAKIT AZRA</h3>
-        <div class="flex space-x-2 mb-3">
-            <span class="bg-azra-pine text-white text-xs font-bold px-3 py-1.5 rounded-full">Pengumuman</span>
-            <span class="bg-white text-slate-600 border border-azra-border text-xs px-3 py-1.5 rounded-full">SOP Medis</span>
-            <span class="bg-white text-slate-600 border border-azra-border text-xs px-3 py-1.5 rounded-full">Jadwal Jaga</span>
+        <div class="flex space-x-2 mb-3 overflow-x-auto pb-1" id="infoTabs">
+            <button type="button" onclick="filterInfo('all')" id="tab-all" class="info-tab bg-azra-pine text-white text-xs font-bold px-3.5 py-1.5 rounded-full transition whitespace-nowrap">Semua</button>
+            <button type="button" onclick="filterInfo('Pengumuman')" id="tab-Pengumuman" class="info-tab bg-white text-slate-600 border border-azra-border text-xs px-3.5 py-1.5 rounded-full transition whitespace-nowrap">Pengumuman</button>
+            <button type="button" onclick="filterInfo('SOP Medis')" id="tab-SOP Medis" class="info-tab bg-white text-slate-600 border border-azra-border text-xs px-3.5 py-1.5 rounded-full transition whitespace-nowrap">SOP Medis</button>
+            <button type="button" onclick="filterInfo('Jadwal Jaga')" id="tab-Jadwal Jaga" class="info-tab bg-white text-slate-600 border border-azra-border text-xs px-3.5 py-1.5 rounded-full transition whitespace-nowrap">Jadwal Jaga</button>
         </div>
 
-        <div class="space-y-3">
+        <div class="space-y-3" id="infoCards">
             @foreach($announcements as $item)
-            <div class="bg-white p-4 rounded-xl border border-azra-border">
+            <div class="info-card bg-white p-4 rounded-xl border border-azra-border transition shadow-sm" data-category="{{ $item->category }}">
                 <div class="flex items-center justify-between mb-1.5">
-                    <span class="bg-azra-mint text-azra-pine text-[10px] font-bold px-2 py-0.5 rounded">
+                    <span class="bg-azra-mint text-azra-pine text-[10px] font-bold px-2 py-0.5 rounded uppercase">
                         {{ $item->category }}
                     </span>
                     <span class="text-[11px] text-slate-400">{{ $item->published_at->format('d M Y') }}</span>
@@ -77,4 +78,27 @@
         </div>
     </div>
 </div>
+
+<script>
+    function filterInfo(cat) {
+        document.querySelectorAll('.info-tab').forEach(tab => {
+            tab.classList.remove('bg-azra-pine', 'text-white');
+            tab.classList.add('bg-white', 'text-slate-600', 'border', 'border-azra-border');
+        });
+
+        const activeTab = document.getElementById('tab-' + cat) || document.getElementById('tab-all');
+        if (activeTab) {
+            activeTab.classList.remove('bg-white', 'text-slate-600', 'border', 'border-azra-border');
+            activeTab.classList.add('bg-azra-pine', 'text-white');
+        }
+
+        document.querySelectorAll('.info-card').forEach(card => {
+            if (cat === 'all' || card.getAttribute('data-category').toLowerCase() === cat.toLowerCase()) {
+                card.style.display = 'block';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    }
+</script>
 @endsection

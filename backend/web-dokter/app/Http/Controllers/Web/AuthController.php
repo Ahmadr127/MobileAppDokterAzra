@@ -9,6 +9,16 @@ use App\Models\User;
 
 class AuthController extends Controller
 {
+    public function showSplash()
+    {
+        return view('auth.splash');
+    }
+
+    public function showOnboarding()
+    {
+        return view('auth.onboarding');
+    }
+
     public function showLogin()
     {
         if (Auth::check() && Auth::user()->isDoctor()) {
