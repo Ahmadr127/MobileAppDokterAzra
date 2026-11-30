@@ -89,8 +89,9 @@
             <input type="checkbox" name="hide_jasmed_amount" value="1" class="w-5 h-5 text-azra-pine rounded focus:ring-azra-pine" {{ ($settings->hide_jasmed_amount ?? false) ? 'checked' : '' }}>
         </div>
 
-        <button type="submit" class="w-full bg-azra-pine hover:bg-azra-dark text-white font-bold py-3.5 rounded-xl text-xs transition shadow-md shadow-azra-pine/20">
-            Simpan Perubahan Akun & Preferensi
+        <button type="submit" class="w-full bg-azra-pine hover:bg-azra-dark text-white font-bold py-3.5 rounded-xl text-xs transition shadow-md shadow-azra-pine/20 flex items-center justify-center space-x-2 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+            <span>Simpan Perubahan Akun & Preferensi</span>
         </button>
     </form>
 

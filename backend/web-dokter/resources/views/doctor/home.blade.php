@@ -26,8 +26,9 @@
 
         <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between">
             <p class="text-xs text-emerald-100 truncate max-w-[200px]">{{ $upcomingVisit->patient->clinical_note }}</p>
-            <a href="{{ route('patients.index') }}" class="bg-white text-azra-dark font-bold text-xs px-3.5 py-1.5 rounded-lg shadow hover:bg-emerald-50 transition">
-                Lihat Pasien
+            <a href="{{ route('patients.index') }}" class="bg-white text-azra-dark font-bold text-xs px-3.5 py-1.5 rounded-lg shadow hover:bg-emerald-50 transition flex items-center space-x-1.5">
+                <span>Lihat Pasien</span>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
             </a>
         </div>
     </div>

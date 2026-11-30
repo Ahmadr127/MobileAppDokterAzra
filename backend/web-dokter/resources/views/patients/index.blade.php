@@ -69,8 +69,9 @@
                     data-confirm-cancel="Tidak">
                     @csrf
                     @method('PATCH')
-                    <button type="submit" class="w-full bg-azra-pine hover:bg-azra-dark text-white font-bold py-2 rounded-lg text-xs transition shadow-sm cursor-pointer">
-                        Tandai Sudah Visite
+                    <button type="submit" class="w-full bg-azra-pine hover:bg-azra-dark text-white font-bold py-2 rounded-lg text-xs transition shadow-sm cursor-pointer flex items-center justify-center space-x-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                        <span>Tandai Sudah Visite</span>
                     </button>
                 </form>
                 @else

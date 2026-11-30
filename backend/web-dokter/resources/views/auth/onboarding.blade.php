@@ -100,8 +100,9 @@
 
             <!-- Next / Finish Button -->
             <button id="btnNext" onclick="nextSlide()"
-                class="w-full bg-azra-pine hover:bg-azra-dark text-white font-bold py-3.5 rounded-xl transition shadow-lg shadow-azra-pine/20 text-sm">
-                Lanjut
+                class="w-full bg-azra-pine hover:bg-azra-dark text-white font-bold py-3.5 rounded-xl transition shadow-lg shadow-azra-pine/20 text-sm flex items-center justify-center space-x-2 cursor-pointer">
+                <span id="btnNextText">Lanjut</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
             </button>
         </div>
     </div>
@@ -128,11 +129,11 @@
                 }
             }
 
-            const btnNext = document.getElementById('btnNext');
+            const btnNextText = document.getElementById('btnNextText');
             if (currentSlide === totalSlides - 1) {
-                btnNext.textContent = 'Mulai Sekarang';
+                btnNextText.textContent = 'Mulai Sekarang';
             } else {
-                btnNext.textContent = 'Lanjut';
+                btnNextText.textContent = 'Lanjut';
             }
         }
 

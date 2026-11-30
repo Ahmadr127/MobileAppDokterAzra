@@ -123,11 +123,13 @@
 
             <!-- Action Buttons: Tidak & Ya -->
             <div class="grid grid-cols-2 gap-2.5 mt-6">
-                <button type="button" id="azraConfirmCancelBtn" class="w-full py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition cursor-pointer">
-                    Tidak
+                <button type="button" id="azraConfirmCancelBtn" class="w-full py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition cursor-pointer flex items-center justify-center space-x-1.5">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    <span id="azraConfirmCancelBtnText">Tidak</span>
                 </button>
-                <button type="button" id="azraConfirmYesBtn" class="w-full py-2.5 px-3 bg-azra-pine hover:bg-azra-dark text-white font-bold text-xs rounded-xl transition shadow-md shadow-azra-pine/20 cursor-pointer">
-                    Ya, Lanjutkan
+                <button type="button" id="azraConfirmYesBtn" class="w-full py-2.5 px-3 bg-azra-pine hover:bg-azra-dark text-white font-bold text-xs rounded-xl transition shadow-md shadow-azra-pine/20 cursor-pointer flex items-center justify-center space-x-1.5">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                    <span id="azraConfirmYesBtnText">Ya, Lanjutkan</span>
                 </button>
             </div>
         </div>
@@ -156,19 +158,21 @@
 
             titleEl.textContent = title;
             msgEl.textContent = message;
-            yesBtn.textContent = confirmText;
-            cancelBtn.textContent = cancelText;
+            const yesBtnText = document.getElementById('azraConfirmYesBtnText') || yesBtn;
+            const cancelBtnText = document.getElementById('azraConfirmCancelBtnText') || cancelBtn;
+            yesBtnText.textContent = confirmText;
+            cancelBtnText.textContent = cancelText;
 
             if (type === 'danger') {
                 iconWrapper.className = 'w-14 h-14 mx-auto rounded-full bg-rose-100 flex items-center justify-center text-rose-600 mb-4';
                 iconDefault.classList.add('hidden');
                 iconDanger.classList.remove('hidden');
-                yesBtn.className = 'w-full py-2.5 px-3 bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs rounded-xl transition shadow-md shadow-rose-600/20 cursor-pointer';
+                yesBtn.className = 'w-full py-2.5 px-3 bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs rounded-xl transition shadow-md shadow-rose-600/20 cursor-pointer flex items-center justify-center space-x-1.5';
             } else {
                 iconWrapper.className = 'w-14 h-14 mx-auto rounded-full bg-azra-mint flex items-center justify-center text-azra-pine mb-4';
                 iconDefault.classList.remove('hidden');
                 iconDanger.classList.add('hidden');
-                yesBtn.className = 'w-full py-2.5 px-3 bg-azra-pine hover:bg-azra-dark text-white font-bold text-xs rounded-xl transition shadow-md shadow-azra-pine/20 cursor-pointer';
+                yesBtn.className = 'w-full py-2.5 px-3 bg-azra-pine hover:bg-azra-dark text-white font-bold text-xs rounded-xl transition shadow-md shadow-azra-pine/20 cursor-pointer flex items-center justify-center space-x-1.5';
             }
 
             azraConfirmCallback = onConfirm;
