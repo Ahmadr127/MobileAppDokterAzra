@@ -38,7 +38,8 @@ INSERT INTO patients (id, medical_record_no, full_name, age_years, care_type, lo
 (1, 'RM-2024-00129', 'Ahmad Fauzi', 42, 'Rawat Inap', 'Ruang Marwah 504 - Bed A', 'Diabetes Melitus Tipe 2 + Dislipidemia. Cek gula darah pagi.'),
 (2, 'RM-0036-0923', 'Siti Nurhaliza', 35, 'Rawat Inap', 'Ruang Marwah 505 - Bed B', 'Dispepsia Sindrom + Dehidrasi Sedang.'),
 (3, 'RM-0037-1102', 'Bambang Soeprapto', 58, 'Rawat Inap VIP', 'Ruang Shofa 201 - Bed VIP', 'Hipertensi Grade II + PJK Stabil.'),
-(4, 'RM-0038-0412', 'Ratna Wulandari', 29, 'Poli Eksekutif', 'Poliklinik Penyakit Dalam', 'Kontrol rutin tiroid.')
+(4, 'RM-0038-0412', 'Ratna Wulandari', 29, 'Poli Eksekutif', 'Poliklinik Penyakit Dalam', 'Kontrol rutin tiroid.'),
+(5, 'RM-0039-0815', 'H. Dedi Suhendar', 54, 'Rawat Inap', 'Ruang Arafah 302 - Bed A', 'Post PCI Hari ke-2 + Hipertensi Stage 2. Observasi EKG & tanda vital berkala.')
 ON CONFLICT (id) DO NOTHING;
 SELECT setval('patients_id_seq', (SELECT MAX(id) FROM patients));
 
@@ -47,7 +48,8 @@ INSERT INTO patient_visits (id, doctor_id, patient_id, visit_date, scheduled_at,
 (1, 1, 1, CURRENT_DATE, CURRENT_DATE + TIME '09:30:00', 'belum_visit', NULL),
 (2, 1, 2, CURRENT_DATE, CURRENT_DATE + TIME '10:15:00', 'belum_visit', NULL),
 (3, 1, 3, CURRENT_DATE, CURRENT_DATE + TIME '11:00:00', 'sudah_visit', CURRENT_DATE + TIME '08:45:00'),
-(4, 1, 4, CURRENT_DATE, CURRENT_DATE + TIME '13:30:00', 'belum_visit', NULL)
+(4, 1, 4, CURRENT_DATE, CURRENT_DATE + TIME '13:30:00', 'belum_visit', NULL),
+(5, 1, 5, CURRENT_DATE, CURRENT_DATE + TIME '14:15:00', 'belum_visit', NULL)
 ON CONFLICT (id) DO NOTHING;
 SELECT setval('patient_visits_id_seq', (SELECT MAX(id) FROM patient_visits));
 

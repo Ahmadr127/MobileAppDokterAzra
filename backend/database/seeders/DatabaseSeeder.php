@@ -62,6 +62,7 @@ class DatabaseSeeder extends Seeder
             ['id' => 2, 'medical_record_no' => 'RM-0036-0923', 'full_name' => 'Siti Nurhaliza', 'age_years' => 35, 'care_type' => 'Rawat Inap', 'location_label' => 'Ruang Marwah 505 - Bed B', 'clinical_note' => 'Dispepsia Sindrom + Dehidrasi Sedang.'],
             ['id' => 3, 'medical_record_no' => 'RM-0037-1102', 'full_name' => 'Bambang Soeprapto', 'age_years' => 58, 'care_type' => 'Rawat Inap VIP', 'location_label' => 'Ruang Shofa 201 - Bed VIP', 'clinical_note' => 'Hipertensi Grade II + PJK Stabil.'],
             ['id' => 4, 'medical_record_no' => 'RM-0038-0412', 'full_name' => 'Ratna Wulandari', 'age_years' => 29, 'care_type' => 'Poli Eksekutif', 'location_label' => 'Poliklinik Penyakit Dalam', 'clinical_note' => 'Kontrol rutin tiroid.'],
+            ['id' => 5, 'medical_record_no' => 'RM-0039-0815', 'full_name' => 'H. Dedi Suhendar', 'age_years' => 54, 'care_type' => 'Rawat Inap', 'location_label' => 'Ruang Arafah 302 - Bed A', 'clinical_note' => 'Post PCI Hari ke-2 + Hipertensi Stage 2. Observasi EKG & tanda vital berkala.'],
         ];
         foreach ($patients as $p) {
             DB::table('patients')->updateOrInsert(['id' => $p['id']], array_merge($p, ['created_at' => $now, 'updated_at' => $now]));
@@ -73,6 +74,7 @@ class DatabaseSeeder extends Seeder
             ['id' => 2, 'doctor_id' => 1, 'patient_id' => 2, 'visit_date' => $now->toDateString(), 'scheduled_at' => $now->copy()->setTime(10, 15), 'visit_status' => 'belum_visit', 'visited_at' => null],
             ['id' => 3, 'doctor_id' => 1, 'patient_id' => 3, 'visit_date' => $now->toDateString(), 'scheduled_at' => $now->copy()->setTime(11, 0), 'visit_status' => 'sudah_visit', 'visited_at' => $now->copy()->setTime(8, 45)],
             ['id' => 4, 'doctor_id' => 1, 'patient_id' => 4, 'visit_date' => $now->toDateString(), 'scheduled_at' => $now->copy()->setTime(13, 30), 'visit_status' => 'belum_visit', 'visited_at' => null],
+            ['id' => 5, 'doctor_id' => 1, 'patient_id' => 5, 'visit_date' => $now->toDateString(), 'scheduled_at' => $now->copy()->setTime(14, 15), 'visit_status' => 'belum_visit', 'visited_at' => null],
         ];
         foreach ($visits as $v) {
             DB::table('patient_visits')->updateOrInsert(['id' => $v['id']], array_merge($v, ['created_at' => $now, 'updated_at' => $now]));
@@ -144,9 +146,10 @@ class DatabaseSeeder extends Seeder
 
         // 9. Hospital Announcements
         $announcements = [
-            ['id' => 1, 'title' => 'Pemberlakuan Alur Pelayanan Pasien Rujukan BPJS di IGD', 'summary' => 'Mulai 25 Nov 2026, verifikasi rujukan BPJS dialihkan ke sistem bridging SIMRS terpadu di Gedung A.', 'category' => 'Operasional', 'published_at' => $now->copy()->subDays(2)],
-            ['id' => 2, 'title' => 'Pelatihan Resusitasi Jantung Paru (BCLS) Tenaga Medis', 'summary' => 'Wajib diikuti oleh seluruh dokter umum dan perawat jaga shift malam pada hari Sabtu pekan ini.', 'category' => 'Pendidikan', 'published_at' => $now->copy()->subDays(5)],
-            ['id' => 3, 'title' => 'Protokol Kebersihan Tangan dan Pencegahan Infeksi (PPI)', 'summary' => 'Audit berkala kepatuhan 5 momen cuci tangan akan dilaksanakan serentak di seluruh ruang rawat inap.', 'category' => 'Kebijakan Medis', 'published_at' => $now->copy()->subDays(8)],
+            ['id' => 1, 'title' => 'Pemberlakuan Alur Pelayanan Pasien Rujukan BPJS di IGD', 'summary' => 'Mulai 25 Nov 2026, verifikasi rujukan BPJS dialihkan ke sistem bridging SIMRS terpadu di Gedung A.', 'category' => 'Pengumuman', 'published_at' => $now->copy()->subDays(2)],
+            ['id' => 2, 'title' => 'SOP Pelayanan Resusitasi Jantung Paru & Code Blue Ruang Rawat Inap', 'summary' => 'Prosedur pemanggilan tim Code Blue dan penatalaksanaan awal henti jantung di Nurse Station lantai 3-5.', 'category' => 'SOP Medis', 'published_at' => $now->copy()->subDays(3)],
+            ['id' => 3, 'title' => 'Jadwal Jaga Dokter Spesialis & IGD Shift Malam Desember 2026', 'summary' => 'Daftar dinas jaga malam dan dokter konsulen on-call SMF Penyakit Dalam dan Anak telah disahkan.', 'category' => 'Jadwal Jaga', 'published_at' => $now->copy()->subDays(4)],
+            ['id' => 4, 'title' => 'Protokol Kebersihan Tangan dan Pencegahan Infeksi (PPI)', 'summary' => 'Audit berkala kepatuhan 5 momen cuci tangan akan dilaksanakan serentak di seluruh ruang rawat inap.', 'category' => 'Pengumuman', 'published_at' => $now->copy()->subDays(8)],
         ];
         foreach ($announcements as $a) {
             DB::table('hospital_announcements')->updateOrInsert(['id' => $a['id']], array_merge($a, ['created_at' => $now, 'updated_at' => $now]));
