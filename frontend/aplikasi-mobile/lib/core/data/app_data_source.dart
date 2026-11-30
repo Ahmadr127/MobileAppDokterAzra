@@ -94,6 +94,23 @@ class AppDataSource {
         clinicalNote: 'Kontrol rutin tiroid.',
       ),
     ),
+    PatientVisitModel(
+      id: 5,
+      doctorId: 1,
+      patientId: 5,
+      visitDate: '2026-11-30',
+      scheduledTime: '14:15 WIB',
+      visitStatus: 'belum_visit',
+      patient: PatientModel(
+        id: 5,
+        medicalRecordNo: 'RM-0039-0815',
+        fullName: 'H. Dedi Suhendar',
+        ageYears: 54,
+        careType: 'Rawat Inap',
+        locationLabel: 'Ruang Arafah 302 - Bed A',
+        clinicalNote: 'Post PCI Hari ke-2 + Hipertensi Stage 2. Observasi EKG & tanda vital berkala.',
+      ),
+    ),
   ];
 
   // Jasmed Items
