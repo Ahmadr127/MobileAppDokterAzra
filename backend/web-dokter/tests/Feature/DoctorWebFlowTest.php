@@ -106,7 +106,7 @@ class DoctorWebFlowTest extends TestCase
     {
         $cutiIndex = $this->actingAs($this->doctorUser)->get('/cuti');
         $cutiIndex->assertStatus(200);
-        $cutiIndex->assertSee('+ Ajukan Cuti Baru');
+        $cutiIndex->assertSee('Ajukan Cuti Baru');
 
         $form = $this->actingAs($this->doctorUser)->get('/cuti/ajukan');
         $form->assertStatus(200);

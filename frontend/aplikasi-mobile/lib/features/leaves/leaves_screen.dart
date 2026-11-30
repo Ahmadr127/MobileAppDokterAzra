@@ -166,14 +166,14 @@ class _LeavesScreenState extends State<LeavesScreen> {
             ],
           ),
 
-          // Sticky Button "+ Ajukan Cuti Baru"
+          // Sticky Button "Ajukan Cuti Baru"
           Positioned(
             bottom: 16,
             left: 16,
             right: 16,
             child: ElevatedButton.icon(
               icon: const Icon(Icons.add),
-              label: const Text('+ Ajukan Cuti Baru'),
+              label: const Text('Ajukan Cuti Baru'),
               onPressed: () {
                 Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => const CreateLeaveScreen()),
