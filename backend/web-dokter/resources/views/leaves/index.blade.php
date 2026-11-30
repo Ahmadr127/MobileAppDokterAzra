@@ -4,36 +4,39 @@
 
 @section('content')
 <div class="space-y-4">
-    <!-- Quota Stats Header -->
-    <div class="bg-white p-4 rounded-xl border border-azra-border shadow-sm grid grid-cols-3 gap-2 text-center">
-        <div>
-            <div class="text-lg font-bold text-azra-pine">{{ $quota }} Hari</div>
-            <div class="text-[11px] text-slate-500">Sisa Kuota</div>
+    <!-- Sticky Quota Card & Filter Chips Section -->
+    <div class="sticky top-[calc(4rem+1px)] z-10 bg-azra-surface -mx-4 px-4 pt-1 pb-3 space-y-3 border-b border-azra-border/60 shadow-sm">
+        <!-- Quota Stats Header -->
+        <div class="bg-white p-4 rounded-xl border border-azra-border shadow-sm grid grid-cols-3 gap-2 text-center">
+            <div>
+                <div class="text-lg font-bold text-azra-pine">{{ $quota }} Hari</div>
+                <div class="text-[11px] text-slate-500">Sisa Kuota</div>
+            </div>
+            <div class="border-x border-slate-100">
+                <div class="text-lg font-bold text-slate-800">3 Hari</div>
+                <div class="text-[11px] text-slate-500">Terpakai</div>
+            </div>
+            <div>
+                <div class="text-lg font-bold text-slate-400">12 Hari</div>
+                <div class="text-[11px] text-slate-500">Total Kuota</div>
+            </div>
         </div>
-        <div class="border-x border-slate-100">
-            <div class="text-lg font-bold text-slate-800">3 Hari</div>
-            <div class="text-[11px] text-slate-500">Terpakai</div>
-        </div>
-        <div>
-            <div class="text-lg font-bold text-slate-400">12 Hari</div>
-            <div class="text-[11px] text-slate-500">Total Kuota</div>
-        </div>
-    </div>
 
-    <!-- Filter Chips -->
-    <div class="flex space-x-2">
-        <a href="{{ route('leaves.index') }}" class="px-3.5 py-1.5 rounded-full text-xs font-semibold {{ !request('status') ? 'bg-azra-pine text-white' : 'bg-white text-slate-600 border border-azra-border' }}">
-            Semua
-        </a>
-        <a href="{{ route('leaves.index', ['status' => 'pending']) }}" class="px-3.5 py-1.5 rounded-full text-xs font-semibold {{ request('status') == 'pending' ? 'bg-azra-pine text-white' : 'bg-white text-slate-600 border border-azra-border' }}">
-            Pending
-        </a>
-        <a href="{{ route('leaves.index', ['status' => 'disetujui']) }}" class="px-3.5 py-1.5 rounded-full text-xs font-semibold {{ request('status') == 'disetujui' ? 'bg-azra-pine text-white' : 'bg-white text-slate-600 border border-azra-border' }}">
-            Disetujui
-        </a>
-        <a href="{{ route('leaves.index', ['status' => 'ditolak']) }}" class="px-3.5 py-1.5 rounded-full text-xs font-semibold {{ request('status') == 'ditolak' ? 'bg-azra-pine text-white' : 'bg-white text-slate-600 border border-azra-border' }}">
-            Ditolak
-        </a>
+        <!-- Filter Chips -->
+        <div class="flex space-x-2 overflow-x-auto pb-0.5 scrollbar-none">
+            <a href="{{ route('leaves.index') }}" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap {{ !request('status') ? 'bg-azra-pine text-white shadow-sm' : 'bg-white text-slate-600 border border-azra-border' }}">
+                Semua
+            </a>
+            <a href="{{ route('leaves.index', ['status' => 'pending']) }}" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap {{ request('status') == 'pending' ? 'bg-azra-pine text-white shadow-sm' : 'bg-white text-slate-600 border border-azra-border' }}">
+                Pending
+            </a>
+            <a href="{{ route('leaves.index', ['status' => 'disetujui']) }}" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap {{ request('status') == 'disetujui' ? 'bg-azra-pine text-white shadow-sm' : 'bg-white text-slate-600 border border-azra-border' }}">
+                Disetujui
+            </a>
+            <a href="{{ route('leaves.index', ['status' => 'ditolak']) }}" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap {{ request('status') == 'ditolak' ? 'bg-azra-pine text-white shadow-sm' : 'bg-white text-slate-600 border border-azra-border' }}">
+                Ditolak
+            </a>
+        </div>
     </div>
 
     <!-- Leaves List -->

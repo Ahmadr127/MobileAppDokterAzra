@@ -4,34 +4,37 @@
 
 @section('content')
 <div class="space-y-4">
-    <div class="flex items-center justify-between">
-        <h2 class="text-base font-bold text-slate-800">Daftar Pasien Aktif</h2>
-        <span class="text-xs bg-azra-mint text-azra-pine font-bold px-2.5 py-1 rounded-full">
-            {{ date('d M Y') }}
-        </span>
-    </div>
-
-    <!-- Search Bar -->
-    <form action="{{ route('patients.index') }}" method="GET">
-        <div class="relative">
-            <input type="text" name="search" value="{{ request('search') }}"
-                placeholder="Cari Nama Pasien atau No. RM..."
-                class="w-full bg-white border border-azra-border rounded-xl pl-10 pr-4 py-2.5 text-xs focus:ring-2 focus:ring-azra-pine focus:outline-none shadow-sm">
-            <svg class="w-4 h-4 text-azra-pine absolute left-3.5 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+    <!-- Sticky Header: Judul, Search Bar & Filter Tabs -->
+    <div class="sticky top-[calc(4rem+1px)] z-10 bg-azra-surface -mx-4 px-4 pt-1 pb-3 space-y-3 border-b border-azra-border/60 shadow-sm">
+        <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold text-slate-800">Daftar Pasien Aktif</h2>
+            <span class="text-xs bg-azra-mint text-azra-pine font-bold px-2.5 py-1 rounded-full">
+                {{ date('d M Y') }}
+            </span>
         </div>
-    </form>
 
-    <!-- Filter Tabs -->
-    <div class="flex space-x-2">
-        <a href="{{ route('patients.index') }}" class="px-3.5 py-1.5 rounded-full text-xs font-semibold {{ !request('status') ? 'bg-azra-pine text-white' : 'bg-white text-slate-600 border border-azra-border' }}">
-            Semua Pasien
-        </a>
-        <a href="{{ route('patients.index', ['status' => 'sudah_visit']) }}" class="px-3.5 py-1.5 rounded-full text-xs font-semibold {{ request('status') == 'sudah_visit' ? 'bg-azra-pine text-white' : 'bg-white text-slate-600 border border-azra-border' }}">
-            Sudah Visite
-        </a>
-        <a href="{{ route('patients.index', ['status' => 'belum_visit']) }}" class="px-3.5 py-1.5 rounded-full text-xs font-semibold {{ request('status') == 'belum_visit' ? 'bg-azra-pine text-white' : 'bg-white text-slate-600 border border-azra-border' }}">
-            Belum Visite
-        </a>
+        <!-- Search Bar -->
+        <form action="{{ route('patients.index') }}" method="GET">
+            <div class="relative">
+                <input type="text" name="search" value="{{ request('search') }}"
+                    placeholder="Cari Nama Pasien atau No. RM..."
+                    class="w-full bg-white border border-azra-border rounded-xl pl-10 pr-4 py-2.5 text-xs focus:ring-2 focus:ring-azra-pine focus:outline-none shadow-sm">
+                <svg class="w-4 h-4 text-azra-pine absolute left-3.5 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            </div>
+        </form>
+
+        <!-- Filter Tabs -->
+        <div class="flex space-x-2 overflow-x-auto pb-0.5 scrollbar-none">
+            <a href="{{ route('patients.index') }}" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap {{ !request('status') ? 'bg-azra-pine text-white shadow-sm' : 'bg-white text-slate-600 border border-azra-border' }}">
+                Semua Pasien
+            </a>
+            <a href="{{ route('patients.index', ['status' => 'sudah_visit']) }}" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap {{ request('status') == 'sudah_visit' ? 'bg-azra-pine text-white shadow-sm' : 'bg-white text-slate-600 border border-azra-border' }}">
+                Sudah Visite
+            </a>
+            <a href="{{ route('patients.index', ['status' => 'belum_visit']) }}" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap {{ request('status') == 'belum_visit' ? 'bg-azra-pine text-white shadow-sm' : 'bg-white text-slate-600 border border-azra-border' }}">
+                Belum Visite
+            </a>
+        </div>
     </div>
 
     <!-- Patients List -->
