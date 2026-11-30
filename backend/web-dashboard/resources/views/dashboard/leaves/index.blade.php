@@ -98,7 +98,7 @@
                         </td>
                         <td class="py-3.5 px-4 text-center">
                             @if($item->status == 'pending')
-                                @if($item->approval_stage == 'level_1_review' && (Auth::user()->isApproverL1() || Auth::user()->role == 'super_admin'))
+                                @if($item->approval_stage == 'level_1_review' && (Auth::user()?->isApproverL1() || Auth::user()?->role == 'super_admin'))
                                     <!-- Aksi SDM Level 1 -->
                                     <div class="flex items-center justify-center space-x-2">
                                         <form action="{{ route('dashboard.leaves.approve-l1', $item->id) }}" method="POST">
@@ -111,7 +111,7 @@
                                             Tolak
                                         </button>
                                     </div>
-                                @elseif($item->approval_stage == 'level_2_review' && (Auth::user()->isApproverL2() || Auth::user()->role == 'super_admin'))
+                                @elseif($item->approval_stage == 'level_2_review' && (Auth::user()?->isApproverL2() || Auth::user()?->role == 'super_admin'))
                                     <!-- Aksi Direksi Level 2 Final -->
                                     <div class="flex items-center justify-center space-x-2">
                                         <form action="{{ route('dashboard.leaves.approve-l2', $item->id) }}" method="POST">

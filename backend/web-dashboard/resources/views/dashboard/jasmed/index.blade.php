@@ -62,7 +62,7 @@
                             </span>
                         </td>
                         <td class="py-3.5 px-4 text-center">
-                            @if(Auth::user()->isKeuangan() || Auth::user()->role == 'super_admin')
+                            @if(Auth::user()?->isKeuangan() || Auth::user()?->role == 'super_admin')
                                 @if($item->status == 'pending')
                                 <form action="{{ route('dashboard.jasmed.verify', $item->id) }}" method="POST" class="inline">
                                     @csrf

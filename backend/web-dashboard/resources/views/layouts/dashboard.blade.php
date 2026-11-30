@@ -82,8 +82,8 @@
             <div class="p-4 border-t border-white/10">
                 <div class="flex items-center justify-between">
                     <div>
-                        <div class="font-bold text-xs truncate max-w-[140px]">{{ Auth::user()->name ?? 'Petugas RS Azra' }}</div>
-                        <div class="text-[10px] text-emerald-300 uppercase font-semibold">{{ Auth::user()->role ?? 'Admin' }}</div>
+                        <div class="font-bold text-xs truncate max-w-[140px]">{{ Auth::user()?->name ?? 'Petugas RS Azra' }}</div>
+                        <div class="text-[10px] text-emerald-300 uppercase font-semibold">{{ Auth::user()?->role ?? 'Admin' }}</div>
                     </div>
                     <form action="{{ route('dashboard.logout') }}" method="POST">
                         @csrf
