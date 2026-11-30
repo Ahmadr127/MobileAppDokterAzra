@@ -4,6 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Masuk Portal Dokter - RS Azra</title>
+
+    <!-- Favicon & App Icon -->
+    <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/logo.png') }}">
+
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -26,10 +32,16 @@
 <body class="bg-slate-50 font-sans antialiased text-slate-800 flex items-center justify-center min-h-screen p-4">
     <div class="max-w-md w-full bg-white rounded-2xl shadow-xl border border-slate-100 p-8">
         <div class="flex flex-col items-center mb-6">
-            <div class="w-16 h-16 bg-azra-mint rounded-2xl flex items-center justify-center mb-4 relative">
-                <span class="text-3xl text-azra-pine font-bold">+</span>
-                <span class="absolute text-[11px] font-bold text-azra-dark top-7">da</span>
-            </div>
+            @if(file_exists(public_path('images/logo.png')))
+                <div class="mb-4">
+                    <img src="{{ asset('images/logo.png') }}" alt="Logo DokterAzra" class="w-16 h-16 object-contain mx-auto drop-shadow-sm">
+                </div>
+            @else
+                <div class="w-16 h-16 bg-azra-mint rounded-2xl flex items-center justify-center mb-4 relative">
+                    <span class="text-3xl text-azra-pine font-bold">+</span>
+                    <span class="absolute text-[11px] font-bold text-azra-dark top-7">da</span>
+                </div>
+            @endif
             <h1 class="text-2xl font-bold text-azra-dark">Masuk Portal Dokter</h1>
             <p class="text-sm text-slate-500 mt-1">Gunakan NIP/Email terdaftar di RS Azra</p>
         </div>

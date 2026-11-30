@@ -4,6 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'DokterAzra') - Portal Dokter RS Azra Bogor</title>
+    
+    <!-- Favicon & App Icon -->
+    <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/logo.png') }}">
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -48,9 +54,14 @@
     <div class="max-w-md mx-auto min-h-screen bg-white shadow-xl relative pb-20 flex flex-col">
         <!-- Top App Bar -->
         <header class="bg-white border-b border-azra-border px-4 py-3 flex items-center justify-between sticky top-0 z-20">
-            <div>
-                <p class="text-xs text-slate-500">Selamat Bertugas,</p>
-                <h1 class="text-base font-bold text-azra-dark">@yield('header_title', 'dr. Andi Pratama, Sp.PD')</h1>
+            <div class="flex items-center space-x-3">
+                @if(file_exists(public_path('images/logo.png')))
+                    <img src="{{ asset('images/logo.png') }}" alt="Logo DokterAzra" class="w-8 h-8 object-contain rounded-lg shrink-0">
+                @endif
+                <div class="min-w-0">
+                    <p class="text-xs text-slate-500">Selamat Bertugas,</p>
+                    <h1 class="text-base font-bold text-azra-dark truncate">@yield('header_title', 'dr. Andi Pratama, Sp.PD')</h1>
+                </div>
             </div>
             <div class="flex items-center space-x-2">
                 <a href="{{ route('notifications.index') }}" class="p-2 text-slate-600 hover:text-azra-pine rounded-full hover:bg-azra-mint relative" title="Notifikasi">

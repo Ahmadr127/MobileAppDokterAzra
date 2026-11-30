@@ -4,6 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DokterAzra - Portal Mobile Dokter RS Azra Bogor</title>
+    
+    <!-- Favicon & App Icon -->
+    <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/logo.png') }}">
+
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -28,10 +34,16 @@
 
         <!-- Center Logo & Branding -->
         <div class="flex flex-col items-center">
-            <div class="w-24 h-24 bg-azra-mint rounded-3xl flex items-center justify-center mb-6 relative border-2 border-azra-pine/20 shadow-sm animate-pulse">
-                <span class="text-5xl text-azra-pine font-bold leading-none">+</span>
-                <span class="absolute text-sm font-extrabold text-azra-dark top-11">da</span>
-            </div>
+            @if(file_exists(public_path('images/logo.png')))
+                <div class="mb-6">
+                    <img src="{{ asset('images/logo.png') }}" alt="Logo DokterAzra" class="w-24 h-24 object-contain mx-auto drop-shadow-md">
+                </div>
+            @else
+                <div class="w-24 h-24 bg-azra-mint rounded-3xl flex items-center justify-center mb-6 relative border-2 border-azra-pine/20 shadow-sm animate-pulse">
+                    <span class="text-5xl text-azra-pine font-bold leading-none">+</span>
+                    <span class="absolute text-sm font-extrabold text-azra-dark top-11">da</span>
+                </div>
+            @endif
             <h1 class="text-3xl font-extrabold text-azra-dark tracking-tight">DokterAzra</h1>
             <p class="text-sm font-medium text-slate-500 mt-2 max-w-[260px] leading-relaxed">
                 Portal Mobile Dokter RS Azra Bogor
