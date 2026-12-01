@@ -12,7 +12,7 @@ class DashboardAuthController extends Controller
     public function showLogin()
     {
         if (Auth::check() && !Auth::user()->isDoctor()) {
-            return redirect()->route('dashboard.leaves.index');
+            return redirect()->route(Auth::user()->defaultDashboardRoute());
         }
         return view('dasbor.autentikasi.login');
     }
@@ -35,7 +35,7 @@ class DashboardAuthController extends Controller
                 Auth::logout();
                 return back()->withErrors(['login' => 'Akun dokter diarahkan ke portal Web Dokter atau Aplikasi Mobile.']);
             }
-            return redirect()->route('dashboard.leaves.index');
+            return redirect()->route($user->defaultDashboardRoute());
         }
 
         return back()->withErrors(['login' => 'Username/Email atau kata sandi tidak sesuai.'])->withInput();

@@ -41,6 +41,11 @@ class User extends Authenticatable
         return $this->role === 'doctor';
     }
 
+    public function isSuperAdmin(): bool
+    {
+        return $this->role === 'super_admin';
+    }
+
     public function isApproverL1(): bool
     {
         return in_array($this->role, ['approver_l1', 'admin_sdm', 'super_admin']);
@@ -53,6 +58,40 @@ class User extends Authenticatable
 
     public function isKeuangan(): bool
     {
-        return in_array($this->role, ['admin_keuangan', 'manajemen_rs', 'super_admin']);
+        return in_array($this->role, ['admin_keuangan', 'super_admin']);
+    }
+
+    public function canAccessLeaves(): bool
+    {
+        return $this->isApproverL1() || $this->isApproverL2();
+    }
+
+    public function canAccessAnnouncements(): bool
+    {
+        return $this->isApproverL2();
+    }
+
+    public function canAccessPatientSchedule(): bool
+    {
+        return $this->isApproverL2();
+    }
+
+    public function canAccessJasmed(): bool
+    {
+        return $this->isKeuangan();
+    }
+
+    public function canAccessAudit(): bool
+    {
+        return $this->isSuperAdmin();
+    }
+
+    public function defaultDashboardRoute(): string
+    {
+        if ($this->isKeuangan() && !$this->isSuperAdmin()) {
+            return 'dashboard.jasmed.index';
+        }
+
+        return 'dashboard.leaves.index';
     }
 }

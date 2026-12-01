@@ -93,9 +93,13 @@
                 </div>
 
                 <!-- Navigation Links -->
+                @php($navUser = Auth::user())
                 <nav class="p-3 space-y-1.5 text-xs font-semibold">
+                    @if($navUser?->canAccessLeaves() || $navUser?->canAccessJasmed())
                     <div class="sidebar-section-title px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-emerald-400/80">Menu Utama</div>
+                    @endif
                     
+                    @if($navUser?->canAccessLeaves())
                     <a href="{{ route('dashboard.leaves.index') }}" class="sidebar-nav-link group relative flex items-center space-x-3 px-3 py-2.5 rounded-xl transition-all duration-200 {{ request()->routeIs('dashboard.leaves.*') ? 'bg-azra-pine text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
                         <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         <span class="sidebar-label truncate">Persetujuan Cuti Dokter</span>
@@ -103,7 +107,9 @@
                             Persetujuan Cuti Dokter
                         </span>
                     </a>
+                    @endif
 
+                    @if($navUser?->canAccessJasmed())
                     <a href="{{ route('dashboard.jasmed.index') }}" class="sidebar-nav-link group relative flex items-center space-x-3 px-3 py-2.5 rounded-xl transition-all duration-200 {{ request()->routeIs('dashboard.jasmed.*') ? 'bg-azra-pine text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
                         <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         <span class="sidebar-label truncate">Manajemen Jasmed</span>
@@ -111,10 +117,24 @@
                             Manajemen Jasmed
                         </span>
                     </a>
+                    @endif
 
+                    @if($navUser?->canAccessPatientSchedule() || $navUser?->canAccessAnnouncements() || $navUser?->canAccessAudit())
                     <div class="sidebar-section-title pt-4 px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-emerald-400/80">Administrasi</div>
                     <div class="sidebar-section-divider hidden my-2 border-t border-white/10"></div>
+                    @endif
 
+                    @if($navUser?->canAccessPatientSchedule())
+                    <a href="{{ route('dashboard.patients.index') }}" class="sidebar-nav-link group relative flex items-center space-x-3 px-3 py-2.5 rounded-xl transition-all duration-200 {{ request()->routeIs('dashboard.patients.*') ? 'bg-azra-pine text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                        <span class="sidebar-label truncate">Jadwal Pasien</span>
+                        <span class="sidebar-tooltip hidden pointer-events-none absolute left-full ml-3 px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-semibold whitespace-nowrap shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-150 z-50">
+                            Jadwal Pasien
+                        </span>
+                    </a>
+                    @endif
+
+                    @if($navUser?->canAccessAnnouncements())
                     <a href="{{ route('dashboard.announcements.index') }}" class="sidebar-nav-link group relative flex items-center space-x-3 px-3 py-2.5 rounded-xl transition-all duration-200 {{ request()->routeIs('dashboard.announcements.*') ? 'bg-azra-pine text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
                         <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"></path></svg>
                         <span class="sidebar-label truncate">Pengumuman RS</span>
@@ -122,7 +142,9 @@
                             Pengumuman RS
                         </span>
                     </a>
+                    @endif
 
+                    @if($navUser?->canAccessAudit())
                     <a href="{{ route('dashboard.audit.index') }}" class="sidebar-nav-link group relative flex items-center space-x-3 px-3 py-2.5 rounded-xl transition-all duration-200 {{ request()->routeIs('dashboard.audit.*') ? 'bg-azra-pine text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
                         <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
                         <span class="sidebar-label truncate">Catatan Audit Sistem</span>
@@ -130,6 +152,7 @@
                             Catatan Audit Sistem
                         </span>
                     </a>
+                    @endif
                 </nav>
             </div>
 
