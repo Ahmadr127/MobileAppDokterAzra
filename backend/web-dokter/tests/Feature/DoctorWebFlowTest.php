@@ -90,6 +90,14 @@ class DoctorWebFlowTest extends TestCase
 
     public function test_notifications_filter_works_by_category()
     {
+        \App\Models\Notification::create([
+            'doctor_id' => $this->doctor->id,
+            'category' => 'jasmed',
+            'title' => 'Jasmed Terverifikasi',
+            'body' => 'Rincian jasa medis telah terverifikasi.',
+            'is_read' => false,
+        ]);
+
         $all = $this->actingAs($this->doctorUser)->get('/notifikasi');
         $all->assertStatus(200);
         $all->assertSee('Pusat Notifikasi');
