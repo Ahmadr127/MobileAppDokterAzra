@@ -246,7 +246,7 @@ class AppDataSource {
       title: 'Pemberlakuan Alur Baru Rujukan BPJS di IGD',
       body: 'Mulai 25 Nov 2026, verifikasi rujukan dialihkan ke SIMRS Terpadu.',
       isRead: true,
-      createdAt: '3 Hari Lalu',
+      createdAt: '0 Hari Lalu',
     ),
   ];
 

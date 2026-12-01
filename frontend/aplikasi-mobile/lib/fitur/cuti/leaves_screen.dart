@@ -54,7 +54,7 @@ class _LeavesScreenState extends State<LeavesScreen> {
                     children: [
                       _buildQuotaItem('$quota Hari', 'Sisa Kuota', AppColors.primaryPine),
                       Container(height: 30, width: 1, color: AppColors.cardBorder),
-                      _buildQuotaItem('3 Hari', 'Terpakai', AppColors.textDark),
+                      _buildQuotaItem('0 Hari', 'Terpakai', AppColors.textDark),
                       Container(height: 30, width: 1, color: AppColors.cardBorder),
                       _buildQuotaItem('12 Hari', 'Total Cuti', AppColors.textMuted),
                     ],
