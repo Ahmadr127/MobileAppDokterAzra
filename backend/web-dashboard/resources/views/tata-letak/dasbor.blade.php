@@ -33,63 +33,107 @@
             }
         }
     </script>
+    <style>
+        #azraSidebar.is-collapsed {
+            width: 5rem; /* w-20 */
+        }
+        #azraSidebar.is-collapsed .sidebar-brand-text,
+        #azraSidebar.is-collapsed .sidebar-label,
+        #azraSidebar.is-collapsed .sidebar-section-title,
+        #azraSidebar.is-collapsed .sidebar-user-info {
+            display: none;
+        }
+        #azraSidebar.is-collapsed .sidebar-brand-header {
+            padding-left: 0;
+            padding-right: 0;
+            justify-content: center;
+        }
+        #azraSidebar.is-collapsed .sidebar-nav-link {
+            justify-content: center;
+            padding-left: 0;
+            padding-right: 0;
+        }
+        #azraSidebar.is-collapsed .sidebar-footer-inner {
+            justify-content: center;
+        }
+        #azraSidebar.is-collapsed .sidebar-section-divider {
+            display: block;
+        }
+        #azraSidebar.is-collapsed .sidebar-tooltip {
+            display: block;
+        }
+    </style>
 </head>
 <body class="bg-slate-100 font-sans antialiased text-slate-800">
     <div class="min-h-screen flex">
         <!-- Sidebar (Deep Pine #074033) -->
-        <aside class="w-64 bg-azra-dark text-white flex flex-col justify-between shadow-xl flex-shrink-0">
+        <aside id="azraSidebar" class="w-64 bg-azra-dark text-white flex flex-col justify-between shadow-xl flex-shrink-0 transition-all duration-300 ease-in-out relative z-30">
             <div>
                 <!-- Brand Header -->
-                <div class="h-16 flex items-center px-6 border-b border-white/10 space-x-3">
+                <div class="sidebar-brand-header h-16 flex items-center px-6 border-b border-white/10 space-x-3 transition-all duration-300">
                     @if(file_exists(public_path('images/logo.png')))
                         <img src="{{ asset('images/logo.png') }}" alt="Logo DokterAzra" class="w-9 h-9 object-contain rounded-lg bg-white p-0.5 shadow-sm shrink-0">
                     @else
-                        <div class="w-8 h-8 rounded-lg bg-emerald-400 text-azra-dark font-bold flex items-center justify-center text-sm shadow">
+                        <div class="w-8 h-8 rounded-lg bg-emerald-400 text-azra-dark font-bold flex items-center justify-center text-sm shadow shrink-0">
                             AZ
                         </div>
                     @endif
-                    <div>
-                        <div class="font-extrabold text-sm tracking-wide">RS AZRA BOGOR</div>
-                        <div class="text-[10px] text-emerald-300">Portal Operasional & Persetujuan</div>
+                    <div class="sidebar-brand-text min-w-0">
+                        <div class="font-extrabold text-sm tracking-wide truncate">RS AZRA BOGOR</div>
+                        <div class="text-[10px] text-emerald-300 truncate">Portal Operasional & Persetujuan</div>
                     </div>
                 </div>
 
                 <!-- Navigation Links -->
-                <nav class="p-4 space-y-1 text-xs font-semibold">
-                    <div class="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-emerald-400/80">Menu Utama</div>
+                <nav class="p-3 space-y-1.5 text-xs font-semibold">
+                    <div class="sidebar-section-title px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-emerald-400/80">Menu Utama</div>
                     
-                    <a href="{{ route('dashboard.leaves.index') }}" class="flex items-center space-x-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('dashboard.leaves.*') ? 'bg-azra-pine text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        <span>Persetujuan Cuti Dokter</span>
+                    <a href="{{ route('dashboard.leaves.index') }}" class="sidebar-nav-link group relative flex items-center space-x-3 px-3 py-2.5 rounded-xl transition-all duration-200 {{ request()->routeIs('dashboard.leaves.*') ? 'bg-azra-pine text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <span class="sidebar-label truncate">Persetujuan Cuti Dokter</span>
+                        <span class="sidebar-tooltip hidden pointer-events-none absolute left-full ml-3 px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-semibold whitespace-nowrap shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-150 z-50">
+                            Persetujuan Cuti Dokter
+                        </span>
                     </a>
 
-                    <a href="{{ route('dashboard.jasmed.index') }}" class="flex items-center space-x-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('dashboard.jasmed.*') ? 'bg-azra-pine text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        <span>Manajemen Jasmed</span>
+                    <a href="{{ route('dashboard.jasmed.index') }}" class="sidebar-nav-link group relative flex items-center space-x-3 px-3 py-2.5 rounded-xl transition-all duration-200 {{ request()->routeIs('dashboard.jasmed.*') ? 'bg-azra-pine text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <span class="sidebar-label truncate">Manajemen Jasmed</span>
+                        <span class="sidebar-tooltip hidden pointer-events-none absolute left-full ml-3 px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-semibold whitespace-nowrap shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-150 z-50">
+                            Manajemen Jasmed
+                        </span>
                     </a>
 
-                    <div class="pt-4 px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-emerald-400/80">Administrasi</div>
+                    <div class="sidebar-section-title pt-4 px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-emerald-400/80">Administrasi</div>
+                    <div class="sidebar-section-divider hidden my-2 border-t border-white/10"></div>
 
-                    <a href="{{ route('dashboard.announcements.index') }}" class="flex items-center space-x-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('dashboard.announcements.*') ? 'bg-azra-pine text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"></path></svg>
-                        <span>Pengumuman RS</span>
+                    <a href="{{ route('dashboard.announcements.index') }}" class="sidebar-nav-link group relative flex items-center space-x-3 px-3 py-2.5 rounded-xl transition-all duration-200 {{ request()->routeIs('dashboard.announcements.*') ? 'bg-azra-pine text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"></path></svg>
+                        <span class="sidebar-label truncate">Pengumuman RS</span>
+                        <span class="sidebar-tooltip hidden pointer-events-none absolute left-full ml-3 px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-semibold whitespace-nowrap shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-150 z-50">
+                            Pengumuman RS
+                        </span>
                     </a>
 
-                    <a href="{{ route('dashboard.audit.index') }}" class="flex items-center space-x-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('dashboard.audit.*') ? 'bg-azra-pine text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
-                        <span>Catatan Audit Sistem</span>
+                    <a href="{{ route('dashboard.audit.index') }}" class="sidebar-nav-link group relative flex items-center space-x-3 px-3 py-2.5 rounded-xl transition-all duration-200 {{ request()->routeIs('dashboard.audit.*') ? 'bg-azra-pine text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
+                        <span class="sidebar-label truncate">Catatan Audit Sistem</span>
+                        <span class="sidebar-tooltip hidden pointer-events-none absolute left-full ml-3 px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-semibold whitespace-nowrap shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-150 z-50">
+                            Catatan Audit Sistem
+                        </span>
                     </a>
                 </nav>
             </div>
 
             <!-- User Footer Profile -->
             <div class="p-4 border-t border-white/10">
-                <div class="flex items-center justify-between">
-                    <div>
+                <div class="sidebar-footer-inner flex items-center justify-between">
+                    <div class="sidebar-user-info min-w-0">
                         <div class="font-bold text-xs truncate max-w-[140px]">{{ Auth::user()?->name ?? 'Petugas RS Azra' }}</div>
                         <div class="text-[10px] text-emerald-300 uppercase font-semibold">{{ Auth::user()?->role ?? 'Admin' }}</div>
                     </div>
                     <form action="{{ route('dashboard.logout') }}" method="POST"
+                        class="group relative"
                         data-confirm="Apakah Anda yakin ingin keluar dari Portal Operasional RS Azra?"
                         data-confirm-title="Konfirmasi Keluar"
                         data-confirm-btn="Ya, Keluar"
@@ -99,6 +143,9 @@
                         <button type="submit" class="p-1.5 text-slate-400 hover:text-rose-300 rounded-lg transition cursor-pointer" title="Keluar">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
                         </button>
+                        <span class="sidebar-tooltip hidden pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-3 px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-semibold whitespace-nowrap shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-150 z-50">
+                            Keluar
+                        </span>
                     </form>
                 </div>
             </div>
@@ -107,8 +154,15 @@
         <!-- Main Content Area -->
         <div class="flex-1 flex flex-col min-w-0 overflow-y-auto">
             <!-- Topbar -->
-            <header class="h-16 bg-white border-b border-slate-200 px-8 flex items-center justify-between sticky top-0 z-10">
-                <h1 class="text-lg font-bold text-slate-800">@yield('page_title', 'Dashboard')</h1>
+            <header class="h-16 bg-white border-b border-slate-200 px-6 flex items-center justify-between sticky top-0 z-10">
+                <div class="flex items-center space-x-3">
+                    <button type="button" id="sidebarToggleBtn" onclick="toggleAzraSidebar()" class="p-2 rounded-xl text-slate-500 hover:text-azra-pine hover:bg-azra-mint transition cursor-pointer" title="Ciutkan / Lebarkan Sidebar">
+                        <svg id="sidebarToggleIcon" class="w-5 h-5 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7"></path>
+                        </svg>
+                    </button>
+                    <h1 class="text-lg font-bold text-slate-800">@yield('page_title', 'Dashboard')</h1>
+                </div>
                 <div class="flex items-center space-x-3">
                     <span class="text-xs bg-azra-mint text-azra-pine font-bold px-3 py-1.5 rounded-full">
                         {{ \Carbon\Carbon::now()->translatedFormat('l, d F Y') }}
@@ -229,7 +283,34 @@
             }
         });
 
+        // Collapsible Sidebar Toggle & State Persistence
+        function applySidebarState(collapsed) {
+            const sidebar = document.getElementById('azraSidebar');
+            const toggleIcon = document.getElementById('sidebarToggleIcon');
+            if (!sidebar) return;
+
+            if (collapsed) {
+                sidebar.classList.add('is-collapsed');
+                if (toggleIcon) toggleIcon.classList.add('rotate-180');
+            } else {
+                sidebar.classList.remove('is-collapsed');
+                if (toggleIcon) toggleIcon.classList.remove('rotate-180');
+            }
+        }
+
+        function toggleAzraSidebar() {
+            const sidebar = document.getElementById('azraSidebar');
+            const isCurrentlyCollapsed = sidebar.classList.contains('is-collapsed');
+            const nextState = !isCurrentlyCollapsed;
+            applySidebarState(nextState);
+            localStorage.setItem('azra_sidebar_collapsed', nextState ? 'true' : 'false');
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
+            if (localStorage.getItem('azra_sidebar_collapsed') === 'true') {
+                applySidebarState(true);
+            }
+
             document.querySelectorAll('form[data-confirm]').forEach(form => {
                 form.addEventListener('submit', function(e) {
                     if (this.dataset.confirmed === 'true') return;
