@@ -8,7 +8,11 @@
     <!-- Form Penerbitan Pengumuman -->
     <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
         <h3 class="font-bold text-sm text-slate-800 mb-4">Terbitkan Pengumuman Baru ke Dokter</h3>
-        <form action="{{ route('dashboard.announcements.store') }}" method="POST" class="space-y-4">
+        <form action="{{ route('dashboard.announcements.store') }}" method="POST" class="space-y-4"
+            data-confirm="Apakah Anda yakin ingin mempublikasikan pengumuman ini kepada seluruh dokter RS Azra?"
+            data-confirm-title="Konfirmasi Publikasi Pengumuman"
+            data-confirm-btn="Ya, Publikasikan"
+            data-confirm-cancel="Tidak">
             @csrf
             <div class="grid grid-cols-3 gap-4">
                 <div class="col-span-2">

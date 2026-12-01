@@ -46,6 +46,8 @@ class DashboardLeavesAuthTest extends TestCase
         $response = $this->actingAs($user)->get('/dasbor/cuti');
         $response->assertStatus(200);
         $response->assertSee('Persetujuan Cuti Dokter');
+        $response->assertSee('azraConfirmModal');
+        $response->assertSee('data-confirm', false);
     }
 
     public function test_approver_l2_can_access_leaves_dashboard_without_errors(): void
@@ -64,6 +66,8 @@ class DashboardLeavesAuthTest extends TestCase
         $response = $this->actingAs($user)->get('/dasbor/cuti');
         $response->assertStatus(200);
         $response->assertSee('Persetujuan Cuti Dokter');
+        $response->assertSee('azraConfirmModal');
+        $response->assertSee('data-confirm', false);
     }
 
     public function test_keuangan_can_access_jasmed_dashboard_without_errors(): void

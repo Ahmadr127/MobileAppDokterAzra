@@ -85,9 +85,14 @@
                         <div class="font-bold text-xs truncate max-w-[140px]">{{ Auth::user()?->name ?? 'Petugas RS Azra' }}</div>
                         <div class="text-[10px] text-emerald-300 uppercase font-semibold">{{ Auth::user()?->role ?? 'Admin' }}</div>
                     </div>
-                    <form action="{{ route('dashboard.logout') }}" method="POST">
+                    <form action="{{ route('dashboard.logout') }}" method="POST"
+                        data-confirm="Apakah Anda yakin ingin keluar dari Portal Operasional RS Azra?"
+                        data-confirm-title="Konfirmasi Keluar"
+                        data-confirm-btn="Ya, Keluar"
+                        data-confirm-cancel="Tidak"
+                        data-confirm-danger="true">
                         @csrf
-                        <button type="submit" class="p-1.5 text-slate-400 hover:text-rose-300 rounded-lg transition" title="Keluar">
+                        <button type="submit" class="p-1.5 text-slate-400 hover:text-rose-300 rounded-lg transition cursor-pointer" title="Keluar">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
                         </button>
                     </form>
@@ -125,5 +130,122 @@
             </main>
         </div>
     </div>
+
+    <!-- REUSABLE POP-UP KONFIRMASI YA / TIDAK -->
+    <div id="azraConfirmModal" class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm hidden opacity-0 transition-opacity duration-200">
+        <div id="azraConfirmBox" class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 text-center transform scale-95 transition-all duration-200">
+            <!-- Icon Dynamic -->
+            <div id="azraConfirmIconWrapper" class="w-14 h-14 mx-auto rounded-full bg-azra-mint flex items-center justify-center text-azra-pine mb-4">
+                <svg id="azraConfirmIconDefault" class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <svg id="azraConfirmIconDanger" class="w-7 h-7 hidden text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                </svg>
+            </div>
+
+            <!-- Title & Message -->
+            <h3 id="azraConfirmTitle" class="text-base font-extrabold text-slate-800">Konfirmasi Tindakan</h3>
+            <p id="azraConfirmMessage" class="text-xs text-slate-500 mt-2 leading-relaxed">Apakah Anda yakin ingin melanjutkan tindakan ini?</p>
+
+            <!-- Action Buttons: Tidak & Ya -->
+            <div class="grid grid-cols-2 gap-2.5 mt-6">
+                <button type="button" id="azraConfirmCancelBtn" class="w-full py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition cursor-pointer flex items-center justify-center space-x-1.5">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    <span id="azraConfirmCancelBtnText">Tidak</span>
+                </button>
+                <button type="button" id="azraConfirmYesBtn" class="w-full py-2.5 px-3 bg-azra-pine hover:bg-azra-dark text-white font-bold text-xs rounded-xl transition shadow-md shadow-azra-pine/20 cursor-pointer flex items-center justify-center space-x-1.5">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                    <span id="azraConfirmYesBtnText">Ya, Lanjutkan</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let azraConfirmCallback = null;
+
+        function openAzraConfirm({ title, message, yesText, cancelText, isDanger, onConfirm }) {
+            const modal = document.getElementById('azraConfirmModal');
+            const box = document.getElementById('azraConfirmBox');
+            const iconWrap = document.getElementById('azraConfirmIconWrapper');
+            const iconDef = document.getElementById('azraConfirmIconDefault');
+            const iconDan = document.getElementById('azraConfirmIconDanger');
+            const yesBtn = document.getElementById('azraConfirmYesBtn');
+            const yesBtnText = document.getElementById('azraConfirmYesBtnText');
+            const cancelBtnText = document.getElementById('azraConfirmCancelBtnText');
+
+            document.getElementById('azraConfirmTitle').textContent = title || 'Konfirmasi Tindakan';
+            document.getElementById('azraConfirmMessage').textContent = message || 'Apakah Anda yakin ingin melanjutkan tindakan ini?';
+            yesBtnText.textContent = yesText || 'Ya';
+            cancelBtnText.textContent = cancelText || 'Tidak';
+
+            if (isDanger) {
+                iconWrap.className = 'w-14 h-14 mx-auto rounded-full bg-rose-50 flex items-center justify-center text-rose-600 mb-4';
+                iconDef.classList.add('hidden');
+                iconDan.classList.remove('hidden');
+                yesBtn.className = 'w-full py-2.5 px-3 bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs rounded-xl transition shadow-md shadow-rose-600/20 cursor-pointer flex items-center justify-center space-x-1.5';
+            } else {
+                iconWrap.className = 'w-14 h-14 mx-auto rounded-full bg-azra-mint flex items-center justify-center text-azra-pine mb-4';
+                iconDef.classList.remove('hidden');
+                iconDan.classList.add('hidden');
+                yesBtn.className = 'w-full py-2.5 px-3 bg-azra-pine hover:bg-azra-dark text-white font-bold text-xs rounded-xl transition shadow-md shadow-azra-pine/20 cursor-pointer flex items-center justify-center space-x-1.5';
+            }
+
+            azraConfirmCallback = onConfirm;
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                box.classList.remove('scale-95');
+                box.classList.add('scale-100');
+            }, 10);
+        }
+
+        function closeAzraConfirm() {
+            const modal = document.getElementById('azraConfirmModal');
+            const box = document.getElementById('azraConfirmBox');
+            modal.classList.add('opacity-0');
+            box.classList.remove('scale-100');
+            box.classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                azraConfirmCallback = null;
+            }, 200);
+        }
+
+        document.getElementById('azraConfirmCancelBtn').addEventListener('click', closeAzraConfirm);
+        document.getElementById('azraConfirmModal').addEventListener('click', (e) => {
+            if (e.target === e.currentTarget) closeAzraConfirm();
+        });
+        document.getElementById('azraConfirmYesBtn').addEventListener('click', () => {
+            if (typeof azraConfirmCallback === 'function') {
+                const cb = azraConfirmCallback;
+                closeAzraConfirm();
+                cb();
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('form[data-confirm]').forEach(form => {
+                form.addEventListener('submit', function(e) {
+                    if (this.dataset.confirmed === 'true') return;
+                    e.preventDefault();
+
+                    const targetForm = this;
+                    openAzraConfirm({
+                        title: targetForm.dataset.confirmTitle || 'Konfirmasi',
+                        message: targetForm.dataset.confirm,
+                        yesText: targetForm.dataset.confirmBtn || 'Ya',
+                        cancelText: targetForm.dataset.confirmCancel || 'Tidak',
+                        isDanger: targetForm.dataset.confirmDanger === 'true',
+                        onConfirm: () => {
+                            targetForm.dataset.confirmed = 'true';
+                            targetForm.submit();
+                        }
+                    });
+                });
+            });
+        });
+    </script>
 </body>
 </html>

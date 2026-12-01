@@ -101,26 +101,34 @@
                                 @if($item->approval_stage == 'level_1_review' && (Auth::user()?->isApproverL1() || Auth::user()?->role == 'super_admin'))
                                     <!-- Aksi SDM Level 1 -->
                                     <div class="flex items-center justify-center space-x-2">
-                                        <form action="{{ route('dashboard.leaves.approve-l1', $item->id) }}" method="POST">
+                                        <form action="{{ route('dashboard.leaves.approve-l1', $item->id) }}" method="POST"
+                                            data-confirm="Apakah Anda yakin ingin menyetujui (Tingkat 1 SDM) pengajuan cuti untuk {{ $item->doctor->full_name ?? 'dokter ini' }}?"
+                                            data-confirm-title="Konfirmasi Persetujuan SDM (L1)"
+                                            data-confirm-btn="Ya, Setujui L1"
+                                            data-confirm-cancel="Tidak">
                                             @csrf
-                                            <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-lg text-[11px] shadow">
+                                            <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-lg text-[11px] shadow cursor-pointer">
                                                 Setujui L1
                                             </button>
                                         </form>
-                                        <button onclick="openRejectModal('{{ $item->id }}', '1')" class="border border-rose-400 text-rose-600 hover:bg-rose-50 font-bold px-2.5 py-1.5 rounded-lg text-[11px]">
+                                        <button onclick="openRejectModal('{{ $item->id }}', '1')" class="border border-rose-400 text-rose-600 hover:bg-rose-50 font-bold px-2.5 py-1.5 rounded-lg text-[11px] cursor-pointer">
                                             Tolak
                                         </button>
                                     </div>
                                 @elseif($item->approval_stage == 'level_2_review' && (Auth::user()?->isApproverL2() || Auth::user()?->role == 'super_admin'))
                                     <!-- Aksi Direksi Level 2 Final -->
                                     <div class="flex items-center justify-center space-x-2">
-                                        <form action="{{ route('dashboard.leaves.approve-l2', $item->id) }}" method="POST">
+                                        <form action="{{ route('dashboard.leaves.approve-l2', $item->id) }}" method="POST"
+                                            data-confirm="Apakah Anda yakin ingin menyetujui FINAL (Tingkat 2 Direksi) pengajuan cuti untuk {{ $item->doctor->full_name ?? 'dokter ini' }}? Kuota cuti dokter akan otomatis dipotong."
+                                            data-confirm-title="Konfirmasi Persetujuan Final (L2)"
+                                            data-confirm-btn="Ya, Setujui Final"
+                                            data-confirm-cancel="Tidak">
                                             @csrf
-                                            <button type="submit" class="bg-azra-pine hover:bg-azra-dark text-white font-bold px-3 py-1.5 rounded-lg text-[11px] shadow">
+                                            <button type="submit" class="bg-azra-pine hover:bg-azra-dark text-white font-bold px-3 py-1.5 rounded-lg text-[11px] shadow cursor-pointer">
                                                 Setujui Final (L2)
                                             </button>
                                         </form>
-                                        <button onclick="openRejectModal('{{ $item->id }}', '2')" class="border border-rose-400 text-rose-600 hover:bg-rose-50 font-bold px-2.5 py-1.5 rounded-lg text-[11px]">
+                                        <button onclick="openRejectModal('{{ $item->id }}', '2')" class="border border-rose-400 text-rose-600 hover:bg-rose-50 font-bold px-2.5 py-1.5 rounded-lg text-[11px] cursor-pointer">
                                             Tolak
                                         </button>
                                     </div>
@@ -149,7 +157,12 @@
         <h3 class="font-bold text-base text-slate-800">Alasan Penolakan Pengajuan Cuti</h3>
         <p class="text-xs text-slate-500 mt-1">Catatan penolakan wajib diisi untuk menginformasikan alasan ke dokter pemohon.</p>
 
-        <form id="rejectForm" method="POST" class="mt-4 space-y-4">
+        <form id="rejectForm" method="POST" class="mt-4 space-y-4"
+            data-confirm="Apakah Anda yakin ingin menolak pengajuan cuti ini dengan catatan alasan tersebut?"
+            data-confirm-title="Konfirmasi Penolakan Cuti"
+            data-confirm-btn="Ya, Tolak Cuti"
+            data-confirm-cancel="Tidak"
+            data-confirm-danger="true">
             @csrf
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Catatan Penolakan (Wajib)</label>

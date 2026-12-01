@@ -64,18 +64,26 @@
                         <td class="py-3.5 px-4 text-center">
                             @if(Auth::user()?->isKeuangan() || Auth::user()?->role == 'super_admin')
                                 @if($item->status == 'pending')
-                                <form action="{{ route('dashboard.jasmed.verify', $item->id) }}" method="POST" class="inline">
+                                <form action="{{ route('dashboard.jasmed.verify', $item->id) }}" method="POST" class="inline"
+                                    data-confirm="Apakah Anda yakin ingin memverifikasi tagihan jasmed {{ $item->service_type }} untuk {{ $item->doctor->full_name ?? 'dokter ini' }}?"
+                                    data-confirm-title="Konfirmasi Verifikasi Jasmed"
+                                    data-confirm-btn="Ya, Verifikasi"
+                                    data-confirm-cancel="Tidak">
                                     @csrf
                                     @method('PATCH')
-                                    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-3 py-1 rounded text-[11px] shadow">
+                                    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-3 py-1 rounded text-[11px] shadow cursor-pointer">
                                         Verifikasi
                                     </button>
                                 </form>
                                 @elseif($item->status == 'terverifikasi')
-                                <form action="{{ route('dashboard.jasmed.disburse', $item->id) }}" method="POST" class="inline">
+                                <form action="{{ route('dashboard.jasmed.disburse', $item->id) }}" method="POST" class="inline"
+                                    data-confirm="Apakah Anda yakin ingin mencairkan dana jasmed sebesar Rp {{ number_format($item->amount, 0, ',', '.') }} untuk {{ $item->doctor->full_name ?? 'dokter ini' }}?"
+                                    data-confirm-title="Konfirmasi Pencairan Dana"
+                                    data-confirm-btn="Ya, Cairkan"
+                                    data-confirm-cancel="Tidak">
                                     @csrf
                                     @method('PATCH')
-                                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1 rounded text-[11px] shadow">
+                                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1 rounded text-[11px] shadow cursor-pointer">
                                         Cairkan Dana
                                     </button>
                                 </form>
