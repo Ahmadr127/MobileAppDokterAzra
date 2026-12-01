@@ -168,7 +168,7 @@
 <script>
     function openRejectModal(leaveId, level) {
         const form = document.getElementById('rejectForm');
-        form.action = `/dashboard/leaves/${leaveId}/reject-l${level}`;
+        form.action = `/dasbor/cuti/${leaveId}/tolak-l${level}`;
         document.getElementById('rejectModal').classList.remove('hidden');
     }
     function closeRejectModal() {

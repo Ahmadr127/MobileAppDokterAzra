@@ -15,19 +15,19 @@ class DashboardLeavesAuthTest extends TestCase
     public function test_guest_is_redirected_to_dashboard_login_when_accessing_root(): void
     {
         $response = $this->get('/');
-        $response->assertRedirect('/dashboard/login');
+        $response->assertRedirect('/dasbor/masuk');
     }
 
     public function test_guest_is_redirected_to_dashboard_login_when_accessing_leaves_dashboard(): void
     {
-        $response = $this->get('/dashboard/leaves');
-        $response->assertRedirect('/dashboard/login');
+        $response = $this->get('/dasbor/cuti');
+        $response->assertRedirect('/dasbor/masuk');
     }
 
     public function test_guest_is_redirected_to_dashboard_login_when_accessing_jasmed_dashboard(): void
     {
-        $response = $this->get('/dashboard/jasmed');
-        $response->assertRedirect('/dashboard/login');
+        $response = $this->get('/dasbor/jasmed');
+        $response->assertRedirect('/dasbor/masuk');
     }
 
     public function test_approver_l1_can_access_leaves_dashboard_without_errors(): void
@@ -43,7 +43,7 @@ class DashboardLeavesAuthTest extends TestCase
             ]);
         }
 
-        $response = $this->actingAs($user)->get('/dashboard/leaves');
+        $response = $this->actingAs($user)->get('/dasbor/cuti');
         $response->assertStatus(200);
         $response->assertSee('Persetujuan Cuti Dokter');
     }
@@ -61,7 +61,7 @@ class DashboardLeavesAuthTest extends TestCase
             ]);
         }
 
-        $response = $this->actingAs($user)->get('/dashboard/leaves');
+        $response = $this->actingAs($user)->get('/dasbor/cuti');
         $response->assertStatus(200);
         $response->assertSee('Persetujuan Cuti Dokter');
     }
@@ -79,7 +79,7 @@ class DashboardLeavesAuthTest extends TestCase
             ]);
         }
 
-        $response = $this->actingAs($user)->get('/dashboard/jasmed');
+        $response = $this->actingAs($user)->get('/dasbor/jasmed');
         $response->assertStatus(200);
         $response->assertSee('Manajemen Real Bill Jasmed');
     }
