@@ -75,7 +75,7 @@
                 <span class="bg-azra-mint text-azra-pine text-[10px] font-bold px-2 py-0.5 rounded uppercase">
                     {{ $item->category }}
                 </span>
-                <span class="text-[11px] text-slate-400">{{ $item->published_at->format('d M Y') }}</span>
+                <span class="text-[11px] text-slate-400">{{ $item->published_at->translatedFormat('d M Y') }}</span>
             </div>
             <h4 class="font-bold text-sm text-slate-800">{{ $item->title }}</h4>
             <p class="text-xs text-slate-600 mt-1 leading-relaxed">{{ $item->summary }}</p>

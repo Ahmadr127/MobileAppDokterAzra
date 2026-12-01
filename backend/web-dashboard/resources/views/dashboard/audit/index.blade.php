@@ -1,14 +1,14 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Audit Log Sistem')
-@section('page_title', 'Rekam Jejak Mutasi Data (Audit Trail)')
+@section('title', 'Catatan Audit Sistem')
+@section('page_title', 'Rekam Jejak Mutasi Data')
 
 @section('content')
 <div class="space-y-6">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="p-5 border-b border-slate-200 bg-slate-50/50 flex justify-between items-center">
             <div>
-                <h3 class="font-bold text-sm text-slate-800">Catatan Audit Log Sistem (Immutable)</h3>
+                <h3 class="font-bold text-sm text-slate-800">Catatan Audit Sistem (Permanen)</h3>
                 <p class="text-[11px] text-slate-500">Mencatat mutasi persetujuan cuti, pemotongan kuota, dan status keuangan</p>
             </div>
             <span class="text-xs bg-slate-100 text-slate-600 font-bold px-3 py-1 rounded-full">
@@ -29,9 +29,9 @@
                 <tbody class="divide-y divide-slate-100">
                     @forelse($logs as $log)
                     <tr class="hover:bg-slate-50/80 transition">
-                        <td class="py-3 px-4 text-slate-500 whitespace-nowrap">{{ $log->created_at->format('d/m/Y H:i:s') }}</td>
+                        <td class="py-3 px-4 text-slate-500 whitespace-nowrap">{{ $log->created_at->translatedFormat('d M Y H:i:s') }} WIB</td>
                         <td class="py-3 px-4">
-                            <span class="font-bold text-slate-800">{{ $log->actor->name ?? 'System' }}</span>
+                            <span class="font-bold text-slate-800">{{ $log->actor->name ?? 'Sistem' }}</span>
                             <div class="text-[10px] text-slate-400">{{ $log->actor->role ?? '-' }}</div>
                         </td>
                         <td class="py-3 px-4">
@@ -47,7 +47,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="5" class="py-6 text-center text-slate-400">Belum ada riwayat audit log.</td>
+                        <td colspan="5" class="py-6 text-center text-slate-400">Belum ada riwayat catatan audit.</td>
                     </tr>
                     @endforelse
                 </tbody>

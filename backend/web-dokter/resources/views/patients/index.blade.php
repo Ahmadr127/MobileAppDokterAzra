@@ -9,7 +9,7 @@
         <div class="flex items-center justify-between">
             <h2 class="text-base font-bold text-slate-800">Daftar Pasien Aktif</h2>
             <span class="text-xs bg-azra-mint text-azra-pine font-bold px-2.5 py-1 rounded-full">
-                {{ date('d M Y') }}
+                {{ \Carbon\Carbon::now()->translatedFormat('d M Y') }}
             </span>
         </div>
 

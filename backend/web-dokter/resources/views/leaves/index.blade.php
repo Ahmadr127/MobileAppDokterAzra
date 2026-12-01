@@ -28,7 +28,7 @@
                 Semua
             </a>
             <a href="{{ route('leaves.index', ['status' => 'pending']) }}" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap {{ request('status') == 'pending' ? 'bg-azra-pine text-white shadow-sm' : 'bg-white text-slate-600 border border-azra-border' }}">
-                Pending
+                Menunggu
             </a>
             <a href="{{ route('leaves.index', ['status' => 'disetujui']) }}" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap {{ request('status') == 'disetujui' ? 'bg-azra-pine text-white shadow-sm' : 'bg-white text-slate-600 border border-azra-border' }}">
                 Disetujui
@@ -46,11 +46,11 @@
             <div class="flex justify-between items-center mb-1.5">
                 <span class="font-bold text-xs text-slate-800 flex items-center space-x-1">
                     <svg class="w-4 h-4 text-azra-pine" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-                    <span>{{ $item->start_date->format('d M') }} s/d {{ $item->end_date->format('d M Y') }} ({{ $item->duration_days }} Hari)</span>
+                    <span>{{ $item->start_date->translatedFormat('d M') }} s/d {{ $item->end_date->translatedFormat('d M Y') }} ({{ $item->duration_days }} Hari)</span>
                 </span>
                 <span class="text-[10px] font-bold px-2 py-0.5 rounded uppercase
                     {{ $item->status == 'disetujui' ? 'bg-emerald-100 text-emerald-800' : ($item->status == 'ditolak' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800') }}">
-                    {{ $item->status }}
+                    {{ $item->status == 'pending' ? 'Menunggu' : ($item->status == 'disetujui' ? 'Disetujui' : 'Ditolak') }}
                 </span>
             </div>
 

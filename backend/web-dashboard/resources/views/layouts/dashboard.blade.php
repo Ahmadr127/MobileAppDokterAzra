@@ -46,7 +46,7 @@
                     </div>
                     <div>
                         <div class="font-extrabold text-sm tracking-wide">RS AZRA BOGOR</div>
-                        <div class="text-[10px] text-emerald-300">Portal Operasional & Approval</div>
+                        <div class="text-[10px] text-emerald-300">Portal Operasional & Persetujuan</div>
                     </div>
                 </div>
 
@@ -56,7 +56,7 @@
                     
                     <a href="{{ route('dashboard.leaves.index') }}" class="flex items-center space-x-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('dashboard.leaves.*') ? 'bg-azra-pine text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        <span>Approval Cuti Dokter</span>
+                        <span>Persetujuan Cuti Dokter</span>
                     </a>
 
                     <a href="{{ route('dashboard.jasmed.index') }}" class="flex items-center space-x-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('dashboard.jasmed.*') ? 'bg-azra-pine text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
@@ -73,7 +73,7 @@
 
                     <a href="{{ route('dashboard.audit.index') }}" class="flex items-center space-x-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('dashboard.audit.*') ? 'bg-azra-pine text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
-                        <span>Audit Log Sistem</span>
+                        <span>Catatan Audit Sistem</span>
                     </a>
                 </nav>
             </div>
@@ -87,7 +87,7 @@
                     </div>
                     <form action="{{ route('dashboard.logout') }}" method="POST">
                         @csrf
-                        <button type="submit" class="p-1.5 text-slate-400 hover:text-rose-300 rounded-lg transition" title="Logout">
+                        <button type="submit" class="p-1.5 text-slate-400 hover:text-rose-300 rounded-lg transition" title="Keluar">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
                         </button>
                     </form>
@@ -102,7 +102,7 @@
                 <h1 class="text-lg font-bold text-slate-800">@yield('page_title', 'Dashboard')</h1>
                 <div class="flex items-center space-x-3">
                     <span class="text-xs bg-azra-mint text-azra-pine font-bold px-3 py-1.5 rounded-full">
-                        {{ date('l, d F Y') }}
+                        {{ \Carbon\Carbon::now()->translatedFormat('l, d F Y') }}
                     </span>
                 </div>
             </header>

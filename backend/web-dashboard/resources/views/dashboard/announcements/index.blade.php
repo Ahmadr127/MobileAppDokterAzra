@@ -55,7 +55,7 @@
                 <tbody class="divide-y divide-slate-100">
                     @forelse($announcements as $item)
                     <tr class="hover:bg-slate-50/80 transition">
-                        <td class="py-3 px-4 text-slate-500">{{ $item->published_at->format('d M Y H:i') }}</td>
+                        <td class="py-3 px-4 text-slate-500">{{ $item->published_at->translatedFormat('d M Y H:i') }} WIB</td>
                         <td class="py-3 px-4">
                             <span class="px-2 py-0.5 rounded font-bold text-[10px] bg-azra-mint text-azra-pine uppercase">{{ $item->category }}</span>
                         </td>

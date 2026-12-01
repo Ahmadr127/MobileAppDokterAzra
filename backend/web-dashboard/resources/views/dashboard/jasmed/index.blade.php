@@ -10,7 +10,7 @@
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
             <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Menunggu Audit Keuangan</span>
             <div class="text-2xl font-extrabold text-amber-600 mt-1">Rp {{ number_format($pendingAmount, 0, ',', '.') }}</div>
-            <p class="text-[11px] text-slate-400 mt-1">Status: pending</p>
+            <p class="text-[11px] text-slate-400 mt-1">Status: menunggu</p>
         </div>
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
             <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Telah Terverifikasi</span>
@@ -20,7 +20,7 @@
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
             <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Dana Dicairkan</span>
             <div class="text-2xl font-extrabold text-emerald-600 mt-1">Rp {{ number_format($disbursedAmount, 0, ',', '.') }}</div>
-            <p class="text-[11px] text-slate-400 mt-1">Status: cair (masuk payroll)</p>
+            <p class="text-[11px] text-slate-400 mt-1">Status: cair (masuk penggajian)</p>
         </div>
     </div>
 
@@ -30,7 +30,7 @@
             <h3 class="font-bold text-sm text-slate-800">Daftar Tagihan Jasa Medis Periode {{ $periodKey }}</h3>
             <div class="flex space-x-2">
                 <a href="{{ route('dashboard.jasmed.index') }}" class="px-3 py-1.5 rounded-lg text-xs font-semibold {{ !request('status') ? 'bg-azra-dark text-white' : 'bg-white border text-slate-600' }}">Semua</a>
-                <a href="{{ route('dashboard.jasmed.index', ['status' => 'pending']) }}" class="px-3 py-1.5 rounded-lg text-xs font-semibold {{ request('status') == 'pending' ? 'bg-azra-dark text-white' : 'bg-white border text-slate-600' }}">Pending</a>
+                <a href="{{ route('dashboard.jasmed.index', ['status' => 'pending']) }}" class="px-3 py-1.5 rounded-lg text-xs font-semibold {{ request('status') == 'pending' ? 'bg-azra-dark text-white' : 'bg-white border text-slate-600' }}">Menunggu</a>
                 <a href="{{ route('dashboard.jasmed.index', ['status' => 'terverifikasi']) }}" class="px-3 py-1.5 rounded-lg text-xs font-semibold {{ request('status') == 'terverifikasi' ? 'bg-azra-dark text-white' : 'bg-white border text-slate-600' }}">Terverifikasi</a>
                 <a href="{{ route('dashboard.jasmed.index', ['status' => 'cair']) }}" class="px-3 py-1.5 rounded-lg text-xs font-semibold {{ request('status') == 'cair' ? 'bg-azra-dark text-white' : 'bg-white border text-slate-600' }}">Cair</a>
             </div>
@@ -53,12 +53,12 @@
                     <tr class="hover:bg-slate-50/80 transition">
                         <td class="py-3.5 px-4 font-bold text-slate-800">{{ $item->doctor->full_name }}</td>
                         <td class="py-3.5 px-4 font-semibold text-slate-700">{{ $item->service_type }}</td>
-                        <td class="py-3.5 px-4 text-slate-500">{{ $item->patient_label }} • {{ $item->service_date->format('d M Y') }}</td>
+                        <td class="py-3.5 px-4 text-slate-500">{{ $item->patient_label }} • {{ $item->service_date->translatedFormat('d M Y') }}</td>
                         <td class="py-3.5 px-4 font-extrabold text-azra-pine">Rp {{ number_format($item->amount, 0, ',', '.') }}</td>
                         <td class="py-3.5 px-4">
                             <span class="px-2 py-0.5 rounded font-bold uppercase text-[10px]
                                 {{ $item->status == 'cair' ? 'bg-emerald-100 text-emerald-800' : ($item->status == 'terverifikasi' ? 'bg-blue-100 text-blue-800' : 'bg-amber-100 text-amber-800') }}">
-                                {{ $item->status }}
+                                {{ $item->status == 'pending' ? 'menunggu' : $item->status }}
                             </span>
                         </td>
                         <td class="py-3.5 px-4 text-center">

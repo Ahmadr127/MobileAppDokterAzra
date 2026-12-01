@@ -1,6 +1,6 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Approval Cuti Dokter')
+@section('title', 'Persetujuan Cuti Dokter')
 @section('page_title', 'Antrean & Persetujuan Cuti Dokter RS Azra')
 
 @section('content')
@@ -35,8 +35,8 @@
             <h3 class="font-bold text-sm text-slate-800">Daftar Pengajuan Cuti Dokter</h3>
             <div class="flex space-x-2">
                 <a href="{{ route('dashboard.leaves.index') }}" class="px-3 py-1.5 rounded-lg text-xs font-semibold {{ !request('stage') ? 'bg-azra-dark text-white' : 'bg-white border text-slate-600' }}">Semua</a>
-                <a href="{{ route('dashboard.leaves.index', ['stage' => 'level_1_review']) }}" class="px-3 py-1.5 rounded-lg text-xs font-semibold {{ request('stage') == 'level_1_review' ? 'bg-azra-dark text-white' : 'bg-white border text-slate-600' }}">Review L1 (SDM)</a>
-                <a href="{{ route('dashboard.leaves.index', ['stage' => 'level_2_review']) }}" class="px-3 py-1.5 rounded-lg text-xs font-semibold {{ request('stage') == 'level_2_review' ? 'bg-azra-dark text-white' : 'bg-white border text-slate-600' }}">Review L2 (Direksi)</a>
+                <a href="{{ route('dashboard.leaves.index', ['stage' => 'level_1_review']) }}" class="px-3 py-1.5 rounded-lg text-xs font-semibold {{ request('stage') == 'level_1_review' ? 'bg-azra-dark text-white' : 'bg-white border text-slate-600' }}">Tinjauan L1 (SDM)</a>
+                <a href="{{ route('dashboard.leaves.index', ['stage' => 'level_2_review']) }}" class="px-3 py-1.5 rounded-lg text-xs font-semibold {{ request('stage') == 'level_2_review' ? 'bg-azra-dark text-white' : 'bg-white border text-slate-600' }}">Tinjauan L2 (Direksi)</a>
             </div>
         </div>
 
@@ -61,7 +61,7 @@
                             <div class="text-[11px] text-slate-500">{{ $item->doctor->specialty }} • Sisa: {{ $item->doctor->annual_leave_quota }} Hari</div>
                         </td>
                         <td class="py-3.5 px-4">
-                            <div class="font-semibold text-slate-800">{{ $item->start_date->format('d M') }} - {{ $item->end_date->format('d M Y') }}</div>
+                            <div class="font-semibold text-slate-800">{{ $item->start_date->translatedFormat('d M') }} - {{ $item->end_date->translatedFormat('d M Y') }}</div>
                             <div class="text-[11px] text-emerald-600 font-bold">{{ $item->duration_days }} Hari Kerja</div>
                         </td>
                         <td class="py-3.5 px-4">
@@ -85,7 +85,7 @@
                         <td class="py-3.5 px-4">
                             @if($item->status == 'pending')
                                 <span class="px-2 py-1 bg-amber-100 text-amber-800 rounded font-bold text-[10px] uppercase">
-                                    {{ $item->approval_stage == 'level_1_review' ? 'Review SDM (L1)' : 'Review Direksi (L2)' }}
+                                    {{ $item->approval_stage == 'level_1_review' ? 'Tinjauan SDM (L1)' : 'Tinjauan Direksi (L2)' }}
                                 </span>
                             @elseif($item->status == 'disetujui')
                                 <span class="px-2 py-1 bg-emerald-100 text-emerald-800 rounded font-bold text-[10px] uppercase">Disetujui</span>

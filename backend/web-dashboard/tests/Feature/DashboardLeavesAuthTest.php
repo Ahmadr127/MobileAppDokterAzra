@@ -45,7 +45,7 @@ class DashboardLeavesAuthTest extends TestCase
 
         $response = $this->actingAs($user)->get('/dashboard/leaves');
         $response->assertStatus(200);
-        $response->assertSee('Approval Cuti Dokter');
+        $response->assertSee('Persetujuan Cuti Dokter');
     }
 
     public function test_approver_l2_can_access_leaves_dashboard_without_errors(): void
@@ -63,7 +63,7 @@ class DashboardLeavesAuthTest extends TestCase
 
         $response = $this->actingAs($user)->get('/dashboard/leaves');
         $response->assertStatus(200);
-        $response->assertSee('Approval Cuti Dokter');
+        $response->assertSee('Persetujuan Cuti Dokter');
     }
 
     public function test_keuangan_can_access_jasmed_dashboard_without_errors(): void

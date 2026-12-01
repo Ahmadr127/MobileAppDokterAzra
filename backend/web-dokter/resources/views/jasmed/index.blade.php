@@ -44,7 +44,7 @@
                 Verifikasi
             </a>
             <a href="{{ route('jasmed.index', ['status' => 'pending']) }}" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap {{ request('status') == 'pending' ? 'bg-azra-pine text-white shadow-sm' : 'bg-white text-slate-600 border border-azra-border' }}">
-                Pending
+                Menunggu
             </a>
             <a href="{{ route('jasmed.index', ['status' => 'cair']) }}" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap {{ request('status') == 'cair' ? 'bg-azra-pine text-white shadow-sm' : 'bg-white text-slate-600 border border-azra-border' }}">
                 Cair
@@ -89,7 +89,7 @@
                     @else
                         <span class="inline-flex items-center space-x-1 bg-amber-50 text-amber-700 border border-amber-200/80 text-[10px] font-bold px-2.5 py-0.5 rounded-full">
                             <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                            <span>Pending Verif</span>
+                            <span>Menunggu Verif</span>
                         </span>
                     @endif
                 </div>
@@ -98,12 +98,12 @@
                 <div class="text-right text-[11px] text-slate-500 space-y-0.5">
                     <div class="flex items-center justify-end space-x-1 text-slate-400">
                         <span>Layanan:</span>
-                        <span class="font-medium text-slate-600">{{ $item->service_date ? $item->service_date->format('d M Y') : '-' }}</span>
+                        <span class="font-medium text-slate-600">{{ $item->service_date ? $item->service_date->translatedFormat('d M Y') : '-' }}</span>
                     </div>
                     <div class="flex items-center justify-end space-x-1">
                         <span class="text-slate-400">Verif:</span>
                         <span class="font-bold {{ $item->verified_at ? 'text-azra-pine' : 'text-slate-400 font-normal italic' }}">
-                            {{ $item->verified_at ? $item->verified_at->format('d M Y') : 'Belum verif' }}
+                            {{ $item->verified_at ? $item->verified_at->translatedFormat('d M Y') : 'Belum verif' }}
                         </span>
                     </div>
                 </div>
