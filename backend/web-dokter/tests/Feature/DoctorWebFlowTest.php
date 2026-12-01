@@ -96,6 +96,40 @@ class DoctorWebFlowTest extends TestCase
 
         // Buat pengajuan cuti untuk uji approval berjenjang L1 (Menejer) -> L2 (Direktur)
         $otherDoctor = Doctor::where('id', '!=', $this->doctor->id)->first();
+        if (!$otherDoctor) {
+            $u2 = User::create([
+                'name' => 'dr. Pengganti Test 2',
+                'email' => 'pengganti_test2@rsazra.co.id',
+                'username' => 'pengganti_test2',
+                'password' => bcrypt('password123'),
+                'role' => 'doctor',
+            ]);
+            $otherDoctor = Doctor::create([
+                'user_id' => $u2->id,
+                'doctor_code' => 'DR-TEST2',
+                'full_name' => 'dr. Pengganti Test 2, Sp.B',
+                'specialty' => 'Bedah',
+                'annual_leave_quota' => 12,
+                'is_active' => true,
+            ]);
+        }
+        if (!$otherDoctor) {
+            $u2 = User::create([
+                'name' => 'dr. Pengganti Test',
+                'email' => 'pengganti_test@rsazra.co.id',
+                'username' => 'pengganti_test',
+                'password' => bcrypt('password123'),
+                'role' => 'doctor',
+            ]);
+            $otherDoctor = Doctor::create([
+                'user_id' => $u2->id,
+                'doctor_code' => 'DR-TEST',
+                'full_name' => 'dr. Pengganti Test, Sp.A',
+                'specialty' => 'Anak',
+                'annual_leave_quota' => 12,
+                'is_active' => true,
+            ]);
+        }
         $leave = LeaveRequest::create([
             'doctor_id' => $this->doctor->id,
             'leave_reason_category' => 'seminar',
@@ -185,6 +219,23 @@ class DoctorWebFlowTest extends TestCase
         $cutiIndex->assertDontSee('Total Kuota');
 
         $otherDoctor = Doctor::where('id', '!=', $this->doctor->id)->first();
+        if (!$otherDoctor) {
+            $u2 = User::create([
+                'name' => 'dr. Pengganti Test 2',
+                'email' => 'pengganti_test2@rsazra.co.id',
+                'username' => 'pengganti_test2',
+                'password' => bcrypt('password123'),
+                'role' => 'doctor',
+            ]);
+            $otherDoctor = Doctor::create([
+                'user_id' => $u2->id,
+                'doctor_code' => 'DR-TEST2',
+                'full_name' => 'dr. Pengganti Test 2, Sp.B',
+                'specialty' => 'Bedah',
+                'annual_leave_quota' => 12,
+                'is_active' => true,
+            ]);
+        }
 
         $form = $this->actingAs($this->doctorUser)->get('/cuti/ajukan');
         $form->assertStatus(200);
