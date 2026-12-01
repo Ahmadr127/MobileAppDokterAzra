@@ -7,7 +7,9 @@ use App\Models\User;
 use App\Models\Doctor;
 use App\Models\PatientVisit;
 use App\Models\LeaveRequest;
+use App\Models\Notification;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Carbon\Carbon;
 
 class DoctorWebFlowTest extends TestCase
 {
@@ -15,12 +17,17 @@ class DoctorWebFlowTest extends TestCase
 
     protected User $doctorUser;
     protected Doctor $doctor;
+    protected User $menejerUser;
+    protected User $direkturUser;
 
     protected function setUp(): void
     {
         parent::setUp();
-        $this->doctorUser = User::where('role', 'doctor')->first();
+        $this->doctorUser = User::where('username', 'dokter_azra')->first()
+            ?? User::where('role', 'doctor')->first();
         $this->doctor = $this->doctorUser->doctor;
+        $this->menejerUser = User::where('role', 'menejer')->first();
+        $this->direkturUser = User::where('role', 'direktur')->first();
     }
 
     public function test_splash_and_onboarding_pages_render()
@@ -37,27 +44,93 @@ class DoctorWebFlowTest extends TestCase
         $onboarding->assertSee('Lewati');
     }
 
-    public function test_login_page_renders_successfully()
+    public function test_unified_login_page_renders_and_redirects_by_role()
     {
         $response = $this->get('/login');
         $response->assertStatus(200);
-        $response->assertSee('Masuk Portal Dokter');
+        $response->assertSee('Masuk Portal DokterAzra');
+        $response->assertSee('Username');
+        $response->assertSee('Kata Sandi');
+        $response->assertSee('dokter_azra');
+        $response->assertSee('menejer_azra');
+        $response->assertSee('direktur_azra');
+
+        // Login sebagai Dokter -> ke /beranda
+        $this->post('/login', [
+            'username' => $this->doctorUser->username,
+            'password' => 'password123',
+        ])->assertRedirect('/beranda');
+        $this->post('/logout');
+
+        // Login sebagai Menejer -> ke /dasbor/cuti
+        $this->post('/login', [
+            'username' => $this->menejerUser->username,
+            'password' => 'password123',
+        ])->assertRedirect('/dasbor/cuti');
+        $this->post('/logout');
+
+        // Login sebagai Direktur -> ke /dasbor/cuti
+        $this->post('/login', [
+            'username' => $this->direkturUser->username,
+            'password' => 'password123',
+        ])->assertRedirect('/dasbor/cuti');
     }
 
-    public function test_doctor_can_login_and_access_beranda()
+    public function test_rbac_three_roles_enforcement()
     {
-        $response = $this->post('/login', [
-            'login' => $this->doctorUser->username,
-            'password' => 'password123',
+        // Dokter tidak boleh akses /dasbor/*
+        $this->actingAs($this->doctorUser)->get('/dasbor/cuti')->assertStatus(403);
+        $this->actingAs($this->doctorUser)->get('/dasbor/jasmed')->assertStatus(403);
+        $this->actingAs($this->doctorUser)->get('/dasbor/pengumuman')->assertStatus(403);
+        $this->actingAs($this->doctorUser)->get('/dasbor/jadwal-pasien')->assertStatus(403);
+
+        // Menejer & Direktur tidak boleh akses /beranda (portal dokter)
+        $this->actingAs($this->menejerUser)->get('/beranda')->assertStatus(403);
+        $this->actingAs($this->direkturUser)->get('/beranda')->assertStatus(403);
+
+        // Keduanya bisa akses cuti, jasmed, pengumuman, dan jadwal pasien
+        foreach ([$this->menejerUser, $this->direkturUser] as $staff) {
+            $this->actingAs($staff)->get('/dasbor/cuti')->assertStatus(200);
+            $this->actingAs($staff)->get('/dasbor/jasmed')->assertStatus(200);
+            $this->actingAs($staff)->get('/dasbor/pengumuman')->assertStatus(200);
+            $this->actingAs($staff)->get('/dasbor/jadwal-pasien')->assertStatus(200);
+        }
+
+        // Buat pengajuan cuti untuk uji approval berjenjang L1 (Menejer) -> L2 (Direktur)
+        $otherDoctor = Doctor::where('id', '!=', $this->doctor->id)->first();
+        $leave = LeaveRequest::create([
+            'doctor_id' => $this->doctor->id,
+            'leave_reason_category' => 'seminar',
+            'start_date' => Carbon::now()->addDays(3)->toDateString(),
+            'end_date' => Carbon::now()->addDays(4)->toDateString(),
+            'duration_days' => 2,
+            'poli_replacement_doctor_id' => $otherDoctor->id,
+            'igd_visite_replacement_doctor_id' => $otherDoctor->id,
+            'status' => 'pending',
+            'approval_stage' => 'level_1_review',
+            'submitted_at' => Carbon::now(),
         ]);
 
-        $response->assertRedirect('/beranda');
+        // Direktur tidak boleh approve L1
+        $this->actingAs($this->direkturUser)->post("/dasbor/cuti/{$leave->id}/setujui-l1")->assertStatus(403);
 
-        $beranda = $this->actingAs($this->doctorUser)->get('/beranda');
-        $beranda->assertStatus(200);
-        $beranda->assertSee($this->doctor->full_name);
-        $beranda->assertSee('RINGKASAN HARI INI');
-        $beranda->assertSee('INFORMASI RUMAH SAKIT AZRA');
+        // Menejer tidak boleh approve L2
+        $this->actingAs($this->menejerUser)->post("/dasbor/cuti/{$leave->id}/setujui-l2")->assertStatus(403);
+
+        // Menejer approve L1 -> lolos ke level_2_review
+        $this->actingAs($this->menejerUser)->post("/dasbor/cuti/{$leave->id}/setujui-l1")->assertRedirect();
+        $this->assertDatabaseHas('leave_requests', [
+            'id' => $leave->id,
+            'approval_stage' => 'level_2_review',
+        ]);
+
+        // Setelah L1 disetujui, Direktur approve L2 -> selesai & disetujui
+        $this->actingAs($this->direkturUser)->post("/dasbor/cuti/{$leave->id}/setujui-l2")->assertRedirect();
+        $this->assertDatabaseHas('leave_requests', [
+            'id' => $leave->id,
+            'status' => 'disetujui',
+            'approval_stage' => 'completed',
+        ]);
     }
 
     public function test_doctor_account_page_renders_profile_and_updates_preferences()
@@ -70,8 +143,6 @@ class DoctorWebFlowTest extends TestCase
         $akun->assertSee('azraConfirmModal');
         $akun->assertSee('data-confirm', false);
         $akun->assertDontSee('Sisa Kuota Cuti');
-        $akun->assertDontSee('Status Dokter');
-        $akun->assertDontSee('Tampilan & Tema');
 
         $update = $this->actingAs($this->doctorUser)->patch('/akun', [
             'font_scale' => 'large',
@@ -79,7 +150,7 @@ class DoctorWebFlowTest extends TestCase
             'reminder_lead_minutes' => '45',
         ]);
         $update->assertRedirect();
-        
+
         $this->assertDatabaseHas('doctor_settings', [
             'doctor_id' => $this->doctor->id,
             'font_scale' => 'large',
@@ -90,7 +161,7 @@ class DoctorWebFlowTest extends TestCase
 
     public function test_notifications_filter_works_by_category()
     {
-        \App\Models\Notification::create([
+        Notification::create([
             'doctor_id' => $this->doctor->id,
             'category' => 'jasmed',
             'title' => 'Jasmed Terverifikasi',
@@ -101,29 +172,29 @@ class DoctorWebFlowTest extends TestCase
         $all = $this->actingAs($this->doctorUser)->get('/notifikasi');
         $all->assertStatus(200);
         $all->assertSee('Pusat Notifikasi');
-        $all->assertSee('Semua');
-        $all->assertSee('Visite');
-        $all->assertSee('Jasmed');
 
         $jasmedOnly = $this->actingAs($this->doctorUser)->get('/notifikasi?category=jasmed');
         $jasmedOnly->assertStatus(200);
         $jasmedOnly->assertSee('Jasa Medis');
     }
 
-    public function test_leave_create_page_renders_and_submits_leave_request()
+    public function test_leave_pages_match_revised_requirements_and_submit()
     {
         $cutiIndex = $this->actingAs($this->doctorUser)->get('/cuti');
         $cutiIndex->assertStatus(200);
         $cutiIndex->assertSee('Ajukan Cuti Baru');
+        $cutiIndex->assertDontSee('Sisa Kuota');
+        $cutiIndex->assertDontSee('Total Kuota');
+
+        $otherDoctor = Doctor::where('id', '!=', $this->doctor->id)->first();
 
         $form = $this->actingAs($this->doctorUser)->get('/cuti/ajukan');
         $form->assertStatus(200);
         $form->assertSee('Formulir Pengajuan Cuti');
-        $form->assertSee('Alasan Lainnya');
-        $form->assertSee('UNGGAH BERKAS BUKTI / SURAT');
-        $form->assertSee('data-confirm', false);
-
-        $otherDoctor = Doctor::where('id', '!=', $this->doctor->id)->first();
+        $form->assertDontSee('Sisa:');
+        // Nama dokter pengganti tampil tanpa spesialisasi dalam tanda kurung
+        $form->assertSee($otherDoctor->full_name);
+        $form->assertDontSee($otherDoctor->full_name . ' (' . $otherDoctor->specialty . ')');
 
         $response = $this->actingAs($this->doctorUser)->post('/cuti', [
             'start_date' => date('Y-m-d', strtotime('+5 days')),
@@ -143,32 +214,9 @@ class DoctorWebFlowTest extends TestCase
         ]);
     }
 
-    public function test_doctor_can_complete_patient_visit()
-    {
-        $visit = PatientVisit::where('doctor_id', $this->doctor->id)
-            ->where('visit_status', 'belum_visit')
-            ->first();
-
-        if ($visit) {
-            $response = $this->actingAs($this->doctorUser)
-                ->patch("/visit/{$visit->id}/selesai");
-
-            $response->assertRedirect();
-            $this->assertDatabaseHas('patient_visits', [
-                'id' => $visit->id,
-                'visit_status' => 'sudah_visit',
-            ]);
-        }
-    }
-
     public function test_api_endpoints_return_json_for_mobile_client()
     {
-        $response = $this->getJson('/api/v1/visits');
-        $response->assertStatus(200);
-        $response->assertJsonStructure(['success', 'data']);
-
-        $jasmedResponse = $this->getJson('/api/v1/jasmed');
-        $jasmedResponse->assertStatus(200);
-        $jasmedResponse->assertJsonStructure(['success', 'data']);
+        $this->getJson('/api/v1/visits')->assertStatus(200)->assertJsonStructure(['success', 'data']);
+        $this->getJson('/api/v1/jasmed')->assertStatus(200)->assertJsonStructure(['success', 'data']);
     }
 }

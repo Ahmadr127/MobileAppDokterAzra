@@ -24,28 +24,26 @@
         data-confirm-cancel="Periksa Lagi">
         @csrf
         <!-- Profil Singkat -->
-        <div class="bg-white p-3.5 rounded-xl border border-azra-border flex justify-between items-center shadow-sm">
+        <div class="bg-white p-3.5 rounded-xl border border-azra-border flex items-center shadow-sm">
             <div>
                 <p class="font-bold text-xs text-slate-800">{{ $doctor->full_name }}</p>
                 <p class="text-[11px] text-slate-500">{{ $doctor->specialty }}</p>
             </div>
-            <span class="bg-azra-mint text-azra-pine text-xs font-bold px-2.5 py-1 rounded">
-                Sisa: {{ $doctor->annual_leave_quota }} Hari
-            </span>
         </div>
 
         <!-- Rentang Tanggal -->
+        @php($todayDate = \Carbon\Carbon::now()->format('Y-m-d'))
         <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">RENTANG TANGGAL CUTI</label>
             <div class="grid grid-cols-2 gap-2">
                 <div>
                     <span class="text-[10px] text-slate-500">Tanggal Mulai</span>
-                    <input type="date" name="start_date" id="start_date" required min="{{ date('Y-m-d') }}" value="{{ old('start_date', date('Y-m-d', strtotime('+3 days'))) }}"
+                    <input type="date" name="start_date" id="start_date" required min="{{ $todayDate }}" value="{{ old('start_date') }}"
                         class="w-full bg-[#EDF4F1] border border-azra-border rounded-lg p-2.5 text-xs text-slate-800 focus:outline-none focus:ring-1 focus:ring-azra-pine">
                 </div>
                 <div>
                     <span class="text-[10px] text-slate-500">Tanggal Selesai</span>
-                    <input type="date" name="end_date" id="end_date" required min="{{ date('Y-m-d') }}" value="{{ old('end_date', date('Y-m-d', strtotime('+5 days'))) }}"
+                    <input type="date" name="end_date" id="end_date" required min="{{ $todayDate }}" value="{{ old('end_date') }}"
                         class="w-full bg-[#EDF4F1] border border-azra-border rounded-lg p-2.5 text-xs text-slate-800 focus:outline-none focus:ring-1 focus:ring-azra-pine">
                 </div>
             </div>
@@ -82,7 +80,7 @@
                 <select name="poli_replacement_doctor_id" required class="w-full bg-[#EDF4F1] border border-azra-border rounded-lg p-2.5 text-xs mt-1 text-slate-800">
                     @foreach($replacementDoctors as $rd)
                         <option value="{{ $rd->id }}" {{ old('poli_replacement_doctor_id') == $rd->id ? 'selected' : '' }}>
-                            {{ $rd->full_name }} ({{ $rd->specialty }})
+                            {{ $rd->full_name }}
                         </option>
                     @endforeach
                 </select>
@@ -92,7 +90,7 @@
                 <select name="igd_visite_replacement_doctor_id" required class="w-full bg-[#EDF4F1] border border-azra-border rounded-lg p-2.5 text-xs mt-1 text-slate-800">
                     @foreach($replacementDoctors as $rd)
                         <option value="{{ $rd->id }}" {{ old('igd_visite_replacement_doctor_id') == $rd->id ? 'selected' : '' }}>
-                            {{ $rd->full_name }} ({{ $rd->specialty }})
+                            {{ $rd->full_name }}
                         </option>
                     @endforeach
                 </select>
@@ -155,6 +153,23 @@
 
     categorySelect.addEventListener('change', toggleCustomReason);
     toggleCustomReason();
+
+    // Sinkronisasi kalender realtime agar tanggal selesai tidak bisa mundur sebelum tanggal mulai/hari ini
+    const startDateInput = document.getElementById('start_date');
+    const endDateInput = document.getElementById('end_date');
+    const realtimeToday = "{{ \Carbon\Carbon::now()->format('Y-m-d') }}";
+
+    if (startDateInput && endDateInput) {
+        startDateInput.addEventListener('change', () => {
+            const minEnd = startDateInput.value && startDateInput.value > realtimeToday
+                ? startDateInput.value
+                : realtimeToday;
+            endDateInput.min = minEnd;
+            if (endDateInput.value && endDateInput.value < minEnd) {
+                endDateInput.value = minEnd;
+            }
+        });
+    }
 
     function handleFileSelect(input) {
         const prompt = document.getElementById('upload_prompt');

@@ -21,8 +21,8 @@ class AuthController extends Controller
 
     public function showLogin()
     {
-        if (Auth::check() && Auth::user()->isDoctor()) {
-            return redirect()->route('home');
+        if (Auth::check()) {
+            return redirect()->route(Auth::user()->defaultHomeRoute());
         }
         return view('auth.login');
     }
@@ -30,25 +30,25 @@ class AuthController extends Controller
     public function login(Request $request)
     {
         $request->validate([
-            'login' => 'required|string',
+            'username' => 'required_without:login|string',
+            'login' => 'required_without:username|string',
             'password' => 'required|string',
         ]);
 
-        $login = $request->input('login');
-        $user = User::where('email', $login)
-            ->orWhere('username', $login)
-            ->first();
+        $username = $request->input('username') ?? $request->input('login');
+        $user = User::where('username', $username)->first();
 
         if ($user && Auth::attempt(['id' => $user->id, 'password' => $request->password], true)) {
-            $request->session()->regenerate();
-            if (!$user->isDoctor()) {
+            if (!in_array($user->role, ['doctor', 'menejer', 'direktur'])) {
                 Auth::logout();
-                return back()->withErrors(['login' => 'Akun ini bukan akun dokter. Silakan gunakan portal dashboard.']);
+                return back()->withErrors(['username' => 'Peran akun tidak dikenali untuk portal ini.'])->withInput();
             }
-            return redirect()->route('home');
+
+            $request->session()->regenerate();
+            return redirect()->route($user->defaultHomeRoute());
         }
 
-        return back()->withErrors(['login' => 'NIP/Surel atau kata sandi tidak sesuai.'])->withInput();
+        return back()->withErrors(['username' => 'Username atau kata sandi tidak sesuai.'])->withInput();
     }
 
     public function logout(Request $request)
