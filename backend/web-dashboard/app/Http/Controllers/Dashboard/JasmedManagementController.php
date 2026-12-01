@@ -31,7 +31,7 @@ class JasmedManagementController extends Controller
         $verifiedAmount = $allItems->where('status', 'terverifikasi')->sum('amount');
         $disbursedAmount = $allItems->where('status', 'cair')->sum('amount');
 
-        return view('dashboard.jasmed.index', compact(
+        return view('dasbor.jasmed.index', compact(
             'items',
             'pendingAmount',
             'verifiedAmount',

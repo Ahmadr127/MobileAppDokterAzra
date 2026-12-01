@@ -31,7 +31,7 @@ class LeaveApprovalController extends Controller
         $approvedCount = LeaveRequest::where('status', 'disetujui')->count();
         $rejectedCount = LeaveRequest::where('status', 'ditolak')->count();
 
-        return view('dashboard.leaves.index', compact(
+        return view('dasbor.cuti.index', compact(
             'leaves',
             'pendingL1Count',
             'pendingL2Count',

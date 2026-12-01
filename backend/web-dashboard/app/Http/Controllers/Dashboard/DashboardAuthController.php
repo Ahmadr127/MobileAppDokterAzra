@@ -14,7 +14,7 @@ class DashboardAuthController extends Controller
         if (Auth::check() && !Auth::user()->isDoctor()) {
             return redirect()->route('dashboard.leaves.index');
         }
-        return view('dashboard.auth.login');
+        return view('dasbor.autentikasi.login');
     }
 
     public function login(Request $request)

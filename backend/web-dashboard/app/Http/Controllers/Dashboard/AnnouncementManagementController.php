@@ -12,7 +12,7 @@ class AnnouncementManagementController extends Controller
     public function index()
     {
         $announcements = HospitalAnnouncement::orderByDesc('published_at')->get();
-        return view('dashboard.announcements.index', compact('announcements'));
+        return view('dasbor.pengumuman.index', compact('announcements'));
     }
 
     public function store(Request $request)

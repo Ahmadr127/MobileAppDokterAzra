@@ -10,6 +10,6 @@ class AuditLogController extends Controller
     public function index()
     {
         $logs = AuditLog::with('actor')->orderByDesc('created_at')->get();
-        return view('dashboard.audit.index', compact('logs'));
+        return view('dasbor.catatan-audit.index', compact('logs'));
     }
 }

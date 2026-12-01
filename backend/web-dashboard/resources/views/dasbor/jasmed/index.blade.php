@@ -1,0 +1,100 @@
+@extends('tata-letak.dasbor')
+
+@section('title', 'Manajemen Real Bill Jasmed')
+@section('page_title', 'Verifikasi & Pencairan Real Bill Jasmed RS Azra')
+
+@section('content')
+<div class="space-y-6">
+    <!-- Stat Summary -->
+    <div class="grid grid-cols-3 gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Menunggu Audit Keuangan</span>
+            <div class="text-2xl font-extrabold text-amber-600 mt-1">Rp {{ number_format($pendingAmount, 0, ',', '.') }}</div>
+            <p class="text-[11px] text-slate-400 mt-1">Status: menunggu</p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Telah Terverifikasi</span>
+            <div class="text-2xl font-extrabold text-blue-600 mt-1">Rp {{ number_format($verifiedAmount, 0, ',', '.') }}</div>
+            <p class="text-[11px] text-slate-400 mt-1">Status: terverifikasi (siap cair)</p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Dana Dicairkan</span>
+            <div class="text-2xl font-extrabold text-emerald-600 mt-1">Rp {{ number_format($disbursedAmount, 0, ',', '.') }}</div>
+            <p class="text-[11px] text-slate-400 mt-1">Status: cair (masuk penggajian)</p>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-5 border-b border-slate-200 flex justify-between items-center bg-slate-50/50">
+            <h3 class="font-bold text-sm text-slate-800">Daftar Tagihan Jasa Medis Periode {{ $periodKey }}</h3>
+            <div class="flex space-x-2">
+                <a href="{{ route('dashboard.jasmed.index') }}" class="px-3 py-1.5 rounded-lg text-xs font-semibold {{ !request('status') ? 'bg-azra-dark text-white' : 'bg-white border text-slate-600' }}">Semua</a>
+                <a href="{{ route('dashboard.jasmed.index', ['status' => 'pending']) }}" class="px-3 py-1.5 rounded-lg text-xs font-semibold {{ request('status') == 'pending' ? 'bg-azra-dark text-white' : 'bg-white border text-slate-600' }}">Menunggu</a>
+                <a href="{{ route('dashboard.jasmed.index', ['status' => 'terverifikasi']) }}" class="px-3 py-1.5 rounded-lg text-xs font-semibold {{ request('status') == 'terverifikasi' ? 'bg-azra-dark text-white' : 'bg-white border text-slate-600' }}">Terverifikasi</a>
+                <a href="{{ route('dashboard.jasmed.index', ['status' => 'cair']) }}" class="px-3 py-1.5 rounded-lg text-xs font-semibold {{ request('status') == 'cair' ? 'bg-azra-dark text-white' : 'bg-white border text-slate-600' }}">Cair</a>
+            </div>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+                <thead class="bg-slate-50 text-slate-600 uppercase font-bold border-b border-slate-200">
+                    <tr>
+                        <th class="py-3.5 px-4">Dokter</th>
+                        <th class="py-3.5 px-4">Tindakan Medis</th>
+                        <th class="py-3.5 px-4">Pasien & Tanggal</th>
+                        <th class="py-3.5 px-4">Nominal</th>
+                        <th class="py-3.5 px-4">Status Klaim</th>
+                        <th class="py-3.5 px-4 text-center">Aksi Keuangan</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    @forelse($items as $item)
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="py-3.5 px-4 font-bold text-slate-800">{{ $item->doctor->full_name }}</td>
+                        <td class="py-3.5 px-4 font-semibold text-slate-700">{{ $item->service_type }}</td>
+                        <td class="py-3.5 px-4 text-slate-500">{{ $item->patient_label }} • {{ $item->service_date->translatedFormat('d M Y') }}</td>
+                        <td class="py-3.5 px-4 font-extrabold text-azra-pine">Rp {{ number_format($item->amount, 0, ',', '.') }}</td>
+                        <td class="py-3.5 px-4">
+                            <span class="px-2 py-0.5 rounded font-bold uppercase text-[10px]
+                                {{ $item->status == 'cair' ? 'bg-emerald-100 text-emerald-800' : ($item->status == 'terverifikasi' ? 'bg-blue-100 text-blue-800' : 'bg-amber-100 text-amber-800') }}">
+                                {{ $item->status == 'pending' ? 'menunggu' : $item->status }}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-4 text-center">
+                            @if(Auth::user()?->isKeuangan() || Auth::user()?->role == 'super_admin')
+                                @if($item->status == 'pending')
+                                <form action="{{ route('dashboard.jasmed.verify', $item->id) }}" method="POST" class="inline">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-3 py-1 rounded text-[11px] shadow">
+                                        Verifikasi
+                                    </button>
+                                </form>
+                                @elseif($item->status == 'terverifikasi')
+                                <form action="{{ route('dashboard.jasmed.disburse', $item->id) }}" method="POST" class="inline">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1 rounded text-[11px] shadow">
+                                        Cairkan Dana
+                                    </button>
+                                </form>
+                                @else
+                                <span class="text-slate-400 text-[11px]">Sudah Cair</span>
+                                @endif
+                            @else
+                                <span class="text-slate-400 italic text-[11px]">Khusus Keuangan</span>
+                            @endif
+                        </td>
+                    </tr>
+                    @empty
+                    <tr>
+                        <td colspan="6" class="py-8 text-center text-slate-400 text-xs">Belum ada rincian jasa medis.</td>
+                    </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+@endsection
