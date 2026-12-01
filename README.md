@@ -3,7 +3,7 @@
 DokterAzra mengintegrasikan aplikasi web terpadu dan aplikasi mobile di atas 1 basis data bersama (`dokterazra_db`):
 1. `backend/web-dokter`: Aplikasi Web Terpadu RS Azra (Laravel + Blade + Sanctum REST API) dengan 1 halaman masuk (`/login`) dan RBAC 3 peran:
    - **Dokter (`doctor`)**: Portal Mobile-Web Dokter (`/beranda`, `/pasien`, `/jasmed`, `/cuti`, `/notifikasi`, `/akun`)
-   - **Menejer (`menejer`)**: Web Dashboard (`/dasbor/*`) — Approval Cuti Tingkat 1, Manajemen Jasmed, Informasi RS, & Jadwal Pasien
+   - **Manajer (`manajer`)**: Web Dashboard (`/dasbor/*`) — Approval Cuti Tingkat 1, Manajemen Jasmed, Informasi RS, & Jadwal Pasien
    - **Direktur (`direktur`)**: Web Dashboard (`/dasbor/*`) — Approval Cuti Tingkat 2 Final, Manajemen Jasmed, Informasi RS, & Jadwal Pasien
 2. `frontend/aplikasi-mobile`: Klien Mobile Dokter (Flutter 3.x / Dart)
 3. `backend/database`: Skema master 11 tabel PostgreSQL (`schema.sql`), migrasi ekosistem, dan seeder idempoten

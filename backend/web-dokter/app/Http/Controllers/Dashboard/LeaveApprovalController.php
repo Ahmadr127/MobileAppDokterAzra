@@ -40,12 +40,12 @@ class LeaveApprovalController extends Controller
         ));
     }
 
-    // Persetujuan Level 1 (Menejer)
+    // Persetujuan Level 1 (Manajer)
     public function approveL1($id)
     {
         $user = Auth::user();
         if (!$user->isApproverL1()) {
-            abort(403, 'Akses ditolak: Hanya untuk Menejer (Tingkat 1).');
+            abort(403, 'Akses ditolak: Hanya untuk Manajer (Tingkat 1).');
         }
 
         DB::transaction(function () use ($id, $user) {
@@ -81,7 +81,7 @@ class LeaveApprovalController extends Controller
     {
         $user = Auth::user();
         if (!$user->isApproverL1()) {
-            abort(403, 'Akses ditolak: Hanya untuk Menejer (Tingkat 1).');
+            abort(403, 'Akses ditolak: Hanya untuk Manajer (Tingkat 1).');
         }
 
         $request->validate(['reviewer_note' => 'required|string|min:5']);

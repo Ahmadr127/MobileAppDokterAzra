@@ -39,7 +39,7 @@ class AuthController extends Controller
         $user = User::where('username', $username)->first();
 
         if ($user && Auth::attempt(['id' => $user->id, 'password' => $request->password], true)) {
-            if (!in_array($user->role, ['doctor', 'menejer', 'direktur'])) {
+            if (!in_array($user->role, ['doctor', 'manajer', 'direktur'])) {
                 Auth::logout();
                 return back()->withErrors(['username' => 'Peran akun tidak dikenali untuk portal ini.'])->withInput();
             }

@@ -17,7 +17,7 @@ class DoctorWebFlowTest extends TestCase
 
     protected User $doctorUser;
     protected Doctor $doctor;
-    protected User $menejerUser;
+    protected User $manajerUser;
     protected User $direkturUser;
 
     protected function setUp(): void
@@ -26,7 +26,7 @@ class DoctorWebFlowTest extends TestCase
         $this->doctorUser = User::where('username', 'dokter_azra')->first()
             ?? User::where('role', 'doctor')->first();
         $this->doctor = $this->doctorUser->doctor;
-        $this->menejerUser = User::where('role', 'menejer')->first();
+        $this->manajerUser = User::where('role', 'manajer')->first();
         $this->direkturUser = User::where('role', 'direktur')->first();
     }
 
@@ -60,9 +60,9 @@ class DoctorWebFlowTest extends TestCase
         ])->assertRedirect('/beranda');
         $this->post('/logout');
 
-        // Login sebagai Menejer -> ke /dasbor/cuti
+        // Login sebagai Manajer -> ke /dasbor/cuti
         $this->post('/login', [
-            'username' => $this->menejerUser->username,
+            'username' => $this->manajerUser->username,
             'password' => 'password123',
         ])->assertRedirect('/dasbor/cuti');
         $this->post('/logout');
@@ -82,19 +82,19 @@ class DoctorWebFlowTest extends TestCase
         $this->actingAs($this->doctorUser)->get('/dasbor/pengumuman')->assertStatus(403);
         $this->actingAs($this->doctorUser)->get('/dasbor/jadwal-pasien')->assertStatus(403);
 
-        // Menejer & Direktur tidak boleh akses /beranda (portal dokter)
-        $this->actingAs($this->menejerUser)->get('/beranda')->assertStatus(403);
+        // Manajer & Direktur tidak boleh akses /beranda (portal dokter)
+        $this->actingAs($this->manajerUser)->get('/beranda')->assertStatus(403);
         $this->actingAs($this->direkturUser)->get('/beranda')->assertStatus(403);
 
         // Keduanya bisa akses cuti, jasmed, pengumuman, dan jadwal pasien
-        foreach ([$this->menejerUser, $this->direkturUser] as $staff) {
+        foreach ([$this->manajerUser, $this->direkturUser] as $staff) {
             $this->actingAs($staff)->get('/dasbor/cuti')->assertStatus(200);
             $this->actingAs($staff)->get('/dasbor/jasmed')->assertStatus(200);
             $this->actingAs($staff)->get('/dasbor/pengumuman')->assertStatus(200);
             $this->actingAs($staff)->get('/dasbor/jadwal-pasien')->assertStatus(200);
         }
 
-        // Buat pengajuan cuti untuk uji approval berjenjang L1 (Menejer) -> L2 (Direktur)
+        // Buat pengajuan cuti untuk uji approval berjenjang L1 (Manajer) -> L2 (Direktur)
         $otherDoctor = Doctor::where('id', '!=', $this->doctor->id)->first();
         if (!$otherDoctor) {
             $u2 = User::create([
@@ -146,11 +146,11 @@ class DoctorWebFlowTest extends TestCase
         // Direktur tidak boleh approve L1
         $this->actingAs($this->direkturUser)->post("/dasbor/cuti/{$leave->id}/setujui-l1")->assertStatus(403);
 
-        // Menejer tidak boleh approve L2
-        $this->actingAs($this->menejerUser)->post("/dasbor/cuti/{$leave->id}/setujui-l2")->assertStatus(403);
+        // Manajer tidak boleh approve L2
+        $this->actingAs($this->manajerUser)->post("/dasbor/cuti/{$leave->id}/setujui-l2")->assertStatus(403);
 
-        // Menejer approve L1 -> lolos ke level_2_review
-        $this->actingAs($this->menejerUser)->post("/dasbor/cuti/{$leave->id}/setujui-l1")->assertRedirect();
+        // Manajer approve L1 -> lolos ke level_2_review
+        $this->actingAs($this->manajerUser)->post("/dasbor/cuti/{$leave->id}/setujui-l1")->assertRedirect();
         $this->assertDatabaseHas('leave_requests', [
             'id' => $leave->id,
             'approval_stage' => 'level_2_review',

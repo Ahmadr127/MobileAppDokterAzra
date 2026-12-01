@@ -41,9 +41,9 @@ class User extends Authenticatable
         return $this->role === 'doctor';
     }
 
-    public function isMenejer(): bool
+    public function isManajer(): bool
     {
-        return $this->role === 'menejer';
+        return $this->role === 'manajer';
     }
 
     public function isDirektur(): bool
@@ -53,12 +53,12 @@ class User extends Authenticatable
 
     public function isDashboardStaff(): bool
     {
-        return $this->isMenejer() || $this->isDirektur();
+        return $this->isManajer() || $this->isDirektur();
     }
 
     public function isApproverL1(): bool
     {
-        return $this->isMenejer();
+        return $this->isManajer();
     }
 
     public function isApproverL2(): bool

@@ -23,7 +23,7 @@ class EnsureRoleAccess
         $allowed = match ($scope) {
             'doctor' => $user->isDoctor(),
             'dashboard' => $user->isDashboardStaff(),
-            'menejer' => $user->isMenejer(),
+            'manajer' => $user->isManajer(),
             'direktur' => $user->isDirektur(),
             default => false,
         };

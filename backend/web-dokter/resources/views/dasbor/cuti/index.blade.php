@@ -9,7 +9,7 @@
     <div class="sticky top-16 z-10 bg-slate-100 -mx-4 sm:-mx-6 md:-mx-8 px-4 sm:px-6 md:px-8 pt-1 pb-4 border-b border-slate-200/70">
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
             <div class="bg-white p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-200 shadow-sm">
-                <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider block truncate">Antrean Tingkat 1 (Menejer)</span>
+                <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider block truncate">Antrean Tingkat 1 (Manajer)</span>
                 <div class="text-xl sm:text-2xl font-extrabold text-amber-600 mt-1">{{ $pendingL1Count }}</div>
                 <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 sm:mt-1 truncate">Verifikasi administratif & bukti</p>
             </div>
@@ -37,7 +37,7 @@
             <h3 class="font-bold text-sm text-slate-800">Daftar Pengajuan Cuti Dokter</h3>
             <div class="flex space-x-2 overflow-x-auto pb-1 sm:pb-0">
                 <a href="{{ route('dashboard.leaves.index') }}" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap {{ !request('stage') ? 'bg-azra-dark text-white' : 'bg-white border text-slate-600' }}">Semua</a>
-                <a href="{{ route('dashboard.leaves.index', ['stage' => 'level_1_review']) }}" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap {{ request('stage') == 'level_1_review' ? 'bg-azra-dark text-white' : 'bg-white border text-slate-600' }}">Tinjauan L1 (Menejer)</a>
+                <a href="{{ route('dashboard.leaves.index', ['stage' => 'level_1_review']) }}" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap {{ request('stage') == 'level_1_review' ? 'bg-azra-dark text-white' : 'bg-white border text-slate-600' }}">Tinjauan L1 (Manajer)</a>
                 <a href="{{ route('dashboard.leaves.index', ['stage' => 'level_2_review']) }}" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap {{ request('stage') == 'level_2_review' ? 'bg-azra-dark text-white' : 'bg-white border text-slate-600' }}">Tinjauan L2 (Direktur)</a>
             </div>
         </div>
@@ -87,7 +87,7 @@
                         <td class="py-3.5 px-4">
                             @if($item->status == 'pending')
                                 <span class="px-2 py-1 bg-amber-100 text-amber-800 rounded font-bold text-[10px] uppercase">
-                                    {{ $item->approval_stage == 'level_1_review' ? 'Tinjauan Menejer (L1)' : 'Tinjauan Direktur (L2)' }}
+                                    {{ $item->approval_stage == 'level_1_review' ? 'Tinjauan Manajer (L1)' : 'Tinjauan Direktur (L2)' }}
                                 </span>
                             @elseif($item->status == 'disetujui')
                                 <span class="px-2 py-1 bg-emerald-100 text-emerald-800 rounded font-bold text-[10px] uppercase">Disetujui</span>
@@ -101,11 +101,11 @@
                         <td class="py-3.5 px-4 text-center">
                             @if($item->status == 'pending')
                                 @if($item->approval_stage == 'level_1_review' && Auth::user()?->isApproverL1())
-                                    <!-- Aksi Menejer Tingkat 1 -->
+                                    <!-- Aksi Manajer Tingkat 1 -->
                                     <div class="flex items-center justify-center space-x-2">
                                         <form action="{{ route('dashboard.leaves.approve-l1', $item->id) }}" method="POST"
-                                            data-confirm="Apakah Anda yakin ingin menyetujui (Tingkat 1 Menejer) pengajuan cuti untuk {{ $item->doctor->full_name ?? 'dokter ini' }}?"
-                                            data-confirm-title="Konfirmasi Persetujuan Menejer (L1)"
+                                            data-confirm="Apakah Anda yakin ingin menyetujui (Tingkat 1 Manajer) pengajuan cuti untuk {{ $item->doctor->full_name ?? 'dokter ini' }}?"
+                                            data-confirm-title="Konfirmasi Persetujuan Manajer (L1)"
                                             data-confirm-btn="Ya, Setujui L1"
                                             data-confirm-cancel="Tidak">
                                             @csrf

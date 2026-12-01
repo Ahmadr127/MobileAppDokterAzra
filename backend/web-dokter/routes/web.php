@@ -22,7 +22,7 @@ Route::get('/', function () {
 Route::get('/splash', [AuthController::class, 'showSplash'])->name('splash');
 Route::get('/onboarding', [AuthController::class, 'showOnboarding'])->name('onboarding');
 
-// Autentikasi Terpadu (1 Halaman Login untuk Dokter, Menejer, dan Direktur)
+// Autentikasi Terpadu (1 Halaman Login untuk Dokter, Manajer, dan Direktur)
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::get('/masuk', fn () => redirect()->route('login'));
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
@@ -56,15 +56,15 @@ Route::middleware(['web', 'auth', 'role.access:doctor'])->group(function () {
     Route::get('/pengaturan', fn() => redirect()->route('account.index'));
 });
 
-// Rute Web Dashboard (Khusus Role: menejer & direktur)
+// Rute Web Dashboard (Khusus Role: manajer & direktur)
 Route::prefix('dasbor')->name('dashboard.')->middleware(['web', 'auth', 'role.access:dashboard'])->group(function () {
     Route::get('/', fn () => redirect()->route('dashboard.leaves.index'));
 
-    // Persetujuan Cuti 2 Level (L1 Menejer, L2 Direktur)
+    // Persetujuan Cuti 2 Level (L1 Manajer, L2 Direktur)
     Route::get('/cuti', [LeaveApprovalController::class, 'index'])->name('leaves.index');
     Route::get('/cuti/{id}/lampiran', [LeaveApprovalController::class, 'downloadAttachment'])->name('leaves.attachment');
 
-    Route::middleware('role.access:menejer')->group(function () {
+    Route::middleware('role.access:manajer')->group(function () {
         Route::post('/cuti/{id}/setujui-l1', [LeaveApprovalController::class, 'approveL1'])->name('leaves.approve-l1');
         Route::post('/cuti/{id}/tolak-l1', [LeaveApprovalController::class, 'rejectL1'])->name('leaves.reject-l1');
     });
@@ -74,18 +74,18 @@ Route::prefix('dasbor')->name('dashboard.')->middleware(['web', 'auth', 'role.ac
         Route::post('/cuti/{id}/tolak-l2', [LeaveApprovalController::class, 'rejectL2'])->name('leaves.reject-l2');
     });
 
-    // Manajemen Real Bill Jasmed (Menejer & Direktur)
+    // Manajemen Real Bill Jasmed (Manajer & Direktur)
     Route::get('/jasmed', [JasmedManagementController::class, 'index'])->name('jasmed.index');
     Route::patch('/jasmed/{id}/verifikasi', [JasmedManagementController::class, 'verify'])->name('jasmed.verify');
     Route::patch('/jasmed/{id}/cairkan', [JasmedManagementController::class, 'disburse'])->name('jasmed.disburse');
 
-    // Informasi / Pengumuman RS (Menejer & Direktur)
+    // Informasi / Pengumuman RS (Manajer & Direktur)
     Route::get('/pengumuman', [AnnouncementManagementController::class, 'index'])->name('announcements.index');
     Route::post('/pengumuman', [AnnouncementManagementController::class, 'store'])->name('announcements.store');
     Route::patch('/pengumuman/{id}', [AnnouncementManagementController::class, 'update'])->name('announcements.update');
     Route::delete('/pengumuman/{id}', [AnnouncementManagementController::class, 'destroy'])->name('announcements.destroy');
 
-    // Manajemen Jadwal Pasien (Menejer & Direktur)
+    // Manajemen Jadwal Pasien (Manajer & Direktur)
     Route::get('/jadwal-pasien', [PatientScheduleController::class, 'index'])->name('patients.index');
     Route::post('/jadwal-pasien', [PatientScheduleController::class, 'store'])->name('patients.store');
     Route::patch('/jadwal-pasien/{id}', [PatientScheduleController::class, 'update'])->name('patients.update');
