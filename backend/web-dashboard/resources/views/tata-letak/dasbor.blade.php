@@ -41,9 +41,13 @@
             <div>
                 <!-- Brand Header -->
                 <div class="h-16 flex items-center px-6 border-b border-white/10 space-x-3">
-                    <div class="w-8 h-8 rounded-lg bg-emerald-400 text-azra-dark font-bold flex items-center justify-center text-sm shadow">
-                        AZ
-                    </div>
+                    @if(file_exists(public_path('images/logo.png')))
+                        <img src="{{ asset('images/logo.png') }}" alt="Logo DokterAzra" class="w-9 h-9 object-contain rounded-lg bg-white p-0.5 shadow-sm shrink-0">
+                    @else
+                        <div class="w-8 h-8 rounded-lg bg-emerald-400 text-azra-dark font-bold flex items-center justify-center text-sm shadow">
+                            AZ
+                        </div>
+                    @endif
                     <div>
                         <div class="font-extrabold text-sm tracking-wide">RS AZRA BOGOR</div>
                         <div class="text-[10px] text-emerald-300">Portal Operasional & Persetujuan</div>

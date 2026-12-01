@@ -4,6 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Masuk Dashboard Operasional - RS Azra</title>
+
+    <!-- Favicon & App Icon -->
+    <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/logo.png') }}">
+
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -25,9 +31,13 @@
 <body class="bg-slate-100 font-sans antialiased text-slate-800 flex items-center justify-center min-h-screen p-4">
     <div class="max-w-md w-full bg-white rounded-2xl shadow-xl border border-slate-200 p-8">
         <div class="text-center mb-6">
-            <div class="w-14 h-14 bg-azra-dark text-white rounded-xl mx-auto flex items-center justify-center font-bold text-lg mb-3 shadow">
-                AZ
-            </div>
+            @if(file_exists(public_path('images/logo.png')))
+                <img src="{{ asset('images/logo.png') }}" alt="Logo DokterAzra" class="w-16 h-16 object-contain mx-auto mb-3 drop-shadow-sm">
+            @else
+                <div class="w-14 h-14 bg-azra-dark text-white rounded-xl mx-auto flex items-center justify-center font-bold text-lg mb-3 shadow">
+                    AZ
+                </div>
+            @endif
             <h1 class="text-xl font-bold text-slate-800">Dashboard Operasional RS Azra</h1>
             <p class="text-xs text-slate-500 mt-1">Portal Khusus SDM, Keuangan & Manajemen</p>
         </div>
