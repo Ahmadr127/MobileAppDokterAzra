@@ -23,13 +23,6 @@
         data-confirm-btn="Ya, Kirim Pengajuan"
         data-confirm-cancel="Periksa Lagi">
         @csrf
-        <!-- Profil Singkat -->
-        <div class="bg-white p-3.5 rounded-xl border border-azra-border flex items-center shadow-sm">
-            <div>
-                <p class="font-bold text-xs text-slate-800">{{ $doctor->full_name }}</p>
-                <p class="text-[11px] text-slate-500">{{ $doctor->specialty }}</p>
-            </div>
-        </div>
 
         <!-- Rentang Tanggal -->
         @php($todayDate = \Carbon\Carbon::now()->format('Y-m-d'))
