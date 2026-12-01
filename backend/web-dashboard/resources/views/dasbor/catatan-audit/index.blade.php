@@ -6,7 +6,7 @@
 @section('content')
 <div class="space-y-6">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="p-5 border-b border-slate-200 bg-slate-50/50 flex justify-between items-center">
+        <div class="p-4 sm:p-5 border-b border-slate-200 bg-slate-50/50 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
             <div>
                 <h3 class="font-bold text-sm text-slate-800">Catatan Audit Sistem (Permanen)</h3>
                 <p class="text-[11px] text-slate-500">Mencatat mutasi persetujuan cuti, pemotongan kuota, dan status keuangan</p>

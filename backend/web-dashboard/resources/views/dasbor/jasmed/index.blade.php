@@ -4,35 +4,46 @@
 @section('page_title', 'Verifikasi & Pencairan Real Bill Jasmed RS Azra')
 
 @section('content')
-<div class="space-y-6">
-    <!-- Stat Summary -->
-    <div class="grid grid-cols-3 gap-4">
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Menunggu Audit Keuangan</span>
-            <div class="text-2xl font-extrabold text-amber-600 mt-1">Rp {{ number_format($pendingAmount, 0, ',', '.') }}</div>
-            <p class="text-[11px] text-slate-400 mt-1">Status: menunggu</p>
-        </div>
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Telah Terverifikasi</span>
-            <div class="text-2xl font-extrabold text-blue-600 mt-1">Rp {{ number_format($verifiedAmount, 0, ',', '.') }}</div>
-            <p class="text-[11px] text-slate-400 mt-1">Status: terverifikasi (siap cair)</p>
-        </div>
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Dana Dicairkan</span>
-            <div class="text-2xl font-extrabold text-emerald-600 mt-1">Rp {{ number_format($disbursedAmount, 0, ',', '.') }}</div>
-            <p class="text-[11px] text-slate-400 mt-1">Status: cair (masuk penggajian)</p>
+<div class="space-y-4 sm:space-y-6">
+    <!-- Sticky Stat Summary (Tetap diam saat menggulir ke bawah) -->
+    <div class="sticky top-16 z-10 bg-slate-100 -mx-4 sm:-mx-6 md:-mx-8 px-4 sm:px-6 md:px-8 pt-1 pb-4 border-b border-slate-200/70">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-4">
+            <div class="bg-white p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-200 shadow-sm flex sm:block items-center justify-between">
+                <div>
+                    <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider">Menunggu Audit Keuangan</span>
+                    <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 sm:hidden">Status: menunggu</p>
+                </div>
+                <div class="text-lg sm:text-2xl font-extrabold text-amber-600 sm:mt-1">Rp {{ number_format($pendingAmount, 0, ',', '.') }}</div>
+                <p class="hidden sm:block text-[11px] text-slate-400 mt-1">Status: menunggu</p>
+            </div>
+            <div class="bg-white p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-200 shadow-sm flex sm:block items-center justify-between">
+                <div>
+                    <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider">Telah Terverifikasi</span>
+                    <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 sm:hidden">Status: terverifikasi</p>
+                </div>
+                <div class="text-lg sm:text-2xl font-extrabold text-blue-600 sm:mt-1">Rp {{ number_format($verifiedAmount, 0, ',', '.') }}</div>
+                <p class="hidden sm:block text-[11px] text-slate-400 mt-1">Status: terverifikasi (siap cair)</p>
+            </div>
+            <div class="bg-white p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-200 shadow-sm flex sm:block items-center justify-between">
+                <div>
+                    <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Dana Dicairkan</span>
+                    <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 sm:hidden">Status: cair</p>
+                </div>
+                <div class="text-lg sm:text-2xl font-extrabold text-emerald-600 sm:mt-1">Rp {{ number_format($disbursedAmount, 0, ',', '.') }}</div>
+                <p class="hidden sm:block text-[11px] text-slate-400 mt-1">Status: cair (masuk penggajian)</p>
+            </div>
         </div>
     </div>
 
     <!-- Table -->
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="p-5 border-b border-slate-200 flex justify-between items-center bg-slate-50/50">
+        <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 bg-slate-50/50">
             <h3 class="font-bold text-sm text-slate-800">Daftar Tagihan Jasa Medis Periode {{ $periodKey }}</h3>
-            <div class="flex space-x-2">
-                <a href="{{ route('dashboard.jasmed.index') }}" class="px-3 py-1.5 rounded-lg text-xs font-semibold {{ !request('status') ? 'bg-azra-dark text-white' : 'bg-white border text-slate-600' }}">Semua</a>
-                <a href="{{ route('dashboard.jasmed.index', ['status' => 'pending']) }}" class="px-3 py-1.5 rounded-lg text-xs font-semibold {{ request('status') == 'pending' ? 'bg-azra-dark text-white' : 'bg-white border text-slate-600' }}">Menunggu</a>
-                <a href="{{ route('dashboard.jasmed.index', ['status' => 'terverifikasi']) }}" class="px-3 py-1.5 rounded-lg text-xs font-semibold {{ request('status') == 'terverifikasi' ? 'bg-azra-dark text-white' : 'bg-white border text-slate-600' }}">Terverifikasi</a>
-                <a href="{{ route('dashboard.jasmed.index', ['status' => 'cair']) }}" class="px-3 py-1.5 rounded-lg text-xs font-semibold {{ request('status') == 'cair' ? 'bg-azra-dark text-white' : 'bg-white border text-slate-600' }}">Cair</a>
+            <div class="flex space-x-2 overflow-x-auto pb-1 sm:pb-0">
+                <a href="{{ route('dashboard.jasmed.index') }}" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap {{ !request('status') ? 'bg-azra-dark text-white' : 'bg-white border text-slate-600' }}">Semua</a>
+                <a href="{{ route('dashboard.jasmed.index', ['status' => 'pending']) }}" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap {{ request('status') == 'pending' ? 'bg-azra-dark text-white' : 'bg-white border text-slate-600' }}">Menunggu</a>
+                <a href="{{ route('dashboard.jasmed.index', ['status' => 'terverifikasi']) }}" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap {{ request('status') == 'terverifikasi' ? 'bg-azra-dark text-white' : 'bg-white border text-slate-600' }}">Terverifikasi</a>
+                <a href="{{ route('dashboard.jasmed.index', ['status' => 'cair']) }}" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap {{ request('status') == 'cair' ? 'bg-azra-dark text-white' : 'bg-white border text-slate-600' }}">Cair</a>
             </div>
         </div>
 

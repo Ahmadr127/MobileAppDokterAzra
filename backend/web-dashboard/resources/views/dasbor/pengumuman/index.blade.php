@@ -14,8 +14,8 @@
             data-confirm-btn="Ya, Publikasikan"
             data-confirm-cancel="Tidak">
             @csrf
-            <div class="grid grid-cols-3 gap-4">
-                <div class="col-span-2">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="md:col-span-2">
                     <label class="block text-xs font-bold text-slate-700 mb-1">Judul Pengumuman</label>
                     <input type="text" name="title" required placeholder="Contoh: Pembaruan Alur Pelayanan Pasien Rujukan BPJS di IGD"
                         class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs focus:ring-1 focus:ring-azra-pine">

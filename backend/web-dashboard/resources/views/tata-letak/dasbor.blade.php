@@ -65,23 +65,31 @@
     </style>
 </head>
 <body class="bg-slate-100 font-sans antialiased text-slate-800">
-    <div class="min-h-screen flex">
+    <div class="h-screen overflow-hidden flex relative">
+        <!-- Mobile Sidebar Backdrop -->
+        <div id="azraSidebarBackdrop" onclick="closeMobileSidebar()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-30 hidden md:hidden transition-opacity"></div>
+
         <!-- Sidebar (Deep Pine #074033) -->
-        <aside id="azraSidebar" class="w-64 bg-azra-dark text-white flex flex-col justify-between shadow-xl flex-shrink-0 transition-all duration-300 ease-in-out relative z-30">
+        <aside id="azraSidebar" class="fixed inset-y-0 left-0 -translate-x-full md:translate-x-0 md:static md:h-screen w-64 bg-azra-dark text-white flex flex-col justify-between shadow-xl flex-shrink-0 transition-all duration-300 ease-in-out z-40">
             <div>
                 <!-- Brand Header -->
-                <div class="sidebar-brand-header h-16 flex items-center px-6 border-b border-white/10 space-x-3 transition-all duration-300">
-                    @if(file_exists(public_path('images/logo.png')))
-                        <img src="{{ asset('images/logo.png') }}" alt="Logo DokterAzra" class="w-9 h-9 object-contain rounded-lg bg-white p-0.5 shadow-sm shrink-0">
-                    @else
-                        <div class="w-8 h-8 rounded-lg bg-emerald-400 text-azra-dark font-bold flex items-center justify-center text-sm shadow shrink-0">
-                            AZ
+                <div class="sidebar-brand-header h-16 flex items-center justify-between md:justify-start px-5 md:px-6 border-b border-white/10 transition-all duration-300">
+                    <div class="flex items-center space-x-3 min-w-0">
+                        @if(file_exists(public_path('images/logo.png')))
+                            <img src="{{ asset('images/logo.png') }}" alt="Logo DokterAzra" class="w-9 h-9 object-contain rounded-lg bg-white p-0.5 shadow-sm shrink-0">
+                        @else
+                            <div class="w-8 h-8 rounded-lg bg-emerald-400 text-azra-dark font-bold flex items-center justify-center text-sm shadow shrink-0">
+                                AZ
+                            </div>
+                        @endif
+                        <div class="sidebar-brand-text min-w-0">
+                            <div class="font-extrabold text-sm tracking-wide truncate">RS AZRA BOGOR</div>
+                            <div class="text-[10px] text-emerald-300 truncate">Portal Operasional & Persetujuan</div>
                         </div>
-                    @endif
-                    <div class="sidebar-brand-text min-w-0">
-                        <div class="font-extrabold text-sm tracking-wide truncate">RS AZRA BOGOR</div>
-                        <div class="text-[10px] text-emerald-300 truncate">Portal Operasional & Persetujuan</div>
                     </div>
+                    <button type="button" onclick="closeMobileSidebar()" class="md:hidden p-1.5 text-slate-300 hover:text-white rounded-lg" title="Tutup Menu">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
                 </div>
 
                 <!-- Navigation Links -->
@@ -152,25 +160,28 @@
         </aside>
 
         <!-- Main Content Area -->
-        <div class="flex-1 flex flex-col min-w-0 overflow-y-auto">
+        <div id="azraMainScroll" class="flex-1 flex flex-col min-w-0 h-screen overflow-y-auto">
             <!-- Topbar -->
-            <header class="h-16 bg-white border-b border-slate-200 px-6 flex items-center justify-between sticky top-0 z-10">
-                <div class="flex items-center space-x-3">
-                    <button type="button" id="sidebarToggleBtn" onclick="toggleAzraSidebar()" class="p-2 rounded-xl text-slate-500 hover:text-azra-pine hover:bg-azra-mint transition cursor-pointer" title="Ciutkan / Lebarkan Sidebar">
-                        <svg id="sidebarToggleIcon" class="w-5 h-5 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <header class="h-16 bg-white border-b border-slate-200 px-4 sm:px-6 md:px-8 flex items-center justify-between gap-3 sticky top-0 z-20 shrink-0">
+                <div class="flex items-center space-x-2.5 sm:space-x-3 min-w-0">
+                    <button type="button" id="sidebarToggleBtn" onclick="toggleAzraSidebar()" class="p-2 rounded-xl text-slate-500 hover:text-azra-pine hover:bg-azra-mint transition cursor-pointer shrink-0" title="Ciutkan / Lebarkan Sidebar">
+                        <svg class="w-5 h-5 md:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                        <svg id="sidebarToggleIcon" class="w-5 h-5 hidden md:block transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7"></path>
                         </svg>
                     </button>
-                    <h1 class="text-lg font-bold text-slate-800">@yield('page_title', 'Dashboard')</h1>
+                    <h1 class="text-sm sm:text-base md:text-lg font-bold text-slate-800 truncate">@yield('page_title', 'Dashboard')</h1>
                 </div>
-                <div class="flex items-center space-x-3">
-                    <span class="text-xs bg-azra-mint text-azra-pine font-bold px-3 py-1.5 rounded-full">
+                <div class="flex items-center space-x-2 shrink-0">
+                    <span class="text-[10px] sm:text-xs bg-azra-mint text-azra-pine font-bold px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full whitespace-nowrap">
                         {{ \Carbon\Carbon::now()->translatedFormat('l, d F Y') }}
                     </span>
                 </div>
             </header>
 
-            <main class="p-8">
+            <main class="p-4 sm:p-6 md:p-8 flex-1">
                 @if(session('success'))
                     <div class="mb-6 p-4 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-sm flex items-center space-x-2">
                         <svg class="w-5 h-5 text-emerald-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
@@ -298,7 +309,31 @@
             }
         }
 
+        function openMobileSidebar() {
+            const sidebar = document.getElementById('azraSidebar');
+            const backdrop = document.getElementById('azraSidebarBackdrop');
+            if (sidebar) sidebar.classList.remove('-translate-x-full');
+            if (backdrop) backdrop.classList.remove('hidden');
+        }
+
+        function closeMobileSidebar() {
+            const sidebar = document.getElementById('azraSidebar');
+            const backdrop = document.getElementById('azraSidebarBackdrop');
+            if (sidebar) sidebar.classList.add('-translate-x-full');
+            if (backdrop) backdrop.classList.add('hidden');
+        }
+
         function toggleAzraSidebar() {
+            if (window.innerWidth < 768) {
+                const sidebar = document.getElementById('azraSidebar');
+                if (sidebar && sidebar.classList.contains('-translate-x-full')) {
+                    openMobileSidebar();
+                } else {
+                    closeMobileSidebar();
+                }
+                return;
+            }
+
             const sidebar = document.getElementById('azraSidebar');
             const isCurrentlyCollapsed = sidebar.classList.contains('is-collapsed');
             const nextState = !isCurrentlyCollapsed;

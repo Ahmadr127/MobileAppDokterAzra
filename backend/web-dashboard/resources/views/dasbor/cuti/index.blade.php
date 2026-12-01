@@ -4,39 +4,41 @@
 @section('page_title', 'Antrean & Persetujuan Cuti Dokter RS Azra')
 
 @section('content')
-<div class="space-y-6">
-    <!-- Stat Metrics -->
-    <div class="grid grid-cols-4 gap-4">
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Antrean Level 1 (SDM)</span>
-            <div class="text-2xl font-extrabold text-amber-600 mt-1">{{ $pendingL1Count }}</div>
-            <p class="text-[11px] text-slate-400 mt-1">Verifikasi administratif & bukti</p>
-        </div>
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Antrean Level 2 (Direksi)</span>
-            <div class="text-2xl font-extrabold text-blue-600 mt-1">{{ $pendingL2Count }}</div>
-            <p class="text-[11px] text-slate-400 mt-1">Persetujuan final & potong kuota</p>
-        </div>
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Cuti Disetujui</span>
-            <div class="text-2xl font-extrabold text-emerald-600 mt-1">{{ $approvedCount }}</div>
-            <p class="text-[11px] text-slate-400 mt-1">Telah disetujui bulan ini</p>
-        </div>
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Cuti Ditolak</span>
-            <div class="text-2xl font-extrabold text-rose-600 mt-1">{{ $rejectedCount }}</div>
-            <p class="text-[11px] text-slate-400 mt-1">Tidak memenuhi syarat</p>
+<div class="space-y-4 sm:space-y-6">
+    <!-- Sticky Stat Metrics (Tetap diam saat menggulir ke bawah) -->
+    <div class="sticky top-16 z-10 bg-slate-100 -mx-4 sm:-mx-6 md:-mx-8 px-4 sm:px-6 md:px-8 pt-1 pb-4 border-b border-slate-200/70">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+            <div class="bg-white p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-200 shadow-sm">
+                <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider block truncate">Antrean Level 1 (SDM)</span>
+                <div class="text-xl sm:text-2xl font-extrabold text-amber-600 mt-1">{{ $pendingL1Count }}</div>
+                <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 sm:mt-1 truncate">Verifikasi administratif & bukti</p>
+            </div>
+            <div class="bg-white p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-200 shadow-sm">
+                <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider block truncate">Antrean Level 2 (Direksi)</span>
+                <div class="text-xl sm:text-2xl font-extrabold text-blue-600 mt-1">{{ $pendingL2Count }}</div>
+                <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 sm:mt-1 truncate">Persetujuan final & potong kuota</p>
+            </div>
+            <div class="bg-white p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-200 shadow-sm">
+                <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider block truncate">Cuti Disetujui</span>
+                <div class="text-xl sm:text-2xl font-extrabold text-emerald-600 mt-1">{{ $approvedCount }}</div>
+                <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 sm:mt-1 truncate">Telah disetujui bulan ini</p>
+            </div>
+            <div class="bg-white p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-200 shadow-sm">
+                <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider block truncate">Cuti Ditolak</span>
+                <div class="text-xl sm:text-2xl font-extrabold text-rose-600 mt-1">{{ $rejectedCount }}</div>
+                <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 sm:mt-1 truncate">Tidak memenuhi syarat</p>
+            </div>
         </div>
     </div>
 
     <!-- Table Container -->
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="p-5 border-b border-slate-200 flex justify-between items-center bg-slate-50/50">
+        <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 bg-slate-50/50">
             <h3 class="font-bold text-sm text-slate-800">Daftar Pengajuan Cuti Dokter</h3>
-            <div class="flex space-x-2">
-                <a href="{{ route('dashboard.leaves.index') }}" class="px-3 py-1.5 rounded-lg text-xs font-semibold {{ !request('stage') ? 'bg-azra-dark text-white' : 'bg-white border text-slate-600' }}">Semua</a>
-                <a href="{{ route('dashboard.leaves.index', ['stage' => 'level_1_review']) }}" class="px-3 py-1.5 rounded-lg text-xs font-semibold {{ request('stage') == 'level_1_review' ? 'bg-azra-dark text-white' : 'bg-white border text-slate-600' }}">Tinjauan L1 (SDM)</a>
-                <a href="{{ route('dashboard.leaves.index', ['stage' => 'level_2_review']) }}" class="px-3 py-1.5 rounded-lg text-xs font-semibold {{ request('stage') == 'level_2_review' ? 'bg-azra-dark text-white' : 'bg-white border text-slate-600' }}">Tinjauan L2 (Direksi)</a>
+            <div class="flex space-x-2 overflow-x-auto pb-1 sm:pb-0">
+                <a href="{{ route('dashboard.leaves.index') }}" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap {{ !request('stage') ? 'bg-azra-dark text-white' : 'bg-white border text-slate-600' }}">Semua</a>
+                <a href="{{ route('dashboard.leaves.index', ['stage' => 'level_1_review']) }}" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap {{ request('stage') == 'level_1_review' ? 'bg-azra-dark text-white' : 'bg-white border text-slate-600' }}">Tinjauan L1 (SDM)</a>
+                <a href="{{ route('dashboard.leaves.index', ['stage' => 'level_2_review']) }}" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap {{ request('stage') == 'level_2_review' ? 'bg-azra-dark text-white' : 'bg-white border text-slate-600' }}">Tinjauan L2 (Direksi)</a>
             </div>
         </div>
 
