@@ -18,9 +18,8 @@ Route::get('/', function () {
     return redirect()->route('splash');
 });
 
-// Splash & Onboarding
+// Splash Screen
 Route::get('/splash', [AuthController::class, 'showSplash'])->name('splash');
-Route::get('/onboarding', [AuthController::class, 'showOnboarding'])->name('onboarding');
 
 // Autentikasi Terpadu (1 Halaman Login untuk Dokter, Manajer, dan Direktur)
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');

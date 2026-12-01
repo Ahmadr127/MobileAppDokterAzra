@@ -59,7 +59,7 @@
                 </svg>
                 <span>Memuat ekosistem dokter...</span>
             </div>
-            <a href="{{ route('onboarding') }}" class="text-xs text-slate-400 hover:text-azra-pine transition">
+            <a href="{{ route('login') }}" class="text-xs text-slate-400 hover:text-azra-pine transition">
                 Klik jika tidak diarahkan otomatis
             </a>
             <span class="text-[11px] text-slate-400">Versi 1.0.0</span>
@@ -68,7 +68,7 @@
 
     <script>
         setTimeout(() => {
-            window.location.href = "{{ route('onboarding') }}";
+            window.location.href = "{{ route('login') }}";
         }, 2200);
     </script>
 </body>

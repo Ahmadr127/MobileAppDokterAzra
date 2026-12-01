@@ -14,11 +14,6 @@ class AuthController extends Controller
         return view('auth.splash');
     }
 
-    public function showOnboarding()
-    {
-        return view('auth.onboarding');
-    }
-
     public function showLogin()
     {
         if (Auth::check()) {

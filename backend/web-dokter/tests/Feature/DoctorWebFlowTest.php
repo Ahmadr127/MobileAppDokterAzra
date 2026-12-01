@@ -30,18 +30,15 @@ class DoctorWebFlowTest extends TestCase
         $this->direkturUser = User::where('role', 'direktur')->first();
     }
 
-    public function test_splash_and_onboarding_pages_render()
+    public function test_splash_page_renders_and_redirects_to_login()
     {
         $splash = $this->get('/splash');
         $splash->assertStatus(200);
         $splash->assertSee('DokterAzra');
         $splash->assertSee('Portal Mobile Dokter RS Azra Bogor');
+        $splash->assertSee(route('login'), false);
 
-        $onboarding = $this->get('/onboarding');
-        $onboarding->assertStatus(200);
-        $onboarding->assertSee('Real Pasien App');
-        $onboarding->assertSee('Lanjut');
-        $onboarding->assertSee('Lewati');
+        $this->get('/onboarding')->assertStatus(404);
     }
 
     public function test_unified_login_page_renders_and_redirects_by_role()
