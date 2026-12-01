@@ -74,61 +74,6 @@
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
             </button>
         </form>
-
-        <div class="relative my-6">
-            <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-slate-200"></div></div>
-            <div class="relative flex justify-center text-xs uppercase"><span class="bg-white px-2 text-slate-400 font-semibold">Akun Contoh (3 Peran)</span></div>
-        </div>
-
-        <div class="space-y-2">
-            <form action="{{ route('login.post') }}" method="POST">
-                @csrf
-                <input type="hidden" name="username" value="dokter_azra">
-                <input type="hidden" name="password" value="password123">
-                <button type="submit" class="w-full text-left p-3 rounded-xl border border-azra-border hover:bg-azra-mint/40 flex items-center justify-between transition cursor-pointer">
-                    <div class="flex items-center space-x-3">
-                        <div class="w-9 h-9 rounded-full bg-azra-mint text-azra-pine font-bold flex items-center justify-center text-sm">D</div>
-                        <div>
-                            <div class="font-bold text-xs text-slate-800">Dokter • dr. Andi Pratama, Sp.PD</div>
-                            <div class="text-[11px] text-slate-500">Username: <span class="font-mono font-semibold text-azra-pine">dokter_azra</span></div>
-                        </div>
-                    </div>
-                    <span class="text-xs bg-azra-mint text-azra-pine font-bold px-2.5 py-1 rounded">Masuk</span>
-                </button>
-            </form>
-
-            <form action="{{ route('login.post') }}" method="POST">
-                @csrf
-                <input type="hidden" name="username" value="menejer_azra">
-                <input type="hidden" name="password" value="password123">
-                <button type="submit" class="w-full text-left p-3 rounded-xl border border-azra-border hover:bg-azra-mint/40 flex items-center justify-between transition cursor-pointer">
-                    <div class="flex items-center space-x-3">
-                        <div class="w-9 h-9 rounded-full bg-amber-100 text-amber-800 font-bold flex items-center justify-center text-sm">M</div>
-                        <div>
-                            <div class="font-bold text-xs text-slate-800">Menejer • Approval Cuti L1 & Operasional</div>
-                            <div class="text-[11px] text-slate-500">Username: <span class="font-mono font-semibold text-amber-700">menejer_azra</span></div>
-                        </div>
-                    </div>
-                    <span class="text-xs bg-amber-100 text-amber-800 font-bold px-2.5 py-1 rounded">Masuk</span>
-                </button>
-            </form>
-
-            <form action="{{ route('login.post') }}" method="POST">
-                @csrf
-                <input type="hidden" name="username" value="direktur_azra">
-                <input type="hidden" name="password" value="password123">
-                <button type="submit" class="w-full text-left p-3 rounded-xl border border-azra-border hover:bg-azra-mint/40 flex items-center justify-between transition cursor-pointer">
-                    <div class="flex items-center space-x-3">
-                        <div class="w-9 h-9 rounded-full bg-blue-100 text-blue-800 font-bold flex items-center justify-center text-sm">Dr</div>
-                        <div>
-                            <div class="font-bold text-xs text-slate-800">Direktur • Approval Cuti L2 & Operasional</div>
-                            <div class="text-[11px] text-slate-500">Username: <span class="font-mono font-semibold text-blue-700">direktur_azra</span></div>
-                        </div>
-                    </div>
-                    <span class="text-xs bg-blue-100 text-blue-800 font-bold px-2.5 py-1 rounded">Masuk</span>
-                </button>
-            </form>
-        </div>
     </div>
 </body>
 </html>

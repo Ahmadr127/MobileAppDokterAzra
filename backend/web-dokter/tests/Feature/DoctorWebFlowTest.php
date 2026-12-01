@@ -51,9 +51,7 @@ class DoctorWebFlowTest extends TestCase
         $response->assertSee('Masuk Portal DokterAzra');
         $response->assertSee('Username');
         $response->assertSee('Kata Sandi');
-        $response->assertSee('dokter_azra');
-        $response->assertSee('menejer_azra');
-        $response->assertSee('direktur_azra');
+        $response->assertDontSee('Akun Contoh');
 
         // Login sebagai Dokter -> ke /beranda
         $this->post('/login', [
