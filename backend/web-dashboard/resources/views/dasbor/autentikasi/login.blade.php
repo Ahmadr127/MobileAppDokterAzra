@@ -62,8 +62,9 @@
                     class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs focus:ring-2 focus:ring-azra-pine focus:outline-none">
             </div>
 
-            <button type="submit" class="w-full bg-azra-dark hover:bg-azra-pine text-white font-bold py-3 rounded-xl transition text-xs shadow-md">
-                Masuk ke Dashboard
+            <button type="submit" class="w-full bg-azra-dark hover:bg-azra-pine text-white font-bold py-3 rounded-xl transition text-xs shadow-md flex items-center justify-center space-x-2 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path></svg>
+                <span>Masuk ke Dashboard</span>
             </button>
         </form>
 
@@ -77,9 +78,14 @@
                 @csrf
                 <input type="hidden" name="login" value="sdm_azra">
                 <input type="hidden" name="password" value="password123">
-                <button type="submit" class="w-full p-2.5 bg-slate-50 hover:bg-azra-mint border border-slate-200 rounded-lg text-left transition">
-                    <div class="font-bold text-slate-800">1. SDM (L1)</div>
-                    <div class="text-[10px] text-slate-500">Siti Rahmawati</div>
+                <button type="submit" class="w-full p-2.5 bg-slate-50 hover:bg-azra-mint border border-slate-200 rounded-lg text-left transition flex items-center space-x-2.5 cursor-pointer">
+                    <div class="w-7 h-7 rounded-md bg-emerald-100 text-azra-pine flex items-center justify-center shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="font-bold text-slate-800 truncate">1. SDM (L1)</div>
+                        <div class="text-[10px] text-slate-500 truncate">Siti Rahmawati</div>
+                    </div>
                 </button>
             </form>
 
@@ -87,9 +93,14 @@
                 @csrf
                 <input type="hidden" name="login" value="direksi_azra">
                 <input type="hidden" name="password" value="password123">
-                <button type="submit" class="w-full p-2.5 bg-slate-50 hover:bg-azra-mint border border-slate-200 rounded-lg text-left transition">
-                    <div class="font-bold text-slate-800">2. Direksi (L2)</div>
-                    <div class="text-[10px] text-slate-500">dr. Hendra, MARS</div>
+                <button type="submit" class="w-full p-2.5 bg-slate-50 hover:bg-azra-mint border border-slate-200 rounded-lg text-left transition flex items-center space-x-2.5 cursor-pointer">
+                    <div class="w-7 h-7 rounded-md bg-blue-100 text-blue-700 flex items-center justify-center shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="font-bold text-slate-800 truncate">2. Direksi (L2)</div>
+                        <div class="text-[10px] text-slate-500 truncate">dr. Hendra, MARS</div>
+                    </div>
                 </button>
             </form>
 
@@ -97,9 +108,14 @@
                 @csrf
                 <input type="hidden" name="login" value="keuangan_azra">
                 <input type="hidden" name="password" value="password123">
-                <button type="submit" class="w-full p-2.5 bg-slate-50 hover:bg-azra-mint border border-slate-200 rounded-lg text-left transition">
-                    <div class="font-bold text-slate-800">3. Keuangan</div>
-                    <div class="text-[10px] text-slate-500">Ahmad Fauzan, SE</div>
+                <button type="submit" class="w-full p-2.5 bg-slate-50 hover:bg-azra-mint border border-slate-200 rounded-lg text-left transition flex items-center space-x-2.5 cursor-pointer">
+                    <div class="w-7 h-7 rounded-md bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="font-bold text-slate-800 truncate">3. Keuangan</div>
+                        <div class="text-[10px] text-slate-500 truncate">Ahmad Fauzan, SE</div>
+                    </div>
                 </button>
             </form>
 
@@ -107,9 +123,14 @@
                 @csrf
                 <input type="hidden" name="login" value="superadmin">
                 <input type="hidden" name="password" value="password123">
-                <button type="submit" class="w-full p-2.5 bg-slate-50 hover:bg-azra-mint border border-slate-200 rounded-lg text-left transition">
-                    <div class="font-bold text-slate-800">4. Superadmin</div>
-                    <div class="text-[10px] text-slate-500">Administrator IT</div>
+                <button type="submit" class="w-full p-2.5 bg-slate-50 hover:bg-azra-mint border border-slate-200 rounded-lg text-left transition flex items-center space-x-2.5 cursor-pointer">
+                    <div class="w-7 h-7 rounded-md bg-purple-100 text-purple-700 flex items-center justify-center shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path></svg>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="font-bold text-slate-800 truncate">4. Superadmin</div>
+                        <div class="text-[10px] text-slate-500 truncate">Administrator IT</div>
+                    </div>
                 </button>
             </form>
         </div>

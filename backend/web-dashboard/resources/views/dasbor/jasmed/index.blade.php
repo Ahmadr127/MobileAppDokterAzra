@@ -71,8 +71,9 @@
                                     data-confirm-cancel="Tidak">
                                     @csrf
                                     @method('PATCH')
-                                    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-3 py-1 rounded text-[11px] shadow cursor-pointer">
-                                        Verifikasi
+                                    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-3 py-1.5 rounded-lg text-[11px] shadow cursor-pointer inline-flex items-center space-x-1">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                        <span>Verifikasi</span>
                                     </button>
                                 </form>
                                 @elseif($item->status == 'terverifikasi')
@@ -83,8 +84,9 @@
                                     data-confirm-cancel="Tidak">
                                     @csrf
                                     @method('PATCH')
-                                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1 rounded text-[11px] shadow cursor-pointer">
-                                        Cairkan Dana
+                                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-lg text-[11px] shadow cursor-pointer inline-flex items-center space-x-1">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                                        <span>Cairkan Dana</span>
                                     </button>
                                 </form>
                                 @else
