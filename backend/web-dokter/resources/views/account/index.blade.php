@@ -1,7 +1,6 @@
 @extends('layouts.doctor')
 
 @section('title', 'Profil & Pengaturan Akun')
-@section('header_title', 'Akun Dokter')
 
 @section('content')
 <div class="space-y-5 pb-8">

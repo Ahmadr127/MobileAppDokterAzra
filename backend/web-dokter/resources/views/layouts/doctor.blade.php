@@ -67,7 +67,7 @@
                 @endif
                 <div class="min-w-0">
                     <p class="text-xs text-slate-500">Selamat Bertugas,</p>
-                    <h1 class="text-base font-bold text-azra-dark truncate">@yield('header_title', 'dr. Andi Pratama, Sp.PD')</h1>
+                    <h1 class="text-base font-bold text-azra-dark truncate">@yield('header_title', Auth::user()?->doctor?->full_name ?? Auth::user()?->name ?? 'Dokter RS Azra')</h1>
                 </div>
             </div>
             <div class="flex items-center space-x-2">
