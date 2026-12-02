@@ -23,11 +23,38 @@ class DoctorWebFlowTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->doctorUser = User::where('username', 'dokter_azra')->first()
-            ?? User::where('role', 'doctor')->first();
-        $this->doctor = $this->doctorUser->doctor;
-        $this->manajerUser = User::where('role', 'manajer')->first();
-        $this->direkturUser = User::where('role', 'direktur')->first();
+        $this->doctorUser = User::where('role', 'doctor')->first() ?? User::create([
+            'name' => 'dr. Andi Pratama, Sp.PD',
+            'email' => 'dokter_test@rsazra.co.id',
+            'username' => 'dokter_test',
+            'password' => bcrypt('password123'),
+            'role' => 'doctor',
+        ]);
+
+        $this->doctor = $this->doctorUser->doctor ?? Doctor::create([
+            'user_id' => $this->doctorUser->id,
+            'doctor_code' => 'DR-TEST-01',
+            'full_name' => 'dr. Andi Pratama, Sp.PD',
+            'specialty' => 'Penyakit Dalam',
+            'annual_leave_quota' => 12,
+            'is_active' => true,
+        ]);
+
+        $this->manajerUser = User::where('role', 'manajer')->first() ?? User::create([
+            'name' => 'Manajer Test',
+            'email' => 'manajer_test@rsazra.co.id',
+            'username' => 'manajer_test',
+            'password' => bcrypt('password123'),
+            'role' => 'manajer',
+        ]);
+
+        $this->direkturUser = User::where('role', 'direktur')->first() ?? User::create([
+            'name' => 'Direktur Test',
+            'email' => 'direktur_test@rsazra.co.id',
+            'username' => 'direktur_test',
+            'password' => bcrypt('password123'),
+            'role' => 'direktur',
+        ]);
     }
 
     public function test_splash_page_renders_and_redirects_to_login()
