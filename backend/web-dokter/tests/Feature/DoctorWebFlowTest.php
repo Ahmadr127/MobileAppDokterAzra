@@ -365,6 +365,34 @@ class DoctorWebFlowTest extends TestCase
 
         $this->assertDatabaseHas('patients', ['medical_record_no' => 'RM-TEST-999']);
 
+        $patient = \App\Models\Patient::where('medical_record_no', 'RM-TEST-999')->first();
+
+        // Daftar pasien tampil di halaman jadwal pasien dan bisa diubah serta dihapus
+        $this->actingAs($this->manajerUser)->get('/dasbor/jadwal-pasien')
+            ->assertStatus(200)
+            ->assertSee('Daftar Pasien Terdaftar')
+            ->assertSee('Tn. Budi Santoso')
+            ->assertSee('RM-TEST-999');
+
+        $this->actingAs($this->manajerUser)->patch("/dasbor/pasien/{$patient->id}", [
+            'medical_record_no' => 'RM-TEST-999',
+            'full_name' => 'Tn. Budi Santoso Update',
+            'age_years' => 46,
+            'care_type' => 'IGD',
+            'location_label' => 'Ruang Marwa 302',
+            'clinical_note' => 'Observasi lanjutan',
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('patients', [
+            'id' => $patient->id,
+            'full_name' => 'Tn. Budi Santoso Update',
+            'care_type' => 'IGD',
+            'location_label' => 'Ruang Marwa 302',
+        ]);
+
+        $this->actingAs($this->manajerUser)->delete("/dasbor/pasien/{$patient->id}")->assertRedirect();
+        $this->assertDatabaseMissing('patients', ['id' => $patient->id]);
+
         // Direktur bisa tambah tagihan Jasmed baru
         $this->actingAs($this->direkturUser)->post('/dasbor/jasmed', [
             'doctor_id' => $this->doctor->id,

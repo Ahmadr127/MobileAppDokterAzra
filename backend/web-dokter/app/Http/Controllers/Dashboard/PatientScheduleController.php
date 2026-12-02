@@ -160,6 +160,42 @@ class PatientScheduleController extends Controller
         return back()->with('success', "Data pasien {$patient->full_name} berhasil ditambahkan.");
     }
 
+    public function updatePatient(Request $request, $id)
+    {
+        $patient = Patient::findOrFail($id);
+
+        $request->validate([
+            'medical_record_no' => 'required|string|max:30|unique:patients,medical_record_no,' . $patient->id,
+            'full_name' => 'required|string|max:150',
+            'age_years' => 'required|integer|min:0|max:150',
+            'care_type' => 'required|string|max:50',
+            'location_label' => 'required|string|max:100',
+            'clinical_note' => 'nullable|string',
+        ]);
+
+        $oldValues = $patient->toArray();
+
+        $patient->update([
+            'medical_record_no' => $request->medical_record_no,
+            'full_name' => $request->full_name,
+            'age_years' => $request->age_years,
+            'care_type' => $request->care_type,
+            'location_label' => $request->location_label,
+            'clinical_note' => $request->clinical_note ?: '-',
+        ]);
+
+        AuditLog::create([
+            'actor_user_id' => Auth::id(),
+            'action' => 'PATIENT_UPDATED',
+            'target_type' => 'Patient',
+            'target_id' => $patient->id,
+            'old_values' => $oldValues,
+            'new_values' => $patient->fresh()->toArray(),
+        ]);
+
+        return back()->with('success', "Data pasien {$patient->full_name} berhasil diperbarui.");
+    }
+
     public function destroyPatient($id)
     {
         $patient = Patient::findOrFail($id);

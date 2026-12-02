@@ -96,6 +96,7 @@ Route::prefix('dasbor')->name('dashboard.')->middleware(['web', 'auth', 'role.ac
     Route::patch('/jadwal-pasien/{id}', [PatientScheduleController::class, 'update'])->name('patients.update');
     Route::delete('/jadwal-pasien/{id}', [PatientScheduleController::class, 'destroy'])->name('patients.destroy');
     Route::post('/pasien', [PatientScheduleController::class, 'storePatient'])->name('patients.master.store');
+    Route::patch('/pasien/{id}', [PatientScheduleController::class, 'updatePatient'])->name('patients.master.update');
     Route::delete('/pasien/{id}', [PatientScheduleController::class, 'destroyPatient'])->name('patients.master.destroy');
 
     // Manajemen Akun & Profil Dokter (Manajer & Direktur)
