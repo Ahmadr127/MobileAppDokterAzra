@@ -58,6 +58,10 @@ class LeaveController extends Controller
             return back()->withErrors(['poli_replacement_doctor_id' => 'Dokter pengganti tidak boleh diri sendiri.'])->withInput();
         }
 
+        if ($request->poli_replacement_doctor_id == $request->igd_visite_replacement_doctor_id) {
+            return back()->withErrors(['igd_visite_replacement_doctor_id' => 'Dokter pengganti Praktik Poli dan Konsul IGD & Visite harus berbeda.'])->withInput();
+        }
+
         $startDate = Carbon::parse($request->start_date);
         $endDate = Carbon::parse($request->end_date);
         $durationDays = (int) $startDate->diffInDays($endDate, true) + 1;

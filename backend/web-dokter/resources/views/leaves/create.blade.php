@@ -70,7 +70,8 @@
             <label class="block text-xs font-bold text-slate-700">DOKTER PENGGANTI</label>
             <div>
                 <span class="text-[11px] text-slate-600 font-medium">Pengganti Praktik Poli:</span>
-                <select name="poli_replacement_doctor_id" required class="w-full bg-[#EDF4F1] border border-azra-border rounded-lg p-2.5 text-xs mt-1 text-slate-800">
+                <select name="poli_replacement_doctor_id" id="poli_replacement_select" required class="w-full bg-[#EDF4F1] border border-azra-border rounded-lg p-2.5 text-xs mt-1 text-slate-800">
+                    <option value="">-- Pilih Dokter Pengganti --</option>
                     @foreach($replacementDoctors as $rd)
                         <option value="{{ $rd->id }}" {{ old('poli_replacement_doctor_id') == $rd->id ? 'selected' : '' }}>
                             {{ $rd->full_name }}
@@ -80,7 +81,8 @@
             </div>
             <div>
                 <span class="text-[11px] text-slate-600 font-medium">Pengganti Konsul IGD & Visite:</span>
-                <select name="igd_visite_replacement_doctor_id" required class="w-full bg-[#EDF4F1] border border-azra-border rounded-lg p-2.5 text-xs mt-1 text-slate-800">
+                <select name="igd_visite_replacement_doctor_id" id="igd_replacement_select" required class="w-full bg-[#EDF4F1] border border-azra-border rounded-lg p-2.5 text-xs mt-1 text-slate-800">
+                    <option value="">-- Pilih Dokter Pengganti --</option>
                     @foreach($replacementDoctors as $rd)
                         <option value="{{ $rd->id }}" {{ old('igd_visite_replacement_doctor_id') == $rd->id ? 'selected' : '' }}>
                             {{ $rd->full_name }}
@@ -162,6 +164,30 @@
                 endDateInput.value = minEnd;
             }
         });
+    }
+
+    // Sinkronisasi pilihan Dokter Pengganti Poli dan IGD agar tidak bentrok & tidak terisi otomatis
+    const poliSelect = document.getElementById('poli_replacement_select');
+    const igdSelect = document.getElementById('igd_replacement_select');
+
+    function syncReplacementOptions(sourceSelect, targetSelect) {
+        const selectedVal = sourceSelect.value;
+        if (selectedVal && targetSelect.value === selectedVal) {
+            targetSelect.value = '';
+        }
+        Array.from(targetSelect.options).forEach(opt => {
+            if (!opt.value) return; // biarkan placeholder tetap tampil
+            const isTaken = selectedVal !== '' && opt.value === selectedVal;
+            opt.disabled = isTaken;
+            opt.hidden = isTaken;
+        });
+    }
+
+    if (poliSelect && igdSelect) {
+        poliSelect.addEventListener('change', () => syncReplacementOptions(poliSelect, igdSelect));
+        igdSelect.addEventListener('change', () => syncReplacementOptions(igdSelect, poliSelect));
+        syncReplacementOptions(poliSelect, igdSelect);
+        syncReplacementOptions(igdSelect, poliSelect);
     }
 
     function handleFileSelect(input) {

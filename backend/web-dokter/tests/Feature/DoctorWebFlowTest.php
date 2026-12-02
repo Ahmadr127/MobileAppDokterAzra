@@ -262,9 +262,31 @@ class DoctorWebFlowTest extends TestCase
             ]);
         }
 
+        $otherDoctor2 = Doctor::where('id', '!=', $this->doctor->id)
+            ->where('id', '!=', $otherDoctor->id)
+            ->first();
+        if (!$otherDoctor2) {
+            $u3 = User::create([
+                'name' => 'dr. Pengganti Test 3',
+                'email' => 'pengganti_test3@rsazra.co.id',
+                'username' => 'pengganti_test3',
+                'password' => bcrypt('password123'),
+                'role' => 'doctor',
+            ]);
+            $otherDoctor2 = Doctor::create([
+                'user_id' => $u3->id,
+                'doctor_code' => 'DR-TEST3',
+                'full_name' => 'dr. Pengganti Test 3, Sp.PD',
+                'specialty' => 'Penyakit Dalam',
+                'annual_leave_quota' => 12,
+                'is_active' => true,
+            ]);
+        }
+
         $form = $this->actingAs($this->doctorUser)->get('/cuti/ajukan');
         $form->assertStatus(200);
         $form->assertSee('Formulir Pengajuan Cuti');
+        $form->assertSee('-- Pilih Dokter Pengganti --');
         $form->assertDontSee('Sisa:');
         // Nama dokter pengganti tampil tanpa spesialisasi dalam tanda kurung
         $form->assertSee($otherDoctor->full_name);
@@ -278,7 +300,7 @@ class DoctorWebFlowTest extends TestCase
             'leave_reason_category' => 'lainnya',
             'custom_leave_reason' => 'Simposium Kardiologi Nasional',
             'poli_replacement_doctor_id' => $otherDoctor->id,
-            'igd_visite_replacement_doctor_id' => $otherDoctor->id,
+            'igd_visite_replacement_doctor_id' => $otherDoctor2->id,
             'attachment' => $fakePdf,
         ]);
 
