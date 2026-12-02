@@ -129,6 +129,13 @@ class PatientScheduleController extends Controller
         return back()->with('success', 'Jadwal visite pasien berhasil dihapus.');
     }
 
+    public function patientsIndex()
+    {
+        $patients = Patient::orderBy('full_name')->get();
+
+        return view('dasbor.pasien.index', compact('patients'));
+    }
+
     public function storePatient(Request $request)
     {
         $request->validate([

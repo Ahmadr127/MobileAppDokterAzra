@@ -102,10 +102,6 @@
                 <!-- Navigation Links -->
                 @php($navUser = Auth::user())
                 <nav class="p-3 space-y-1.5 text-xs font-semibold">
-                    @if($navUser?->canAccessLeaves() || $navUser?->canAccessJasmed())
-                    <div class="sidebar-section-title px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-emerald-400/80">Menu Utama</div>
-                    @endif
-                    
                     @if($navUser?->canAccessLeaves())
                     <a href="{{ route('dashboard.leaves.index') }}" class="sidebar-nav-link group relative flex items-center space-x-3 px-3 py-2.5 rounded-xl transition-all duration-200 {{ request()->routeIs('dashboard.leaves.*') ? 'bg-azra-pine text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
                         <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
@@ -126,13 +122,16 @@
                     </a>
                     @endif
 
-                    @if($navUser?->canAccessPatientSchedule() || $navUser?->canAccessAnnouncements())
-                    <div class="sidebar-section-title pt-4 px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-emerald-400/80">Administrasi</div>
-                    <div class="sidebar-section-divider hidden my-2 border-t border-white/10"></div>
-                    @endif
-
                     @if($navUser?->canAccessPatientSchedule())
-                    <a href="{{ route('dashboard.patients.index') }}" class="sidebar-nav-link group relative flex items-center space-x-3 px-3 py-2.5 rounded-xl transition-all duration-200 {{ request()->routeIs('dashboard.patients.*') ? 'bg-azra-pine text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
+                    <a href="{{ route('dashboard.patients.master.index') }}" class="sidebar-nav-link group relative flex items-center space-x-3 px-3 py-2.5 rounded-xl transition-all duration-200 {{ request()->routeIs('dashboard.patients.master.*') ? 'bg-azra-pine text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                        <span class="sidebar-label truncate">Data Pasien</span>
+                        <span class="sidebar-tooltip hidden pointer-events-none absolute left-full ml-3 px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-semibold whitespace-nowrap shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-150 z-50">
+                            Data Pasien
+                        </span>
+                    </a>
+
+                    <a href="{{ route('dashboard.patients.index') }}" class="sidebar-nav-link group relative flex items-center space-x-3 px-3 py-2.5 rounded-xl transition-all duration-200 {{ request()->routeIs('dashboard.patients.index', 'dashboard.patients.store', 'dashboard.patients.update', 'dashboard.patients.destroy') ? 'bg-azra-pine text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
                         <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                         <span class="sidebar-label truncate">Jadwal Pasien</span>
                         <span class="sidebar-tooltip hidden pointer-events-none absolute left-full ml-3 px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-semibold whitespace-nowrap shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-150 z-50">

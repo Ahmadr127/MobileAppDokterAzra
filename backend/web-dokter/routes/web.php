@@ -91,13 +91,15 @@ Route::prefix('dasbor')->name('dashboard.')->middleware(['web', 'auth', 'role.ac
     Route::delete('/pengumuman/{id}', [AnnouncementManagementController::class, 'destroy'])->name('announcements.destroy');
 
     // Manajemen Data Master Pasien & Jadwal Visite (Manajer & Direktur)
+    Route::get('/pasien', [PatientScheduleController::class, 'patientsIndex'])->name('patients.master.index');
+    Route::post('/pasien', [PatientScheduleController::class, 'storePatient'])->name('patients.master.store');
+    Route::patch('/pasien/{id}', [PatientScheduleController::class, 'updatePatient'])->name('patients.master.update');
+    Route::delete('/pasien/{id}', [PatientScheduleController::class, 'destroyPatient'])->name('patients.master.destroy');
+
     Route::get('/jadwal-pasien', [PatientScheduleController::class, 'index'])->name('patients.index');
     Route::post('/jadwal-pasien', [PatientScheduleController::class, 'store'])->name('patients.store');
     Route::patch('/jadwal-pasien/{id}', [PatientScheduleController::class, 'update'])->name('patients.update');
     Route::delete('/jadwal-pasien/{id}', [PatientScheduleController::class, 'destroy'])->name('patients.destroy');
-    Route::post('/pasien', [PatientScheduleController::class, 'storePatient'])->name('patients.master.store');
-    Route::patch('/pasien/{id}', [PatientScheduleController::class, 'updatePatient'])->name('patients.master.update');
-    Route::delete('/pasien/{id}', [PatientScheduleController::class, 'destroyPatient'])->name('patients.master.destroy');
 
     // Manajemen Akun & Profil Dokter (Manajer & Direktur)
     Route::get('/dokter', [DoctorManagementController::class, 'index'])->name('doctors.index');

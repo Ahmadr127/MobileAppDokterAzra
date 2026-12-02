@@ -367,12 +367,20 @@ class DoctorWebFlowTest extends TestCase
 
         $patient = \App\Models\Patient::where('medical_record_no', 'RM-TEST-999')->first();
 
-        // Daftar pasien tampil di halaman jadwal pasien dan bisa diubah serta dihapus
-        $this->actingAs($this->manajerUser)->get('/dasbor/jadwal-pasien')
+        // Daftar pasien tampil di halaman Data Pasien (/dasbor/pasien) dan bisa diubah serta dihapus
+        $this->actingAs($this->manajerUser)->get('/dasbor/pasien')
             ->assertStatus(200)
             ->assertSee('Daftar Pasien Terdaftar')
             ->assertSee('Tn. Budi Santoso')
-            ->assertSee('RM-TEST-999');
+            ->assertSee('RM-TEST-999')
+            ->assertDontSee('Menu Utama')
+            ->assertDontSee('Administrasi');
+
+        // Halaman Jadwal Pasien terpisah dari tabel master pasien
+        $this->actingAs($this->manajerUser)->get('/dasbor/jadwal-pasien')
+            ->assertStatus(200)
+            ->assertSee('Tambah Jadwal Visite Pasien')
+            ->assertDontSee('Tambah Data Pasien Baru');
 
         $this->actingAs($this->manajerUser)->patch("/dasbor/pasien/{$patient->id}", [
             'medical_record_no' => 'RM-TEST-999',
