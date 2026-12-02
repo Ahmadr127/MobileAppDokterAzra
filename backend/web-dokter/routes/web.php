@@ -12,6 +12,7 @@ use App\Http\Controllers\Dashboard\LeaveApprovalController;
 use App\Http\Controllers\Dashboard\JasmedManagementController;
 use App\Http\Controllers\Dashboard\AnnouncementManagementController;
 use App\Http\Controllers\Dashboard\PatientScheduleController;
+use App\Http\Controllers\Dashboard\DoctorManagementController;
 
 // Redirect root to splash screen
 Route::get('/', function () {
@@ -75,6 +76,7 @@ Route::prefix('dasbor')->name('dashboard.')->middleware(['web', 'auth', 'role.ac
 
     // Manajemen Real Bill Jasmed (Manajer & Direktur)
     Route::get('/jasmed', [JasmedManagementController::class, 'index'])->name('jasmed.index');
+    Route::post('/jasmed', [JasmedManagementController::class, 'store'])->name('jasmed.store');
     Route::patch('/jasmed/{id}/verifikasi', [JasmedManagementController::class, 'verify'])->name('jasmed.verify');
     Route::patch('/jasmed/{id}/cairkan', [JasmedManagementController::class, 'disburse'])->name('jasmed.disburse');
 
@@ -84,9 +86,17 @@ Route::prefix('dasbor')->name('dashboard.')->middleware(['web', 'auth', 'role.ac
     Route::patch('/pengumuman/{id}', [AnnouncementManagementController::class, 'update'])->name('announcements.update');
     Route::delete('/pengumuman/{id}', [AnnouncementManagementController::class, 'destroy'])->name('announcements.destroy');
 
-    // Manajemen Jadwal Pasien (Manajer & Direktur)
+    // Manajemen Data Master Pasien & Jadwal Visite (Manajer & Direktur)
     Route::get('/jadwal-pasien', [PatientScheduleController::class, 'index'])->name('patients.index');
     Route::post('/jadwal-pasien', [PatientScheduleController::class, 'store'])->name('patients.store');
     Route::patch('/jadwal-pasien/{id}', [PatientScheduleController::class, 'update'])->name('patients.update');
     Route::delete('/jadwal-pasien/{id}', [PatientScheduleController::class, 'destroy'])->name('patients.destroy');
+    Route::post('/pasien', [PatientScheduleController::class, 'storePatient'])->name('patients.master.store');
+    Route::delete('/pasien/{id}', [PatientScheduleController::class, 'destroyPatient'])->name('patients.master.destroy');
+
+    // Manajemen Akun & Profil Dokter (Manajer & Direktur)
+    Route::get('/dokter', [DoctorManagementController::class, 'index'])->name('doctors.index');
+    Route::post('/dokter', [DoctorManagementController::class, 'store'])->name('doctors.store');
+    Route::patch('/dokter/{id}', [DoctorManagementController::class, 'update'])->name('doctors.update');
+    Route::delete('/dokter/{id}', [DoctorManagementController::class, 'destroy'])->name('doctors.destroy');
 });

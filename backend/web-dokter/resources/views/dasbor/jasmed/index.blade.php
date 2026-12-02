@@ -35,6 +35,52 @@
         </div>
     </div>
 
+    <!-- Form Tambah Tagihan Jasmed Baru -->
+    <div class="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-sm">
+        <h3 class="font-bold text-sm text-slate-800 mb-4">Tambah Tagihan Jasa Medis Baru</h3>
+        <form action="{{ route('dashboard.jasmed.store') }}" method="POST" class="space-y-4"
+            data-confirm="Apakah Anda yakin ingin menambahkan tagihan jasa medis ini?"
+            data-confirm-title="Konfirmasi Tambah Jasmed"
+            data-confirm-btn="Ya, Tambahkan"
+            data-confirm-cancel="Tidak">
+            @csrf
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Dokter</label>
+                    <select name="doctor_id" required class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs">
+                        @foreach($doctors as $doc)
+                            <option value="{{ $doc->id }}">{{ $doc->full_name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Tindakan / Layanan Medis</label>
+                    <input type="text" name="service_type" required placeholder="Contoh: Visite Rawat Inap"
+                        class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Nama / Label Pasien</label>
+                    <input type="text" name="patient_label" required placeholder="Contoh: Tn. Budi (Shofa 201)"
+                        class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Nominal (Rp)</label>
+                    <input type="number" name="amount" min="1000" step="1000" required placeholder="Contoh: 250000"
+                        class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Layanan</label>
+                    <input type="date" name="service_date" value="{{ date('Y-m-d') }}" required
+                        class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs">
+                </div>
+            </div>
+            <button type="submit" class="bg-azra-pine hover:bg-azra-dark text-white font-bold px-4 py-2.5 rounded-xl text-xs shadow cursor-pointer inline-flex items-center space-x-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                <span>Tambah Tagihan Jasmed</span>
+            </button>
+        </form>
+    </div>
+
     <!-- Table -->
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 bg-slate-50/50">

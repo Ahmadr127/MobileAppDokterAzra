@@ -265,4 +265,57 @@ class DoctorWebFlowTest extends TestCase
         $this->getJson('/api/v1/visits')->assertStatus(200)->assertJsonStructure(['success', 'data']);
         $this->getJson('/api/v1/jasmed')->assertStatus(200)->assertJsonStructure(['success', 'data']);
     }
+
+    public function test_dashboard_master_data_crud_for_doctor_patient_and_jasmed()
+    {
+        // Dokter diblokir
+        $this->actingAs($this->doctorUser)->get('/dasbor/dokter')->assertStatus(403);
+        $this->actingAs($this->doctorUser)->post('/dasbor/pasien', [])->assertStatus(403);
+        $this->actingAs($this->doctorUser)->post('/dasbor/jasmed', [])->assertStatus(403);
+
+        // Manajer / Direktur bisa buka Data Dokter dan tambah Dokter baru
+        $this->actingAs($this->manajerUser)->get('/dasbor/dokter')
+            ->assertStatus(200)
+            ->assertSee('Daftarkan Akun Dokter Baru');
+
+        $this->actingAs($this->manajerUser)->post('/dasbor/dokter', [
+            'full_name' => 'dr. Rina Kusuma, Sp.A',
+            'specialty' => 'Spesialis Anak',
+            'doctor_code' => 'DR-999',
+            'username' => 'dr_rina_test',
+            'email' => 'rina_test@rsazra.co.id',
+            'password' => 'password123',
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('doctors', ['doctor_code' => 'DR-999']);
+        $this->assertDatabaseHas('users', ['username' => 'dr_rina_test', 'role' => 'doctor']);
+
+        // Manajer bisa tambah Pasien baru
+        $this->actingAs($this->manajerUser)->post('/dasbor/pasien', [
+            'medical_record_no' => 'RM-TEST-999',
+            'full_name' => 'Tn. Budi Santoso',
+            'age_years' => 45,
+            'care_type' => 'Rawat Inap',
+            'location_label' => 'Ruang Shofa 201',
+            'clinical_note' => 'Observasi',
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('patients', ['medical_record_no' => 'RM-TEST-999']);
+
+        // Direktur bisa tambah tagihan Jasmed baru
+        $this->actingAs($this->direkturUser)->post('/dasbor/jasmed', [
+            'doctor_id' => $this->doctor->id,
+            'service_type' => 'Visite Rawat Inap',
+            'patient_label' => 'Tn. Budi Santoso',
+            'amount' => 250000,
+            'service_date' => date('Y-m-d'),
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('jasmed_items', [
+            'doctor_id' => $this->doctor->id,
+            'service_type' => 'Visite Rawat Inap',
+            'amount' => 250000,
+            'status' => 'pending',
+        ]);
+    }
 }

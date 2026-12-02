@@ -128,4 +128,52 @@ class PatientScheduleController extends Controller
 
         return back()->with('success', 'Jadwal visite pasien berhasil dihapus.');
     }
+
+    public function storePatient(Request $request)
+    {
+        $request->validate([
+            'medical_record_no' => 'required|string|max:30|unique:patients,medical_record_no',
+            'full_name' => 'required|string|max:150',
+            'age_years' => 'required|integer|min:0|max:150',
+            'care_type' => 'required|string|max:50',
+            'location_label' => 'required|string|max:100',
+            'clinical_note' => 'nullable|string',
+        ]);
+
+        $patient = Patient::create([
+            'medical_record_no' => $request->medical_record_no,
+            'full_name' => $request->full_name,
+            'age_years' => $request->age_years,
+            'care_type' => $request->care_type,
+            'location_label' => $request->location_label,
+            'clinical_note' => $request->clinical_note ?? '-',
+        ]);
+
+        AuditLog::create([
+            'actor_user_id' => Auth::id(),
+            'action' => 'PATIENT_CREATED',
+            'target_type' => 'Patient',
+            'target_id' => $patient->id,
+            'new_values' => $patient->toArray(),
+        ]);
+
+        return back()->with('success', "Data pasien {$patient->full_name} berhasil ditambahkan.");
+    }
+
+    public function destroyPatient($id)
+    {
+        $patient = Patient::findOrFail($id);
+        $oldValues = $patient->toArray();
+        $patient->delete();
+
+        AuditLog::create([
+            'actor_user_id' => Auth::id(),
+            'action' => 'PATIENT_DELETED',
+            'target_type' => 'Patient',
+            'target_id' => $id,
+            'old_values' => $oldValues,
+        ]);
+
+        return back()->with('success', 'Data pasien beserta jadwal terkait berhasil dihapus.');
+    }
 }

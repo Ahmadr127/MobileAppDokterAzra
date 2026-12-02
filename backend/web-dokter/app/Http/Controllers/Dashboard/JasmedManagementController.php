@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use App\Models\JasmedItem;
+use App\Models\Doctor;
 use App\Models\AuditLog;
 use App\Models\Notification;
 use Carbon\Carbon;
@@ -25,6 +26,7 @@ class JasmedManagementController extends Controller
         }
 
         $items = $query->get();
+        $doctors = Doctor::where('is_active', true)->orderBy('full_name')->get();
 
         $allItems = JasmedItem::where('period_key', $periodKey)->get();
         $pendingAmount = $allItems->where('status', 'pending')->sum('amount');
@@ -33,11 +35,49 @@ class JasmedManagementController extends Controller
 
         return view('dasbor.jasmed.index', compact(
             'items',
+            'doctors',
             'pendingAmount',
             'verifiedAmount',
             'disbursedAmount',
             'periodKey'
         ));
+    }
+
+    public function store(Request $request)
+    {
+        if (!Auth::user()->isKeuangan()) {
+            abort(403, 'Akses ditolak.');
+        }
+
+        $request->validate([
+            'doctor_id' => 'required|exists:doctors,id',
+            'service_type' => 'required|string|max:150',
+            'patient_label' => 'required|string|max:150',
+            'amount' => 'required|numeric|min:1000',
+            'service_date' => 'required|date',
+        ]);
+
+        $serviceDate = Carbon::parse($request->service_date);
+
+        $item = JasmedItem::create([
+            'doctor_id' => $request->doctor_id,
+            'service_type' => $request->service_type,
+            'patient_label' => $request->patient_label,
+            'amount' => $request->amount,
+            'status' => 'pending',
+            'service_date' => $serviceDate,
+            'period_key' => $serviceDate->format('Y-m'),
+        ]);
+
+        AuditLog::create([
+            'actor_user_id' => Auth::id(),
+            'action' => 'JASMED_ITEM_CREATED',
+            'target_type' => 'JasmedItem',
+            'target_id' => $item->id,
+            'new_values' => $item->toArray(),
+        ]);
+
+        return back()->with('success', 'Tagihan jasa medis baru berhasil ditambahkan.');
     }
 
     public function verify($id)

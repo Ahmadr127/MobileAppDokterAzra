@@ -35,6 +35,57 @@
         </div>
     </div>
 
+    <!-- Form Tambah Data Master Pasien -->
+    <div class="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-sm">
+        <h3 class="font-bold text-sm text-slate-800 mb-4">Tambah Data Pasien Baru</h3>
+        <form action="{{ route('dashboard.patients.master.store') }}" method="POST" class="space-y-4"
+            data-confirm="Apakah Anda yakin ingin menambahkan data pasien baru ini?"
+            data-confirm-title="Konfirmasi Tambah Pasien"
+            data-confirm-btn="Ya, Simpan Pasien"
+            data-confirm-cancel="Tidak">
+            @csrf
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">No. Rekam Medis (RM)</label>
+                    <input type="text" name="medical_record_no" required placeholder="Contoh: RM-0041-0101"
+                        class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap Pasien</label>
+                    <input type="text" name="full_name" required placeholder="Contoh: Tn. Ahmad Suryana"
+                        class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Usia (Tahun)</label>
+                    <input type="number" name="age_years" min="0" max="150" required placeholder="Contoh: 45"
+                        class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Jenis Perawatan</label>
+                    <select name="care_type" required class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs">
+                        <option value="Rawat Inap">Rawat Inap</option>
+                        <option value="IGD">IGD</option>
+                        <option value="Rawat Jalan">Rawat Jalan</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Ruangan / Bed</label>
+                    <input type="text" name="location_label" required placeholder="Contoh: Ruang Shofa 204"
+                        class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Catatan Klinis / Diagnosa</label>
+                    <input type="text" name="clinical_note" placeholder="Contoh: Observasi pasca tindakan"
+                        class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs">
+                </div>
+            </div>
+            <button type="submit" class="bg-azra-dark hover:bg-azra-pine text-white font-bold px-4 py-2.5 rounded-xl text-xs shadow cursor-pointer inline-flex items-center space-x-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path></svg>
+                <span>Simpan Data Pasien</span>
+            </button>
+        </form>
+    </div>
+
     <!-- Form Tambah Jadwal Visite Baru -->
     <div class="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-sm">
         <h3 class="font-bold text-sm text-slate-800 mb-4">Tambah Jadwal Visite Pasien</h3>
@@ -48,9 +99,11 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Pasien</label>
                     <select name="patient_id" required class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs">
-                        @foreach($patients as $patient)
+                        @forelse($patients as $patient)
                             <option value="{{ $patient->id }}">{{ $patient->full_name }} ({{ $patient->location_label }})</option>
-                        @endforeach
+                        @empty
+                            <option value="" disabled selected>Belum ada data pasien — tambah di form atas dulu</option>
+                        @endforelse
                     </select>
                 </div>
                 <div>
