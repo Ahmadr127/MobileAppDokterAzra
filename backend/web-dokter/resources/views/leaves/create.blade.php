@@ -47,6 +47,7 @@
             <label class="block text-xs font-bold text-slate-700 mb-1">KATEGORI ALASAN</label>
             <select name="leave_reason_category" id="leave_category" required
                 class="w-full bg-[#EDF4F1] border border-azra-border rounded-lg p-2.5 text-xs text-slate-800 focus:outline-none focus:ring-1 focus:ring-azra-pine">
+                <option value="">-- Pilih Kategori Alasan --</option>
                 <option value="seminar" {{ old('leave_reason_category') == 'seminar' ? 'selected' : '' }}>Seminar / Pelatihan</option>
                 <option value="ibadah" {{ old('leave_reason_category') == 'ibadah' ? 'selected' : '' }}>Ibadah (Umroh / Haji)</option>
                 <option value="liburan" {{ old('leave_reason_category') == 'liburan' ? 'selected' : '' }}>Liburan / Keperluan Pribadi</option>
@@ -92,11 +93,11 @@
             </div>
         </div>
 
-        <!-- Unggah Berkas Bukti (Redesigned matching mockups) -->
+        <!-- Unggah Berkas Bukti (Wajib) -->
         <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">UNGGAH BERKAS BUKTI / SURAT</label>
+            <label class="block text-xs font-bold text-slate-700 mb-1">UNGGAH BERKAS BUKTI / SURAT <span class="text-rose-500">*</span></label>
             <div class="relative border-2 border-dashed border-azra-pine/40 rounded-xl p-4 bg-azra-mint/20 hover:bg-azra-mint/40 transition text-center cursor-pointer">
-                <input type="file" name="attachment" id="attachment_input" accept=".pdf,.jpg,.jpeg,.png"
+                <input type="file" name="attachment" id="attachment_input" accept=".pdf,.jpg,.jpeg,.png" required
                     class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
                     onchange="handleFileSelect(this)">
                 
@@ -124,7 +125,8 @@
             </div>
         </div>
 
-        <button type="submit" class="w-full bg-azra-pine hover:bg-azra-dark text-white font-bold py-3.5 rounded-xl transition shadow-md shadow-azra-pine/20 flex items-center justify-center space-x-2 cursor-pointer">
+        <button type="submit" id="submitLeaveBtn" disabled
+            class="w-full bg-slate-300 text-slate-500 cursor-not-allowed font-bold py-3.5 rounded-xl transition flex items-center justify-center space-x-2">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
             <span>Kirim Pengajuan Cuti</span>
         </button>
@@ -204,6 +206,42 @@
         } else {
             info.classList.add('hidden');
         }
+        validateLeaveFormReady();
     }
+
+    // Aktifkan & ubah warna tombol Kirim menjadi hijau hanya jika seluruh isian & berkas sudah lengkap
+    const attachmentInput = document.getElementById('attachment_input');
+    const submitLeaveBtn = document.getElementById('submitLeaveBtn');
+
+    function validateLeaveFormReady() {
+        if (!submitLeaveBtn) return;
+
+        const hasStart = startDateInput && startDateInput.value.trim() !== '';
+        const hasEnd = endDateInput && endDateInput.value.trim() !== '';
+        const hasCategory = categorySelect && categorySelect.value.trim() !== '';
+        const hasCustomReason = categorySelect.value !== 'lainnya' || (customReasonInput && customReasonInput.value.trim().length > 0);
+        const hasPoli = poliSelect && poliSelect.value.trim() !== '';
+        const hasIgd = igdSelect && igdSelect.value.trim() !== '';
+        const hasFile = attachmentInput && attachmentInput.files && attachmentInput.files.length > 0;
+
+        const isReady = hasStart && hasEnd && hasCategory && hasCustomReason && hasPoli && hasIgd && hasFile;
+
+        if (isReady) {
+            submitLeaveBtn.disabled = false;
+            submitLeaveBtn.className = 'w-full bg-azra-pine hover:bg-azra-dark text-white font-bold py-3.5 rounded-xl transition shadow-md shadow-azra-pine/20 flex items-center justify-center space-x-2 cursor-pointer';
+        } else {
+            submitLeaveBtn.disabled = true;
+            submitLeaveBtn.className = 'w-full bg-slate-300 text-slate-500 cursor-not-allowed font-bold py-3.5 rounded-xl transition flex items-center justify-center space-x-2';
+        }
+    }
+
+    [startDateInput, endDateInput, categorySelect, customReasonInput, poliSelect, igdSelect, attachmentInput].forEach(el => {
+        if (el) {
+            el.addEventListener('change', validateLeaveFormReady);
+            el.addEventListener('input', validateLeaveFormReady);
+        }
+    });
+
+    validateLeaveFormReady();
 </script>
 @endsection

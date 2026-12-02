@@ -51,7 +51,7 @@ class LeaveController extends Controller
             'custom_leave_reason' => 'required_if:leave_reason_category,lainnya|nullable|min:3',
             'poli_replacement_doctor_id' => 'required|exists:doctors,id|different:doctor_id',
             'igd_visite_replacement_doctor_id' => 'required|exists:doctors,id|different:doctor_id',
-            'attachment' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120', // max 5 MB
+            'attachment' => 'required|file|mimes:pdf,jpg,jpeg,png|max:5120', // wajib unggah, max 5 MB
         ]);
 
         if ($request->poli_replacement_doctor_id == $doctor->id || $request->igd_visite_replacement_doctor_id == $doctor->id) {
