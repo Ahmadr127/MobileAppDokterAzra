@@ -9,6 +9,7 @@ use App\Models\PatientVisit;
 use App\Models\LeaveRequest;
 use App\Models\Notification;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Http\UploadedFile;
 use Carbon\Carbon;
 
 class DoctorWebFlowTest extends TestCase
@@ -23,7 +24,7 @@ class DoctorWebFlowTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->doctorUser = User::where('role', 'doctor')->first() ?? User::create([
+        $this->doctorUser = User::create([
             'name' => 'dr. Andi Pratama, Sp.PD',
             'email' => 'dokter_test@rsazra.co.id',
             'username' => 'dokter_test',
@@ -31,7 +32,7 @@ class DoctorWebFlowTest extends TestCase
             'role' => 'doctor',
         ]);
 
-        $this->doctor = $this->doctorUser->doctor ?? Doctor::create([
+        $this->doctor = Doctor::create([
             'user_id' => $this->doctorUser->id,
             'doctor_code' => 'DR-TEST-01',
             'full_name' => 'dr. Andi Pratama, Sp.PD',
@@ -40,7 +41,7 @@ class DoctorWebFlowTest extends TestCase
             'is_active' => true,
         ]);
 
-        $this->manajerUser = User::where('role', 'manajer')->first() ?? User::create([
+        $this->manajerUser = User::create([
             'name' => 'Manajer Test',
             'email' => 'manajer_test@rsazra.co.id',
             'username' => 'manajer_test',
@@ -48,7 +49,7 @@ class DoctorWebFlowTest extends TestCase
             'role' => 'manajer',
         ]);
 
-        $this->direkturUser = User::where('role', 'direktur')->first() ?? User::create([
+        $this->direkturUser = User::create([
             'name' => 'Direktur Test',
             'email' => 'direktur_test@rsazra.co.id',
             'username' => 'direktur_test',
@@ -269,6 +270,8 @@ class DoctorWebFlowTest extends TestCase
         $form->assertSee($otherDoctor->full_name);
         $form->assertDontSee($otherDoctor->full_name . ' (' . $otherDoctor->specialty . ')');
 
+        $fakePdf = UploadedFile::fake()->create('surat_seminar.pdf', 120, 'application/pdf');
+
         $response = $this->actingAs($this->doctorUser)->post('/cuti', [
             'start_date' => date('Y-m-d', strtotime('+5 days')),
             'end_date' => date('Y-m-d', strtotime('+7 days')),
@@ -276,15 +279,26 @@ class DoctorWebFlowTest extends TestCase
             'custom_leave_reason' => 'Simposium Kardiologi Nasional',
             'poli_replacement_doctor_id' => $otherDoctor->id,
             'igd_visite_replacement_doctor_id' => $otherDoctor->id,
+            'attachment' => $fakePdf,
         ]);
 
         $response->assertRedirect('/cuti');
         $this->assertDatabaseHas('leave_requests', [
             'doctor_id' => $this->doctor->id,
+            'duration_days' => 3,
             'status' => 'pending',
             'approval_stage' => 'level_1_review',
             'leave_reason_category' => 'lainnya',
         ]);
+        $this->assertDatabaseHas('leave_attachments', [
+            'file_name' => 'surat_seminar.pdf',
+        ]);
+
+        // Bersihkan file uji dari folder storage/bukti-cuti
+        $attachment = \App\Models\LeaveAttachment::where('file_name', 'surat_seminar.pdf')->latest('id')->first();
+        if ($attachment) {
+            @unlink(base_path('../../storage/bukti-cuti/' . $attachment->storage_key));
+        }
     }
 
     public function test_api_endpoints_return_json_for_mobile_client()

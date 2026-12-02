@@ -60,7 +60,7 @@ class LeaveController extends Controller
 
         $startDate = Carbon::parse($request->start_date);
         $endDate = Carbon::parse($request->end_date);
-        $durationDays = $endDate->diffInDays($startDate) + 1;
+        $durationDays = (int) $startDate->diffInDays($endDate, true) + 1;
 
         DB::transaction(function () use ($request, $doctor, $startDate, $endDate, $durationDays) {
             $leave = LeaveRequest::create([
@@ -80,7 +80,11 @@ class LeaveController extends Controller
             // Handle file upload to shared storage
             if ($request->hasFile('attachment')) {
                 $file = $request->file('attachment');
-                $filename = time() . '_' . $file->getClientOriginalName();
+                $originalName = $file->getClientOriginalName();
+                $mimeType = $file->getClientMimeType() ?: 'application/octet-stream';
+                $fileSize = $file->getSize() ?: 0;
+
+                $filename = time() . '_' . $originalName;
                 $storagePath = base_path('../../storage/bukti-cuti');
                 if (!file_exists($storagePath)) {
                     @mkdir($storagePath, 0777, true);
@@ -89,15 +93,15 @@ class LeaveController extends Controller
 
                 LeaveAttachment::create([
                     'leave_request_id' => $leave->id,
-                    'file_name' => $file->getClientOriginalName(),
+                    'file_name' => $originalName,
                     'storage_key' => $filename,
-                    'mime_type' => $file->getClientMimeType() ?: 'application/octet-stream',
-                    'file_size_bytes' => $file->getSize() ?: 0,
+                    'mime_type' => $mimeType,
+                    'file_size_bytes' => $fileSize,
                     'uploaded_at' => Carbon::now(),
                 ]);
             }
         });
 
-        return redirect()->route('leaves.index')->with('success', 'Pengajuan cuti berhasil dikirim ke SDM (Level 1 Review).');
+        return redirect()->route('leaves.index')->with('success', 'Pengajuan cuti berhasil dikirim ke Manajer (Tinjauan Tingkat 1).');
     }
 }
