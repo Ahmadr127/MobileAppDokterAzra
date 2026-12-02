@@ -48,6 +48,13 @@
         @else
             html { font-size: 16px !important; }
         @endif
+        .scrollbar-none {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .scrollbar-none::-webkit-scrollbar {
+            display: none;
+        }
     </style>
 </head>
 <body class="text-slate-800 antialiased font-sans">

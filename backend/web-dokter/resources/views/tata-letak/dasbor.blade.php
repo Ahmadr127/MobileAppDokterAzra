@@ -62,6 +62,13 @@
         #azraSidebar.is-collapsed .sidebar-tooltip {
             display: block;
         }
+        .scrollbar-none {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .scrollbar-none::-webkit-scrollbar {
+            display: none;
+        }
     </style>
 </head>
 <body class="bg-slate-100 font-sans antialiased text-slate-800">
