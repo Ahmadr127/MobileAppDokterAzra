@@ -1,68 +1,55 @@
 @extends('layouts.doctor')
 
 @section('title', 'Formulir Cuti Baru')
+@section('hide_nav', true)
 
 @section('content')
-<div class="space-y-5 pb-6">
-    <!-- Header Navigasi -->
-    <div class="flex items-center justify-between gap-3">
-        <div class="flex items-center space-x-3">
-            <a href="{{ route('leaves.index') }}" class="p-2 rounded-xl bg-white border border-slate-200 text-slate-600 hover:text-azra-pine hover:border-azra-pine/40 transition shadow-2xs" title="Kembali">
+@php($minLeaveDate = \Carbon\Carbon::tomorrow()->format('Y-m-d'))
+<div class="space-y-3.5">
+    <!-- Header Ringkas -->
+    <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center space-x-2.5 min-w-0">
+            <a href="{{ route('leaves.index') }}" class="p-2 rounded-xl bg-white border border-slate-200 text-slate-600 hover:text-azra-pine hover:border-azra-pine/40 transition shadow-2xs shrink-0" title="Kembali">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
             </a>
-            <div>
-                <h2 class="text-base sm:text-lg font-bold text-slate-800">Formulir Pengajuan Cuti</h2>
-                <p class="text-xs text-slate-500">Lengkapi seluruh bagian berikut untuk mengirim pengajuan.</p>
-            </div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-800 truncate">Formulir Pengajuan Cuti</h2>
         </div>
+        <span id="leaveDurationBadge" class="hidden text-xs font-bold px-2.5 py-1 rounded-full bg-azra-mint text-azra-pine shrink-0"></span>
     </div>
 
     @if($errors->any())
-        <div class="p-3.5 bg-rose-50 border border-rose-200 text-rose-800 rounded-xl text-xs sm:text-sm font-medium">
+        <div class="p-3 bg-rose-50 border border-rose-200 text-rose-800 rounded-xl text-xs font-medium">
             {{ $errors->first() }}
         </div>
     @endif
 
-    <form action="{{ route('leaves.store') }}" method="POST" enctype="multipart/form-data" class="space-y-4"
-        data-confirm="Apakah Anda yakin data cuti dan dokter pengganti yang dipilih sudah lengkap dan benar?"
+    <form action="{{ route('leaves.store') }}" method="POST" enctype="multipart/form-data" class="space-y-3.5"
+        data-confirm="Apakah Anda yakin data cuti dan dokter pengganti sudah benar?"
         data-confirm-title="Konfirmasi Pengajuan Cuti"
-        data-confirm-btn="Ya, Kirim Pengajuan"
+        data-confirm-btn="Ya, Kirim"
         data-confirm-cancel="Periksa Lagi">
         @csrf
 
-        <!-- Step 1: Rentang Tanggal -->
-        @php($todayDate = \Carbon\Carbon::now()->format('Y-m-d'))
-        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-2xs space-y-3">
-            <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center space-x-2">
-                    <span class="w-6 h-6 rounded-full bg-azra-mint text-azra-pine text-xs font-extrabold flex items-center justify-center">1</span>
-                    <h3 class="text-sm font-bold text-slate-800">Waktu Cuti <span class="text-rose-500">*</span></h3>
-                </div>
-                <span id="leaveDurationBadge" class="hidden text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-azra-mint text-azra-pine"></span>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-2xs space-y-3.5">
+            <!-- 1. Tanggal Cuti (H+1 Realtime) -->
+            <div class="grid grid-cols-2 gap-2.5">
                 <div>
-                    <label for="start_date" class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Mulai</label>
-                    <input type="date" name="start_date" id="start_date" required min="{{ $todayDate }}" value="{{ old('start_date') }}"
-                        class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-azra-pine focus:border-azra-pine">
+                    <label for="start_date" class="block text-xs font-bold text-slate-700 mb-1">Tanggal Mulai <span class="text-rose-500">*</span></label>
+                    <input type="date" name="start_date" id="start_date" required min="{{ $minLeaveDate }}" value="{{ old('start_date') }}"
+                        class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-azra-pine focus:border-azra-pine">
                 </div>
                 <div>
-                    <label for="end_date" class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Selesai</label>
-                    <input type="date" name="end_date" id="end_date" required min="{{ $todayDate }}" value="{{ old('end_date') }}"
-                        class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-azra-pine focus:border-azra-pine">
+                    <label for="end_date" class="block text-xs font-bold text-slate-700 mb-1">Tanggal Selesai <span class="text-rose-500">*</span></label>
+                    <input type="date" name="end_date" id="end_date" required min="{{ $minLeaveDate }}" value="{{ old('end_date') }}"
+                        class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-azra-pine focus:border-azra-pine">
                 </div>
             </div>
-        </div>
 
-        <!-- Step 2: Alasan Cuti -->
-        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-2xs space-y-3">
-            <div class="flex items-center space-x-2">
-                <span class="w-6 h-6 rounded-full bg-azra-mint text-azra-pine text-xs font-extrabold flex items-center justify-center">2</span>
-                <h3 class="text-sm font-bold text-slate-800">Kategori Alasan <span class="text-rose-500">*</span></h3>
-            </div>
+            <!-- 2. Kategori Alasan -->
             <div>
+                <label for="leave_category" class="block text-xs font-bold text-slate-700 mb-1">Kategori Alasan <span class="text-rose-500">*</span></label>
                 <select name="leave_reason_category" id="leave_category" required
-                    class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-azra-pine focus:border-azra-pine">
+                    class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-azra-pine focus:border-azra-pine">
                     <option value="">-- Pilih Kategori Alasan --</option>
                     <option value="seminar" {{ old('leave_reason_category') == 'seminar' ? 'selected' : '' }}>Seminar / Pelatihan</option>
                     <option value="ibadah" {{ old('leave_reason_category') == 'ibadah' ? 'selected' : '' }}>Ibadah (Umroh / Haji)</option>
@@ -74,30 +61,20 @@
                 </select>
             </div>
 
-            <!-- Alasan Lainnya (Hanya muncul jika Kategori = Lainnya) -->
+            <!-- Alasan Lainnya (Kondisional) -->
             <div id="custom_reason_wrapper" style="{{ old('leave_reason_category') === 'lainnya' ? '' : 'display: none;' }}">
-                <label for="custom_reason_input" class="block text-xs font-semibold text-slate-600 mb-1">Alasan Lainnya <span class="text-rose-500">*</span></label>
-                <textarea name="custom_leave_reason" id="custom_reason_input" rows="2"
-                    placeholder="Tuliskan keterangan detail alasan lainnya..."
-                    class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-azra-pine focus:border-azra-pine">{{ old('custom_leave_reason') }}</textarea>
+                <label for="custom_reason_input" class="block text-xs font-bold text-slate-700 mb-1">Alasan Lainnya <span class="text-rose-500">*</span></label>
+                <input type="text" name="custom_leave_reason" id="custom_reason_input" value="{{ old('custom_leave_reason') }}"
+                    placeholder="Tuliskan alasan cuti..."
+                    class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-azra-pine focus:border-azra-pine">
             </div>
-        </div>
 
-        <!-- Step 3: Dokter Pengganti (Cross-Covering) -->
-        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-2xs space-y-3">
-            <div class="flex items-center space-x-2">
-                <span class="w-6 h-6 rounded-full bg-azra-mint text-azra-pine text-xs font-extrabold flex items-center justify-center">3</span>
+            <!-- 3. Dokter Pengganti -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
-                    <h3 class="text-sm font-bold text-slate-800">Dokter Pengganti <span class="text-rose-500">*</span></h3>
-                </div>
-            </div>
-            <p class="text-xs text-slate-500">Pilih dokter pengganti berbeda untuk praktik poli dan konsul IGD/visite.</p>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                    <label for="poli_replacement_select" class="block text-xs font-semibold text-slate-600 mb-1">Pengganti Praktik Poli</label>
+                    <label for="poli_replacement_select" class="block text-xs font-bold text-slate-700 mb-1">Pengganti Poli <span class="text-rose-500">*</span></label>
                     <select name="poli_replacement_doctor_id" id="poli_replacement_select" required
-                        class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-azra-pine focus:border-azra-pine">
+                        class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-azra-pine focus:border-azra-pine">
                         <option value="">-- Pilih Dokter Pengganti --</option>
                         @foreach($replacementDoctors as $rd)
                             <option value="{{ $rd->id }}" {{ old('poli_replacement_doctor_id') == $rd->id ? 'selected' : '' }}>
@@ -107,9 +84,9 @@
                     </select>
                 </div>
                 <div>
-                    <label for="igd_replacement_select" class="block text-xs font-semibold text-slate-600 mb-1">Pengganti Konsul IGD & Visite</label>
+                    <label for="igd_replacement_select" class="block text-xs font-bold text-slate-700 mb-1">Pengganti IGD & Visite <span class="text-rose-500">*</span></label>
                     <select name="igd_visite_replacement_doctor_id" id="igd_replacement_select" required
-                        class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-azra-pine focus:border-azra-pine">
+                        class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-azra-pine focus:border-azra-pine">
                         <option value="">-- Pilih Dokter Pengganti --</option>
                         @foreach($replacementDoctors as $rd)
                             <option value="{{ $rd->id }}" {{ old('igd_visite_replacement_doctor_id') == $rd->id ? 'selected' : '' }}>
@@ -119,45 +96,42 @@
                     </select>
                 </div>
             </div>
-        </div>
 
-        <!-- Step 4: Unggah Berkas Bukti (Wajib) -->
-        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-2xs space-y-3">
-            <div class="flex items-center space-x-2">
-                <span class="w-6 h-6 rounded-full bg-azra-mint text-azra-pine text-xs font-extrabold flex items-center justify-center">4</span>
-                <h3 class="text-sm font-bold text-slate-800">Unggah Berkas Bukti / Surat <span class="text-rose-500">*</span></h3>
-            </div>
-            <div class="relative border-2 border-dashed border-azra-pine/35 rounded-xl p-5 bg-azra-mint/15 hover:bg-azra-mint/30 transition text-center cursor-pointer">
-                <input type="file" name="attachment" id="attachment_input" accept=".pdf,.jpg,.jpeg,.png" required
-                    class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
-                    onchange="handleFileSelect(this)">
+            <!-- 4. Unggah Berkas Bukti (Ringkas) -->
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Berkas Bukti / Surat <span class="text-rose-500">*</span></label>
+                <div class="relative border border-dashed border-azra-pine/40 rounded-xl px-3.5 py-2.5 bg-azra-mint/15 hover:bg-azra-mint/30 transition cursor-pointer">
+                    <input type="file" name="attachment" id="attachment_input" accept=".pdf,.jpg,.jpeg,.png" required
+                        class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+                        onchange="handleFileSelect(this)">
 
-                <div id="upload_prompt" class="space-y-2">
-                    <div class="w-10 h-10 mx-auto rounded-full bg-azra-mint flex items-center justify-center text-azra-pine">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
-                        </svg>
+                    <div id="upload_prompt" class="flex items-center justify-between gap-2">
+                        <div class="flex items-center space-x-2.5 min-w-0">
+                            <span class="w-8 h-8 rounded-lg bg-azra-mint text-azra-pine flex items-center justify-center shrink-0">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                                </svg>
+                            </span>
+                            <span class="text-xs font-semibold text-slate-700 truncate">Pilih berkas (PDF/JPG/PNG, maks 5 MB)</span>
+                        </div>
+                        <span class="text-[11px] font-bold text-azra-pine shrink-0">Unggah</span>
                     </div>
-                    <div>
-                        <p class="text-xs sm:text-sm font-bold text-slate-700">Pilih Berkas atau Tarik ke Sini</p>
-                        <p class="text-[11px] text-slate-500 mt-0.5">Format PDF, JPG, JPEG, PNG (Maksimal 5 MB)</p>
-                    </div>
-                </div>
 
-                <div id="file_selected_info" class="hidden mt-3 p-2.5 bg-white rounded-xl border border-slate-200 flex items-center justify-between text-left">
-                    <div class="flex items-center space-x-2 truncate">
-                        <svg class="w-4 h-4 text-azra-pine shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                        </svg>
-                        <span id="file_name_display" class="text-xs font-semibold text-slate-700 truncate"></span>
+                    <div id="file_selected_info" class="hidden flex items-center justify-between gap-2 text-left">
+                        <div class="flex items-center space-x-2 min-w-0">
+                            <svg class="w-4 h-4 text-azra-pine shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                            <span id="file_name_display" class="text-xs font-semibold text-slate-700 truncate"></span>
+                        </div>
+                        <span id="file_size_display" class="text-[11px] text-slate-500 shrink-0"></span>
                     </div>
-                    <span id="file_size_display" class="text-[11px] text-slate-400 shrink-0 ml-2"></span>
                 </div>
             </div>
         </div>
 
         <button type="submit" id="submitLeaveBtn" disabled
-            class="w-full bg-slate-300 text-slate-500 cursor-not-allowed font-bold py-3.5 rounded-xl transition flex items-center justify-center space-x-2 text-sm">
+            class="w-full bg-slate-300 text-slate-500 cursor-not-allowed font-bold py-3 rounded-xl transition flex items-center justify-center space-x-2 text-sm">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
             <span>Kirim Pengajuan Cuti</span>
         </button>
@@ -182,11 +156,11 @@
     categorySelect.addEventListener('change', toggleCustomReason);
     toggleCustomReason();
 
-    // Sinkronisasi kalender realtime & hitung durasi cuti otomatis
+    // Tanggal cuti dimulai dari H+1 realtime & hitung durasi otomatis
     const startDateInput = document.getElementById('start_date');
     const endDateInput = document.getElementById('end_date');
     const durationBadge = document.getElementById('leaveDurationBadge');
-    const realtimeToday = "{{ \Carbon\Carbon::now()->format('Y-m-d') }}";
+    const realtimeMinDate = "{{ $minLeaveDate }}";
 
     function updateDurationBadge() {
         if (!durationBadge || !startDateInput || !endDateInput) return;
@@ -203,9 +177,9 @@
 
     if (startDateInput && endDateInput) {
         startDateInput.addEventListener('change', () => {
-            const minEnd = startDateInput.value && startDateInput.value > realtimeToday
+            const minEnd = startDateInput.value && startDateInput.value > realtimeMinDate
                 ? startDateInput.value
-                : realtimeToday;
+                : realtimeMinDate;
             endDateInput.min = minEnd;
             if (endDateInput.value && endDateInput.value < minEnd) {
                 endDateInput.value = minEnd;
@@ -216,7 +190,7 @@
         updateDurationBadge();
     }
 
-    // Sinkronisasi pilihan Dokter Pengganti Poli dan IGD agar tidak bentrok & tidak terisi otomatis
+    // Sinkronisasi pilihan Dokter Pengganti Poli dan IGD agar tidak bentrok
     const poliSelect = document.getElementById('poli_replacement_select');
     const igdSelect = document.getElementById('igd_replacement_select');
 
@@ -241,6 +215,7 @@
     }
 
     function handleFileSelect(input) {
+        const prompt = document.getElementById('upload_prompt');
         const info = document.getElementById('file_selected_info');
         const nameDisplay = document.getElementById('file_name_display');
         const sizeDisplay = document.getElementById('file_size_display');
@@ -249,14 +224,16 @@
             const file = input.files[0];
             nameDisplay.textContent = file.name;
             sizeDisplay.textContent = (file.size / (1024 * 1024)).toFixed(2) + ' MB';
+            prompt.classList.add('hidden');
             info.classList.remove('hidden');
         } else {
+            prompt.classList.remove('hidden');
             info.classList.add('hidden');
         }
         validateLeaveFormReady();
     }
 
-    // Aktifkan & ubah warna tombol Kirim menjadi hijau hanya jika seluruh isian & berkas sudah lengkap
+    // Tombol aktif & hijau hanya jika seluruh isian & berkas lengkap
     const attachmentInput = document.getElementById('attachment_input');
     const submitLeaveBtn = document.getElementById('submitLeaveBtn');
 
@@ -275,10 +252,10 @@
 
         if (isReady) {
             submitLeaveBtn.disabled = false;
-            submitLeaveBtn.className = 'w-full bg-azra-pine hover:bg-azra-dark text-white font-bold py-3.5 rounded-xl transition shadow-md shadow-azra-pine/20 flex items-center justify-center space-x-2 cursor-pointer text-sm';
+            submitLeaveBtn.className = 'w-full bg-azra-pine hover:bg-azra-dark text-white font-bold py-3 rounded-xl transition shadow-md shadow-azra-pine/20 flex items-center justify-center space-x-2 cursor-pointer text-sm';
         } else {
             submitLeaveBtn.disabled = true;
-            submitLeaveBtn.className = 'w-full bg-slate-300 text-slate-500 cursor-not-allowed font-bold py-3.5 rounded-xl transition flex items-center justify-center space-x-2 text-sm';
+            submitLeaveBtn.className = 'w-full bg-slate-300 text-slate-500 cursor-not-allowed font-bold py-3 rounded-xl transition flex items-center justify-center space-x-2 text-sm';
         }
     }
 

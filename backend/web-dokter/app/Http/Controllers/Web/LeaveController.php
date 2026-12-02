@@ -45,7 +45,7 @@ class LeaveController extends Controller
         $doctor = Auth::user()->doctor ?? Doctor::first();
 
         $request->validate([
-            'start_date' => 'required|date|after_or_equal:today',
+            'start_date' => 'required|date|after:today',
             'end_date' => 'required|date|after_or_equal:start_date',
             'leave_reason_category' => 'required|in:ibadah,liburan,seminar,keluarga,sakit,pendidikan,lainnya',
             'custom_leave_reason' => 'required_if:leave_reason_category,lainnya|nullable|min:3',

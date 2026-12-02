@@ -294,11 +294,24 @@ class DoctorWebFlowTest extends TestCase
         $form->assertSee('Formulir Pengajuan Cuti');
         $form->assertSee('-- Pilih Dokter Pengganti --');
         $form->assertDontSee('Sisa:');
+        $form->assertDontSee('Selamat Bertugas,');
+        $form->assertDontSee('Beranda');
+        $form->assertSee('min="' . date('Y-m-d', strtotime('+1 day')) . '"', false);
         // Nama dokter pengganti tampil tanpa spesialisasi dalam tanda kurung
         $form->assertSee($otherDoctor->full_name);
         $form->assertDontSee($otherDoctor->full_name . ' (' . $otherDoctor->specialty . ')');
 
         $fakePdf = UploadedFile::fake()->create('surat_seminar.pdf', 120, 'application/pdf');
+
+        // Tanggal cuti harus dimulai dari H+1 (hari ini ditolak)
+        $this->actingAs($this->doctorUser)->post('/cuti', [
+            'start_date' => date('Y-m-d'),
+            'end_date' => date('Y-m-d', strtotime('+1 day')),
+            'leave_reason_category' => 'seminar',
+            'poli_replacement_doctor_id' => $otherDoctor->id,
+            'igd_visite_replacement_doctor_id' => $otherDoctor2->id,
+            'attachment' => $fakePdf,
+        ])->assertSessionHasErrors('start_date');
 
         $response = $this->actingAs($this->doctorUser)->post('/cuti', [
             'start_date' => date('Y-m-d', strtotime('+5 days')),

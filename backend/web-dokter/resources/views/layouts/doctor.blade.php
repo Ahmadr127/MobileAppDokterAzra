@@ -64,7 +64,8 @@
             ? \App\Models\Notification::where('doctor_id', $currentDoctor->id)->where('is_read', false)->exists()
             : false;
     @endphp
-    <div class="max-w-2xl mx-auto min-h-screen bg-azra-surface sm:border-x sm:border-slate-200/80 relative pb-24 flex flex-col">
+    <div class="max-w-2xl mx-auto min-h-screen bg-azra-surface sm:border-x sm:border-slate-200/80 relative {{ View::hasSection('hide_nav') ? 'pb-6' : 'pb-24' }} flex flex-col">
+        @if(!View::hasSection('hide_nav'))
         <!-- Top App Bar -->
         <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 py-3.5 flex items-center justify-between sticky top-0 z-20">
             <div class="flex items-center space-x-3 min-w-0">
@@ -85,6 +86,7 @@
                 </a>
             </div>
         </header>
+        @endif
 
         <!-- Flash Message -->
         @if(session('success'))
@@ -105,6 +107,7 @@
             @yield('content')
         </main>
 
+        @if(!View::hasSection('hide_nav'))
         <!-- Bottom Navigation Shell -->
         <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 max-w-2xl w-full bg-white/95 backdrop-blur-md border-t border-slate-200/80 grid grid-cols-5 items-center py-1.5 px-2 z-30 shadow-[0_-4px_20px_rgba(15,23,42,0.05)]">
             <a href="{{ route('home') }}" class="flex flex-col items-center py-1 rounded-xl transition {{ request()->routeIs('home') ? 'text-azra-pine font-bold' : 'text-slate-500 hover:text-azra-pine' }}">
@@ -138,6 +141,7 @@
                 <span class="text-[11px] mt-0.5">Akun</span>
             </a>
         </nav>
+        @endif
     </div>
 
     <!-- REUSABLE POP-UP KONFIRMASI YA / TIDAK -->
