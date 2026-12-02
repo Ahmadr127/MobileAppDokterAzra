@@ -10,7 +10,6 @@ use App\Http\Controllers\Web\NotificationController;
 use App\Http\Controllers\Web\AccountController;
 use App\Http\Controllers\Dashboard\LeaveApprovalController;
 use App\Http\Controllers\Dashboard\JasmedManagementController;
-use App\Http\Controllers\Dashboard\AnnouncementManagementController;
 use App\Http\Controllers\Dashboard\PatientScheduleController;
 use App\Http\Controllers\Dashboard\DoctorManagementController;
 
@@ -83,12 +82,6 @@ Route::prefix('dasbor')->name('dashboard.')->middleware(['web', 'auth', 'role.ac
     Route::delete('/jasmed/{id}', [JasmedManagementController::class, 'destroy'])->name('jasmed.destroy');
     Route::patch('/jasmed/{id}/verifikasi', [JasmedManagementController::class, 'verify'])->name('jasmed.verify');
     Route::patch('/jasmed/{id}/cairkan', [JasmedManagementController::class, 'disburse'])->name('jasmed.disburse');
-
-    // Informasi / Pengumuman RS (Manajer & Direktur)
-    Route::get('/pengumuman', [AnnouncementManagementController::class, 'index'])->name('announcements.index');
-    Route::post('/pengumuman', [AnnouncementManagementController::class, 'store'])->name('announcements.store');
-    Route::patch('/pengumuman/{id}', [AnnouncementManagementController::class, 'update'])->name('announcements.update');
-    Route::delete('/pengumuman/{id}', [AnnouncementManagementController::class, 'destroy'])->name('announcements.destroy');
 
     // Manajemen Data Master Pasien & Jadwal Visite (Manajer & Direktur)
     Route::get('/pasien', [PatientScheduleController::class, 'patientsIndex'])->name('patients.master.index');

@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Doctor;
 use App\Models\PatientVisit;
-use App\Models\HospitalAnnouncement;
+use App\Models\LeaveRequest;
 use Carbon\Carbon;
 
 class HomeController extends Controller
@@ -28,7 +28,9 @@ class HomeController extends Controller
         $poli = $visits->filter(fn($v) => str_contains($v->patient->care_type, 'Poli'))->count();
 
         $upcomingVisit = $visits->firstWhere('visit_status', 'belum_visit') ?? $visits->first();
-        $announcements = HospitalAnnouncement::orderByDesc('published_at')->take(5)->get();
+        $pendingLeaveCount = LeaveRequest::where('doctor_id', $doctor->id)
+            ->whereIn('status', ['pending', 'approved_l1'])
+            ->count();
 
         return view('doctor.home', compact(
             'doctor',
@@ -37,7 +39,7 @@ class HomeController extends Controller
             'belumVisit',
             'poli',
             'upcomingVisit',
-            'announcements'
+            'pendingLeaveCount'
         ));
     }
 }

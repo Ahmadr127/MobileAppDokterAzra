@@ -11,5 +11,4 @@ Route::prefix('v1')->group(function () {
 
     Route::get('/jasmed', [ApiDoctorController::class, 'jasmed']);
     Route::get('/leaves', [ApiDoctorController::class, 'leaves']);
-    Route::get('/announcements', [ApiDoctorController::class, 'announcements']);
 });

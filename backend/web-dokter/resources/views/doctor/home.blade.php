@@ -34,76 +34,57 @@
     </div>
     @endif
 
-    <!-- STICKY CARD & FILTER: Ringkasan Hari Ini & Filter Informasi RS Azra -->
-    <div class="sticky top-[calc(4rem+1px)] z-10 bg-azra-surface -mx-4 px-4 pt-1 pb-3 space-y-3 border-b border-azra-border/60 shadow-sm">
-        <!-- RINGKASAN HARI INI -->
-        <div>
-            <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">RINGKASAN HARI INI</h3>
-            <div class="grid grid-cols-3 gap-2.5 text-center">
-                <div class="bg-white p-3 rounded-xl border border-azra-border shadow-xs">
-                    <div class="text-xl font-extrabold text-azra-pine">{{ $totalInap }}</div>
-                    <div class="text-[10px] font-semibold text-slate-500 mt-0.5">Rawat Inap</div>
-                </div>
-                <div class="bg-white p-3 rounded-xl border border-azra-border shadow-xs">
-                    <div class="text-xl font-extrabold text-amber-600">{{ $belumVisit }}</div>
-                    <div class="text-[10px] font-semibold text-slate-500 mt-0.5">Belum Visite</div>
-                </div>
-                <div class="bg-white p-3 rounded-xl border border-azra-border shadow-xs">
-                    <div class="text-xl font-extrabold text-slate-800">{{ $poli }}</div>
-                    <div class="text-[10px] font-semibold text-slate-500 mt-0.5">Poliklinik</div>
-                </div>
+    <!-- RINGKASAN HARI INI -->
+    <div>
+        <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">RINGKASAN HARI INI</h3>
+        <div class="grid grid-cols-3 gap-2.5 text-center">
+            <div class="bg-white p-3 rounded-xl border border-azra-border shadow-xs">
+                <div class="text-xl font-extrabold text-azra-pine">{{ $totalInap }}</div>
+                <div class="text-[10px] font-semibold text-slate-500 mt-0.5">Rawat Inap</div>
             </div>
-        </div>
-
-        <!-- FILTER INFORMASI RUMAH SAKIT AZRA -->
-        <div>
-            <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">INFORMASI RUMAH SAKIT AZRA</h3>
-            <div class="flex space-x-2 overflow-x-auto pb-0.5 scrollbar-none" id="infoTabs">
-                <button type="button" onclick="filterInfo('all')" id="tab-all" class="info-tab bg-azra-pine text-white text-xs font-bold px-3.5 py-1.5 rounded-full transition whitespace-nowrap shadow-sm">Semua</button>
-                <button type="button" onclick="filterInfo('Pengumuman')" id="tab-Pengumuman" class="info-tab bg-white text-slate-600 border border-azra-border text-xs px-3.5 py-1.5 rounded-full transition whitespace-nowrap">Pengumuman</button>
-                <button type="button" onclick="filterInfo('SOP Medis')" id="tab-SOP Medis" class="info-tab bg-white text-slate-600 border border-azra-border text-xs px-3.5 py-1.5 rounded-full transition whitespace-nowrap">SOP Medis</button>
-                <button type="button" onclick="filterInfo('Jadwal Jaga')" id="tab-Jadwal Jaga" class="info-tab bg-white text-slate-600 border border-azra-border text-xs px-3.5 py-1.5 rounded-full transition whitespace-nowrap">Jadwal Jaga</button>
+            <div class="bg-white p-3 rounded-xl border border-azra-border shadow-xs">
+                <div class="text-xl font-extrabold text-amber-600">{{ $belumVisit }}</div>
+                <div class="text-[10px] font-semibold text-slate-500 mt-0.5">Belum Visite</div>
+            </div>
+            <div class="bg-white p-3 rounded-xl border border-azra-border shadow-xs">
+                <div class="text-xl font-extrabold text-slate-800">{{ $poli }}</div>
+                <div class="text-[10px] font-semibold text-slate-500 mt-0.5">Poliklinik</div>
             </div>
         </div>
     </div>
 
-    <!-- DAFTAR INFORMASI RUMAH SAKIT AZRA -->
-    <div class="space-y-3 pt-1" id="infoCards">
-        @foreach($announcements as $item)
-        <div class="info-card bg-white p-4 rounded-xl border border-azra-border transition shadow-sm" data-category="{{ $item->category }}">
-            <div class="flex items-center justify-between mb-1.5">
-                <span class="bg-azra-mint text-azra-pine text-[10px] font-bold px-2 py-0.5 rounded uppercase">
-                    {{ $item->category }}
-                </span>
-                <span class="text-[11px] text-slate-400">{{ $item->published_at->translatedFormat('d M Y') }}</span>
-            </div>
-            <h4 class="font-bold text-sm text-slate-800">{{ $item->title }}</h4>
-            <p class="text-xs text-slate-600 mt-1 leading-relaxed">{{ $item->summary }}</p>
+    <!-- FITUR CEPAT: AJUKAN CUTI -->
+    <div>
+        <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider">AKSI CEPAT</h3>
+            @if(($pendingLeaveCount ?? 0) > 0)
+            <span class="bg-amber-100 text-amber-800 text-[10px] font-bold px-2.5 py-0.5 rounded-full">
+                {{ $pendingLeaveCount }} Pengajuan Diproses
+            </span>
+            @endif
         </div>
-        @endforeach
+        <div class="bg-white p-4 rounded-2xl border border-azra-border shadow-sm">
+            <div class="flex items-start space-x-3.5">
+                <div class="w-11 h-11 rounded-xl bg-azra-mint text-azra-pine flex items-center justify-center shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <h4 class="font-bold text-sm text-slate-800">Ajukan Cuti Praktik Dokter</h4>
+                    <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">
+                        Ajukan izin atau cuti dengan cepat, pilih dokter pengganti poli maupun IGD/visite, dan unggah berkas pendukung.
+                    </p>
+                    <div class="mt-3 flex flex-wrap items-center gap-2">
+                        <a href="{{ route('leaves.create') }}" class="bg-azra-pine hover:bg-azra-dark text-white font-bold text-xs px-4 py-2 rounded-xl shadow-sm transition inline-flex items-center space-x-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                            <span>Ajukan Cuti Sekarang</span>
+                        </a>
+                        <a href="{{ route('leaves.index') }}" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs px-3.5 py-2 rounded-xl transition inline-flex items-center space-x-1.5">
+                            <span>Riwayat Cuti</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
-
-<script>
-    function filterInfo(cat) {
-        document.querySelectorAll('.info-tab').forEach(tab => {
-            tab.classList.remove('bg-azra-pine', 'text-white', 'shadow-sm');
-            tab.classList.add('bg-white', 'text-slate-600', 'border', 'border-azra-border');
-        });
-
-        const activeTab = document.getElementById('tab-' + cat) || document.getElementById('tab-all');
-        if (activeTab) {
-            activeTab.classList.remove('bg-white', 'text-slate-600', 'border', 'border-azra-border');
-            activeTab.classList.add('bg-azra-pine', 'text-white', 'shadow-sm');
-        }
-
-        document.querySelectorAll('.info-card').forEach(card => {
-            if (cat === 'all' || card.getAttribute('data-category').toLowerCase() === cat.toLowerCase()) {
-                card.style.display = 'block';
-            } else {
-                card.style.display = 'none';
-            }
-        });
-    }
-</script>
 @endsection

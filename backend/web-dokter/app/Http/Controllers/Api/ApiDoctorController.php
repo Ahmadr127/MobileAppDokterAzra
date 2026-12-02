@@ -11,7 +11,6 @@ use App\Models\Doctor;
 use App\Models\PatientVisit;
 use App\Models\JasmedItem;
 use App\Models\LeaveRequest;
-use App\Models\HospitalAnnouncement;
 use App\Models\Notification;
 use Carbon\Carbon;
 
@@ -91,11 +90,5 @@ class ApiDoctorController extends Controller
             ->get();
 
         return response()->json(['success' => true, 'data' => $leaves]);
-    }
-
-    public function announcements()
-    {
-        $announcements = HospitalAnnouncement::orderByDesc('published_at')->get();
-        return response()->json(['success' => true, 'data' => $announcements]);
     }
 }

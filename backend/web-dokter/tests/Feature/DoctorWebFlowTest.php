@@ -104,20 +104,26 @@ class DoctorWebFlowTest extends TestCase
         // Dokter tidak boleh akses /dasbor/*
         $this->actingAs($this->doctorUser)->get('/dasbor/cuti')->assertStatus(403);
         $this->actingAs($this->doctorUser)->get('/dasbor/jasmed')->assertStatus(403);
-        $this->actingAs($this->doctorUser)->get('/dasbor/pengumuman')->assertStatus(403);
         $this->actingAs($this->doctorUser)->get('/dasbor/jadwal-pasien')->assertStatus(403);
 
         // Manajer & Direktur tidak boleh akses /beranda (portal dokter)
         $this->actingAs($this->manajerUser)->get('/beranda')->assertStatus(403);
         $this->actingAs($this->direkturUser)->get('/beranda')->assertStatus(403);
 
-        // Keduanya bisa akses cuti, jasmed, pengumuman, dan jadwal pasien
+        // Keduanya bisa akses cuti, jasmed, dan jadwal pasien; fitur pengumuman sudah dihapus (404)
         foreach ([$this->manajerUser, $this->direkturUser] as $staff) {
             $this->actingAs($staff)->get('/dasbor/cuti')->assertStatus(200);
             $this->actingAs($staff)->get('/dasbor/jasmed')->assertStatus(200);
-            $this->actingAs($staff)->get('/dasbor/pengumuman')->assertStatus(200);
             $this->actingAs($staff)->get('/dasbor/jadwal-pasien')->assertStatus(200);
+            $this->actingAs($staff)->get('/dasbor/pengumuman')->assertStatus(404);
         }
+
+        // Beranda dokter tidak lagi menampilkan Informasi RS Azra dan memiliki fitur cepat ajukan cuti
+        $this->actingAs($this->doctorUser)->get('/beranda')
+            ->assertStatus(200)
+            ->assertDontSee('INFORMASI RUMAH SAKIT AZRA')
+            ->assertSee('Ajukan Cuti Sekarang')
+            ->assertSee(route('leaves.create'));
 
         // Buat pengajuan cuti untuk uji approval berjenjang L1 (Manajer) -> L2 (Direktur)
         $otherDoctor = Doctor::where('id', '!=', $this->doctor->id)->first();
@@ -441,13 +447,6 @@ class DoctorWebFlowTest extends TestCase
 
         $this->actingAs($this->direkturUser)->delete("/dasbor/jasmed/{$jasmed->id}")->assertRedirect();
         $this->assertDatabaseMissing('jasmed_items', ['id' => $jasmed->id]);
-
-        // Uji Kategori Pengumuman RS sesuai Beranda Dokter
-        $this->actingAs($this->manajerUser)->get('/dasbor/pengumuman')
-            ->assertStatus(200)
-            ->assertSee('Pengumuman')
-            ->assertSee('SOP Medis')
-            ->assertSee('Jadwal Jaga');
 
         // Uji Ubah & Hapus Cuti di Dashboard
         $leave = LeaveRequest::create([

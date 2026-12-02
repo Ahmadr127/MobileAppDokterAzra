@@ -81,11 +81,6 @@ class User extends Authenticatable
         return $this->isDashboardStaff();
     }
 
-    public function canAccessAnnouncements(): bool
-    {
-        return $this->isDashboardStaff();
-    }
-
     public function canAccessPatientSchedule(): bool
     {
         return $this->isDashboardStaff();
