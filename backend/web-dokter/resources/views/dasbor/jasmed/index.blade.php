@@ -119,39 +119,60 @@
                             </span>
                         </td>
                         <td class="py-3.5 px-4 text-center">
-                            @if(Auth::user()?->isKeuangan() || Auth::user()?->role == 'super_admin')
-                                @if($item->status == 'pending')
-                                <form action="{{ route('dashboard.jasmed.verify', $item->id) }}" method="POST" class="inline"
-                                    data-confirm="Apakah Anda yakin ingin memverifikasi tagihan jasmed {{ $item->service_type }} untuk {{ $item->doctor->full_name ?? 'dokter ini' }}?"
-                                    data-confirm-title="Konfirmasi Verifikasi Jasmed"
-                                    data-confirm-btn="Ya, Verifikasi"
-                                    data-confirm-cancel="Tidak">
-                                    @csrf
-                                    @method('PATCH')
-                                    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-3 py-1.5 rounded-lg text-[11px] shadow cursor-pointer inline-flex items-center space-x-1">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                                        <span>Verifikasi</span>
+                            <div class="flex flex-wrap items-center justify-center gap-1.5">
+                                @if(Auth::user()?->isKeuangan())
+                                    @if($item->status == 'pending')
+                                    <form action="{{ route('dashboard.jasmed.verify', $item->id) }}" method="POST" class="inline"
+                                        data-confirm="Apakah Anda yakin ingin memverifikasi tagihan jasmed {{ $item->service_type }} untuk {{ $item->doctor->full_name ?? 'dokter ini' }}?"
+                                        data-confirm-title="Konfirmasi Verifikasi Jasmed"
+                                        data-confirm-btn="Ya, Verifikasi"
+                                        data-confirm-cancel="Tidak">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-2.5 py-1.5 rounded-lg text-[11px] shadow cursor-pointer inline-flex items-center space-x-1">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                            <span>Verifikasi</span>
+                                        </button>
+                                    </form>
+                                    @elseif($item->status == 'terverifikasi')
+                                    <form action="{{ route('dashboard.jasmed.disburse', $item->id) }}" method="POST" class="inline"
+                                        data-confirm="Apakah Anda yakin ingin mencairkan dana jasmed sebesar Rp {{ number_format($item->amount, 0, ',', '.') }} untuk {{ $item->doctor->full_name ?? 'dokter ini' }}?"
+                                        data-confirm-title="Konfirmasi Pencairan Dana"
+                                        data-confirm-btn="Ya, Cairkan"
+                                        data-confirm-cancel="Tidak">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-2.5 py-1.5 rounded-lg text-[11px] shadow cursor-pointer inline-flex items-center space-x-1">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                                            <span>Cairkan Dana</span>
+                                        </button>
+                                    </form>
+                                    @endif
+
+                                    <!-- Tombol Ubah & Hapus Jasmed -->
+                                    <button type="button"
+                                        onclick="openEditJasmedModal('{{ $item->id }}', '{{ $item->doctor_id }}', {{ json_encode($item->service_type) }}, {{ json_encode($item->patient_label) }}, '{{ $item->amount }}', '{{ $item->service_date->format('Y-m-d') }}', '{{ $item->status }}')"
+                                        class="px-2.5 py-1.5 bg-slate-100 hover:bg-azra-mint text-azra-pine font-bold rounded-lg text-[11px] inline-flex items-center space-x-1 cursor-pointer transition">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                                        <span>Ubah</span>
                                     </button>
-                                </form>
-                                @elseif($item->status == 'terverifikasi')
-                                <form action="{{ route('dashboard.jasmed.disburse', $item->id) }}" method="POST" class="inline"
-                                    data-confirm="Apakah Anda yakin ingin mencairkan dana jasmed sebesar Rp {{ number_format($item->amount, 0, ',', '.') }} untuk {{ $item->doctor->full_name ?? 'dokter ini' }}?"
-                                    data-confirm-title="Konfirmasi Pencairan Dana"
-                                    data-confirm-btn="Ya, Cairkan"
-                                    data-confirm-cancel="Tidak">
-                                    @csrf
-                                    @method('PATCH')
-                                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-lg text-[11px] shadow cursor-pointer inline-flex items-center space-x-1">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
-                                        <span>Cairkan Dana</span>
-                                    </button>
-                                </form>
+                                    <form action="{{ route('dashboard.jasmed.destroy', $item->id) }}" method="POST"
+                                        data-confirm="Apakah Anda yakin ingin menghapus tagihan jasmed {{ $item->service_type }} untuk {{ $item->doctor->full_name ?? 'dokter ini' }}?"
+                                        data-confirm-title="Konfirmasi Hapus Jasmed"
+                                        data-confirm-btn="Ya, Hapus"
+                                        data-confirm-cancel="Tidak"
+                                        data-confirm-danger="true">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="px-2.5 py-1.5 border border-rose-300 text-rose-600 hover:bg-rose-50 font-bold rounded-lg text-[11px] inline-flex items-center space-x-1 cursor-pointer transition">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                            <span>Hapus</span>
+                                        </button>
+                                    </form>
                                 @else
-                                <span class="text-slate-400 text-[11px]">Sudah Cair</span>
+                                    <span class="text-slate-400 italic text-[11px]">Khusus Keuangan</span>
                                 @endif
-                            @else
-                                <span class="text-slate-400 italic text-[11px]">Khusus Keuangan</span>
-                            @endif
+                            </div>
                         </td>
                     </tr>
                     @empty
@@ -164,4 +185,83 @@
         </div>
     </div>
 </div>
+
+<!-- Modal Ubah Tagihan Jasmed -->
+<div id="editJasmedModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden flex items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+        <h3 class="font-bold text-base text-slate-800">Ubah Tagihan Jasa Medis</h3>
+        <p class="text-xs text-slate-500 mt-1">Perbarui detail tindakan, nominal, tanggal layanan, atau status klaim.</p>
+
+        <form id="editJasmedForm" method="POST" class="mt-4 space-y-3.5"
+            data-confirm="Apakah Anda yakin ingin menyimpan perubahan tagihan jasa medis ini?"
+            data-confirm-title="Konfirmasi Ubah Jasmed"
+            data-confirm-btn="Ya, Simpan"
+            data-confirm-cancel="Tidak">
+            @csrf
+            @method('PATCH')
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Dokter</label>
+                <select name="doctor_id" id="editJasmedDoctor" required class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs">
+                    @foreach($doctors as $doc)
+                        <option value="{{ $doc->id }}">{{ $doc->full_name }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Tindakan / Layanan Medis</label>
+                <input type="text" name="service_type" id="editJasmedService" required class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Nama / Label Pasien</label>
+                <input type="text" name="patient_label" id="editJasmedPatient" required class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Nominal (Rp)</label>
+                    <input type="number" name="amount" id="editJasmedAmount" min="1000" step="1000" required class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Layanan</label>
+                    <input type="date" name="service_date" id="editJasmedDate" required class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs">
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Status Klaim</label>
+                <select name="status" id="editJasmedStatus" required class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs">
+                    <option value="pending">Menunggu</option>
+                    <option value="terverifikasi">Terverifikasi</option>
+                    <option value="cair">Cair</option>
+                </select>
+            </div>
+
+            <div class="flex justify-end space-x-2 pt-2">
+                <button type="button" onclick="closeEditJasmedModal()" class="px-4 py-2 border rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer inline-flex items-center space-x-1.5">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    <span>Batal</span>
+                </button>
+                <button type="submit" class="px-4 py-2 bg-azra-pine hover:bg-azra-dark text-white rounded-xl text-xs font-bold shadow cursor-pointer inline-flex items-center space-x-1.5">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                    <span>Simpan Perubahan</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openEditJasmedModal(id, doctorId, service, patient, amount, date, status) {
+        const form = document.getElementById('editJasmedForm');
+        form.action = `/dasbor/jasmed/${id}`;
+        document.getElementById('editJasmedDoctor').value = doctorId;
+        document.getElementById('editJasmedService').value = service;
+        document.getElementById('editJasmedPatient').value = patient;
+        document.getElementById('editJasmedAmount').value = amount;
+        document.getElementById('editJasmedDate').value = date;
+        document.getElementById('editJasmedStatus').value = status;
+        document.getElementById('editJasmedModal').classList.remove('hidden');
+    }
+    function closeEditJasmedModal() {
+        document.getElementById('editJasmedModal').classList.add('hidden');
+    }
+</script>
 @endsection

@@ -145,4 +145,68 @@ class JasmedManagementController extends Controller
 
         return back()->with('success', 'Dana tagihan jasmed telah dicairkan ke payroll dokter.');
     }
+
+    public function update(Request $request, $id)
+    {
+        if (!Auth::user()->isKeuangan()) {
+            abort(403, 'Akses ditolak.');
+        }
+
+        $request->validate([
+            'doctor_id' => 'required|exists:doctors,id',
+            'service_type' => 'required|string|max:150',
+            'patient_label' => 'required|string|max:150',
+            'amount' => 'required|numeric|min:1000',
+            'service_date' => 'required|date',
+            'status' => 'required|in:pending,terverifikasi,cair',
+        ]);
+
+        $item = JasmedItem::findOrFail($id);
+        $oldValues = $item->toArray();
+        $serviceDate = Carbon::parse($request->service_date);
+
+        $item->update([
+            'doctor_id' => $request->doctor_id,
+            'service_type' => $request->service_type,
+            'patient_label' => $request->patient_label,
+            'amount' => $request->amount,
+            'service_date' => $serviceDate,
+            'period_key' => $serviceDate->format('Y-m'),
+            'status' => $request->status,
+            'verified_at' => in_array($request->status, ['terverifikasi', 'cair']) ? ($item->verified_at ?? Carbon::now()) : null,
+            'disbursed_at' => $request->status === 'cair' ? ($item->disbursed_at ?? Carbon::now()) : null,
+        ]);
+
+        AuditLog::create([
+            'actor_user_id' => Auth::id(),
+            'action' => 'JASMED_ITEM_UPDATED',
+            'target_type' => 'JasmedItem',
+            'target_id' => $item->id,
+            'old_values' => $oldValues,
+            'new_values' => $item->fresh()->toArray(),
+        ]);
+
+        return back()->with('success', 'Data tagihan jasa medis berhasil diperbarui.');
+    }
+
+    public function destroy($id)
+    {
+        if (!Auth::user()->isKeuangan()) {
+            abort(403, 'Akses ditolak.');
+        }
+
+        $item = JasmedItem::findOrFail($id);
+        $oldValues = $item->toArray();
+        $item->delete();
+
+        AuditLog::create([
+            'actor_user_id' => Auth::id(),
+            'action' => 'JASMED_ITEM_DELETED',
+            'target_type' => 'JasmedItem',
+            'target_id' => $id,
+            'old_values' => $oldValues,
+        ]);
+
+        return back()->with('success', 'Data tagihan jasa medis berhasil dihapus.');
+    }
 }

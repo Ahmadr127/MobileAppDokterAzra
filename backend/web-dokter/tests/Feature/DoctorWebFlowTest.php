@@ -358,5 +358,69 @@ class DoctorWebFlowTest extends TestCase
             'amount' => 250000,
             'status' => 'pending',
         ]);
+
+        // Uji Ubah & Hapus Jasmed
+        $jasmed = \App\Models\JasmedItem::where('doctor_id', $this->doctor->id)
+            ->where('service_type', 'Visite Rawat Inap')
+            ->latest('id')
+            ->first();
+
+        $this->actingAs($this->manajerUser)->patch("/dasbor/jasmed/{$jasmed->id}", [
+            'doctor_id' => $this->doctor->id,
+            'service_type' => 'Konsultasi Poliklinik',
+            'patient_label' => 'Tn. Budi Santoso',
+            'amount' => 300000,
+            'service_date' => date('Y-m-d'),
+            'status' => 'terverifikasi',
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('jasmed_items', [
+            'id' => $jasmed->id,
+            'service_type' => 'Konsultasi Poliklinik',
+            'amount' => 300000,
+            'status' => 'terverifikasi',
+        ]);
+
+        $this->actingAs($this->direkturUser)->delete("/dasbor/jasmed/{$jasmed->id}")->assertRedirect();
+        $this->assertDatabaseMissing('jasmed_items', ['id' => $jasmed->id]);
+
+        // Uji Kategori Pengumuman RS sesuai Beranda Dokter
+        $this->actingAs($this->manajerUser)->get('/dasbor/pengumuman')
+            ->assertStatus(200)
+            ->assertSee('Pengumuman')
+            ->assertSee('SOP Medis')
+            ->assertSee('Jadwal Jaga');
+
+        // Uji Ubah & Hapus Cuti di Dashboard
+        $leave = LeaveRequest::create([
+            'doctor_id' => $this->doctor->id,
+            'leave_reason_category' => 'seminar',
+            'start_date' => Carbon::now()->addDays(2)->toDateString(),
+            'end_date' => Carbon::now()->addDays(3)->toDateString(),
+            'duration_days' => 2,
+            'poli_replacement_doctor_id' => $this->doctor->id,
+            'igd_visite_replacement_doctor_id' => $this->doctor->id,
+            'status' => 'pending',
+            'approval_stage' => 'level_1_review',
+            'submitted_at' => Carbon::now(),
+        ]);
+
+        $this->actingAs($this->manajerUser)->patch("/dasbor/cuti/{$leave->id}", [
+            'start_date' => Carbon::now()->addDays(2)->toDateString(),
+            'end_date' => Carbon::now()->addDays(5)->toDateString(),
+            'leave_reason_category' => 'ibadah',
+            'poli_replacement_doctor_id' => $this->doctor->id,
+            'igd_visite_replacement_doctor_id' => $this->doctor->id,
+            'reviewer_note' => 'Diubah jadwalnya',
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('leave_requests', [
+            'id' => $leave->id,
+            'duration_days' => 4,
+            'leave_reason_category' => 'ibadah',
+        ]);
+
+        $this->actingAs($this->direkturUser)->delete("/dasbor/cuti/{$leave->id}")->assertRedirect();
+        $this->assertDatabaseMissing('leave_requests', ['id' => $leave->id]);
     }
 }

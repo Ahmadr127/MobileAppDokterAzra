@@ -62,6 +62,8 @@ Route::prefix('dasbor')->name('dashboard.')->middleware(['web', 'auth', 'role.ac
 
     // Persetujuan Cuti 2 Level (L1 Manajer, L2 Direktur)
     Route::get('/cuti', [LeaveApprovalController::class, 'index'])->name('leaves.index');
+    Route::patch('/cuti/{id}', [LeaveApprovalController::class, 'update'])->name('leaves.update');
+    Route::delete('/cuti/{id}', [LeaveApprovalController::class, 'destroy'])->name('leaves.destroy');
     Route::get('/cuti/{id}/lampiran', [LeaveApprovalController::class, 'downloadAttachment'])->name('leaves.attachment');
 
     Route::middleware('role.access:manajer')->group(function () {
@@ -77,6 +79,8 @@ Route::prefix('dasbor')->name('dashboard.')->middleware(['web', 'auth', 'role.ac
     // Manajemen Real Bill Jasmed (Manajer & Direktur)
     Route::get('/jasmed', [JasmedManagementController::class, 'index'])->name('jasmed.index');
     Route::post('/jasmed', [JasmedManagementController::class, 'store'])->name('jasmed.store');
+    Route::patch('/jasmed/{id}', [JasmedManagementController::class, 'update'])->name('jasmed.update');
+    Route::delete('/jasmed/{id}', [JasmedManagementController::class, 'destroy'])->name('jasmed.destroy');
     Route::patch('/jasmed/{id}/verifikasi', [JasmedManagementController::class, 'verify'])->name('jasmed.verify');
     Route::patch('/jasmed/{id}/cairkan', [JasmedManagementController::class, 'disburse'])->name('jasmed.disburse');
 

@@ -23,10 +23,9 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Kategori</label>
                     <select name="category" required class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs">
-                        <option value="Operasional">Operasional</option>
-                        <option value="Kebijakan Medis">Kebijakan Medis</option>
-                        <option value="Pendidikan">Pendidikan & Pelatihan</option>
-                        <option value="Darurat">Darurat</option>
+                        <option value="Pengumuman">Pengumuman</option>
+                        <option value="SOP Medis">SOP Medis</option>
+                        <option value="Jadwal Jaga">Jadwal Jaga</option>
                     </select>
                 </div>
             </div>
@@ -123,10 +122,9 @@
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Kategori</label>
                 <select name="category" id="editAnnouncementCategory" required class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs">
-                    <option value="Operasional">Operasional</option>
-                    <option value="Kebijakan Medis">Kebijakan Medis</option>
-                    <option value="Pendidikan">Pendidikan & Pelatihan</option>
-                    <option value="Darurat">Darurat</option>
+                    <option value="Pengumuman">Pengumuman</option>
+                    <option value="SOP Medis">SOP Medis</option>
+                    <option value="Jadwal Jaga">Jadwal Jaga</option>
                 </select>
             </div>
             <div>
