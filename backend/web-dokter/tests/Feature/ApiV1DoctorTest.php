@@ -78,16 +78,22 @@ class ApiV1DoctorTest extends TestCase
         $this->getJson('/api/v1/leaves')->assertStatus(401);
     }
 
-    public function test_non_doctor_cannot_login_or_access_mobile_api(): void
+    public function test_dashboard_staff_can_login_for_dashboard_but_blocked_from_doctor_routes(): void
     {
-        $this->postJson('/api/v1/auth/login', [
+        $login = $this->postJson('/api/v1/auth/login', [
             'login' => $this->manajerUser->username,
             'password' => 'password123',
-        ])->assertStatus(403);
+        ]);
+        $login->assertStatus(200);
+        $this->assertContains('dashboard:view', $login->json('user.permissions'));
 
         Sanctum::actingAs($this->manajerUser);
         $this->getJson('/api/v1/visits')->assertStatus(403);
         $this->getJson('/api/v1/leaves')->assertStatus(403);
+        $this->getJson('/api/v1/dashboard/leaves')->assertStatus(200);
+
+        Sanctum::actingAs($this->doctorUser);
+        $this->getJson('/api/v1/dashboard/leaves')->assertStatus(403);
     }
 
     public function test_doctor_can_login_and_submit_leave_via_api_v1(): void

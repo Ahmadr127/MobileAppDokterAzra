@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../inti/data/app_data_source.dart';
 import '../../inti/tema/app_theme.dart';
+import '../../inti/widgets/azra_confirm_dialog.dart';
 import '../autentikasi/login_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -12,154 +13,204 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   final AppDataSource _dataSource = AppDataSource();
-  late String _fontScale;
+  late String _selectedScale;
+  bool _isSaving = false;
 
   @override
   void initState() {
     super.initState();
-    _fontScale = _dataSource.fontScale;
+    _selectedScale = _dataSource.fontScale;
   }
 
-  Future<void> _confirmLogout() async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Konfirmasi Keluar'),
-        content: const Text('Apakah Anda yakin ingin keluar dari Portal DokterAzra?'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Tidak')),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.dangerText),
-            child: const Text('Ya, Keluar'),
-          ),
-        ],
-      ),
-    );
+  String _getInitial(String fullName) {
+    final cleaned = fullName.replaceFirst(RegExp(r'^dr\.?\s*', caseSensitive: false), '').trim();
+    if (cleaned.isEmpty) return 'D';
+    return cleaned[0].toUpperCase();
+  }
 
-    if (confirmed == true) {
-      await _dataSource.logout();
+  Future<void> _savePreferences() async {
+    final confirmed = await showAzraConfirmDialog(
+      context,
+      title: 'Simpan Preferensi Akun',
+      message: 'Apakah Anda yakin ingin menyimpan perubahan pengaturan dan preferensi akun ini?',
+      confirmText: 'Ya, Simpan',
+      cancelText: 'Tidak',
+    );
+    if (!confirmed) return;
+
+    setState(() => _isSaving = true);
+    try {
+      await _dataSource.updateFontScale(_selectedScale);
       if (!mounted) return;
-      Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(builder: (_) => const LoginScreen()),
-        (route) => false,
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Profil dan pengaturan akun berhasil diperbarui.')),
       );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
     }
+  }
+
+  Future<void> _logout() async {
+    final confirmed = await showAzraConfirmDialog(
+      context,
+      title: 'Konfirmasi Keluar Akun',
+      message: 'Apakah Anda yakin ingin keluar dari akun Portal DokterAzra?',
+      confirmText: 'Ya, Keluar',
+      cancelText: 'Batal',
+      isDanger: true,
+    );
+    if (!confirmed) return;
+
+    await _dataSource.logout();
+    if (!mounted) return;
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(builder: (_) => const LoginScreen()),
+      (_) => false,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final doc = _dataSource.currentDoctor;
+    final doctor = _dataSource.currentDoctor;
+    final username = _dataSource.currentUser?.username ?? '-';
 
-    return Scaffold(
-      backgroundColor: AppColors.lightSurface,
-      appBar: AppBar(
-        title: const Text('Akun & Profil Dokter'),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Kartu Profil Dokter (selaras dengan Web /akun — tanpa Sisa Kuota Cuti)
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Row(
-                  children: [
-                    const CircleAvatar(
-                      radius: 26,
-                      backgroundColor: AppColors.mintAccent,
-                      child: Icon(Icons.person, size: 28, color: AppColors.primaryPine),
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppColors.cardBorder),
+          ),
+          child: Row(
+            children: [
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Container(
+                    width: 60,
+                    height: 60,
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(colors: [AppColors.darkPine, AppColors.primaryPine]),
+                      borderRadius: BorderRadius.circular(16),
                     ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(doc.fullName, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
-                          const SizedBox(height: 2),
-                          Text(doc.specialty, style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
-                          const SizedBox(height: 2),
-                          Text('Kode: ${doc.doctorCode}', style: const TextStyle(fontSize: 11, color: AppColors.primaryPine, fontWeight: FontWeight.w600)),
-                        ],
+                    alignment: Alignment.center,
+                    child: Text(
+                      _getInitial(doctor.fullName),
+                      style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: Colors.white),
+                    ),
+                  ),
+                  Positioned(
+                    bottom: -3,
+                    right: -3,
+                    child: Container(
+                      width: 20,
+                      height: 20,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF10B981),
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white, width: 2),
                       ),
+                      child: const Icon(Icons.check, size: 11, color: Colors.white),
                     ),
+                  ),
+                ],
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(doctor.fullName, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.textDark)),
+                    const SizedBox(height: 2),
+                    Text(doctor.specialty, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.primaryPine)),
+                    const SizedBox(height: 2),
+                    Text('NIP: $username • Kode: ${doctor.doctorCode}', style: const TextStyle(fontSize: 11, color: AppColors.textMuted)),
                   ],
                 ),
               ),
-            ),
-            const SizedBox(height: 20),
-
-            // Skala Font Aplikasi (selaras dengan Web /akun)
-            const Text(
-              'SKALA FONT APLIKASI',
-              style: TextStyle(fontSize: 11, letterSpacing: 0.8, fontWeight: FontWeight.bold, color: AppColors.textMuted),
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                _buildFontOption('Normal', 'normal'),
-                const SizedBox(width: 8),
-                _buildFontOption('Besar', 'large'),
-                const SizedBox(width: 8),
-                _buildFontOption('Ekstra Besar', 'extra_large'),
-              ],
-            ),
-            const SizedBox(height: 28),
-
-            // Tombol Keluar dengan Dialog Konfirmasi
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
-                onPressed: _confirmLogout,
-                icon: const Icon(Icons.logout, color: AppColors.dangerText, size: 18),
-                label: const Text('Keluar dari Akun', style: TextStyle(color: AppColors.dangerText, fontWeight: FontWeight.bold)),
-                style: OutlinedButton.styleFrom(
-                  side: const BorderSide(color: AppColors.dangerText),
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                ),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
+        const SizedBox(height: 16),
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppColors.cardBorder),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text('Skala Font Aplikasi', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.textDark)),
+                  Text('Berlaku di seluruh halaman', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.primaryPine)),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(child: _fontOption('normal', 'Normal', 'Standar 100%')),
+                  const SizedBox(width: 8),
+                  Expanded(child: _fontOption('large', 'Besar', '+15% Ukuran')),
+                  const SizedBox(width: 8),
+                  Expanded(child: _fontOption('extra_large', 'Sangat Besar', '+30% Ukuran')),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        ElevatedButton.icon(
+          onPressed: _isSaving ? null : _savePreferences,
+          icon: _isSaving
+              ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+              : const Icon(Icons.check_rounded, size: 18),
+          label: const Text('Simpan Perubahan Akun & Preferensi', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
+        ),
+        const SizedBox(height: 12),
+        OutlinedButton.icon(
+          onPressed: _logout,
+          icon: const Icon(Icons.logout_rounded, size: 18),
+          label: const Text('Keluar dari Akun Dokter', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: AppColors.dangerText,
+            side: BorderSide(color: AppColors.dangerText.withValues(alpha: 0.4)),
+            minimumSize: const Size(double.infinity, 46),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          ),
+        ),
+      ],
     );
   }
 
-  Widget _buildFontOption(String label, String value) {
-    final isSelected = _fontScale == value;
-    return Expanded(
-      child: InkWell(
-        onTap: () {
-          setState(() {
-            _fontScale = value;
-            _dataSource.fontScale = value;
-          });
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Skala font diubah ke $label.')),
-          );
-        },
-        borderRadius: BorderRadius.circular(10),
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          decoration: BoxDecoration(
-            color: isSelected ? AppColors.mintAccent : Colors.white,
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(
-              color: isSelected ? AppColors.primaryPine : AppColors.cardBorder,
-            ),
-          ),
-          alignment: Alignment.center,
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-              color: isSelected ? AppColors.primaryPine : AppColors.textDark,
-            ),
-          ),
+  Widget _fontOption(String value, String title, String sub) {
+    final active = _selectedScale == value;
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: () => setState(() => _selectedScale = value),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
+        decoration: BoxDecoration(
+          color: active ? AppColors.primaryPine : Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: active ? AppColors.primaryPine : AppColors.cardBorder),
+        ),
+        child: Column(
+          children: [
+            Text(title, textAlign: TextAlign.center, style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: active ? Colors.white : AppColors.textDark)),
+            const SizedBox(height: 2),
+            Text(sub, textAlign: TextAlign.center, style: TextStyle(fontSize: 10, color: active ? Colors.white.withValues(alpha: 0.85) : AppColors.textMuted)),
+          ],
         ),
       ),
     );

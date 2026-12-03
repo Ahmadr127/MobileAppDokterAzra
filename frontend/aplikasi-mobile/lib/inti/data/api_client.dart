@@ -94,6 +94,25 @@ class ApiClient {
     return body;
   }
 
+  Future<Map<String, dynamic>> postJson(String path, [Map<String, dynamic>? data]) async {
+    final response = await http
+        .post(
+          Uri.parse('$baseUrl$path'),
+          headers: _headers(),
+          body: data != null ? jsonEncode(data) : null,
+        )
+        .timeout(const Duration(seconds: 10));
+
+    final body = _decode(response);
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw ApiException(
+        response.statusCode,
+        (body['message'] ?? 'Gagal memproses permintaan.').toString(),
+      );
+    }
+    return body;
+  }
+
   Future<Map<String, dynamic>> patchJson(String path, [Map<String, dynamic>? data]) async {
     final response = await http
         .patch(
@@ -108,6 +127,21 @@ class ApiClient {
       throw ApiException(
         response.statusCode,
         (body['message'] ?? 'Gagal memperbarui data.').toString(),
+      );
+    }
+    return body;
+  }
+
+  Future<Map<String, dynamic>> deleteJson(String path) async {
+    final response = await http
+        .delete(Uri.parse('$baseUrl$path'), headers: _headers())
+        .timeout(const Duration(seconds: 10));
+
+    final body = _decode(response);
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw ApiException(
+        response.statusCode,
+        (body['message'] ?? 'Gagal menghapus data.').toString(),
       );
     }
     return body;

@@ -1,12 +1,18 @@
 import 'package:flutter/material.dart';
 import '../../inti/data/app_data_source.dart';
+import '../../inti/model/models.dart';
 import '../../inti/tema/app_theme.dart';
-import '../cuti/create_leave_screen.dart';
-import '../notifikasi/notifications_screen.dart';
+import 'create_leave_router.dart';
 
 class HomeScreen extends StatefulWidget {
-  final Function(int) onNavigateTab;
-  const HomeScreen({super.key, required this.onNavigateTab});
+  final ValueChanged<int> onNavigateTab;
+  final VoidCallback onDataChanged;
+
+  const HomeScreen({
+    super.key,
+    required this.onNavigateTab,
+    required this.onDataChanged,
+  });
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -15,246 +21,310 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final AppDataSource _dataSource = AppDataSource();
 
-  Future<void> _refresh() async {
-    try {
-      await _dataSource.syncAll();
-    } catch (_) {}
-    if (mounted) setState(() {});
+  String _todayFormatted() {
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    final now = DateTime.now();
+    return '${now.day.toString().padLeft(2, '0')} ${months[now.month - 1]} ${now.year}';
   }
 
   @override
   Widget build(BuildContext context) {
     final visits = _dataSource.visits;
     final totalInap = visits.where((v) => v.patient.careType.contains('Rawat Inap')).length;
-    final belumVisit = visits.where((v) => !v.isVisited).length;
+    final belumVisit = visits.where((v) => v.visitStatus == 'belum_visit').length;
     final poli = visits.where((v) => v.patient.careType.contains('Poli')).length;
-    final unreadNotifs = _dataSource.notifications.where((n) => !n.isRead).length;
-    final pendingLeaveCount = _dataSource.leaveRequests.where((l) => l.status == 'pending').length;
 
-    final upcomingVisit = visits.isNotEmpty
-        ? visits.firstWhere((v) => !v.isVisited, orElse: () => visits.first)
-        : null;
+    PatientVisitModel? upcomingVisit;
+    for (final v in visits) {
+      if (v.visitStatus == 'belum_visit') {
+        upcomingVisit = v;
+        break;
+      }
+    }
+    upcomingVisit ??= visits.isNotEmpty ? visits.first : null;
 
-    return Scaffold(
-      backgroundColor: AppColors.lightSurface,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Selamat Bertugas,',
-              style: TextStyle(fontSize: 12, color: AppColors.textMuted, fontWeight: FontWeight.normal),
-            ),
-            Text(
-              _dataSource.currentDoctor.fullName,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textDark),
-            ),
-          ],
-        ),
-        actions: [
-          Stack(
-            alignment: Alignment.center,
-            children: [
-              IconButton(
-                icon: const Icon(Icons.notifications_none_outlined, color: AppColors.textDark),
-                onPressed: () {
-                  Navigator.of(context)
-                      .push(MaterialPageRoute(builder: (_) => const NotificationsScreen()))
-                      .then((_) => setState(() {}));
-                },
+    final pendingLeaveCount = _dataSource.leaveRequests
+        .where((l) => l.status == 'pending' || l.status == 'approved_l1')
+        .length;
+
+    return RefreshIndicator(
+      color: AppColors.primaryPine,
+      onRefresh: () async {
+        await _dataSource.syncAll();
+        if (mounted) {
+          setState(() {});
+          widget.onDataChanged();
+        }
+      },
+      child: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          if (upcomingVisit != null)
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [AppColors.darkPine, AppColors.primaryPine],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(18),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.primaryPine.withValues(alpha: 0.2),
+                    blurRadius: 16,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
               ),
-              if (unreadNotifs > 0)
-                Positioned(
-                  right: 12,
-                  top: 12,
-                  child: Container(
-                    width: 8,
-                    height: 8,
-                    decoration: const BoxDecoration(
-                      color: AppColors.dangerText,
-                      shape: BoxShape.circle,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.access_time_rounded, size: 14, color: Color(0xFFA7F3D0)),
+                            const SizedBox(width: 6),
+                            Text(
+                              upcomingVisit.scheduledTime,
+                              style: const TextStyle(color: Color(0xFFD1FAE5), fontSize: 12, fontWeight: FontWeight.w600),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.2),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          upcomingVisit.patient.careType,
+                          style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  const Text('Jadwal Visite Terdekat', style: TextStyle(color: Color(0xFFA7F3D0), fontSize: 12, fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 2),
+                  Text(
+                    upcomingVisit.patient.fullName,
+                    style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${upcomingVisit.patient.locationLabel} • ${upcomingVisit.patient.medicalRecordNo}',
+                    style: const TextStyle(color: Color(0xFFD1FAE5), fontSize: 13),
+                  ),
+                  const SizedBox(height: 14),
+                  Container(
+                    padding: const EdgeInsets.only(top: 12),
+                    decoration: BoxDecoration(border: Border(top: BorderSide(color: Colors.white.withValues(alpha: 0.15)))),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            upcomingVisit.patient.clinicalNote,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: Color(0xFFD1FAE5), fontSize: 12),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        ElevatedButton.icon(
+                          onPressed: () => widget.onNavigateTab(1),
+                          icon: const Icon(Icons.chevron_right_rounded, size: 16),
+                          label: const Text('Lihat Pasien', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.white,
+                            foregroundColor: AppColors.darkPine,
+                            minimumSize: const Size(0, 36),
+                            padding: const EdgeInsets.symmetric(horizontal: 14),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                          ),
+                        ),
+                      ],
                     ),
+                  ),
+                ],
+              ),
+            )
+          else
+            Container(
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppColors.cardBorder),
+              ),
+              child: Row(
+                children: [
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Jadwal Hari Ini', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.primaryPine)),
+                        SizedBox(height: 2),
+                        Text('Tidak ada jadwal visite aktif', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textDark)),
+                        SizedBox(height: 4),
+                        Text('Anda tetap dapat memantau daftar pasien atau mengajukan cuti.', style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  TextButton(
+                    onPressed: () => widget.onNavigateTab(1),
+                    style: TextButton.styleFrom(
+                      backgroundColor: AppColors.mintAccent,
+                      foregroundColor: AppColors.primaryPine,
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    ),
+                    child: const Text('Cek Pasien', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                  ),
+                ],
+              ),
+            ),
+
+          const SizedBox(height: 22),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text('Ringkasan Hari Ini', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.textDark)),
+              Text(_todayFormatted(), style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(child: _statCard(totalInap.toString(), 'Rawat Inap', AppColors.primaryPine)),
+              const SizedBox(width: 10),
+              Expanded(child: _statCard(belumVisit.toString(), 'Belum Visite', const Color(0xFFD97706))),
+              const SizedBox(width: 10),
+              Expanded(child: _statCard(poli.toString(), 'Poliklinik', AppColors.textDark)),
+            ],
+          ),
+
+          const SizedBox(height: 22),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text('Aksi Cepat', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.textDark)),
+              if (pendingLeaveCount > 0)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: AppColors.pendingBg,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    '$pendingLeaveCount Menunggu Persetujuan',
+                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.pendingText),
                   ),
                 ),
             ],
           ),
-          const SizedBox(width: 8),
-        ],
-      ),
-      body: RefreshIndicator(
-        onRefresh: _refresh,
-        color: AppColors.primaryPine,
-        child: SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // HERO CARD: Jadwal Visite Terdekat
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(
-                  color: AppColors.darkPine,
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.darkPine.withOpacity(0.25),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
+          const SizedBox(height: 10),
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppColors.cardBorder),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: AppColors.mintAccent,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(Icons.calendar_today_rounded, color: AppColors.primaryPine, size: 22),
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.15),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: const Text(
-                            'JADWAL VISITE TERDEKAT',
-                            style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 0.5),
-                          ),
-                        ),
-                        if (upcomingVisit != null)
-                          Text(
-                            upcomingVisit.scheduledTime,
-                            style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-                    if (upcomingVisit != null) ...[
-                      Text(
-                        upcomingVisit.patient.fullName,
-                        style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
-                      ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('Ajukan Cuti Praktik Dokter', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textDark)),
                       const SizedBox(height: 4),
-                      Text(
-                        '${upcomingVisit.patient.locationLabel} · ${upcomingVisit.patient.medicalRecordNo}',
-                        style: const TextStyle(color: Colors.white70, fontSize: 12),
+                      const Text(
+                        'Butuh izin atau cuti? Pilih tanggal, tentukan dokter pengganti, dan unggah berkas pendukung dengan cepat.',
+                        style: TextStyle(fontSize: 12, color: AppColors.textMuted, height: 1.45),
                       ),
                       const SizedBox(height: 14),
-                      SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton(
-                          onPressed: () => widget.onNavigateTab(1),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.white,
-                            foregroundColor: AppColors.darkPine,
-                          ),
-                          child: const Text('Lihat Daftar Pasien'),
-                        ),
-                      ),
-                    ] else
-                      const Text(
-                        'Belum ada jadwal visite hari ini.',
-                        style: TextStyle(color: Colors.white70, fontSize: 13),
-                      ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
-
-              // RINGKASAN PASIEN HARI INI (Real Pasien)
-              const Text(
-                'RINGKASAN PASIEN HARI INI',
-                style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 0.8, color: AppColors.textMuted),
-              ),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(child: _buildStatCard('Rawat Inap', '$totalInap', AppColors.primaryPine)),
-                  const SizedBox(width: 10),
-                  Expanded(child: _buildStatCard('Belum Visit', '$belumVisit', AppColors.pendingText)),
-                  const SizedBox(width: 10),
-                  Expanded(child: _buildStatCard('Poliklinik', '$poli', AppColors.darkPine)),
-                ],
-              ),
-              const SizedBox(height: 18),
-
-              // AKSI CEPAT PENGAJUAN CUTI (Sesuai Web Dokter /beranda)
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppColors.cardBorder),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text(
-                          'Pengajuan Cuti Dokter',
-                          style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textDark),
-                        ),
-                        if (pendingLeaveCount > 0)
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                            decoration: BoxDecoration(
-                              color: AppColors.pendingBg,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Text(
-                              '$pendingLeaveCount Menunggu',
-                              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.pendingText),
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 8,
+                        children: [
+                          ElevatedButton.icon(
+                            onPressed: () async {
+                              final created = await openCreateLeaveScreen(context);
+                              if (created && mounted) {
+                                setState(() {});
+                                widget.onDataChanged();
+                              }
+                            },
+                            icon: const Icon(Icons.add_rounded, size: 18),
+                            label: const Text('Ajukan Cuti Sekarang', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.primaryPine,
+                              foregroundColor: Colors.white,
+                              minimumSize: const Size(0, 40),
+                              padding: const EdgeInsets.symmetric(horizontal: 16),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                             ),
                           ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    const Text(
-                      'Ajukan permohonan cuti beserta dokter pengganti Poli & IGD untuk ditinjau Manajer (L1) dan Direktur (L2).',
-                      style: TextStyle(fontSize: 12, color: AppColors.textMuted),
-                    ),
-                    const SizedBox(height: 12),
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton.icon(
-                        onPressed: () {
-                          Navigator.of(context)
-                              .push(MaterialPageRoute(builder: (_) => const CreateLeaveScreen()))
-                              .then((_) => _refresh());
-                        },
-                        icon: const Icon(Icons.add_circle_outline, size: 18),
-                        label: const Text('Ajukan Cuti Sekarang'),
+                          TextButton(
+                            onPressed: () => widget.onNavigateTab(3),
+                            style: TextButton.styleFrom(
+                              backgroundColor: const Color(0xFFF1F5F9),
+                              foregroundColor: const Color(0xFF334155),
+                              minimumSize: const Size(0, 40),
+                              padding: const EdgeInsets.symmetric(horizontal: 16),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                            ),
+                            child: const Text('Riwayat Cuti', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                          ),
+                        ],
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
 
-  Widget _buildStatCard(String label, String value, Color accent) {
+  Widget _statCard(String count, String label, Color color) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
+      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.cardBorder),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(value, style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: accent)),
-          const SizedBox(height: 2),
-          Text(label, style: const TextStyle(fontSize: 11, color: AppColors.textMuted, fontWeight: FontWeight.w600)),
+          Text(count, style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: color)),
+          const SizedBox(height: 4),
+          Text(label, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: AppColors.textMuted)),
         ],
       ),
     );

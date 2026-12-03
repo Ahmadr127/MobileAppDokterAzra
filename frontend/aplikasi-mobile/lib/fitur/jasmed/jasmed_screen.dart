@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import '../../inti/tema/app_theme.dart';
 import '../../inti/data/app_data_source.dart';
 import '../../inti/model/models.dart';
+import '../../inti/tema/app_theme.dart';
 
 class JasmedScreen extends StatefulWidget {
   const JasmedScreen({super.key});
@@ -13,277 +13,262 @@ class JasmedScreen extends StatefulWidget {
 
 class _JasmedScreenState extends State<JasmedScreen> {
   final AppDataSource _dataSource = AppDataSource();
-  int _selectedFilter = 0; // 0: Semua, 1: Verifikasi, 2: Pending, 3: Cair
-  late bool _hideAmount;
-  final currencyFormat = NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
+  String _statusFilter = 'all';
 
-  @override
-  void initState() {
-    super.initState();
-    _hideAmount = _dataSource.hideJasmedAmount;
+  String _formatRp(double amount) {
+    if (_dataSource.hideJasmedAmount) return 'Rp ••••••••';
+    final formatter = NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
+    return formatter.format(amount);
   }
 
-  String _formatAmount(double amount) {
-    if (_hideAmount) return 'Rp ••••••••';
-    return currencyFormat.format(amount);
+  String _currentPeriod() {
+    final now = DateTime.now();
+    return '${now.year}-${now.month.toString().padLeft(2, '0')}';
   }
 
   @override
   Widget build(BuildContext context) {
-    final list = _dataSource.jasmedList.where((item) {
-      if (_selectedFilter == 1 && item.status != 'terverifikasi') return false;
-      if (_selectedFilter == 2 && item.status != 'pending') return false;
-      if (_selectedFilter == 3 && item.status != 'cair') return false;
-      return true;
-    }).toList();
+    final all = _dataSource.jasmedList;
+    final totalKlaim = all.fold<double>(0, (sum, i) => sum + i.amount);
+    final totalPending = all.where((i) => i.status == 'pending').fold<double>(0, (sum, i) => sum + i.amount);
+    final totalCair = all.where((i) => i.status == 'cair').fold<double>(0, (sum, i) => sum + i.amount);
 
-    double totalKlaim = 0;
-    double totalPending = 0;
-    double totalCair = 0;
-    for (var item in _dataSource.jasmedList) {
-      totalKlaim += item.amount;
-      if (item.status == 'pending') totalPending += item.amount;
-      if (item.status == 'cair') totalCair += item.amount;
-    }
+    final filtered = _statusFilter == 'all'
+        ? all
+        : all.where((i) => i.status == _statusFilter).toList();
 
-    return Scaffold(
-      backgroundColor: AppColors.lightSurface,
-      appBar: AppBar(
-        title: const Text('Transparansi Jasa Medis'),
-        actions: [
-          IconButton(
-            icon: Icon(
-              _hideAmount ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-              color: AppColors.textDark,
-            ),
-            onPressed: () {
-              setState(() {
-                _hideAmount = !_hideAmount;
-                _dataSource.hideJasmedAmount = _hideAmount;
-              });
-            },
-          ),
-        ],
-      ),
-      body: Column(
-        children: [
-          // SUMMARY HERO CARD (Dark Pine #074033)
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppColors.darkPine,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Column(
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      _buildSummaryColumn('Total Klaim', _formatAmount(totalKlaim)),
-                      Container(height: 36, width: 1, color: Colors.white24),
-                      _buildSummaryColumn('Pending', _formatAmount(totalPending)),
-                      Container(height: 36, width: 1, color: Colors.white24),
-                      _buildSummaryColumn('Sudah Cair', _formatAmount(totalCair)),
-                    ],
+    return Column(
+      children: [
+        Container(
+          color: AppColors.lightSurface,
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          child: Column(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [AppColors.darkPine, AppColors.primaryPine],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
                   ),
-                ],
-              ),
-            ),
-          ),
-
-          // Filter Chips
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            child: Row(
-              children: [
-                _buildFilterChip('Semua', 0),
-                const SizedBox(width: 8),
-                _buildFilterChip('Verifikasi', 1),
-                const SizedBox(width: 8),
-                _buildFilterChip('Pending', 2),
-                const SizedBox(width: 8),
-                _buildFilterChip('Cair', 3),
-              ],
-            ),
-          ),
-          const SizedBox(height: 8),
-
-          // Items List
-          Expanded(
-            child: ListView.builder(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-              itemCount: list.length,
-              itemBuilder: (context, idx) {
-                final item = list[idx];
-                Color badgeBg = AppColors.pendingBg;
-                Color badgeText = AppColors.pendingText;
-                String labelStatus = 'PENDING';
-
-                if (item.status == 'terverifikasi') {
-                  badgeBg = AppColors.mintAccent;
-                  badgeText = AppColors.primaryPine;
-                  labelStatus = 'TERVERIFIKASI';
-                } else if (item.status == 'cair') {
-                  badgeBg = AppColors.successBg;
-                  badgeText = AppColors.successText;
-                  labelStatus = 'CAIR';
-                }
-
-                return Card(
-                  margin: const EdgeInsets.only(bottom: 12),
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                  borderRadius: BorderRadius.circular(18),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.primaryPine.withValues(alpha: 0.2),
+                      blurRadius: 14,
+                      offset: const Offset(0, 5),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Expanded(
-                              child: Text(
-                                item.serviceType,
-                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppColors.textDark),
-                              ),
-                            ),
+                            const Text('Rekapitulasi Jasa Medis', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFFA7F3D0))),
+                            const SizedBox(width: 8),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                              decoration: BoxDecoration(
-                                color: badgeBg,
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                              child: Text(
-                                labelStatus,
-                                style: TextStyle(color: badgeText, fontSize: 10, fontWeight: FontWeight.bold),
-                              ),
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                              decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(20)),
+                              child: Text('Periode ${_currentPeriod()}', style: const TextStyle(fontSize: 11, color: Color(0xFFD1FAE5), fontWeight: FontWeight.w500)),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 6),
-                        Text(
-                          '${item.patientLabel} • ${item.serviceDate}',
-                          style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
-                        ),
-                        const SizedBox(height: 12),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              _formatAmount(item.amount),
-                              style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.darkPine,
-                              ),
+                        InkWell(
+                          borderRadius: BorderRadius.circular(8),
+                          onTap: () => setState(() => _dataSource.hideJasmedAmount = !_dataSource.hideJasmedAmount),
+                          child: Container(
+                            padding: const EdgeInsets.all(6),
+                            decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(8)),
+                            child: Icon(
+                              _dataSource.hideJasmedAmount ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                              color: const Color(0xFFD1FAE5),
+                              size: 18,
                             ),
-                            TextButton(
-                              onPressed: () {
-                                showModalBottomSheet(
-                                  context: context,
-                                  shape: const RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-                                  ),
-                                  builder: (_) => _buildDetailBottomSheet(item),
-                                );
-                              },
-                              child: const Text('Lihat Rincian', style: TextStyle(fontSize: 12, color: AppColors.primaryPine)),
-                            ),
-                          ],
+                          ),
                         ),
                       ],
                     ),
-                  ),
-                );
-              },
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSummaryColumn(String title, String val) {
-    return Expanded(
-      child: Column(
-        children: [
-          Text(title, style: const TextStyle(color: Colors.white70, fontSize: 11)),
-          const SizedBox(height: 4),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              val,
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildFilterChip(String label, int index) {
-    final isSelected = _selectedFilter == index;
-    return GestureDetector(
-      onTap: () => setState(() => _selectedFilter = index),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: BoxDecoration(
-          color: isSelected ? AppColors.primaryPine : Colors.white,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: isSelected ? AppColors.primaryPine : AppColors.cardBorder,
-          ),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: isSelected ? Colors.white : AppColors.textDark,
-            fontSize: 12,
-            fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDetailBottomSheet(JasmedItemModel item) {
-    return Container(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text('Rincian Jasa Medis', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-              IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close)),
+                    const SizedBox(height: 12),
+                    Container(
+                      padding: const EdgeInsets.only(top: 12),
+                      decoration: BoxDecoration(border: Border(top: BorderSide(color: Colors.white.withValues(alpha: 0.15)))),
+                      child: Row(
+                        children: [
+                          Expanded(child: _summaryCol('Total Klaim', _formatRp(totalKlaim), Colors.white)),
+                          Container(width: 1, height: 34, color: Colors.white.withValues(alpha: 0.15)),
+                          Expanded(child: _summaryCol('Pending', _formatRp(totalPending), const Color(0xFFFCD34D))),
+                          Container(width: 1, height: 34, color: Colors.white.withValues(alpha: 0.15)),
+                          Expanded(child: _summaryCol('Sudah Cair', _formatRp(totalCair), const Color(0xFF6EE7B7))),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              SizedBox(
+                height: 36,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  children: [
+                    _filterChip('all', 'Semua'),
+                    const SizedBox(width: 8),
+                    _filterChip('terverifikasi', 'Verifikasi'),
+                    const SizedBox(width: 8),
+                    _filterChip('pending', 'Menunggu'),
+                    const SizedBox(width: 8),
+                    _filterChip('cair', 'Cair'),
+                  ],
+                ),
+              ),
             ],
           ),
-          const Divider(),
-          const SizedBox(height: 8),
-          _buildRow('Jenis Tindakan', item.serviceType),
-          _buildRow('Pasien / Ruangan', item.patientLabel),
-          _buildRow('Tanggal Layanan', item.serviceDate),
-          _buildRow('Nominal', currencyFormat.format(item.amount)),
-          _buildRow('Status Klaim', item.status.toUpperCase()),
-          if (item.verifiedAt != null) _buildRow('Diverifikasi Pada', item.verifiedAt!),
-          if (item.disbursedAt != null) _buildRow('Dicairkan Pada', item.disbursedAt!),
-          const SizedBox(height: 16),
-        ],
+        ),
+        const Divider(height: 1, color: AppColors.cardBorder),
+        Expanded(
+          child: RefreshIndicator(
+            color: AppColors.primaryPine,
+            onRefresh: () async {
+              await _dataSource.fetchJasmed();
+              if (mounted) setState(() {});
+            },
+            child: filtered.isEmpty
+                ? ListView(
+                    padding: const EdgeInsets.all(16),
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(vertical: 42, horizontal: 16),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: AppColors.cardBorder),
+                        ),
+                        child: const Text(
+                          'Belum ada data rincian jasa medis untuk periode ini.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontSize: 13, color: AppColors.textMuted),
+                        ),
+                      ),
+                    ],
+                  )
+                : ListView.separated(
+                    padding: const EdgeInsets.all(16),
+                    itemCount: filtered.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 12),
+                    itemBuilder: (_, index) => _jasmedCard(filtered[index]),
+                  ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _summaryCol(String label, String val, Color color) {
+    return Column(
+      children: [
+        Text(label, style: const TextStyle(fontSize: 11, color: Color(0xFFD1FAE5))),
+        const SizedBox(height: 4),
+        Text(val, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: color)),
+      ],
+    );
+  }
+
+  Widget _filterChip(String key, String label) {
+    final active = _statusFilter == key;
+    return ChoiceChip(
+      label: Text(label),
+      selected: active,
+      showCheckmark: false,
+      onSelected: (_) => setState(() => _statusFilter = key),
+      selectedColor: AppColors.primaryPine,
+      backgroundColor: Colors.white,
+      side: BorderSide(color: active ? AppColors.primaryPine : AppColors.cardBorder),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      labelStyle: TextStyle(
+        fontSize: 12,
+        fontWeight: FontWeight.w600,
+        color: active ? Colors.white : AppColors.textMuted,
       ),
     );
   }
 
-  Widget _buildRow(String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  Widget _jasmedCard(JasmedItemModel item) {
+    Color badgeBg = AppColors.pendingBg;
+    Color badgeText = AppColors.pendingText;
+    String badgeLabel = 'Menunggu Verif';
+    if (item.status == 'cair') {
+      badgeBg = AppColors.successBg;
+      badgeText = AppColors.successText;
+      badgeLabel = 'Sudah Cair';
+    } else if (item.status == 'terverifikasi') {
+      badgeBg = AppColors.mintAccent;
+      badgeText = AppColors.primaryPine;
+      badgeLabel = 'Terverifikasi';
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.cardBorder),
+      ),
+      child: Column(
         children: [
-          Text(label, style: const TextStyle(color: AppColors.textMuted, fontSize: 13)),
-          Text(value, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(item.serviceType, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.textDark)),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        const Icon(Icons.person_outline_rounded, size: 14, color: AppColors.textMuted),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(item.patientLabel, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(_formatRp(item.amount), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.primaryPine)),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.only(top: 10),
+            decoration: const BoxDecoration(border: Border(top: BorderSide(color: Color(0xFFF1F5F9)))),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(color: badgeBg, borderRadius: BorderRadius.circular(20)),
+                  child: Text(badgeLabel, style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: badgeText)),
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text('Layanan: ${item.serviceDate}', style: const TextStyle(fontSize: 11, color: AppColors.textMuted)),
+                    Text(
+                      'Verif: ${item.verifiedAt ?? 'Belum verif'}',
+                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: item.verifiedAt != null ? AppColors.primaryPine : AppColors.textMuted),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );

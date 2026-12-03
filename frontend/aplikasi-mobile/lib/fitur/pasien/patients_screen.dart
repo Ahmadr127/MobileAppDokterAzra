@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
-import '../../inti/tema/app_theme.dart';
 import '../../inti/data/app_data_source.dart';
+import '../../inti/model/models.dart';
+import '../../inti/tema/app_theme.dart';
+import '../../inti/widgets/azra_confirm_dialog.dart';
 
 class PatientsScreen extends StatefulWidget {
-  const PatientsScreen({super.key});
+  final VoidCallback onDataChanged;
+
+  const PatientsScreen({super.key, required this.onDataChanged});
 
   @override
   State<PatientsScreen> createState() => _PatientsScreenState();
@@ -11,231 +15,300 @@ class PatientsScreen extends StatefulWidget {
 
 class _PatientsScreenState extends State<PatientsScreen> {
   final AppDataSource _dataSource = AppDataSource();
-  int _selectedFilter = 0; // 0: Semua, 1: Sudah, 2: Belum
-  String _searchQuery = '';
+  final TextEditingController _searchController = TextEditingController();
+  String _statusFilter = 'all'; // 'all' | 'belum_visit' | 'sudah_visit'
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  String _todayLabel() {
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    final now = DateTime.now();
+    return '${now.day.toString().padLeft(2, '0')} ${months[now.month - 1]} ${now.year}';
+  }
+
+  Future<void> _markVisited(PatientVisitModel visit) async {
+    final confirmed = await showAzraConfirmDialog(
+      context,
+      title: 'Konfirmasi Selesai Visite',
+      message: 'Apakah Anda yakin telah menyelesaikan pemeriksaan dan visite untuk pasien ${visit.patient.fullName} (${visit.patient.locationLabel})?',
+      confirmText: 'Ya, Selesaikan',
+      cancelText: 'Tidak',
+    );
+    if (!confirmed) return;
+
+    try {
+      await _dataSource.markVisitCompleted(visit.id);
+      if (!mounted) return;
+      setState(() {});
+      widget.onDataChanged();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Visite ${visit.patient.fullName} ditandai selesai.')),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final visits = _dataSource.visits.where((v) {
-      if (_selectedFilter == 1 && !v.isVisited) return false;
-      if (_selectedFilter == 2 && v.isVisited) return false;
-      if (_searchQuery.isNotEmpty) {
-        final q = _searchQuery.toLowerCase();
-        final name = v.patient.fullName.toLowerCase();
-        final rm = v.patient.medicalRecordNo.toLowerCase();
-        return name.contains(q) || rm.contains(q);
-      }
-      return true;
+    final query = _searchController.text.trim().toLowerCase();
+    final filtered = _dataSource.visits.where((v) {
+      final matchesStatus = _statusFilter == 'all' || v.visitStatus == _statusFilter;
+      final matchesSearch = query.isEmpty ||
+          v.patient.fullName.toLowerCase().contains(query) ||
+          v.patient.medicalRecordNo.toLowerCase().contains(query);
+      return matchesStatus && matchesSearch;
     }).toList();
 
-    return Scaffold(
-      backgroundColor: AppColors.lightSurface,
-      appBar: AppBar(
-        title: const Text('Daftar Pasien Aktif'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.calendar_today_outlined),
-            onPressed: () {},
-          ),
-        ],
-      ),
-      body: Column(
-        children: [
-          // Search Bar
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-            child: TextField(
-              onChanged: (val) => setState(() => _searchQuery = val),
-              decoration: InputDecoration(
-                prefixIcon: const Icon(Icons.search, color: AppColors.primaryPine),
-                hintText: 'Cari Nama Pasien atau No. RM...',
-                fillColor: Colors.white,
-                filled: true,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: AppColors.cardBorder),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: AppColors.cardBorder),
+    return Column(
+      children: [
+        Container(
+          color: AppColors.lightSurface,
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          child: Column(
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text('Daftar Pasien Aktif', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textDark)),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                    decoration: BoxDecoration(color: AppColors.mintAccent, borderRadius: BorderRadius.circular(20)),
+                    child: Text(_todayLabel(), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.primaryPine)),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _searchController,
+                      onChanged: (_) => setState(() {}),
+                      decoration: const InputDecoration(
+                        hintText: 'Cari nama pasien atau No. RM...',
+                        fillColor: Colors.white,
+                        prefixIcon: Icon(Icons.search_rounded, color: AppColors.textMuted, size: 20),
+                      ),
+                    ),
+                  ),
+                  if (_searchController.text.isNotEmpty) ...[
+                    const SizedBox(width: 8),
+                    TextButton(
+                      onPressed: () {
+                        _searchController.clear();
+                        setState(() {});
+                      },
+                      style: TextButton.styleFrom(
+                        backgroundColor: Colors.white,
+                        foregroundColor: AppColors.textDark,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          side: const BorderSide(color: AppColors.cardBorder),
+                        ),
+                        minimumSize: const Size(0, 44),
+                      ),
+                      child: const Text('Reset', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                    ),
+                  ],
+                ],
+              ),
+              const SizedBox(height: 10),
+              SizedBox(
+                height: 36,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  children: [
+                    _filterChip('all', 'Semua Pasien'),
+                    const SizedBox(width: 8),
+                    _filterChip('belum_visit', 'Belum Visite'),
+                    const SizedBox(width: 8),
+                    _filterChip('sudah_visit', 'Sudah Visite'),
+                  ],
                 ),
               ),
-            ),
+            ],
           ),
-
-          // Filter Chips
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-            child: Row(
-              children: [
-                _buildFilterChip('Semua Pasien', 0),
-                const SizedBox(width: 8),
-                _buildFilterChip('Sudah Visite', 1),
-                const SizedBox(width: 8),
-                _buildFilterChip('Belum Visite', 2),
-              ],
-            ),
-          ),
-          const SizedBox(height: 6),
-
-          // Patients List
-          Expanded(
-            child: visits.isEmpty
-                ? const Center(
-                    child: Text('Tidak ada pasien sesuai kriteria.', style: TextStyle(color: AppColors.textMuted)),
-                  )
-                : ListView.builder(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    itemCount: visits.length,
-                    itemBuilder: (context, idx) {
-                      final item = visits[idx];
-                      return Card(
-                        margin: const EdgeInsets.only(bottom: 12),
-                        child: Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Row(
-                                    children: [
-                                      const Icon(Icons.meeting_room_outlined, size: 16, color: AppColors.primaryPine),
-                                      const SizedBox(width: 4),
-                                      Text(
-                                        item.patient.locationLabel,
-                                        style: const TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 13,
-                                          color: AppColors.primaryPine,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                    decoration: BoxDecoration(
-                                      color: item.isVisited ? AppColors.successBg : AppColors.pendingBg,
-                                      borderRadius: BorderRadius.circular(6),
-                                    ),
-                                    child: Text(
-                                      item.isVisited ? 'Sudah Visite' : 'Belum Visite',
-                                      style: TextStyle(
-                                        color: item.isVisited ? AppColors.successText : AppColors.pendingText,
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 10),
-                              Text(
-                                item.patient.fullName,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 16,
-                                  color: AppColors.textDark,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                '${item.patient.medicalRecordNo} • ${item.patient.ageYears} Th • ${item.patient.careType}',
-                                style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
-                              ),
-                              const SizedBox(height: 8),
-                              Container(
-                                width: double.infinity,
-                                padding: const EdgeInsets.all(8),
-                                decoration: BoxDecoration(
-                                  color: AppColors.inputBg,
-                                  borderRadius: BorderRadius.circular(6),
-                                ),
-                                child: Text(
-                                  item.patient.clinicalNote,
-                                  style: const TextStyle(fontSize: 12, color: AppColors.textDark),
-                                ),
-                              ),
-                              const SizedBox(height: 12),
-                              if (!item.isVisited)
-                                SizedBox(
-                                  width: double.infinity,
-                                  child: ElevatedButton(
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: AppColors.primaryPine,
-                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                                    ),
-                                    onPressed: () async {
-                                      try {
-                                        await _dataSource.markVisitCompleted(item.id);
-                                        if (!context.mounted) return;
-                                        setState(() {});
-                                        ScaffoldMessenger.of(context).showSnackBar(
-                                          SnackBar(
-                                            content: Text('Visite untuk ${item.patient.fullName} selesai.'),
-                                            backgroundColor: AppColors.primaryPine,
-                                          ),
-                                        );
-                                      } catch (e) {
-                                        if (!context.mounted) return;
-                                        ScaffoldMessenger.of(context).showSnackBar(
-                                          SnackBar(
-                                            content: Text('Gagal memperbarui status visite: $e'),
-                                            backgroundColor: Colors.red,
-                                          ),
-                                        );
-                                      }
-                                    },
-                                    child: const Text('Tandai Sudah Visite'),
-                                  ),
-                                )
-                              else
-                                Row(
-                                  children: [
-                                    const Icon(Icons.check_circle, color: AppColors.successText, size: 16),
-                                    const SizedBox(width: 6),
-                                    Text(
-                                      'Diselesaikan: ${item.visitedAt ?? "Hari ini"}',
-                                      style: const TextStyle(color: AppColors.successText, fontSize: 12, fontWeight: FontWeight.w600),
-                                    ),
-                                  ],
-                                ),
-                            ],
-                          ),
+        ),
+        const Divider(height: 1, color: AppColors.cardBorder),
+        Expanded(
+          child: RefreshIndicator(
+            color: AppColors.primaryPine,
+            onRefresh: () async {
+              await _dataSource.fetchVisits();
+              if (mounted) {
+                setState(() {});
+                widget.onDataChanged();
+              }
+            },
+            child: filtered.isEmpty
+                ? ListView(
+                    padding: const EdgeInsets.all(16),
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(vertical: 42, horizontal: 16),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: AppColors.cardBorder),
                         ),
-                      );
-                    },
+                        child: const Text(
+                          'Tidak ada jadwal visite yang sesuai kriteria.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontSize: 13, color: AppColors.textMuted),
+                        ),
+                      ),
+                    ],
+                  )
+                : ListView.separated(
+                    padding: const EdgeInsets.all(16),
+                    itemCount: filtered.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 12),
+                    itemBuilder: (_, index) => _patientCard(filtered[index]),
                   ),
           ),
-        ],
+        ),
+      ],
+    );
+  }
+
+  Widget _filterChip(String key, String label) {
+    final active = _statusFilter == key;
+    return ChoiceChip(
+      label: Text(label),
+      selected: active,
+      showCheckmark: false,
+      onSelected: (_) => setState(() => _statusFilter = key),
+      selectedColor: AppColors.primaryPine,
+      backgroundColor: Colors.white,
+      side: BorderSide(color: active ? AppColors.primaryPine : AppColors.cardBorder),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      labelStyle: TextStyle(
+        fontSize: 12,
+        fontWeight: FontWeight.w600,
+        color: active ? Colors.white : AppColors.textMuted,
       ),
     );
   }
 
-  Widget _buildFilterChip(String label, int index) {
-    final isSelected = _selectedFilter == index;
-    return GestureDetector(
-      onTap: () => setState(() => _selectedFilter = index),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: BoxDecoration(
-          color: isSelected ? AppColors.primaryPine : Colors.white,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: isSelected ? AppColors.primaryPine : AppColors.cardBorder,
+  Widget _patientCard(PatientVisitModel item) {
+    final completed = item.visitStatus == 'sudah_visit';
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.cardBorder),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                decoration: BoxDecoration(color: AppColors.mintAccent, borderRadius: BorderRadius.circular(8)),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.apartment_rounded, size: 14, color: AppColors.primaryPine),
+                    const SizedBox(width: 6),
+                    Text(item.patient.locationLabel, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.primaryPine)),
+                  ],
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: completed ? AppColors.successBg : AppColors.pendingBg,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  completed ? 'Sudah Visite' : 'Belum Visite',
+                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: completed ? AppColors.successText : AppColors.pendingText),
+                ),
+              ),
+            ],
           ),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: isSelected ? Colors.white : AppColors.textDark,
-            fontSize: 13,
-            fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+          const SizedBox(height: 12),
+          Text(item.patient.fullName, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.textDark)),
+          const SizedBox(height: 4),
+          Wrap(
+            spacing: 6,
+            runSpacing: 4,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(item.patient.medicalRecordNo, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textDark)),
+              const Text('•', style: TextStyle(color: AppColors.textMuted)),
+              Text('${item.patient.ageYears} Th', style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+              const Text('•', style: TextStyle(color: AppColors.textMuted)),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(color: const Color(0xFFF1F5F9), borderRadius: BorderRadius.circular(6)),
+                child: Text(item.patient.careType, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.textDark)),
+              ),
+              const Text('•', style: TextStyle(color: AppColors.textMuted)),
+              Text(item.scheduledTime, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.textMuted)),
+            ],
           ),
-        ),
+          const SizedBox(height: 12),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF8FAFC),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: AppColors.cardBorder),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Catatan Klinis', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.textMuted)),
+                const SizedBox(height: 3),
+                Text(item.patient.clinicalNote.isEmpty ? '-' : item.patient.clinicalNote, style: const TextStyle(fontSize: 12, color: AppColors.textDark)),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          if (!completed)
+            ElevatedButton.icon(
+              onPressed: () => _markVisited(item),
+              icon: const Icon(Icons.check_rounded, size: 18),
+              label: const Text('Tandai Sudah Visite', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
+            )
+          else
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: AppColors.successBg,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AppColors.primaryPine.withValues(alpha: 0.2)),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Row(
+                    children: [
+                      Icon(Icons.check_circle_rounded, color: AppColors.successText, size: 18),
+                      SizedBox(width: 8),
+                      Text('Pemeriksaan Visite Selesai', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.successText)),
+                    ],
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(6)),
+                    child: Text(item.visitedAt ?? 'Hari ini', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.successText)),
+                  ),
+                ],
+              ),
+            ),
+        ],
       ),
     );
   }

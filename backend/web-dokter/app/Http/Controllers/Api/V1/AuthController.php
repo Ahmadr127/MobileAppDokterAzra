@@ -31,10 +31,20 @@ class AuthController extends Controller
             ], 401);
         }
 
-        if (!$user->hasPermission(PermissionName::PortalDoctor) || !$user->doctor) {
+        $canDoctor = $user->hasPermission(PermissionName::PortalDoctor);
+        $canDashboard = $user->hasPermission(PermissionName::DashboardView);
+
+        if (!$canDoctor && !$canDashboard) {
             return response()->json([
                 'success' => false,
-                'message' => 'Akses API mobile khusus untuk akun dokter aktif.',
+                'message' => 'Akun Anda tidak memiliki akses ke aplikasi DokterAzra.',
+            ], 403);
+        }
+
+        if ($canDoctor && !$canDashboard && !$user->doctor) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Profil dokter belum terhubung ke akun Anda.',
             ], 403);
         }
 
@@ -44,19 +54,18 @@ class AuthController extends Controller
             'success' => true,
             'token' => $token,
             'user' => new UserResource($user),
-            'doctor' => new DoctorResource($user->doctor),
+            'doctor' => $user->doctor ? new DoctorResource($user->doctor) : null,
         ]);
     }
 
     public function me(Request $request): JsonResponse
     {
         $user = $request->user();
-        $doctor = $user->requireDoctor();
 
         return response()->json([
             'success' => true,
             'user' => new UserResource($user),
-            'doctor' => new DoctorResource($doctor),
+            'doctor' => $user->doctor ? new DoctorResource($user->doctor) : null,
         ]);
     }
 

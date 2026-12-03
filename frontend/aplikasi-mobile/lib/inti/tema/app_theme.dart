@@ -1,25 +1,40 @@
 import 'package:flutter/material.dart';
 
+final ValueNotifier<double> appFontScaleNotifier = ValueNotifier<double>(1.0);
+
+void applyAppFontScale(String scale) {
+  switch (scale) {
+    case 'large':
+      appFontScaleNotifier.value = 1.15;
+      break;
+    case 'extra_large':
+      appFontScaleNotifier.value = 1.30;
+      break;
+    default:
+      appFontScaleNotifier.value = 1.0;
+  }
+}
+
 class AppColors {
-  // Brand Colors
   static const Color primaryPine = Color(0xFF0B5A47);
   static const Color darkPine = Color(0xFF074033);
   static const Color mintAccent = Color(0xFFEAF4F0);
   static const Color lightSurface = Color(0xFFF8FAFB);
-  static const Color cardBorder = Color(0xFFE6EFEA);
-  static const Color inputBg = Color(0xFFEDF4F1);
+  static const Color cardBorder = Color(0xFFE2E8F0);
+  static const Color inputBg = Color(0xFFF8FAFC);
 
-  // Status Badges
-  static const Color successBg = Color(0xFFE6F4EA);
-  static const Color successText = Color(0xFF0B5A47);
+  static const Color successBg = Color(0xFFECFDF5);
+  static const Color successText = Color(0xFF047857);
 
   static const Color pendingBg = Color(0xFFFEF3C7);
-  static const Color pendingText = Color(0xFFD97706);
+  static const Color pendingText = Color(0xFFB45309);
+
+  static const Color blueBg = Color(0xFFDBEAFE);
+  static const Color blueText = Color(0xFF1D4ED8);
 
   static const Color dangerBg = Color(0xFFFEE2E2);
   static const Color dangerText = Color(0xFFDC2626);
 
-  // Neutrals
   static const Color textDark = Color(0xFF1E293B);
   static const Color textMuted = Color(0xFF64748B);
 }
@@ -39,10 +54,11 @@ class AppTheme {
         backgroundColor: Colors.white,
         foregroundColor: AppColors.textDark,
         elevation: 0,
+        scrolledUnderElevation: 0,
         centerTitle: false,
         titleTextStyle: TextStyle(
           color: AppColors.textDark,
-          fontSize: 18,
+          fontSize: 16,
           fontWeight: FontWeight.bold,
         ),
       ),
@@ -50,7 +66,7 @@ class AppTheme {
         color: Colors.white,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
           side: const BorderSide(color: AppColors.cardBorder, width: 1),
         ),
       ),
@@ -58,13 +74,13 @@ class AppTheme {
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primaryPine,
           foregroundColor: Colors.white,
-          minimumSize: const Size(double.infinity, 48),
+          minimumSize: const Size(double.infinity, 46),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(12),
           ),
           textStyle: const TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w600,
+            fontSize: 14,
+            fontWeight: FontWeight.bold,
           ),
         ),
       ),
@@ -72,19 +88,19 @@ class AppTheme {
         filled: true,
         fillColor: AppColors.inputBg,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide.none,
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: AppColors.cardBorder),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide.none,
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: AppColors.cardBorder),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: AppColors.primaryPine, width: 1.5),
         ),
-        hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 14),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 13),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       ),
     );
   }

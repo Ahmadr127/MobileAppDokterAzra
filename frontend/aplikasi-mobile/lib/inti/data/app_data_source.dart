@@ -1,4 +1,5 @@
 import '../model/models.dart';
+import '../tema/app_theme.dart';
 import 'api_client.dart';
 
 class AppDataSource {
@@ -7,6 +8,27 @@ class AppDataSource {
   AppDataSource._internal();
 
   final ApiClient api = ApiClient();
+
+  UserModel? currentUser;
+  List<String> roles = [];
+  List<String> permissions = [];
+
+  bool get isDoctor => roles.contains('doctor') || permissions.contains('portal:doctor');
+  bool get isManajer => roles.contains('manajer');
+  bool get isDirektur => roles.contains('direktur');
+  bool get isAdmin => roles.contains('admin');
+  bool get isDashboardStaff => !isDoctor && (isManajer || isDirektur || isAdmin || permissions.contains('dashboard:view'));
+  bool get isApproverL1 => isManajer || permissions.contains('leave:approve:manager');
+  bool get isApproverL2 => isDirektur || permissions.contains('leave:approve:director');
+  bool get isKeuangan => isAdmin || isManajer || isDirektur || permissions.contains('jasmed:verify');
+  bool get hasUnreadNotifications => notifications.any((n) => !n.isRead);
+
+  String get roleDisplayLabel {
+    if (isDirektur) return 'Direktur';
+    if (isManajer) return 'Manajer';
+    if (isAdmin) return 'Admin';
+    return 'Dokter';
+  }
 
   DoctorModel currentDoctor = DoctorModel(
     id: 1,
@@ -51,6 +73,19 @@ class AppDataSource {
     final res = await api.login(username, password);
     final doctorJson = res['doctor'] as Map<String, dynamic>?;
     final userJson = res['user'] as Map<String, dynamic>?;
+
+    roles = (userJson?['roles'] as List<dynamic>? ?? []).map((e) => e.toString()).toList();
+    permissions = (userJson?['permissions'] as List<dynamic>? ?? []).map((e) => e.toString()).toList();
+    if (userJson != null) {
+      currentUser = UserModel(
+        id: userJson['id'] ?? 0,
+        name: (userJson['name'] ?? '').toString(),
+        email: (userJson['email'] ?? '').toString(),
+        username: (userJson['username'] ?? '').toString(),
+        role: roles.isNotEmpty ? roles.first : 'doctor',
+      );
+    }
+
     if (doctorJson != null) {
       currentDoctor = DoctorModel(
         id: doctorJson['id'] ?? 1,
@@ -63,11 +98,13 @@ class AppDataSource {
       );
     }
 
-    await syncAll();
+    if (isDoctor) {
+      await syncAll();
+    }
   }
 
   Future<void> syncAll() async {
-    if (!api.isAuthenticated) return;
+    if (!api.isAuthenticated || !isDoctor) return;
 
     await Future.wait([
       fetchVisits(),
@@ -75,7 +112,27 @@ class AppDataSource {
       fetchLeaves(),
       fetchReplacements(),
       fetchNotifications(),
+      fetchAccountSettings(),
     ]);
+  }
+
+  Future<void> fetchAccountSettings() async {
+    try {
+      final res = await api.getJson('/account');
+      final data = res['data'] as Map<String, dynamic>?;
+      if (data != null && data['font_scale'] != null) {
+        fontScale = data['font_scale'].toString();
+        applyAppFontScale(fontScale);
+      }
+    } catch (_) {}
+  }
+
+  Future<void> updateFontScale(String scale) async {
+    if (api.isAuthenticated && isDoctor) {
+      await api.patchJson('/account', {'font_scale': scale});
+    }
+    fontScale = scale;
+    applyAppFontScale(scale);
   }
 
   Future<void> fetchVisits() async {
@@ -234,10 +291,14 @@ class AppDataSource {
 
   Future<void> logout() async {
     await api.logout();
+    currentUser = null;
+    roles.clear();
+    permissions.clear();
     visits.clear();
     jasmedList.clear();
     leaveRequests.clear();
     notifications.clear();
+    applyAppFontScale('normal');
   }
 
   String _formatTime(String? iso) {
