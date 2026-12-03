@@ -327,9 +327,14 @@
                                 </form>
                                 @endcan
 
-                                @if($item->status !== 'pending')
+                                @can('printLetter', $item)
+                                    <a href="{{ route('dashboard.leaves.letter', $item->id) }}" class="px-2.5 py-1.5 bg-azra-mint hover:bg-azra-pine hover:text-white text-azra-pine font-bold rounded-lg text-[11px] inline-flex items-center space-x-1 transition">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                                        <span>Surat</span>
+                                    </a>
+                                @elseif($item->status !== 'pending')
                                     <span class="text-slate-400 italic text-[11px]">Selesai</span>
-                                @endif
+                                @endcan
                             </div>
                         </td>
                     </tr>

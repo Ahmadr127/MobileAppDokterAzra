@@ -115,6 +115,21 @@ class LeaveApprovalController extends Controller
         ]);
     }
 
+    public function letter(int $id)
+    {
+        $leave = LeaveRequest::with([
+            'doctor',
+            'poliReplacementDoctor',
+            'igdVisiteReplacementDoctor',
+            'level1Approver',
+            'level2Approver',
+        ])->findOrFail($id);
+
+        Gate::authorize('printLetter', $leave);
+
+        return view('leaves.letter', compact('leave'));
+    }
+
     public function update(Request $request, $id)
     {
         $leave = LeaveRequest::findOrFail($id);

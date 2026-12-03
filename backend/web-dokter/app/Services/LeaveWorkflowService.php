@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\PermissionName;
 use App\Models\AuditLog;
 use App\Models\Doctor;
 use App\Models\LeaveAttachment;
@@ -60,6 +61,13 @@ class LeaveWorkflowService
                 ]);
             }
 
+            $this->notifyUsersWithPermission(
+                PermissionName::LeavesApproveL1,
+                'cuti',
+                'Pengajuan Cuti Baru (Tingkat 1)',
+                "{$doctor->full_name} mengajukan cuti {$durationDays} hari ({$startDate->format('d M Y')} - {$endDate->format('d M Y')}). Menunggu tinjauan Manajer."
+            );
+
             return $leave->load(['poliReplacementDoctor', 'igdVisiteReplacementDoctor', 'attachments']);
         });
     }
@@ -90,6 +98,24 @@ class LeaveWorkflowService
                 'old_values' => $oldValues,
                 'new_values' => $locked->fresh()->toArray(),
             ]);
+
+            $doctorName = $locked->doctor?->full_name ?? 'Dokter';
+            $this->notifyUsersWithPermission(
+                PermissionName::LeavesApproveL2,
+                'cuti',
+                'Pengajuan Cuti Menunggu Persetujuan Final (L2)',
+                "Cuti {$doctorName} ({$locked->duration_days} hari) telah disetujui Manajer dan menunggu persetujuan final Direktur."
+            );
+
+            if ($locked->doctor?->user_id) {
+                Notification::create([
+                    'user_id' => $locked->doctor->user_id,
+                    'category' => 'cuti',
+                    'title' => 'Pengajuan Cuti Disetujui Manajer (L1)',
+                    'body' => 'Pengajuan cuti Anda telah disetujui di Tingkat 1 (Manajer) dan diteruskan ke Direktur untuk persetujuan final.',
+                    'is_read' => false,
+                ]);
+            }
 
             return $locked->fresh();
         });
@@ -234,5 +260,23 @@ class LeaveWorkflowService
 
             return $locked->fresh();
         });
+    }
+
+    private function notifyUsersWithPermission(PermissionName $permission, string $category, string $title, string $body): void
+    {
+        $userIds = User::query()
+            ->whereHas('roles.permissions', fn ($q) => $q->where('permissions.name', $permission->value))
+            ->pluck('id')
+            ->unique();
+
+        foreach ($userIds as $userId) {
+            Notification::create([
+                'user_id' => $userId,
+                'category' => $category,
+                'title' => $title,
+                'body' => $body,
+                'is_read' => false,
+            ]);
+        }
     }
 }

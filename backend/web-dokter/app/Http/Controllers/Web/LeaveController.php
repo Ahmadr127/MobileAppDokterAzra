@@ -8,6 +8,7 @@ use App\Models\Doctor;
 use App\Models\LeaveRequest;
 use App\Services\LeaveWorkflowService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class LeaveController extends Controller
 {
@@ -53,5 +54,20 @@ class LeaveController extends Controller
         );
 
         return redirect()->route('leaves.index')->with('success', 'Pengajuan cuti berhasil dikirim ke Manajer (Tinjauan Tingkat 1).');
+    }
+
+    public function letter(int $id)
+    {
+        $leave = LeaveRequest::with([
+            'doctor',
+            'poliReplacementDoctor',
+            'igdVisiteReplacementDoctor',
+            'level1Approver',
+            'level2Approver',
+        ])->findOrFail($id);
+
+        Gate::authorize('printLetter', $leave);
+
+        return view('leaves.letter', compact('leave'));
     }
 }

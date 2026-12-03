@@ -215,7 +215,16 @@
                     </button>
                     <h1 class="text-sm sm:text-base md:text-lg font-bold text-slate-800 truncate">@yield('page_title', 'Dashboard')</h1>
                 </div>
+                @php($unreadDashboardNotifCount = Auth::check() ? \App\Models\Notification::where('user_id', Auth::id())->where('is_read', false)->count() : 0)
                 <div class="flex items-center space-x-2 shrink-0">
+                    <a href="{{ route('dashboard.notifications.index') }}" class="relative p-2 rounded-xl text-slate-500 hover:text-azra-pine hover:bg-azra-mint transition" title="Notifikasi">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
+                        @if($unreadDashboardNotifCount > 0)
+                            <span class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">
+                                {{ $unreadDashboardNotifCount }}
+                            </span>
+                        @endif
+                    </a>
                     <span class="text-[10px] sm:text-xs bg-azra-mint text-azra-pine font-bold px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full whitespace-nowrap">
                         {{ \Carbon\Carbon::now()->translatedFormat('l, d F Y') }}
                     </span>

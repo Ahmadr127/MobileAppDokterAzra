@@ -69,6 +69,15 @@
                 <span>{{ $item->reviewer_note }}</span>
             </div>
             @endif
+
+            @can('printLetter', $item)
+            <div class="pt-1">
+                <a href="{{ route('leaves.letter', $item->id) }}" class="w-full py-2 px-3 rounded-xl bg-azra-mint hover:bg-azra-pine hover:text-white text-azra-pine font-bold text-xs inline-flex items-center justify-center space-x-1.5 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                    <span>Cetak Surat Cuti</span>
+                </a>
+            </div>
+            @endcan
         </div>
         @empty
         <div class="text-center py-12 bg-white rounded-2xl border border-slate-200/80 text-slate-400 text-xs sm:text-sm">

@@ -64,4 +64,17 @@ class LeaveRequestPolicy
 
         return $user->doctor?->id === $leave->doctor_id;
     }
+
+    public function printLetter(User $user, LeaveRequest $leave): bool
+    {
+        if ($leave->status !== 'disetujui') {
+            return false;
+        }
+
+        if ($user->hasPermission(PermissionName::LeavesViewDashboard)) {
+            return true;
+        }
+
+        return $user->doctor?->id === $leave->doctor_id;
+    }
 }

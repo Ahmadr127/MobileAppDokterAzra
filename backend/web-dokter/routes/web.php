@@ -8,6 +8,7 @@ use App\Http\Controllers\Web\JasmedController;
 use App\Http\Controllers\Web\LeaveController;
 use App\Http\Controllers\Web\NotificationController;
 use App\Http\Controllers\Web\AccountController;
+use App\Http\Controllers\Dashboard\DashboardNotificationController;
 use App\Http\Controllers\Dashboard\LeaveApprovalController;
 use App\Http\Controllers\Dashboard\JasmedManagementController;
 use App\Http\Controllers\Dashboard\PatientScheduleController;
@@ -43,6 +44,7 @@ Route::middleware(['web', 'auth', 'permission:portal.doctor'])->group(function (
 
     // Cuti & Pengajuan Cuti
     Route::get('/cuti', [LeaveController::class, 'index'])->name('leaves.index');
+    Route::get('/cuti/{id}/surat', [LeaveController::class, 'letter'])->name('leaves.letter');
     Route::middleware('permission:leaves.create')->group(function () {
         Route::get('/cuti/ajukan', [LeaveController::class, 'create'])->name('leaves.create');
         Route::post('/cuti', [LeaveController::class, 'store'])->name('leaves.store');
@@ -63,10 +65,16 @@ Route::middleware(['web', 'auth', 'permission:portal.doctor'])->group(function (
 Route::prefix('dasbor')->name('dashboard.')->middleware(['web', 'auth', 'permission:dashboard.access'])->group(function () {
     Route::get('/', fn () => redirect()->route('dashboard.leaves.index'));
 
+    // Notifikasi Staf Dashboard (Admin, Manajer, Direktur)
+    Route::get('/notifikasi', [DashboardNotificationController::class, 'index'])->name('notifications.index');
+    Route::patch('/notifikasi/{id}/baca', [DashboardNotificationController::class, 'markAsRead'])->name('notifications.read');
+    Route::patch('/notifikasi/baca-semua', [DashboardNotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
+
     // Persetujuan Cuti 2 Level (L1 Manajer, L2 Direktur) & Kelola Cuti (Admin)
     Route::middleware('permission:leaves.view_dashboard')->group(function () {
         Route::get('/cuti', [LeaveApprovalController::class, 'index'])->name('leaves.index');
         Route::get('/cuti/{id}/lampiran', [LeaveApprovalController::class, 'downloadAttachment'])->name('leaves.attachment');
+        Route::get('/cuti/{id}/surat', [LeaveApprovalController::class, 'letter'])->name('leaves.letter');
     });
 
     Route::middleware('permission:leaves.manage')->group(function () {
