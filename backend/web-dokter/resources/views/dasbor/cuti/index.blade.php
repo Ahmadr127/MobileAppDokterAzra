@@ -5,32 +5,61 @@
 
 @section('content')
 <div class="space-y-4 sm:space-y-6">
-    <!-- Sticky Stat Metrics (Tetap diam saat menggulir ke bawah) -->
-    <div class="sticky top-16 z-10 bg-slate-100 -mx-4 sm:-mx-6 md:-mx-8 px-4 sm:px-6 md:px-8 pt-1 pb-4 border-b border-slate-200/70">
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-4">
+    <!-- Sticky Stat Metrics (Dapat ditutup agar tidak memakan banyak layar) -->
+    <div class="sticky top-16 z-10 bg-slate-100 -mx-4 sm:-mx-6 md:-mx-8 px-4 sm:px-6 md:px-8 pt-1 pb-3 border-b border-slate-200/70">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+                <span class="font-bold text-slate-700">Ringkasan Antrean</span>
+                <div id="leaveStatsInlineSummary" class="hidden flex flex-wrap items-center gap-1.5 text-[11px]">
+                    @if(Auth::user()?->isApproverL1())
+                    <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">L1: {{ $pendingL1Count }}</span>
+                    @endif
+                    @if(Auth::user()?->isApproverL2())
+                    <span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-bold">L2: {{ $pendingL2Count }}</span>
+                    @endif
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">Disetujui: {{ $approvedCount }}</span>
+                    <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold">Ditolak: {{ $rejectedCount }}</span>
+                </div>
+            </div>
+            <button type="button" id="toggleLeaveStatsBtn" onclick="toggleLeaveStatsCards()"
+                class="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-azra-pine hover:border-azra-pine/40 text-[11px] font-bold shadow-2xs cursor-pointer transition">
+                <span id="toggleLeaveStatsText">Tutup Ringkasan</span>
+                <svg id="toggleLeaveStatsIcon" class="w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path></svg>
+            </button>
+        </div>
+
+        <div id="leaveStatsCards" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-4">
             @if(Auth::user()?->isApproverL1())
-            <div class="bg-white p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-200 shadow-sm">
-                <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider block truncate">Antrean Tingkat 1 (Manajer)</span>
-                <div class="text-xl sm:text-2xl font-extrabold text-amber-600 mt-1">{{ $pendingL1Count }}</div>
-                <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 sm:mt-1 truncate">Verifikasi administratif & bukti</p>
+            <div class="bg-white p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-200 shadow-sm flex sm:block items-center justify-between">
+                <div>
+                    <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider block truncate">Antrean Tingkat 1 (Manajer)</span>
+                    <p class="hidden sm:block text-[11px] text-slate-400 mt-0.5 truncate">Verifikasi administratif & bukti</p>
+                </div>
+                <div class="text-xl sm:text-2xl font-extrabold text-amber-600 sm:mt-1">{{ $pendingL1Count }}</div>
             </div>
             @endif
             @if(Auth::user()?->isApproverL2())
-            <div class="bg-white p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-200 shadow-sm">
-                <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider block truncate">Antrean Tingkat 2 (Direktur)</span>
-                <div class="text-xl sm:text-2xl font-extrabold text-blue-600 mt-1">{{ $pendingL2Count }}</div>
-                <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 sm:mt-1 truncate">Persetujuan final & potong kuota</p>
+            <div class="bg-white p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-200 shadow-sm flex sm:block items-center justify-between">
+                <div>
+                    <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider block truncate">Antrean Tingkat 2 (Direktur)</span>
+                    <p class="hidden sm:block text-[11px] text-slate-400 mt-0.5 truncate">Persetujuan final & potong kuota</p>
+                </div>
+                <div class="text-xl sm:text-2xl font-extrabold text-blue-600 sm:mt-1">{{ $pendingL2Count }}</div>
             </div>
             @endif
-            <div class="bg-white p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-200 shadow-sm">
-                <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider block truncate">Cuti Disetujui</span>
-                <div class="text-xl sm:text-2xl font-extrabold text-emerald-600 mt-1">{{ $approvedCount }}</div>
-                <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 sm:mt-1 truncate">Telah disetujui bulan ini</p>
+            <div class="bg-white p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-200 shadow-sm flex sm:block items-center justify-between">
+                <div>
+                    <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider block truncate">Cuti Disetujui</span>
+                    <p class="hidden sm:block text-[11px] text-slate-400 mt-0.5 truncate">Telah disetujui bulan ini</p>
+                </div>
+                <div class="text-xl sm:text-2xl font-extrabold text-emerald-600 sm:mt-1">{{ $approvedCount }}</div>
             </div>
-            <div class="bg-white p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-200 shadow-sm">
-                <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider block truncate">Cuti Ditolak</span>
-                <div class="text-xl sm:text-2xl font-extrabold text-rose-600 mt-1">{{ $rejectedCount }}</div>
-                <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 sm:mt-1 truncate">Tidak memenuhi syarat</p>
+            <div class="bg-white p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-200 shadow-sm flex sm:block items-center justify-between">
+                <div>
+                    <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider block truncate">Cuti Ditolak</span>
+                    <p class="hidden sm:block text-[11px] text-slate-400 mt-0.5 truncate">Tidak memenuhi syarat</p>
+                </div>
+                <div class="text-xl sm:text-2xl font-extrabold text-rose-600 sm:mt-1">{{ $rejectedCount }}</div>
             </div>
         </div>
     </div>
@@ -41,7 +70,137 @@
             <h3 class="font-bold text-sm text-slate-800">Daftar Pengajuan Cuti Dokter</h3>
         </div>
 
-        <div class="overflow-x-auto">
+        <!-- Tampilan Kartu Ringkas untuk Mobile & Tablet (Tanpa Gulir Horizontal) -->
+        <div class="lg:hidden divide-y divide-slate-100">
+            @forelse($leaves as $item)
+            <div class="p-4 space-y-3">
+                <!-- Baris Atas: Dokter & Status -->
+                <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="font-bold text-sm text-slate-800 truncate">{{ $item->doctor->full_name }}</div>
+                        <div class="text-[11px] text-slate-500">{{ $item->doctor->specialty }} • Sisa: {{ $item->doctor->annual_leave_quota }} Hari</div>
+                    </div>
+                    <div class="shrink-0">
+                        @if($item->status == 'pending')
+                            <span class="px-2 py-1 bg-amber-100 text-amber-800 rounded-lg font-bold text-[10px] uppercase whitespace-nowrap">
+                                {{ $item->approval_stage == 'level_1_review' ? 'Tinjauan L1' : 'Tinjauan L2' }}
+                            </span>
+                        @elseif($item->status == 'disetujui')
+                            <span class="px-2 py-1 bg-emerald-100 text-emerald-800 rounded-lg font-bold text-[10px] uppercase">Disetujui</span>
+                        @else
+                            <span class="px-2 py-1 bg-rose-100 text-rose-800 rounded-lg font-bold text-[10px] uppercase">Ditolak</span>
+                        @endif
+                    </div>
+                </div>
+
+                <!-- Info Detail 2 Kolom -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-slate-50 rounded-xl p-3 text-xs border border-slate-200/60">
+                    <div>
+                        <span class="text-[11px] text-slate-400 block">Tanggal & Durasi</span>
+                        <span class="font-semibold text-slate-800">{{ $item->start_date->translatedFormat('d M') }} - {{ $item->end_date->translatedFormat('d M Y') }}</span>
+                        <span class="text-[11px] text-emerald-600 font-bold ml-1">({{ $item->duration_days }} Hari)</span>
+                    </div>
+                    <div>
+                        <span class="text-[11px] text-slate-400 block">Alasan Cuti</span>
+                        <span class="font-semibold text-slate-800 uppercase">{{ $item->leave_reason_category }}</span>
+                        @if($item->custom_leave_reason)
+                            <span class="text-[11px] text-slate-600 block truncate">{{ $item->custom_leave_reason }}</span>
+                        @endif
+                    </div>
+                    <div>
+                        <span class="text-[11px] text-slate-400 block">Dokter Pengganti</span>
+                        <div class="text-[11px] text-slate-700"><span class="font-semibold">Poli:</span> {{ $item->poliReplacementDoctor->full_name ?? '-' }}</div>
+                        <div class="text-[11px] text-slate-700"><span class="font-semibold">IGD:</span> {{ $item->igdVisiteReplacementDoctor->full_name ?? '-' }}</div>
+                    </div>
+                    <div>
+                        <span class="text-[11px] text-slate-400 block">Bukti Lampiran</span>
+                        @if($item->attachments->count() > 0)
+                            <a href="{{ route('dashboard.leaves.attachment', $item->id) }}" target="_blank" class="text-azra-pine hover:underline font-bold inline-flex items-center space-x-1 mt-0.5">
+                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path></svg>
+                                <span class="truncate max-w-[180px]">{{ $item->attachments->first()->file_name }}</span>
+                            </a>
+                        @else
+                            <span class="text-slate-400 italic text-[11px]">Tidak ada berkas</span>
+                        @endif
+                    </div>
+                </div>
+
+                @if($item->reviewer_note)
+                <div class="text-[11px] text-slate-500 italic px-1">"{{ $item->reviewer_note }}"</div>
+                @endif
+
+                <!-- Tombol Aksi Cepat (Tanpa Gulir Kanan-Kiri) -->
+                <div class="space-y-2 pt-1">
+                    @if($item->status == 'pending')
+                        @if($item->approval_stage == 'level_1_review' && Auth::user()?->isApproverL1())
+                            <div class="grid grid-cols-2 gap-2">
+                                <form action="{{ route('dashboard.leaves.approve-l1', $item->id) }}" method="POST"
+                                    data-confirm="Apakah Anda yakin ingin menyetujui (Tingkat 1 Manajer) pengajuan cuti untuk {{ $item->doctor->full_name ?? 'dokter ini' }}?"
+                                    data-confirm-title="Konfirmasi Persetujuan Manajer (L1)"
+                                    data-confirm-btn="Ya, Setujui L1"
+                                    data-confirm-cancel="Tidak">
+                                    @csrf
+                                    <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs shadow-xs cursor-pointer inline-flex items-center justify-center space-x-1.5">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                        <span>Setujui L1</span>
+                                    </button>
+                                </form>
+                                <button type="button" onclick="openRejectModal('{{ $item->id }}', '1')" class="w-full border border-rose-400 text-rose-600 hover:bg-rose-50 font-bold py-2.5 px-3 rounded-xl text-xs cursor-pointer inline-flex items-center justify-center space-x-1.5">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                                    <span>Tolak</span>
+                                </button>
+                            </div>
+                        @elseif($item->approval_stage == 'level_2_review' && Auth::user()?->isApproverL2())
+                            <div class="grid grid-cols-2 gap-2">
+                                <form action="{{ route('dashboard.leaves.approve-l2', $item->id) }}" method="POST"
+                                    data-confirm="Apakah Anda yakin ingin menyetujui FINAL (Tingkat 2 Direktur) pengajuan cuti untuk {{ $item->doctor->full_name ?? 'dokter ini' }}?"
+                                    data-confirm-title="Konfirmasi Persetujuan Final (L2)"
+                                    data-confirm-btn="Ya, Setujui Final"
+                                    data-confirm-cancel="Tidak">
+                                    @csrf
+                                    <button type="submit" class="w-full bg-azra-pine hover:bg-azra-dark text-white font-bold py-2.5 px-3 rounded-xl text-xs shadow-xs cursor-pointer inline-flex items-center justify-center space-x-1.5">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                        <span>Setujui Final (L2)</span>
+                                    </button>
+                                </form>
+                                <button type="button" onclick="openRejectModal('{{ $item->id }}', '2')" class="w-full border border-rose-400 text-rose-600 hover:bg-rose-50 font-bold py-2.5 px-3 rounded-xl text-xs cursor-pointer inline-flex items-center justify-center space-x-1.5">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                                    <span>Tolak</span>
+                                </button>
+                            </div>
+                        @endif
+                    @endif
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button"
+                            onclick="openEditLeaveModal('{{ $item->id }}', '{{ $item->start_date->format('Y-m-d') }}', '{{ $item->end_date->format('Y-m-d') }}', {{ json_encode($item->leave_reason_category) }}, {{ json_encode($item->custom_leave_reason ?? '') }}, '{{ $item->poli_replacement_doctor_id }}', '{{ $item->igd_visite_replacement_doctor_id }}', {{ json_encode($item->reviewer_note ?? '') }})"
+                            class="w-full py-2 px-3 bg-slate-100 hover:bg-azra-mint text-azra-pine font-bold rounded-xl text-xs inline-flex items-center justify-center space-x-1.5 cursor-pointer transition">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                            <span>Ubah</span>
+                        </button>
+                        <form action="{{ route('dashboard.leaves.destroy', $item->id) }}" method="POST"
+                            data-confirm="Apakah Anda yakin ingin menghapus data pengajuan cuti untuk {{ $item->doctor->full_name ?? 'dokter ini' }}?"
+                            data-confirm-title="Konfirmasi Hapus Cuti"
+                            data-confirm-btn="Ya, Hapus"
+                            data-confirm-cancel="Tidak"
+                            data-confirm-danger="true">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="w-full py-2 px-3 border border-rose-200 text-rose-600 hover:bg-rose-50 font-bold rounded-xl text-xs inline-flex items-center justify-center space-x-1.5 cursor-pointer transition">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                <span>Hapus</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            @empty
+            <div class="p-8 text-center text-slate-400 text-xs">Tidak ada data cuti dalam antrean.</div>
+            @endforelse
+        </div>
+
+        <!-- Tampilan Tabel untuk Desktop -->
+        <div class="hidden lg:block overflow-x-auto">
             <table class="w-full text-left text-xs">
                 <thead class="bg-slate-50 text-slate-600 uppercase font-bold border-b border-slate-200">
                     <tr>
@@ -207,6 +366,38 @@
 </div>
 
 <script>
+    function applyLeaveStatsState(collapsed) {
+        const cards = document.getElementById('leaveStatsCards');
+        const inlineSummary = document.getElementById('leaveStatsInlineSummary');
+        const toggleText = document.getElementById('toggleLeaveStatsText');
+        const toggleIcon = document.getElementById('toggleLeaveStatsIcon');
+        if (!cards || !inlineSummary || !toggleText || !toggleIcon) return;
+
+        if (collapsed) {
+            cards.classList.add('hidden');
+            inlineSummary.classList.remove('hidden');
+            toggleText.textContent = 'Tampilkan Ringkasan';
+            toggleIcon.style.transform = 'rotate(180deg)';
+        } else {
+            cards.classList.remove('hidden');
+            inlineSummary.classList.add('hidden');
+            toggleText.textContent = 'Tutup Ringkasan';
+            toggleIcon.style.transform = 'rotate(0deg)';
+        }
+    }
+
+    function toggleLeaveStatsCards() {
+        const cards = document.getElementById('leaveStatsCards');
+        const willCollapse = !cards.classList.contains('hidden');
+        localStorage.setItem('azra_leave_stats_collapsed', willCollapse ? '1' : '0');
+        applyLeaveStatsState(willCollapse);
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const isCollapsed = localStorage.getItem('azra_leave_stats_collapsed') === '1';
+        applyLeaveStatsState(isCollapsed);
+    });
+
     function openRejectModal(leaveId, level) {
         const form = document.getElementById('rejectForm');
         form.action = `/dasbor/cuti/${leaveId}/tolak-l${level}`;
