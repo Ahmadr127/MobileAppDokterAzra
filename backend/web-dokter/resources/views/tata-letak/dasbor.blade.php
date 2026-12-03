@@ -383,6 +383,38 @@
                 });
             });
         });
+
+        function applyDashboardSummaryState(collapsed) {
+            const cards = document.getElementById('dashboardSummaryCards');
+            const inlineSummary = document.getElementById('dashboardSummaryInline');
+            const toggleText = document.getElementById('toggleDashboardSummaryText');
+            const toggleIcon = document.getElementById('toggleDashboardSummaryIcon');
+            if (!cards || !inlineSummary || !toggleText || !toggleIcon) return;
+
+            if (collapsed) {
+                cards.classList.add('hidden');
+                inlineSummary.classList.remove('hidden');
+                toggleText.textContent = 'Tampilkan Ringkasan';
+                toggleIcon.style.transform = 'rotate(180deg)';
+            } else {
+                cards.classList.remove('hidden');
+                inlineSummary.classList.add('hidden');
+                toggleText.textContent = 'Tutup Ringkasan';
+                toggleIcon.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        function toggleDashboardSummary(storageKey) {
+            const cards = document.getElementById('dashboardSummaryCards');
+            if (!cards) return;
+            const willCollapse = !cards.classList.contains('hidden');
+            localStorage.setItem(storageKey, willCollapse ? '1' : '0');
+            applyDashboardSummaryState(willCollapse);
+        }
+
+        function initDashboardSummary(storageKey) {
+            applyDashboardSummaryState(localStorage.getItem(storageKey) === '1');
+        }
     </script>
 </body>
 </html>

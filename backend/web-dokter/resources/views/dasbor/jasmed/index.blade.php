@@ -5,10 +5,25 @@
 
 @section('content')
 <div class="space-y-4 sm:space-y-6">
-    <!-- Sticky Stat Summary (Tetap diam saat menggulir ke bawah) -->
-    <div class="sticky top-16 z-10 bg-slate-100 -mx-4 sm:-mx-6 md:-mx-8 px-4 sm:px-6 md:px-8 pt-1 pb-4 border-b border-slate-200/70">
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-4">
-            <div class="bg-white p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-200 shadow-sm flex sm:block items-center justify-between">
+    <!-- Sticky Stat Summary (Dapat ditutup agar tidak memakan banyak layar) -->
+    <div class="sticky top-16 z-10 bg-slate-100 -mx-4 sm:-mx-6 md:-mx-8 px-4 sm:px-6 md:px-8 pt-1 pb-3 border-b border-slate-200/70">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+                <span class="font-bold text-slate-700">Ringkasan Jasmed</span>
+                <div id="dashboardSummaryInline" class="hidden flex flex-wrap items-center gap-1.5 text-[11px]">
+                    <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">Menunggu: Rp {{ number_format($pendingAmount, 0, ',', '.') }}</span>
+                    <span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-bold">Verif: Rp {{ number_format($verifiedAmount, 0, ',', '.') }}</span>
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">Cair: Rp {{ number_format($disbursedAmount, 0, ',', '.') }}</span>
+                </div>
+            </div>
+            <button type="button" onclick="toggleDashboardSummary('azra_jasmed_stats_collapsed')"
+                class="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-azra-pine hover:border-azra-pine/40 text-[11px] font-bold shadow-2xs cursor-pointer transition">
+                <span id="toggleDashboardSummaryText">Tutup Ringkasan</span>
+                <svg id="toggleDashboardSummaryIcon" class="w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path></svg>
+            </button>
+        </div>
+        <div id="dashboardSummaryCards" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-4">
+            <div class="bg-white p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-200 shadow-sm flex sm:block items-center justify-between">
                 <div>
                     <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider">Menunggu Audit Keuangan</span>
                     <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 sm:hidden">Status: menunggu</p>
@@ -16,7 +31,7 @@
                 <div class="text-lg sm:text-2xl font-extrabold text-amber-600 sm:mt-1">Rp {{ number_format($pendingAmount, 0, ',', '.') }}</div>
                 <p class="hidden sm:block text-[11px] text-slate-400 mt-1">Status: menunggu</p>
             </div>
-            <div class="bg-white p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-200 shadow-sm flex sm:block items-center justify-between">
+            <div class="bg-white p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-200 shadow-sm flex sm:block items-center justify-between">
                 <div>
                     <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider">Telah Terverifikasi</span>
                     <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 sm:hidden">Status: terverifikasi</p>
@@ -24,7 +39,7 @@
                 <div class="text-lg sm:text-2xl font-extrabold text-blue-600 sm:mt-1">Rp {{ number_format($verifiedAmount, 0, ',', '.') }}</div>
                 <p class="hidden sm:block text-[11px] text-slate-400 mt-1">Status: terverifikasi (siap cair)</p>
             </div>
-            <div class="bg-white p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-200 shadow-sm flex sm:block items-center justify-between">
+            <div class="bg-white p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-200 shadow-sm flex sm:block items-center justify-between">
                 <div>
                     <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Dana Dicairkan</span>
                     <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 sm:hidden">Status: cair</p>
@@ -93,7 +108,93 @@
             </div>
         </div>
 
-        <div class="overflow-x-auto">
+        <!-- Tampilan Kartu Ringkas untuk Mobile & Tablet (Tanpa Gulir Horizontal) -->
+        <div class="lg:hidden divide-y divide-slate-100">
+            @forelse($items as $item)
+            <div class="p-4 space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="font-bold text-sm text-slate-800 truncate">{{ $item->service_type }}</div>
+                        <div class="text-xs text-slate-500">{{ $item->doctor->full_name }}</div>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-lg font-bold uppercase text-[10px] shrink-0
+                        {{ $item->status == 'cair' ? 'bg-emerald-100 text-emerald-800' : ($item->status == 'terverifikasi' ? 'bg-blue-100 text-blue-800' : 'bg-amber-100 text-amber-800') }}">
+                        {{ $item->status == 'pending' ? 'menunggu' : $item->status }}
+                    </span>
+                </div>
+
+                <div class="flex items-center justify-between bg-slate-50 rounded-xl p-3 border border-slate-200/60 text-xs">
+                    <div class="min-w-0">
+                        <span class="text-[11px] text-slate-400 block">Pasien & Tanggal</span>
+                        <span class="font-medium text-slate-700">{{ $item->patient_label }} • {{ $item->service_date->translatedFormat('d M Y') }}</span>
+                    </div>
+                    <div class="text-right shrink-0 ml-2">
+                        <span class="text-[11px] text-slate-400 block">Nominal</span>
+                        <span class="font-extrabold text-sm text-azra-pine">Rp {{ number_format($item->amount, 0, ',', '.') }}</span>
+                    </div>
+                </div>
+
+                @if(Auth::user()?->isKeuangan())
+                <div class="space-y-2">
+                    @if($item->status == 'pending')
+                    <form action="{{ route('dashboard.jasmed.verify', $item->id) }}" method="POST"
+                        data-confirm="Apakah Anda yakin ingin memverifikasi tagihan jasmed {{ $item->service_type }} untuk {{ $item->doctor->full_name ?? 'dokter ini' }}?"
+                        data-confirm-title="Konfirmasi Verifikasi Jasmed"
+                        data-confirm-btn="Ya, Verifikasi"
+                        data-confirm-cancel="Tidak">
+                        @csrf
+                        @method('PATCH')
+                        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs shadow-xs cursor-pointer inline-flex items-center justify-center space-x-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            <span>Verifikasi</span>
+                        </button>
+                    </form>
+                    @elseif($item->status == 'terverifikasi')
+                    <form action="{{ route('dashboard.jasmed.disburse', $item->id) }}" method="POST"
+                        data-confirm="Apakah Anda yakin ingin mencairkan dana jasmed sebesar Rp {{ number_format($item->amount, 0, ',', '.') }} untuk {{ $item->doctor->full_name ?? 'dokter ini' }}?"
+                        data-confirm-title="Konfirmasi Pencairan Dana"
+                        data-confirm-btn="Ya, Cairkan"
+                        data-confirm-cancel="Tidak">
+                        @csrf
+                        @method('PATCH')
+                        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs shadow-xs cursor-pointer inline-flex items-center justify-center space-x-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                            <span>Cairkan Dana</span>
+                        </button>
+                    </form>
+                    @endif
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button"
+                            onclick="openEditJasmedModal('{{ $item->id }}', '{{ $item->doctor_id }}', {{ json_encode($item->service_type) }}, {{ json_encode($item->patient_label) }}, '{{ $item->amount }}', '{{ $item->service_date->format('Y-m-d') }}', '{{ $item->status }}')"
+                            class="w-full py-2 px-3 bg-slate-100 hover:bg-azra-mint text-azra-pine font-bold rounded-xl text-xs inline-flex items-center justify-center space-x-1.5 cursor-pointer transition">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                            <span>Ubah</span>
+                        </button>
+                        <form action="{{ route('dashboard.jasmed.destroy', $item->id) }}" method="POST"
+                            data-confirm="Apakah Anda yakin ingin menghapus tagihan jasmed {{ $item->service_type }} untuk {{ $item->doctor->full_name ?? 'dokter ini' }}?"
+                            data-confirm-title="Konfirmasi Hapus Jasmed"
+                            data-confirm-btn="Ya, Hapus"
+                            data-confirm-cancel="Tidak"
+                            data-confirm-danger="true">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="w-full py-2 px-3 border border-rose-200 text-rose-600 hover:bg-rose-50 font-bold rounded-xl text-xs inline-flex items-center justify-center space-x-1.5 cursor-pointer transition">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                <span>Hapus</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                @endif
+            </div>
+            @empty
+            <div class="p-8 text-center text-slate-400 text-xs">Belum ada rincian jasa medis.</div>
+            @endforelse
+        </div>
+
+        <!-- Tampilan Tabel untuk Desktop -->
+        <div class="hidden lg:block overflow-x-auto">
             <table class="w-full text-left text-xs">
                 <thead class="bg-slate-50 text-slate-600 uppercase font-bold border-b border-slate-200">
                     <tr>
@@ -249,6 +350,7 @@
 </div>
 
 <script>
+    document.addEventListener('DOMContentLoaded', () => initDashboardSummary('azra_jasmed_stats_collapsed'));
     function openEditJasmedModal(id, doctorId, service, patient, amount, date, status) {
         const form = document.getElementById('editJasmedForm');
         form.action = `/dasbor/jasmed/${id}`;
