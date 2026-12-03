@@ -17,11 +17,14 @@ class LeaveApprovalController extends Controller
 {
     public function index(Request $request)
     {
+        $user = Auth::user();
         $query = LeaveRequest::with(['doctor', 'poliReplacementDoctor', 'igdVisiteReplacementDoctor', 'attachments'])
             ->orderByDesc('submitted_at');
 
-        if ($request->filled('stage')) {
-            $query->where('approval_stage', $request->stage);
+        if ($user?->isApproverL1() && !$user?->isApproverL2()) {
+            $query->where('approval_stage', '!=', 'level_2_review');
+        } elseif ($user?->isApproverL2() && !$user?->isApproverL1()) {
+            $query->where('approval_stage', '!=', 'level_1_review');
         }
 
         $leaves = $query->get();

@@ -7,17 +7,21 @@
 <div class="space-y-4 sm:space-y-6">
     <!-- Sticky Stat Metrics (Tetap diam saat menggulir ke bawah) -->
     <div class="sticky top-16 z-10 bg-slate-100 -mx-4 sm:-mx-6 md:-mx-8 px-4 sm:px-6 md:px-8 pt-1 pb-4 border-b border-slate-200/70">
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-4">
+            @if(Auth::user()?->isApproverL1())
             <div class="bg-white p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-200 shadow-sm">
                 <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider block truncate">Antrean Tingkat 1 (Manajer)</span>
                 <div class="text-xl sm:text-2xl font-extrabold text-amber-600 mt-1">{{ $pendingL1Count }}</div>
                 <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 sm:mt-1 truncate">Verifikasi administratif & bukti</p>
             </div>
+            @endif
+            @if(Auth::user()?->isApproverL2())
             <div class="bg-white p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-200 shadow-sm">
                 <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider block truncate">Antrean Tingkat 2 (Direktur)</span>
                 <div class="text-xl sm:text-2xl font-extrabold text-blue-600 mt-1">{{ $pendingL2Count }}</div>
                 <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 sm:mt-1 truncate">Persetujuan final & potong kuota</p>
             </div>
+            @endif
             <div class="bg-white p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-200 shadow-sm">
                 <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider block truncate">Cuti Disetujui</span>
                 <div class="text-xl sm:text-2xl font-extrabold text-emerald-600 mt-1">{{ $approvedCount }}</div>
@@ -33,13 +37,8 @@
 
     <!-- Table Container -->
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 bg-slate-50/50">
+        <div class="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50/50">
             <h3 class="font-bold text-sm text-slate-800">Daftar Pengajuan Cuti Dokter</h3>
-            <div class="flex space-x-2 overflow-x-auto pb-1 sm:pb-0">
-                <a href="{{ route('dashboard.leaves.index') }}" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap {{ !request('stage') ? 'bg-azra-dark text-white' : 'bg-white border text-slate-600' }}">Semua</a>
-                <a href="{{ route('dashboard.leaves.index', ['stage' => 'level_1_review']) }}" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap {{ request('stage') == 'level_1_review' ? 'bg-azra-dark text-white' : 'bg-white border text-slate-600' }}">Tinjauan L1 (Manajer)</a>
-                <a href="{{ route('dashboard.leaves.index', ['stage' => 'level_2_review']) }}" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap {{ request('stage') == 'level_2_review' ? 'bg-azra-dark text-white' : 'bg-white border text-slate-600' }}">Tinjauan L2 (Direktur)</a>
-            </div>
         </div>
 
         <div class="overflow-x-auto">
