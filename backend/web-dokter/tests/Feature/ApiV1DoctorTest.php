@@ -116,6 +116,17 @@ class ApiV1DoctorTest extends TestCase
             ->assertStatus(200)
             ->assertJsonPath('doctor.doctor_code', 'DR-API-01');
 
+        // Uji simpan dan ambil skala font akun dokter
+        $this->withToken($token)
+            ->patchJson('/api/v1/account', ['font_scale' => 'extra_large'])
+            ->assertStatus(200)
+            ->assertJsonPath('data.font_scale', 'extra_large');
+
+        $this->withToken($token)
+            ->getJson('/api/v1/account')
+            ->assertStatus(200)
+            ->assertJsonPath('data.font_scale', 'extra_large');
+
         $submit = $this->withToken($token)
             ->postJson('/api/v1/leaves', [
                 'start_date' => Carbon::now()->addDays(3)->toDateString(),
