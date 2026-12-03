@@ -18,9 +18,15 @@ class AppDataSource {
   bool get isDirektur => roles.contains('direktur');
   bool get isAdmin => roles.contains('admin');
   bool get isDashboardStaff => !isDoctor && (isManajer || isDirektur || isAdmin || permissions.contains('dashboard:view'));
-  bool get isApproverL1 => isManajer || permissions.contains('leave:approve:manager');
-  bool get isApproverL2 => isDirektur || permissions.contains('leave:approve:director');
-  bool get isKeuangan => isAdmin || isManajer || isDirektur || permissions.contains('jasmed:verify');
+  bool get isApproverL1 => permissions.contains('leave:approve:manager') || (permissions.isEmpty && isManajer);
+  bool get isApproverL2 => permissions.contains('leave:approve:director') || (permissions.isEmpty && isDirektur);
+  bool get canViewLeaves => permissions.contains('leave:view') || isAdmin || isManajer || isDirektur;
+  bool get canDeleteLeaves => permissions.contains('leave:delete') || isAdmin;
+  bool get canViewJasmed => permissions.contains('jasmed:view') || isAdmin;
+  bool get canViewPatients => permissions.contains('patient:view') || isAdmin;
+  bool get canViewVisits => permissions.contains('visit:view') || isAdmin;
+  bool get canViewDoctors => permissions.contains('doctor:view') || isAdmin;
+  bool get isKeuangan => permissions.contains('jasmed:verify') || isAdmin;
   bool get hasUnreadNotifications => notifications.any((n) => !n.isRead);
 
   String get roleDisplayLabel {

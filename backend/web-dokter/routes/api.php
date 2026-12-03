@@ -40,9 +40,12 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
 
     // Dashboard Operasional API (Manajer, Direktur, Admin)
     Route::prefix('dashboard')->name('dashboard.')->middleware(['auth:sanctum', 'permission:dashboard:view'])->group(function () {
-        Route::get('/leaves', [DashboardController::class, 'leaves'])->name('leaves.index');
-        Route::patch('/leaves/{id}', [DashboardController::class, 'updateLeave'])->name('leaves.update');
-        Route::delete('/leaves/{id}', [DashboardController::class, 'destroyLeave'])->name('leaves.destroy');
+        Route::get('/leaves', [DashboardController::class, 'leaves'])
+            ->middleware('permission:leave:view')->name('leaves.index');
+        Route::patch('/leaves/{id}', [DashboardController::class, 'updateLeave'])
+            ->middleware('permission:leave:delete')->name('leaves.update');
+        Route::delete('/leaves/{id}', [DashboardController::class, 'destroyLeave'])
+            ->middleware('permission:leave:delete')->name('leaves.destroy');
         Route::post('/leaves/{id}/approve-l1', [DashboardController::class, 'approveL1'])
             ->middleware('permission:leave:approve:manager')->name('leaves.approve-l1');
         Route::post('/leaves/{id}/reject-l1', [DashboardController::class, 'rejectL1'])
@@ -52,26 +55,34 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::post('/leaves/{id}/reject-l2', [DashboardController::class, 'rejectL2'])
             ->middleware('permission:leave:approve:director')->name('leaves.reject-l2');
 
-        Route::get('/jasmed', [DashboardController::class, 'jasmed'])->name('jasmed.index');
-        Route::post('/jasmed', [DashboardController::class, 'storeJasmed'])->name('jasmed.store');
-        Route::patch('/jasmed/{id}', [DashboardController::class, 'updateJasmed'])->name('jasmed.update');
-        Route::delete('/jasmed/{id}', [DashboardController::class, 'destroyJasmed'])->name('jasmed.destroy');
-        Route::patch('/jasmed/{id}/verify', [DashboardController::class, 'verifyJasmed'])->name('jasmed.verify');
-        Route::patch('/jasmed/{id}/disburse', [DashboardController::class, 'disburseJasmed'])->name('jasmed.disburse');
+        Route::middleware('permission:jasmed:view')->group(function () {
+            Route::get('/jasmed', [DashboardController::class, 'jasmed'])->name('jasmed.index');
+            Route::post('/jasmed', [DashboardController::class, 'storeJasmed'])->middleware('permission:jasmed:create')->name('jasmed.store');
+            Route::patch('/jasmed/{id}', [DashboardController::class, 'updateJasmed'])->middleware('permission:jasmed:edit')->name('jasmed.update');
+            Route::delete('/jasmed/{id}', [DashboardController::class, 'destroyJasmed'])->middleware('permission:jasmed:delete')->name('jasmed.destroy');
+            Route::patch('/jasmed/{id}/verify', [DashboardController::class, 'verifyJasmed'])->middleware('permission:jasmed:verify')->name('jasmed.verify');
+            Route::patch('/jasmed/{id}/disburse', [DashboardController::class, 'disburseJasmed'])->middleware('permission:jasmed:disburse')->name('jasmed.disburse');
+        });
 
-        Route::get('/patients', [DashboardController::class, 'patients'])->name('patients.index');
-        Route::post('/patients', [DashboardController::class, 'storePatient'])->name('patients.store');
-        Route::patch('/patients/{id}', [DashboardController::class, 'updatePatient'])->name('patients.update');
-        Route::delete('/patients/{id}', [DashboardController::class, 'destroyPatient'])->name('patients.destroy');
+        Route::middleware('permission:patient:view')->group(function () {
+            Route::get('/patients', [DashboardController::class, 'patients'])->name('patients.index');
+            Route::post('/patients', [DashboardController::class, 'storePatient'])->middleware('permission:patient:create')->name('patients.store');
+            Route::patch('/patients/{id}', [DashboardController::class, 'updatePatient'])->middleware('permission:patient:edit')->name('patients.update');
+            Route::delete('/patients/{id}', [DashboardController::class, 'destroyPatient'])->middleware('permission:patient:delete')->name('patients.destroy');
+        });
 
-        Route::get('/visits', [DashboardController::class, 'visits'])->name('visits.index');
-        Route::post('/visits', [DashboardController::class, 'storeVisit'])->name('visits.store');
-        Route::patch('/visits/{id}', [DashboardController::class, 'updateVisit'])->name('visits.update');
-        Route::delete('/visits/{id}', [DashboardController::class, 'destroyVisit'])->name('visits.destroy');
+        Route::middleware('permission:visit:view')->group(function () {
+            Route::get('/visits', [DashboardController::class, 'visits'])->name('visits.index');
+            Route::post('/visits', [DashboardController::class, 'storeVisit'])->middleware('permission:visit:create')->name('visits.store');
+            Route::patch('/visits/{id}', [DashboardController::class, 'updateVisit'])->middleware('permission:visit:edit')->name('visits.update');
+            Route::delete('/visits/{id}', [DashboardController::class, 'destroyVisit'])->middleware('permission:visit:delete')->name('visits.destroy');
+        });
 
-        Route::get('/doctors', [DashboardController::class, 'doctors'])->name('doctors.index');
-        Route::post('/doctors', [DashboardController::class, 'storeDoctor'])->name('doctors.store');
-        Route::patch('/doctors/{id}', [DashboardController::class, 'updateDoctor'])->name('doctors.update');
-        Route::delete('/doctors/{id}', [DashboardController::class, 'destroyDoctor'])->name('doctors.destroy');
+        Route::middleware('permission:doctor:view')->group(function () {
+            Route::get('/doctors', [DashboardController::class, 'doctors'])->name('doctors.index');
+            Route::post('/doctors', [DashboardController::class, 'storeDoctor'])->middleware('permission:doctor:create')->name('doctors.store');
+            Route::patch('/doctors/{id}', [DashboardController::class, 'updateDoctor'])->middleware('permission:doctor:edit')->name('doctors.update');
+            Route::delete('/doctors/{id}', [DashboardController::class, 'destroyDoctor'])->middleware('permission:doctor:delete')->name('doctors.destroy');
+        });
     });
 });

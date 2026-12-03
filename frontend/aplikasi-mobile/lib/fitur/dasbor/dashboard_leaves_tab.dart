@@ -393,6 +393,7 @@ class _DashboardLeavesTabState extends State<DashboardLeavesTab> {
                 ),
                 const SizedBox(height: 8),
               ],
+              if (_dataSource.canDeleteLeaves) ...[
               Row(
                 children: [
                   Expanded(
@@ -423,6 +424,7 @@ class _DashboardLeavesTabState extends State<DashboardLeavesTab> {
                   ),
                 ],
               ),
+              ],
             ],
           ),
         ],

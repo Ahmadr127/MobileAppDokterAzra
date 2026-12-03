@@ -9,6 +9,20 @@ import 'dashboard_leaves_tab.dart';
 import 'dashboard_patients_tab.dart';
 import 'dashboard_visits_tab.dart';
 
+class _DashboardMenuItem {
+  final String key;
+  final String title;
+  final IconData icon;
+  final Widget Function() builder;
+
+  const _DashboardMenuItem({
+    required this.key,
+    required this.title,
+    required this.icon,
+    required this.builder,
+  });
+}
+
 class DashboardShell extends StatefulWidget {
   const DashboardShell({super.key});
 
@@ -20,13 +34,45 @@ class _DashboardShellState extends State<DashboardShell> {
   final AppDataSource _dataSource = AppDataSource();
   int _selectedIndex = 0;
 
-  static const List<Map<String, dynamic>> _menuItems = [
-    {'title': 'Persetujuan Cuti Dokter', 'short': 'Cuti', 'icon': Icons.check_circle_outline_rounded},
-    {'title': 'Manajemen Jasmed', 'short': 'Jasmed', 'icon': Icons.monetization_on_outlined},
-    {'title': 'Data Pasien', 'short': 'Pasien', 'icon': Icons.person_outline_rounded},
-    {'title': 'Jadwal Pasien', 'short': 'Jadwal', 'icon': Icons.calendar_month_outlined},
-    {'title': 'Data Dokter', 'short': 'Dokter', 'icon': Icons.groups_outlined},
-  ];
+  List<_DashboardMenuItem> get _allowedItems {
+    return [
+      if (_dataSource.canViewLeaves)
+        _DashboardMenuItem(
+          key: 'leaves',
+          title: 'Persetujuan Cuti Dokter',
+          icon: Icons.check_circle_outline_rounded,
+          builder: () => const DashboardLeavesTab(),
+        ),
+      if (_dataSource.canViewJasmed)
+        _DashboardMenuItem(
+          key: 'jasmed',
+          title: 'Manajemen Jasmed',
+          icon: Icons.monetization_on_outlined,
+          builder: () => const DashboardJasmedTab(),
+        ),
+      if (_dataSource.canViewPatients)
+        _DashboardMenuItem(
+          key: 'patients',
+          title: 'Data Pasien',
+          icon: Icons.person_outline_rounded,
+          builder: () => const DashboardPatientsTab(),
+        ),
+      if (_dataSource.canViewVisits)
+        _DashboardMenuItem(
+          key: 'visits',
+          title: 'Jadwal Pasien',
+          icon: Icons.calendar_month_outlined,
+          builder: () => const DashboardVisitsTab(),
+        ),
+      if (_dataSource.canViewDoctors)
+        _DashboardMenuItem(
+          key: 'doctors',
+          title: 'Data Dokter',
+          icon: Icons.groups_outlined,
+          builder: () => const DashboardDoctorsTab(),
+        ),
+    ];
+  }
 
   Future<void> _logout() async {
     final confirmed = await showAzraConfirmDialog(
@@ -48,31 +94,19 @@ class _DashboardShellState extends State<DashboardShell> {
     );
   }
 
-  Widget _currentPage() {
-    switch (_selectedIndex) {
-      case 0:
-        return const DashboardLeavesTab();
-      case 1:
-        return const DashboardJasmedTab();
-      case 2:
-        return const DashboardPatientsTab();
-      case 3:
-        return const DashboardVisitsTab();
-      case 4:
-        return const DashboardDoctorsTab();
-      default:
-        return const DashboardLeavesTab();
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final isTablet = MediaQuery.of(context).size.width >= 768;
-    final pageTitle = _menuItems[_selectedIndex]['title'] as String;
+    final items = _allowedItems;
+    final safeIndex = _selectedIndex < items.length ? _selectedIndex : 0;
+    final pageTitle = items.isNotEmpty ? items[safeIndex].title : 'Dashboard';
+    final pageWidget = items.isNotEmpty
+        ? items[safeIndex].builder()
+        : const Center(child: Text('Tidak ada menu yang tersedia untuk peran Anda.'));
 
     return Scaffold(
       backgroundColor: const Color(0xFFF1F5F9),
-      drawer: isTablet ? null : Drawer(child: _buildSidebar(closeDrawerOnTap: true)),
+      drawer: isTablet ? null : Drawer(child: _buildSidebar(items, safeIndex, closeDrawerOnTap: true)),
       appBar: isTablet
           ? null
           : AppBar(
@@ -100,7 +134,7 @@ class _DashboardShellState extends State<DashboardShell> {
       body: isTablet
           ? Row(
               children: [
-                SizedBox(width: 245, child: _buildSidebar(closeDrawerOnTap: false)),
+                SizedBox(width: 245, child: _buildSidebar(items, safeIndex, closeDrawerOnTap: false)),
                 Expanded(
                   child: Column(
                     children: [
@@ -129,70 +163,17 @@ class _DashboardShellState extends State<DashboardShell> {
                           ],
                         ),
                       ),
-                      Expanded(child: _currentPage()),
+                      Expanded(child: pageWidget),
                     ],
                   ),
                 ),
               ],
             )
-          : _currentPage(),
-      bottomNavigationBar: isTablet
-          ? null
-          : Container(
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                border: Border(top: BorderSide(color: AppColors.cardBorder)),
-              ),
-              child: SafeArea(
-                top: false,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
-                    children: List.generate(_menuItems.length, (i) {
-                      final active = _selectedIndex == i;
-                      return InkWell(
-                        borderRadius: BorderRadius.circular(10),
-                        onTap: () => setState(() => _selectedIndex = i),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                                decoration: BoxDecoration(
-                                  color: active ? AppColors.mintAccent : Colors.transparent,
-                                  borderRadius: BorderRadius.circular(16),
-                                ),
-                                child: Icon(
-                                  _menuItems[i]['icon'] as IconData,
-                                  size: 20,
-                                  color: active ? AppColors.primaryPine : AppColors.textMuted,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                _menuItems[i]['short'] as String,
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: active ? FontWeight.bold : FontWeight.w500,
-                                  color: active ? AppColors.primaryPine : AppColors.textMuted,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    }),
-                  ),
-                ),
-              ),
-            ),
+          : pageWidget,
     );
   }
 
-  Widget _buildSidebar({required bool closeDrawerOnTap}) {
+  Widget _buildSidebar(List<_DashboardMenuItem> items, int safeIndex, {required bool closeDrawerOnTap}) {
     return Container(
       color: AppColors.darkPine,
       child: SafeArea(
@@ -231,17 +212,17 @@ class _DashboardShellState extends State<DashboardShell> {
             Expanded(
               child: ListView.separated(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
-                itemCount: _menuItems.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 4),
+                itemCount: items.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 4),
                 itemBuilder: (ctx, i) {
-                  final active = _selectedIndex == i;
+                  final active = safeIndex == i;
                   return ListTile(
                     dense: true,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     tileColor: active ? AppColors.primaryPine : Colors.transparent,
-                    leading: Icon(_menuItems[i]['icon'] as IconData, color: active ? Colors.white : const Color(0xFFCBD5E1), size: 20),
+                    leading: Icon(items[i].icon, color: active ? Colors.white : const Color(0xFFCBD5E1), size: 20),
                     title: Text(
-                      _menuItems[i]['title'] as String,
+                      items[i].title,
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: active ? FontWeight.bold : FontWeight.w600,
