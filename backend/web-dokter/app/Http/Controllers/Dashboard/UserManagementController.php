@@ -22,18 +22,61 @@ class UserManagementController extends Controller
             ->orderBy('id')
             ->get();
 
-        $roles = Role::orderBy('id')->get();
-        $doctorRoleId = $roles->firstWhere('name', UserRole::Doctor->value)?->id;
         $totalUsers = $users->count();
         $totalDoctors = $users->filter(fn (User $u) => $u->doctor !== null)->count();
 
         return view('dasbor.users.index', compact(
             'users',
-            'roles',
-            'doctorRoleId',
             'totalUsers',
             'totalDoctors'
         ));
+    }
+
+    public function create()
+    {
+        $selectedRoles = $this->resolveSelectedRoles(old('roles', []));
+        $doctorRoleSlug = UserRole::Doctor->value;
+
+        return view('dasbor.users.create', compact('selectedRoles', 'doctorRoleSlug'));
+    }
+
+    public function edit(int $id)
+    {
+        $user = User::with(['roles', 'doctor'])->findOrFail($id);
+        $selectedRoles = old('roles') !== null
+            ? $this->resolveSelectedRoles((array) old('roles'))
+            : $user->roles->map(fn (Role $r) => [
+                'id' => $r->id,
+                'name' => $r->name,
+                'display_name' => $r->display_name,
+            ])->values()->all();
+
+        $doctorRoleSlug = UserRole::Doctor->value;
+
+        return view('dasbor.users.edit', compact('user', 'selectedRoles', 'doctorRoleSlug'));
+    }
+
+    /**
+     * @param  array<int, mixed>  $roleIds
+     * @return list<array{id: int, name: string, display_name: string}>
+     */
+    private function resolveSelectedRoles(array $roleIds): array
+    {
+        $ids = array_values(array_filter(array_map('intval', $roleIds)));
+        if (empty($ids)) {
+            return [];
+        }
+
+        return Role::whereIn('id', $ids)
+            ->orderBy('display_name')
+            ->get(['id', 'name', 'display_name'])
+            ->map(fn (Role $r) => [
+                'id' => $r->id,
+                'name' => $r->name,
+                'display_name' => $r->display_name,
+            ])
+            ->values()
+            ->all();
     }
 
     public function store(Request $request)
@@ -93,7 +136,8 @@ class UserManagementController extends Controller
             ]);
         });
 
-        return back()->with('success', "Akun user \"{$validated['name']}\" berhasil dibuat.");
+        return redirect()->route('dashboard.users.index')
+            ->with('success', "Akun user \"{$validated['name']}\" berhasil dibuat.");
     }
 
     public function update(Request $request, int $id)
@@ -187,7 +231,8 @@ class UserManagementController extends Controller
             ]);
         });
 
-        return back()->with('success', "Data user \"{$validated['name']}\" berhasil diperbarui.");
+        return redirect()->route('dashboard.users.index')
+            ->with('success', "Data user \"{$validated['name']}\" berhasil diperbarui.");
     }
 
     public function destroy(int $id)

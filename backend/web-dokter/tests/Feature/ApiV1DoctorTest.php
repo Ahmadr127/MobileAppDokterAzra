@@ -100,6 +100,9 @@ class ApiV1DoctorTest extends TestCase
         $login->assertStatus(200)
             ->assertJsonStructure(['success', 'token', 'user' => ['id', 'username', 'roles', 'permissions'], 'doctor' => ['id', 'doctor_code']]);
 
+        $this->assertContains('portal:doctor', $login->json('user.permissions'));
+        $this->assertContains('leave:create', $login->json('user.permissions'));
+
         $token = $login->json('token');
 
         $this->withToken($token)

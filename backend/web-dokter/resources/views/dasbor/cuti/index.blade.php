@@ -80,15 +80,23 @@
                         <div class="font-bold text-sm text-slate-800 truncate">{{ $item->doctor->full_name }}</div>
                         <div class="text-[11px] text-slate-500">{{ $item->doctor->specialty }} • Sisa: {{ $item->doctor->annual_leave_quota }} Hari</div>
                     </div>
-                    <div class="shrink-0">
-                        @if($item->status == 'pending')
-                            <span class="px-2 py-1 bg-amber-100 text-amber-800 rounded-lg font-bold text-[10px] uppercase whitespace-nowrap">
-                                {{ $item->approval_stage == 'level_1_review' ? 'Tinjauan L1' : 'Tinjauan L2' }}
-                            </span>
-                        @elseif($item->status == 'disetujui')
-                            <span class="px-2 py-1 bg-emerald-100 text-emerald-800 rounded-lg font-bold text-[10px] uppercase">Disetujui</span>
+                    <div class="flex flex-col items-end gap-1 shrink-0">
+                        @if($item->level_1_approved_at)
+                            <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded-md font-bold text-[10px] whitespace-nowrap">Manajer: Disetujui</span>
+                        @elseif($item->status === 'ditolak')
+                            <span class="px-2 py-0.5 bg-rose-100 text-rose-800 rounded-md font-bold text-[10px] whitespace-nowrap">Manajer: Ditolak</span>
                         @else
-                            <span class="px-2 py-1 bg-rose-100 text-rose-800 rounded-lg font-bold text-[10px] uppercase">Ditolak</span>
+                            <span class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded-md font-bold text-[10px] whitespace-nowrap">Manajer: Menunggu</span>
+                        @endif
+
+                        @if($item->level_2_approved_at)
+                            <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded-md font-bold text-[10px] whitespace-nowrap">Direktur: Disetujui</span>
+                        @elseif($item->status === 'ditolak' && $item->level_1_approved_at)
+                            <span class="px-2 py-0.5 bg-rose-100 text-rose-800 rounded-md font-bold text-[10px] whitespace-nowrap">Direktur: Ditolak</span>
+                        @elseif($item->status === 'pending' && $item->approval_stage === 'level_2_review')
+                            <span class="px-2 py-0.5 bg-blue-100 text-blue-800 rounded-md font-bold text-[10px] whitespace-nowrap">Direktur: Menunggu</span>
+                        @else
+                            <span class="px-2 py-0.5 bg-slate-100 text-slate-500 rounded-md font-bold text-[10px] whitespace-nowrap">Direktur: -</span>
                         @endif
                     </div>
                 </div>
@@ -125,8 +133,8 @@
                     </div>
                 </div>
 
-                @if($item->reviewer_note)
-                <div class="text-[11px] text-slate-500 italic px-1">"{{ $item->reviewer_note }}"</div>
+                @if($item->status === 'ditolak' && $item->reviewer_note)
+                <div class="text-[11px] text-rose-600 italic px-1">Catatan penolakan: "{{ $item->reviewer_note }}"</div>
                 @endif
 
                 <!-- Tombol Aksi Cepat (Tanpa Gulir Kanan-Kiri) -->
@@ -139,9 +147,9 @@
                                 data-confirm-btn="Ya, Setujui L1"
                                 data-confirm-cancel="Tidak">
                                 @csrf
-                                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs shadow-xs cursor-pointer inline-flex items-center justify-center space-x-1.5">
+                                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs shadow-xs cursor-pointer inline-flex items-center justify-center space-x-1.5 transition">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                                    <span>Setujui L1</span>
+                                    <span>Setuju</span>
                                 </button>
                             </form>
                             <button type="button" onclick="openRejectModal('{{ $item->id }}', '1')" class="w-full border border-rose-400 text-rose-600 hover:bg-rose-50 font-bold py-2.5 px-3 rounded-xl text-xs cursor-pointer inline-flex items-center justify-center space-x-1.5">
@@ -159,9 +167,9 @@
                                 data-confirm-btn="Ya, Setujui Final"
                                 data-confirm-cancel="Tidak">
                                 @csrf
-                                <button type="submit" class="w-full bg-azra-pine hover:bg-azra-dark text-white font-bold py-2.5 px-3 rounded-xl text-xs shadow-xs cursor-pointer inline-flex items-center justify-center space-x-1.5">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                                    <span>Setujui Final (L2)</span>
+                                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs shadow-xs cursor-pointer inline-flex items-center justify-center space-x-1.5 transition">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                    <span>Setuju</span>
                                 </button>
                             </form>
                             <button type="button" onclick="openRejectModal('{{ $item->id }}', '2')" class="w-full border border-rose-400 text-rose-600 hover:bg-rose-50 font-bold py-2.5 px-3 rounded-xl text-xs cursor-pointer inline-flex items-center justify-center space-x-1.5">
@@ -171,18 +179,16 @@
                         </div>
                     @endcan
 
-                    @if(Auth::user()?->can('update', $item) || Auth::user()?->can('delete', $item))
-                    <div class="grid grid-cols-2 gap-2">
-                        @can('update', $item)
-                        <button type="button"
-                            onclick="openEditLeaveModal('{{ $item->id }}', '{{ $item->start_date->format('Y-m-d') }}', '{{ $item->end_date->format('Y-m-d') }}', {{ json_encode($item->leave_reason_category) }}, {{ json_encode($item->custom_leave_reason ?? '') }}, '{{ $item->poli_replacement_doctor_id }}', '{{ $item->igd_visite_replacement_doctor_id }}', {{ json_encode($item->reviewer_note ?? '') }})"
-                            class="w-full py-2 px-3 bg-slate-100 hover:bg-azra-mint text-azra-pine font-bold rounded-xl text-xs inline-flex items-center justify-center space-x-1.5 cursor-pointer transition">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
-                            <span>Ubah</span>
-                        </button>
-                        @endcan
+                    <div class="flex flex-wrap gap-2">
+                        <a href="{{ route('dashboard.leaves.show', $item->id) }}"
+                            title="Lihat Detail Pengajuan Cuti"
+                            aria-label="Lihat Detail Pengajuan Cuti"
+                            class="flex-1 py-2 px-3 bg-slate-100 hover:bg-azra-mint text-azra-pine font-bold rounded-xl text-xs inline-flex items-center justify-center space-x-1.5 transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                            <span>Detail</span>
+                        </a>
                         @can('delete', $item)
-                        <form action="{{ route('dashboard.leaves.destroy', $item->id) }}" method="POST"
+                        <form action="{{ route('dashboard.leaves.destroy', $item->id) }}" method="POST" class="flex-1"
                             data-confirm="Apakah Anda yakin ingin menghapus data pengajuan cuti untuk {{ $item->doctor->full_name ?? 'dokter ini' }}?"
                             data-confirm-title="Konfirmasi Hapus Cuti"
                             data-confirm-btn="Ya, Hapus"
@@ -190,14 +196,16 @@
                             data-confirm-danger="true">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="w-full py-2 px-3 border border-rose-200 text-rose-600 hover:bg-rose-50 font-bold rounded-xl text-xs inline-flex items-center justify-center space-x-1.5 cursor-pointer transition">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                            <button type="submit"
+                                title="Hapus Pengajuan Cuti"
+                                aria-label="Hapus Pengajuan Cuti"
+                                class="w-full py-2 px-3 border border-rose-200 text-rose-600 hover:bg-rose-50 font-bold rounded-xl text-xs inline-flex items-center justify-center space-x-1.5 cursor-pointer transition">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                                 <span>Hapus</span>
                             </button>
                         </form>
                         @endcan
                     </div>
-                    @endif
                 </div>
             </div>
             @empty
@@ -216,7 +224,7 @@
                         <th class="py-3.5 px-4">Dokter Pengganti</th>
                         <th class="py-3.5 px-4">Bukti Lampiran</th>
                         <th class="py-3.5 px-4">Tahap / Status</th>
-                        <th class="py-3.5 px-4 text-center">Aksi Keputusan</th>
+                        <th class="py-3.5 px-4 text-center whitespace-nowrap">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -249,68 +257,83 @@
                             @endif
                         </td>
                         <td class="py-3.5 px-4">
-                            @if($item->status == 'pending')
-                                <span class="px-2 py-1 bg-amber-100 text-amber-800 rounded font-bold text-[10px] uppercase">
-                                    {{ $item->approval_stage == 'level_1_review' ? 'Tinjauan Manajer (L1)' : 'Tinjauan Direktur (L2)' }}
-                                </span>
-                            @elseif($item->status == 'disetujui')
-                                <span class="px-2 py-1 bg-emerald-100 text-emerald-800 rounded font-bold text-[10px] uppercase">Disetujui</span>
-                            @else
-                                <span class="px-2 py-1 bg-rose-100 text-rose-800 rounded font-bold text-[10px] uppercase">Ditolak</span>
-                            @endif
-                            @if($item->reviewer_note)
-                                <div class="text-[10px] text-slate-400 mt-1 truncate max-w-[140px] italic">"{{ $item->reviewer_note }}"</div>
+                            <div class="flex flex-col items-start gap-1">
+                                @if($item->level_1_approved_at)
+                                    <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded font-bold text-[10px] whitespace-nowrap">Manajer: Disetujui</span>
+                                @elseif($item->status === 'ditolak')
+                                    <span class="px-2 py-0.5 bg-rose-100 text-rose-800 rounded font-bold text-[10px] whitespace-nowrap">Manajer: Ditolak</span>
+                                @else
+                                    <span class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded font-bold text-[10px] whitespace-nowrap">Manajer: Menunggu</span>
+                                @endif
+
+                                @if($item->level_2_approved_at)
+                                    <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded font-bold text-[10px] whitespace-nowrap">Direktur: Disetujui</span>
+                                @elseif($item->status === 'ditolak' && $item->level_1_approved_at)
+                                    <span class="px-2 py-0.5 bg-rose-100 text-rose-800 rounded font-bold text-[10px] whitespace-nowrap">Direktur: Ditolak</span>
+                                @elseif($item->status === 'pending' && $item->approval_stage === 'level_2_review')
+                                    <span class="px-2 py-0.5 bg-blue-100 text-blue-800 rounded font-bold text-[10px] whitespace-nowrap">Direktur: Menunggu</span>
+                                @else
+                                    <span class="px-2 py-0.5 bg-slate-100 text-slate-500 rounded font-bold text-[10px] whitespace-nowrap">Direktur: -</span>
+                                @endif
+                            </div>
+                            @if($item->status === 'ditolak' && $item->reviewer_note)
+                                <div class="text-[10px] text-rose-500 mt-1 truncate max-w-[160px] italic">"{{ $item->reviewer_note }}"</div>
                             @endif
                         </td>
-                        <td class="py-3.5 px-4 text-center">
-                            <div class="flex flex-wrap items-center justify-center gap-1.5">
-                                @can('approveL1', $item)
-                                    <!-- Aksi Manajer Tingkat 1 -->
+                        <td class="py-3.5 px-4 text-center whitespace-nowrap">
+                            @php
+                                $canDecideL1 = Auth::user()?->can('approveL1', $item) ?? false;
+                                $canDecideL2 = Auth::user()?->can('approveL2', $item) ?? false;
+                                $hasDecisionAction = $canDecideL1 || $canDecideL2;
+                            @endphp
+                            <div class="inline-flex items-center justify-center gap-1.5 flex-nowrap">
+                                @if($canDecideL1)
                                     <form action="{{ route('dashboard.leaves.approve-l1', $item->id) }}" method="POST"
-                                        data-confirm="Apakah Anda yakin ingin menyetujui (Tingkat 1 Manajer) pengajuan cuti untuk {{ $item->doctor->full_name ?? 'dokter ini' }}?"
-                                        data-confirm-title="Konfirmasi Persetujuan Manajer (L1)"
-                                        data-confirm-btn="Ya, Setujui L1"
+                                        data-confirm="Apakah Anda yakin ingin menyetujui pengajuan cuti untuk {{ $item->doctor->full_name ?? 'dokter ini' }}?"
+                                        data-confirm-title="Konfirmasi Persetujuan Manajer"
+                                        data-confirm-btn="Ya, Setuju"
                                         data-confirm-cancel="Tidak">
                                         @csrf
-                                        <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-2.5 py-1.5 rounded-lg text-[11px] shadow cursor-pointer inline-flex items-center space-x-1">
-                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                                            <span>Setujui L1</span>
+                                        <button type="submit" class="h-8 px-2.5 bg-emerald-600 hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 text-white font-semibold rounded-lg text-[11px] shadow-2xs cursor-pointer inline-flex items-center gap-1 transition">
+                                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7"></path></svg>
+                                            <span>Setuju</span>
                                         </button>
                                     </form>
-                                    <button onclick="openRejectModal('{{ $item->id }}', '1')" class="border border-rose-400 text-rose-600 hover:bg-rose-50 font-bold px-2.5 py-1.5 rounded-lg text-[11px] cursor-pointer inline-flex items-center space-x-1">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                                    <button type="button" onclick="openRejectModal('{{ $item->id }}', '1')" class="h-8 px-2.5 bg-white border border-rose-300 text-rose-600 hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 font-semibold rounded-lg text-[11px] cursor-pointer inline-flex items-center gap-1 transition">
+                                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12"></path></svg>
                                         <span>Tolak</span>
                                     </button>
-                                @endcan
+                                @endif
 
-                                @can('approveL2', $item)
-                                    <!-- Aksi Direktur Tingkat 2 Final -->
+                                @if($canDecideL2)
                                     <form action="{{ route('dashboard.leaves.approve-l2', $item->id) }}" method="POST"
-                                        data-confirm="Apakah Anda yakin ingin menyetujui FINAL (Tingkat 2 Direktur) pengajuan cuti untuk {{ $item->doctor->full_name ?? 'dokter ini' }}?"
-                                        data-confirm-title="Konfirmasi Persetujuan Final (L2)"
-                                        data-confirm-btn="Ya, Setujui Final"
+                                        data-confirm="Apakah Anda yakin ingin menyetujui final pengajuan cuti untuk {{ $item->doctor->full_name ?? 'dokter ini' }}?"
+                                        data-confirm-title="Konfirmasi Persetujuan Direktur"
+                                        data-confirm-btn="Ya, Setuju"
                                         data-confirm-cancel="Tidak">
                                         @csrf
-                                        <button type="submit" class="bg-azra-pine hover:bg-azra-dark text-white font-bold px-2.5 py-1.5 rounded-lg text-[11px] shadow cursor-pointer inline-flex items-center space-x-1">
-                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                                            <span>Setujui Final (L2)</span>
+                                        <button type="submit" class="h-8 px-2.5 bg-emerald-600 hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 text-white font-semibold rounded-lg text-[11px] shadow-2xs cursor-pointer inline-flex items-center gap-1 transition">
+                                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7"></path></svg>
+                                            <span>Setuju</span>
                                         </button>
                                     </form>
-                                    <button onclick="openRejectModal('{{ $item->id }}', '2')" class="border border-rose-400 text-rose-600 hover:bg-rose-50 font-bold px-2.5 py-1.5 rounded-lg text-[11px] cursor-pointer inline-flex items-center space-x-1">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                                    <button type="button" onclick="openRejectModal('{{ $item->id }}', '2')" class="h-8 px-2.5 bg-white border border-rose-300 text-rose-600 hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 font-semibold rounded-lg text-[11px] cursor-pointer inline-flex items-center gap-1 transition">
+                                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12"></path></svg>
                                         <span>Tolak</span>
                                     </button>
-                                @endcan
+                                @endif
 
-                                <!-- Tombol Ubah & Hapus (Khusus Admin saat Pending) -->
-                                @can('update', $item)
-                                <button type="button"
-                                    onclick="openEditLeaveModal('{{ $item->id }}', '{{ $item->start_date->format('Y-m-d') }}', '{{ $item->end_date->format('Y-m-d') }}', {{ json_encode($item->leave_reason_category) }}, {{ json_encode($item->custom_leave_reason ?? '') }}, '{{ $item->poli_replacement_doctor_id }}', '{{ $item->igd_visite_replacement_doctor_id }}', {{ json_encode($item->reviewer_note ?? '') }})"
-                                    class="px-2.5 py-1.5 bg-slate-100 hover:bg-azra-mint text-azra-pine font-bold rounded-lg text-[11px] inline-flex items-center space-x-1 cursor-pointer transition">
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
-                                    <span>Ubah</span>
-                                </button>
-                                @endcan
+                                @if($hasDecisionAction)
+                                    <span class="h-5 w-px bg-slate-200 mx-0.5" aria-hidden="true"></span>
+                                @endif
+
+                                <a href="{{ route('dashboard.leaves.show', $item->id) }}"
+                                    title="Lihat Detail Pengajuan Cuti"
+                                    aria-label="Lihat Detail Pengajuan Cuti"
+                                    class="h-8 w-8 bg-slate-100 hover:bg-azra-mint text-slate-700 hover:text-azra-pine focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-azra-pine rounded-lg inline-flex items-center justify-center transition">
+                                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                                </a>
+
                                 @can('delete', $item)
                                 <form action="{{ route('dashboard.leaves.destroy', $item->id) }}" method="POST"
                                     data-confirm="Apakah Anda yakin ingin menghapus data pengajuan cuti untuk {{ $item->doctor->full_name ?? 'dokter ini' }}?"
@@ -320,20 +343,13 @@
                                     data-confirm-danger="true">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="px-2.5 py-1.5 border border-rose-300 text-rose-600 hover:bg-rose-50 font-bold rounded-lg text-[11px] inline-flex items-center space-x-1 cursor-pointer transition">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                                        <span>Hapus</span>
+                                    <button type="submit"
+                                        title="Hapus Pengajuan Cuti"
+                                        aria-label="Hapus Pengajuan Cuti"
+                                        class="h-8 w-8 bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 rounded-lg inline-flex items-center justify-center cursor-pointer transition">
+                                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                                     </button>
                                 </form>
-                                @endcan
-
-                                @can('printLetter', $item)
-                                    <a href="{{ route('dashboard.leaves.letter', $item->id) }}" class="px-2.5 py-1.5 bg-azra-mint hover:bg-azra-pine hover:text-white text-azra-pine font-bold rounded-lg text-[11px] inline-flex items-center space-x-1 transition">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
-                                        <span>Surat</span>
-                                    </a>
-                                @elseif($item->status !== 'pending')
-                                    <span class="text-slate-400 italic text-[11px]">Selesai</span>
                                 @endcan
                             </div>
                         </td>
@@ -417,103 +433,11 @@
 
     function openRejectModal(leaveId, level) {
         const form = document.getElementById('rejectForm');
-        form.action = `/dasbor/cuti/${leaveId}/tolak-l${level}`;
+        form.action = `/dashboard/cuti/${leaveId}/tolak-l${level}`;
         document.getElementById('rejectModal').classList.remove('hidden');
     }
     function closeRejectModal() {
         document.getElementById('rejectModal').classList.add('hidden');
     }
-
-    function openEditLeaveModal(id, startDate, endDate, category, customReason, poliId, igdId, note) {
-        const form = document.getElementById('editLeaveForm');
-        form.action = `/dasbor/cuti/${id}`;
-        document.getElementById('editLeaveStart').value = startDate;
-        document.getElementById('editLeaveEnd').value = endDate;
-        document.getElementById('editLeaveCategory').value = category;
-        document.getElementById('editLeaveCustomReason').value = customReason;
-        document.getElementById('editLeavePoli').value = poliId;
-        document.getElementById('editLeaveIgd').value = igdId;
-        document.getElementById('editLeaveNote').value = note;
-        document.getElementById('editLeaveModal').classList.remove('hidden');
-    }
-    function closeEditLeaveModal() {
-        document.getElementById('editLeaveModal').classList.add('hidden');
-    }
 </script>
-
-<!-- Modal Ubah Data Cuti -->
-<div id="editLeaveModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden flex items-center justify-center z-50 p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto">
-        <h3 class="font-bold text-base text-slate-800">Ubah Pengajuan Cuti Dokter</h3>
-        <p class="text-xs text-slate-500 mt-1">Sesuaikan rentang tanggal, kategori alasan, dokter pengganti, atau catatan.</p>
-
-        <form id="editLeaveForm" method="POST" class="mt-4 space-y-3.5"
-            data-confirm="Apakah Anda yakin ingin menyimpan perubahan pada data cuti ini?"
-            data-confirm-title="Konfirmasi Ubah Data Cuti"
-            data-confirm-btn="Ya, Simpan"
-            data-confirm-cancel="Tidak">
-            @csrf
-            @method('PATCH')
-            <div class="grid grid-cols-2 gap-3">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Mulai</label>
-                    <input type="date" name="start_date" id="editLeaveStart" required class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Selesai</label>
-                    <input type="date" name="end_date" id="editLeaveEnd" required class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs">
-                </div>
-            </div>
-            <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Kategori Alasan</label>
-                <select name="leave_reason_category" id="editLeaveCategory" required class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs">
-                    <option value="seminar">Seminar / Pelatihan</option>
-                    <option value="ibadah">Ibadah (Umroh / Haji)</option>
-                    <option value="liburan">Liburan / Keperluan Pribadi</option>
-                    <option value="keluarga">Keluarga</option>
-                    <option value="sakit">Sakit / Rawat</option>
-                    <option value="pendidikan">Pendidikan / Ujian</option>
-                    <option value="lainnya">Lainnya</option>
-                </select>
-            </div>
-            <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Alasan Lainnya (Jika Kategori = Lainnya)</label>
-                <input type="text" name="custom_leave_reason" id="editLeaveCustomReason" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs">
-            </div>
-            <div class="grid grid-cols-2 gap-3">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Pengganti Poli</label>
-                    <select name="poli_replacement_doctor_id" id="editLeavePoli" required class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs">
-                        @foreach($doctors as $doc)
-                            <option value="{{ $doc->id }}">{{ $doc->full_name }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Pengganti IGD & Visite</label>
-                    <select name="igd_visite_replacement_doctor_id" id="editLeaveIgd" required class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs">
-                        @foreach($doctors as $doc)
-                            <option value="{{ $doc->id }}">{{ $doc->full_name }}</option>
-                        @endforeach
-                    </select>
-                </div>
-            </div>
-            <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Catatan Peninjau</label>
-                <textarea name="reviewer_note" id="editLeaveNote" rows="2" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs"></textarea>
-            </div>
-
-            <div class="flex justify-end space-x-2 pt-2">
-                <button type="button" onclick="closeEditLeaveModal()" class="px-4 py-2 border rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer inline-flex items-center space-x-1.5">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                    <span>Batal</span>
-                </button>
-                <button type="submit" class="px-4 py-2 bg-azra-pine hover:bg-azra-dark text-white rounded-xl text-xs font-bold shadow cursor-pointer inline-flex items-center space-x-1.5">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                    <span>Simpan Perubahan</span>
-                </button>
-            </div>
-        </form>
-    </div>
-</div>
 @endsection

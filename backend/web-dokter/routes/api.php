@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('v1')->name('api.v1.')->group(function () {
     Route::post('/auth/login', [AuthController::class, 'login'])->name('auth.login');
 
-    Route::middleware(['auth:sanctum', 'permission:portal.doctor'])->group(function () {
+    Route::middleware(['auth:sanctum', 'permission:portal:doctor'])->group(function () {
         Route::get('/auth/me', [AuthController::class, 'me'])->name('auth.me');
         Route::post('/auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
 
@@ -22,7 +22,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::get('/leaves', [LeaveController::class, 'index'])->name('leaves.index');
         Route::get('/doctors/replacements', [LeaveController::class, 'replacements'])->name('doctors.replacements');
         Route::post('/leaves', [LeaveController::class, 'store'])
-            ->middleware('permission:leaves.create')
+            ->middleware('permission:leave:create')
             ->name('leaves.store');
 
         Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');

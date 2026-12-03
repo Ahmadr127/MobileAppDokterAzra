@@ -10,19 +10,28 @@ class LeaveRequestPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->hasPermission(PermissionName::LeavesViewDashboard)
+        return $user->hasPermission(PermissionName::LeaveView)
             || $user->hasPermission(PermissionName::PortalDoctor);
+    }
+
+    public function view(User $user, LeaveRequest $leave): bool
+    {
+        if ($user->hasPermission(PermissionName::LeaveView)) {
+            return true;
+        }
+
+        return $user->doctor?->id === $leave->doctor_id;
     }
 
     public function create(User $user): bool
     {
-        return $user->hasPermission(PermissionName::LeavesCreate)
+        return $user->hasPermission(PermissionName::LeaveCreate)
             && $user->doctor()->exists();
     }
 
     public function approveL1(User $user, LeaveRequest $leave): bool
     {
-        return $user->hasPermission(PermissionName::LeavesApproveL1)
+        return $user->hasPermission(PermissionName::LeaveApproveManager)
             && $leave->status === 'pending'
             && $leave->approval_stage === 'level_1_review';
     }
@@ -34,7 +43,7 @@ class LeaveRequestPolicy
 
     public function approveL2(User $user, LeaveRequest $leave): bool
     {
-        return $user->hasPermission(PermissionName::LeavesApproveL2)
+        return $user->hasPermission(PermissionName::LeaveApproveDirector)
             && $leave->status === 'pending'
             && $leave->approval_stage === 'level_2_review';
     }
@@ -44,21 +53,15 @@ class LeaveRequestPolicy
         return $this->approveL2($user, $leave);
     }
 
-    public function update(User $user, LeaveRequest $leave): bool
-    {
-        return $user->hasPermission(PermissionName::LeavesManage)
-            && $leave->status === 'pending';
-    }
-
     public function delete(User $user, LeaveRequest $leave): bool
     {
-        return $user->hasPermission(PermissionName::LeavesManage)
+        return $user->hasPermission(PermissionName::LeaveDelete)
             && $leave->status === 'pending';
     }
 
     public function downloadAttachment(User $user, LeaveRequest $leave): bool
     {
-        if ($user->hasPermission(PermissionName::LeavesViewDashboard)) {
+        if ($user->hasPermission(PermissionName::LeaveView)) {
             return true;
         }
 
@@ -71,7 +74,7 @@ class LeaveRequestPolicy
             return false;
         }
 
-        if ($user->hasPermission(PermissionName::LeavesViewDashboard)) {
+        if ($user->hasPermission(PermissionName::LeaveView)) {
             return true;
         }
 

@@ -2,14 +2,11 @@
 
 namespace App\Http\Controllers\Dashboard;
 
-use App\Enums\PermissionName;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RejectLeaveRequest;
 use App\Models\AuditLog;
-use App\Models\Doctor;
 use App\Models\LeaveRequest;
 use App\Services\LeaveWorkflowService;
-use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -24,20 +21,18 @@ class LeaveApprovalController extends Controller
     public function index(Request $request)
     {
         $user = Auth::user();
-        $query = LeaveRequest::with(['doctor', 'poliReplacementDoctor', 'igdVisiteReplacementDoctor', 'attachments'])
-            ->orderByDesc('submitted_at');
-
-        $canManage = $user?->hasPermission(PermissionName::LeavesManage) ?? false;
-        if (!$canManage) {
-            if ($user?->isApproverL1() && !$user?->isApproverL2()) {
-                $query->where('approval_stage', '!=', 'level_2_review');
-            } elseif ($user?->isApproverL2() && !$user?->isApproverL1()) {
-                $query->where('approval_stage', '!=', 'level_1_review');
-            }
-        }
-
-        $leaves = $query->get();
-        $doctors = Doctor::where('is_active', true)->orderBy('full_name')->get();
+        $leaves = LeaveRequest::with([
+            'doctor',
+            'poliReplacementDoctor',
+            'igdVisiteReplacementDoctor',
+            'attachments',
+            'level1Approver',
+            'level2Approver',
+            'rejector',
+        ])
+            ->visibleForDashboardUser($user)
+            ->orderByDesc('submitted_at')
+            ->get();
 
         $pendingL1Count = LeaveRequest::where('status', 'pending')->where('approval_stage', 'level_1_review')->count();
         $pendingL2Count = LeaveRequest::where('status', 'pending')->where('approval_stage', 'level_2_review')->count();
@@ -46,12 +41,28 @@ class LeaveApprovalController extends Controller
 
         return view('dasbor.cuti.index', compact(
             'leaves',
-            'doctors',
             'pendingL1Count',
             'pendingL2Count',
             'approvedCount',
             'rejectedCount'
         ));
+    }
+
+    public function show(int $id)
+    {
+        $leave = LeaveRequest::with([
+            'doctor',
+            'poliReplacementDoctor',
+            'igdVisiteReplacementDoctor',
+            'attachments',
+            'level1Approver',
+            'level2Approver',
+            'rejector',
+        ])->findOrFail($id);
+
+        Gate::authorize('view', $leave);
+
+        return view('dasbor.cuti.show', compact('leave'));
     }
 
     public function approveL1($id)
@@ -130,50 +141,6 @@ class LeaveApprovalController extends Controller
         return view('leaves.letter', compact('leave'));
     }
 
-    public function update(Request $request, $id)
-    {
-        $leave = LeaveRequest::findOrFail($id);
-        Gate::authorize('update', $leave);
-
-        $request->validate([
-            'start_date' => 'required|date',
-            'end_date' => 'required|date|after_or_equal:start_date',
-            'leave_reason_category' => 'required|string|max:50',
-            'custom_leave_reason' => 'nullable|string|max:500',
-            'poli_replacement_doctor_id' => 'required|exists:doctors,id',
-            'igd_visite_replacement_doctor_id' => 'required|exists:doctors,id',
-            'reviewer_note' => 'nullable|string|max:500',
-        ]);
-
-        $oldValues = $leave->toArray();
-
-        $startDate = Carbon::parse($request->start_date);
-        $endDate = Carbon::parse($request->end_date);
-        $durationDays = (int) $startDate->diffInDays($endDate, true) + 1;
-
-        $leave->update([
-            'start_date' => $startDate->toDateString(),
-            'end_date' => $endDate->toDateString(),
-            'duration_days' => $durationDays,
-            'leave_reason_category' => $request->leave_reason_category,
-            'custom_leave_reason' => $request->leave_reason_category === 'lainnya' ? $request->custom_leave_reason : null,
-            'poli_replacement_doctor_id' => $request->poli_replacement_doctor_id,
-            'igd_visite_replacement_doctor_id' => $request->igd_visite_replacement_doctor_id,
-            'reviewer_note' => $request->reviewer_note,
-        ]);
-
-        AuditLog::create([
-            'actor_user_id' => Auth::id(),
-            'action' => 'LEAVE_REQUEST_UPDATED',
-            'target_type' => 'LeaveRequest',
-            'target_id' => $leave->id,
-            'old_values' => $oldValues,
-            'new_values' => $leave->fresh()->toArray(),
-        ]);
-
-        return back()->with('success', 'Data pengajuan cuti berhasil diperbarui.');
-    }
-
     public function destroy($id)
     {
         $leave = LeaveRequest::with('attachments')->findOrFail($id);
@@ -200,6 +167,6 @@ class LeaveApprovalController extends Controller
             'old_values' => $oldValues,
         ]);
 
-        return back()->with('success', 'Data pengajuan cuti berhasil dihapus.');
+        return redirect()->route('dashboard.leaves.index')->with('success', 'Data pengajuan cuti berhasil dihapus.');
     }
 }

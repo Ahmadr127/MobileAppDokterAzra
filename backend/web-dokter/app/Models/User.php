@@ -181,49 +181,50 @@ class User extends Authenticatable
 
     public function isDashboardStaff(): bool
     {
-        return $this->hasPermission(PermissionName::DashboardAccess);
+        return $this->hasPermission(PermissionName::DashboardView);
     }
 
     public function isApproverL1(): bool
     {
-        return $this->hasPermission(PermissionName::LeavesApproveL1);
+        return $this->hasPermission(PermissionName::LeaveApproveManager);
     }
 
     public function isApproverL2(): bool
     {
-        return $this->hasPermission(PermissionName::LeavesApproveL2);
+        return $this->hasPermission(PermissionName::LeaveApproveDirector);
     }
 
     public function isKeuangan(): bool
     {
-        return $this->hasPermission(PermissionName::JasmedManage);
+        return $this->hasPermission(PermissionName::JasmedView)
+            || $this->hasPermission(PermissionName::JasmedVerify);
     }
 
     public function canAccessLeaves(): bool
     {
-        return $this->hasPermission(PermissionName::LeavesViewDashboard);
+        return $this->hasPermission(PermissionName::LeaveView);
     }
 
     public function canAccessJasmed(): bool
     {
-        return $this->hasPermission(PermissionName::JasmedManage);
+        return $this->hasPermission(PermissionName::JasmedView);
     }
 
     public function canAccessPatientSchedule(): bool
     {
-        return $this->hasPermission(PermissionName::PatientsManage)
-            || $this->hasPermission(PermissionName::VisitsManage);
+        return $this->hasPermission(PermissionName::PatientView)
+            || $this->hasPermission(PermissionName::VisitView);
     }
 
     public function canAccessDoctors(): bool
     {
-        return $this->hasPermission(PermissionName::DoctorsManage);
+        return $this->hasPermission(PermissionName::DoctorView);
     }
 
     public function defaultHomeRoute(): string
     {
-        if ($this->hasPermission(PermissionName::DashboardAccess)) {
-            return 'dashboard.leaves.index';
+        if ($this->hasPermission(PermissionName::DashboardView)) {
+            return 'dashboard.home';
         }
 
         return 'home';

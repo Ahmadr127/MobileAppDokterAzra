@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\PermissionName;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -74,5 +76,24 @@ class LeaveRequest extends Model
     public function attachments()
     {
         return $this->hasMany(LeaveAttachment::class);
+    }
+
+    /**
+     * Scope daftar cuti yang tampil di Dashboard sesuai peran user.
+     * - Admin & Manajer (L1): melihat semua tahap (termasuk yang sudah diteruskan ke L2).
+     * - Direktur (L2 murni): hanya melihat pengajuan yang sudah lolos L1 atau selesai.
+     */
+    public function scopeVisibleForDashboardUser(Builder $query, ?User $user): Builder
+    {
+        if (!$user) {
+            return $query;
+        }
+
+        $canDelete = $user->hasPermission(PermissionName::LeaveDelete);
+        if (!$canDelete && $user->isApproverL2() && !$user->isApproverL1()) {
+            $query->where('approval_stage', '!=', 'level_1_review');
+        }
+
+        return $query;
     }
 }

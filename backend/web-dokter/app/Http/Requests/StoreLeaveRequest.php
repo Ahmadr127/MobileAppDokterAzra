@@ -13,7 +13,7 @@ class StoreLeaveRequest extends FormRequest
     {
         $user = $this->user();
 
-        return $user !== null && $user->hasPermission(PermissionName::LeavesCreate);
+        return $user !== null && $user->hasPermission(PermissionName::LeaveCreate);
     }
 
     /**

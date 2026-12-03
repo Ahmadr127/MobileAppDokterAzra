@@ -62,7 +62,7 @@ class LeaveWorkflowService
             }
 
             $this->notifyUsersWithPermission(
-                PermissionName::LeavesApproveL1,
+                PermissionName::LeaveApproveManager,
                 'cuti',
                 'Pengajuan Cuti Baru (Tingkat 1)',
                 "{$doctor->full_name} mengajukan cuti {$durationDays} hari ({$startDate->format('d M Y')} - {$endDate->format('d M Y')}). Menunggu tinjauan Manajer."
@@ -87,7 +87,7 @@ class LeaveWorkflowService
                 'approval_stage' => 'level_2_review',
                 'level_1_approved_by' => $actor->id,
                 'level_1_approved_at' => Carbon::now(),
-                'reviewer_note' => 'Disetujui Tingkat 1 oleh Manajer. Diteruskan ke Direktur untuk persetujuan final.',
+                'reviewer_note' => null,
             ]);
 
             AuditLog::create([
@@ -101,7 +101,7 @@ class LeaveWorkflowService
 
             $doctorName = $locked->doctor?->full_name ?? 'Dokter';
             $this->notifyUsersWithPermission(
-                PermissionName::LeavesApproveL2,
+                PermissionName::LeaveApproveDirector,
                 'cuti',
                 'Pengajuan Cuti Menunggu Persetujuan Final (L2)',
                 "Cuti {$doctorName} ({$locked->duration_days} hari) telah disetujui Manajer dan menunggu persetujuan final Direktur."
@@ -186,7 +186,7 @@ class LeaveWorkflowService
                 'level_2_approved_by' => $actor->id,
                 'level_2_approved_at' => Carbon::now(),
                 'reviewed_at' => Carbon::now(),
-                'reviewer_note' => 'Disetujui lengkap oleh Direktur RS Azra. Kuota cuti resmi dipotong.',
+                'reviewer_note' => null,
             ]);
 
             AuditLog::create([

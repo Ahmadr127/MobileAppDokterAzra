@@ -23,31 +23,54 @@ class RolePermissionSeeder extends Seeder
             );
         }
 
+        // Bersihkan permission format lama yang sudah tidak ada di enum
+        Permission::whereNotIn('name', PermissionName::values())->delete();
+
         $matrix = [
             UserRole::Doctor->value => [
                 PermissionName::PortalDoctor,
-                PermissionName::LeavesCreate,
+                PermissionName::LeaveCreate,
             ],
             UserRole::Admin->value => [
-                PermissionName::DashboardAccess,
-                PermissionName::LeavesViewDashboard,
-                PermissionName::LeavesManage,
-                PermissionName::JasmedManage,
-                PermissionName::PatientsManage,
-                PermissionName::VisitsManage,
-                PermissionName::DoctorsManage,
-                PermissionName::UsersManage,
-                PermissionName::RolesManage,
+                PermissionName::DashboardView,
+                PermissionName::LeaveView,
+                PermissionName::LeaveDelete,
+                PermissionName::JasmedView,
+                PermissionName::JasmedCreate,
+                PermissionName::JasmedEdit,
+                PermissionName::JasmedDelete,
+                PermissionName::JasmedVerify,
+                PermissionName::JasmedDisburse,
+                PermissionName::PatientView,
+                PermissionName::PatientCreate,
+                PermissionName::PatientEdit,
+                PermissionName::PatientDelete,
+                PermissionName::VisitView,
+                PermissionName::VisitCreate,
+                PermissionName::VisitEdit,
+                PermissionName::VisitDelete,
+                PermissionName::DoctorView,
+                PermissionName::DoctorCreate,
+                PermissionName::DoctorEdit,
+                PermissionName::DoctorDelete,
+                PermissionName::UserView,
+                PermissionName::UserCreate,
+                PermissionName::UserEdit,
+                PermissionName::UserDelete,
+                PermissionName::RoleView,
+                PermissionName::RoleCreate,
+                PermissionName::RoleEdit,
+                PermissionName::RoleDelete,
             ],
             UserRole::Manajer->value => [
-                PermissionName::DashboardAccess,
-                PermissionName::LeavesViewDashboard,
-                PermissionName::LeavesApproveL1,
+                PermissionName::DashboardView,
+                PermissionName::LeaveView,
+                PermissionName::LeaveApproveManager,
             ],
             UserRole::Direktur->value => [
-                PermissionName::DashboardAccess,
-                PermissionName::LeavesViewDashboard,
-                PermissionName::LeavesApproveL2,
+                PermissionName::DashboardView,
+                PermissionName::LeaveView,
+                PermissionName::LeaveApproveDirector,
             ],
         ];
 

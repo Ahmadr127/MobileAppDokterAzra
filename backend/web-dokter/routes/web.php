@@ -8,6 +8,7 @@ use App\Http\Controllers\Web\JasmedController;
 use App\Http\Controllers\Web\LeaveController;
 use App\Http\Controllers\Web\NotificationController;
 use App\Http\Controllers\Web\AccountController;
+use App\Http\Controllers\Dashboard\DashboardHomeController;
 use App\Http\Controllers\Dashboard\DashboardNotificationController;
 use App\Http\Controllers\Dashboard\LeaveApprovalController;
 use App\Http\Controllers\Dashboard\JasmedManagementController;
@@ -30,8 +31,8 @@ Route::get('/masuk', fn () => redirect()->route('login'));
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-// Rute Portal Dokter (Khusus Permission: portal.doctor)
-Route::middleware(['web', 'auth', 'permission:portal.doctor'])->group(function () {
+// Rute Portal Dokter (Khusus Permission: portal:doctor)
+Route::middleware(['web', 'auth', 'permission:portal:doctor'])->group(function () {
     Route::get('/beranda', [HomeController::class, 'index'])->name('home');
 
     // Pasien & Visit
@@ -45,7 +46,7 @@ Route::middleware(['web', 'auth', 'permission:portal.doctor'])->group(function (
     // Cuti & Pengajuan Cuti
     Route::get('/cuti', [LeaveController::class, 'index'])->name('leaves.index');
     Route::get('/cuti/{id}/surat', [LeaveController::class, 'letter'])->name('leaves.letter');
-    Route::middleware('permission:leaves.create')->group(function () {
+    Route::middleware('permission:leave:create')->group(function () {
         Route::get('/cuti/ajukan', [LeaveController::class, 'create'])->name('leaves.create');
         Route::post('/cuti', [LeaveController::class, 'store'])->name('leaves.store');
     });
@@ -61,84 +62,77 @@ Route::middleware(['web', 'auth', 'permission:portal.doctor'])->group(function (
     Route::get('/pengaturan', fn () => redirect()->route('account.index'));
 });
 
-// Rute Web Dashboard (Khusus Permission: dashboard.access — Admin, Manajer, & Direktur)
-Route::prefix('dasbor')->name('dashboard.')->middleware(['web', 'auth', 'permission:dashboard.access'])->group(function () {
-    Route::get('/', fn () => redirect()->route('dashboard.leaves.index'));
+// Rute Web Dashboard (Khusus Permission: dashboard:view — Admin, Manajer, & Direktur)
+Route::prefix('dashboard')->name('dashboard.')->middleware(['web', 'auth', 'permission:dashboard:view'])->group(function () {
+    Route::get('/', [DashboardHomeController::class, 'index'])->name('home');
 
     // Notifikasi Staf Dashboard (Admin, Manajer, Direktur)
     Route::get('/notifikasi', [DashboardNotificationController::class, 'index'])->name('notifications.index');
     Route::patch('/notifikasi/{id}/baca', [DashboardNotificationController::class, 'markAsRead'])->name('notifications.read');
     Route::patch('/notifikasi/baca-semua', [DashboardNotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
 
-    // Persetujuan Cuti 2 Level (L1 Manajer, L2 Direktur) & Kelola Cuti (Admin)
-    Route::middleware('permission:leaves.view_dashboard')->group(function () {
+    // Persetujuan Cuti 2 Level (L1 Manajer, L2 Direktur) & Hapus Cuti Pending (Admin)
+    Route::middleware('permission:leave:view')->group(function () {
         Route::get('/cuti', [LeaveApprovalController::class, 'index'])->name('leaves.index');
+        Route::get('/cuti/{id}', [LeaveApprovalController::class, 'show'])->name('leaves.show');
         Route::get('/cuti/{id}/lampiran', [LeaveApprovalController::class, 'downloadAttachment'])->name('leaves.attachment');
         Route::get('/cuti/{id}/surat', [LeaveApprovalController::class, 'letter'])->name('leaves.letter');
     });
 
-    Route::middleware('permission:leaves.manage')->group(function () {
-        Route::patch('/cuti/{id}', [LeaveApprovalController::class, 'update'])->name('leaves.update');
-        Route::delete('/cuti/{id}', [LeaveApprovalController::class, 'destroy'])->name('leaves.destroy');
-    });
+    Route::delete('/cuti/{id}', [LeaveApprovalController::class, 'destroy'])
+        ->middleware('permission:leave:delete')
+        ->name('leaves.destroy');
 
-    Route::middleware('permission:leaves.approve_l1')->group(function () {
+    Route::middleware('permission:leave:approve:manager')->group(function () {
         Route::post('/cuti/{id}/setujui-l1', [LeaveApprovalController::class, 'approveL1'])->name('leaves.approve-l1');
         Route::post('/cuti/{id}/tolak-l1', [LeaveApprovalController::class, 'rejectL1'])->name('leaves.reject-l1');
     });
 
-    Route::middleware('permission:leaves.approve_l2')->group(function () {
+    Route::middleware('permission:leave:approve:director')->group(function () {
         Route::post('/cuti/{id}/setujui-l2', [LeaveApprovalController::class, 'approveL2'])->name('leaves.approve-l2');
         Route::post('/cuti/{id}/tolak-l2', [LeaveApprovalController::class, 'rejectL2'])->name('leaves.reject-l2');
     });
 
-    // Manajemen Real Bill Jasmed (Khusus Admin: jasmed.manage)
-    Route::middleware('permission:jasmed.manage')->group(function () {
-        Route::get('/jasmed', [JasmedManagementController::class, 'index'])->name('jasmed.index');
-        Route::post('/jasmed', [JasmedManagementController::class, 'store'])->name('jasmed.store');
-        Route::patch('/jasmed/{id}', [JasmedManagementController::class, 'update'])->name('jasmed.update');
-        Route::delete('/jasmed/{id}', [JasmedManagementController::class, 'destroy'])->name('jasmed.destroy');
-        Route::patch('/jasmed/{id}/verifikasi', [JasmedManagementController::class, 'verify'])->name('jasmed.verify');
-        Route::patch('/jasmed/{id}/cairkan', [JasmedManagementController::class, 'disburse'])->name('jasmed.disburse');
-    });
+    // Manajemen Real Bill Jasmed (Granular: jasmed:*)
+    Route::get('/jasmed', [JasmedManagementController::class, 'index'])->middleware('permission:jasmed:view')->name('jasmed.index');
+    Route::post('/jasmed', [JasmedManagementController::class, 'store'])->middleware('permission:jasmed:create')->name('jasmed.store');
+    Route::patch('/jasmed/{id}', [JasmedManagementController::class, 'update'])->middleware('permission:jasmed:edit')->name('jasmed.update');
+    Route::delete('/jasmed/{id}', [JasmedManagementController::class, 'destroy'])->middleware('permission:jasmed:delete')->name('jasmed.destroy');
+    Route::patch('/jasmed/{id}/verifikasi', [JasmedManagementController::class, 'verify'])->middleware('permission:jasmed:verify')->name('jasmed.verify');
+    Route::patch('/jasmed/{id}/cairkan', [JasmedManagementController::class, 'disburse'])->middleware('permission:jasmed:disburse')->name('jasmed.disburse');
 
-    // Manajemen Data Master Pasien (Khusus Admin: patients.manage)
-    Route::middleware('permission:patients.manage')->group(function () {
-        Route::get('/pasien', [PatientScheduleController::class, 'patientsIndex'])->name('patients.master.index');
-        Route::post('/pasien', [PatientScheduleController::class, 'storePatient'])->name('patients.master.store');
-        Route::patch('/pasien/{id}', [PatientScheduleController::class, 'updatePatient'])->name('patients.master.update');
-        Route::delete('/pasien/{id}', [PatientScheduleController::class, 'destroyPatient'])->name('patients.master.destroy');
-    });
+    // Manajemen Data Master Pasien (Granular: patient:*)
+    Route::get('/pasien', [PatientScheduleController::class, 'patientsIndex'])->middleware('permission:patient:view')->name('patients.master.index');
+    Route::post('/pasien', [PatientScheduleController::class, 'storePatient'])->middleware('permission:patient:create')->name('patients.master.store');
+    Route::patch('/pasien/{id}', [PatientScheduleController::class, 'updatePatient'])->middleware('permission:patient:edit')->name('patients.master.update');
+    Route::delete('/pasien/{id}', [PatientScheduleController::class, 'destroyPatient'])->middleware('permission:patient:delete')->name('patients.master.destroy');
 
-    // Manajemen Jadwal Visite (Khusus Admin: visits.manage)
-    Route::middleware('permission:visits.manage')->group(function () {
-        Route::get('/jadwal-pasien', [PatientScheduleController::class, 'index'])->name('patients.index');
-        Route::post('/jadwal-pasien', [PatientScheduleController::class, 'store'])->name('patients.store');
-        Route::patch('/jadwal-pasien/{id}', [PatientScheduleController::class, 'update'])->name('patients.update');
-        Route::delete('/jadwal-pasien/{id}', [PatientScheduleController::class, 'destroy'])->name('patients.destroy');
-    });
+    // Manajemen Jadwal Visite (Granular: visit:*)
+    Route::get('/jadwal-pasien', [PatientScheduleController::class, 'index'])->middleware('permission:visit:view')->name('patients.index');
+    Route::post('/jadwal-pasien', [PatientScheduleController::class, 'store'])->middleware('permission:visit:create')->name('patients.store');
+    Route::patch('/jadwal-pasien/{id}', [PatientScheduleController::class, 'update'])->middleware('permission:visit:edit')->name('patients.update');
+    Route::delete('/jadwal-pasien/{id}', [PatientScheduleController::class, 'destroy'])->middleware('permission:visit:delete')->name('patients.destroy');
 
-    // Manajemen Akun & Profil Dokter (Khusus Admin: doctors.manage)
-    Route::middleware('permission:doctors.manage')->group(function () {
-        Route::get('/dokter', [DoctorManagementController::class, 'index'])->name('doctors.index');
-        Route::post('/dokter', [DoctorManagementController::class, 'store'])->name('doctors.store');
-        Route::patch('/dokter/{id}', [DoctorManagementController::class, 'update'])->name('doctors.update');
-        Route::delete('/dokter/{id}', [DoctorManagementController::class, 'destroy'])->name('doctors.destroy');
-    });
+    // Manajemen Akun & Profil Dokter (Granular: doctor:*)
+    Route::get('/dokter', [DoctorManagementController::class, 'index'])->middleware('permission:doctor:view')->name('doctors.index');
+    Route::post('/dokter', [DoctorManagementController::class, 'store'])->middleware('permission:doctor:create')->name('doctors.store');
+    Route::patch('/dokter/{id}', [DoctorManagementController::class, 'update'])->middleware('permission:doctor:edit')->name('doctors.update');
+    Route::delete('/dokter/{id}', [DoctorManagementController::class, 'destroy'])->middleware('permission:doctor:delete')->name('doctors.destroy');
 
-    // Manajemen Role & Permission (Khusus Admin: roles.manage)
-    Route::middleware('permission:roles.manage')->group(function () {
-        Route::get('/roles', [RoleManagementController::class, 'index'])->name('roles.index');
-        Route::post('/roles', [RoleManagementController::class, 'store'])->name('roles.store');
-        Route::patch('/roles/{id}', [RoleManagementController::class, 'update'])->name('roles.update');
-        Route::delete('/roles/{id}', [RoleManagementController::class, 'destroy'])->name('roles.destroy');
-    });
+    // Manajemen Role & Permission (Granular: role:*)
+    Route::get('/roles', [RoleManagementController::class, 'index'])->middleware('permission:role:view')->name('roles.index');
+    Route::get('/roles/options', [RoleManagementController::class, 'options'])->middleware('permission:role:view|user:create|user:edit')->name('roles.options');
+    Route::get('/roles/create', [RoleManagementController::class, 'create'])->middleware('permission:role:create')->name('roles.create');
+    Route::post('/roles', [RoleManagementController::class, 'store'])->middleware('permission:role:create')->name('roles.store');
+    Route::get('/roles/{id}/edit', [RoleManagementController::class, 'edit'])->middleware('permission:role:edit')->name('roles.edit');
+    Route::patch('/roles/{id}', [RoleManagementController::class, 'update'])->middleware('permission:role:edit')->name('roles.update');
+    Route::delete('/roles/{id}', [RoleManagementController::class, 'destroy'])->middleware('permission:role:delete')->name('roles.destroy');
 
-    // Manajemen Akun User & Penetapan Role (Khusus Admin: users.manage)
-    Route::middleware('permission:users.manage')->group(function () {
-        Route::get('/users', [UserManagementController::class, 'index'])->name('users.index');
-        Route::post('/users', [UserManagementController::class, 'store'])->name('users.store');
-        Route::patch('/users/{id}', [UserManagementController::class, 'update'])->name('users.update');
-        Route::delete('/users/{id}', [UserManagementController::class, 'destroy'])->name('users.destroy');
-    });
+    // Manajemen Akun User & Penetapan Role (Granular: user:*)
+    Route::get('/users', [UserManagementController::class, 'index'])->middleware('permission:user:view')->name('users.index');
+    Route::get('/users/create', [UserManagementController::class, 'create'])->middleware('permission:user:create')->name('users.create');
+    Route::post('/users', [UserManagementController::class, 'store'])->middleware('permission:user:create')->name('users.store');
+    Route::get('/users/{id}/edit', [UserManagementController::class, 'edit'])->middleware('permission:user:edit')->name('users.edit');
+    Route::patch('/users/{id}', [UserManagementController::class, 'update'])->middleware('permission:user:edit')->name('users.update');
+    Route::delete('/users/{id}', [UserManagementController::class, 'destroy'])->middleware('permission:user:delete')->name('users.destroy');
 });
