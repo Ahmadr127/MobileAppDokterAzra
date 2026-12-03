@@ -158,6 +158,7 @@ class RbacLeaveAuthorizationTest extends TestCase
             'id' => $leaveL1->id,
             'status' => 'ditolak',
             'approval_stage' => 'completed',
+            'rejected_by' => $this->manajerUser->id,
         ]);
         $this->assertEquals(5, $this->doctor->fresh()->annual_leave_quota);
 
@@ -182,6 +183,7 @@ class RbacLeaveAuthorizationTest extends TestCase
             'id' => $leaveL2->id,
             'status' => 'ditolak',
             'approval_stage' => 'completed',
+            'rejected_by' => $this->direkturUser->id,
         ]);
         $this->assertEquals(5, $this->doctor->fresh()->annual_leave_quota);
     }
@@ -211,5 +213,49 @@ class RbacLeaveAuthorizationTest extends TestCase
         $this->actingAs($orphanDoctorUser)->get('/beranda')->assertStatus(403);
         $this->actingAs($orphanDoctorUser)->get('/cuti')->assertStatus(403);
         $this->actingAs($orphanDoctorUser)->get('/jasmed')->assertStatus(403);
+    }
+
+    public function test_cross_role_notifications_and_leave_letter_print_authorization(): void
+    {
+        // Dokter mengajukan cuti -> Manajer menerima notifikasi
+        $this->actingAs($this->doctorUser)->post('/cuti', [
+            'start_date' => Carbon::now()->addDays(3)->toDateString(),
+            'end_date' => Carbon::now()->addDays(4)->toDateString(),
+            'leave_reason_category' => 'seminar',
+            'poli_replacement_doctor_id' => $this->replacementDoctor->id,
+            'igd_visite_replacement_doctor_id' => $this->replacementDoctor->id,
+            'attachment' => UploadedFile::fake()->create('notif_cuti.pdf', 80, 'application/pdf'),
+        ])->assertRedirect(route('leaves.index'));
+
+        $leave = LeaveRequest::where('doctor_id', $this->doctor->id)->latest('id')->firstOrFail();
+
+        $this->assertDatabaseHas('notifications', [
+            'user_id' => $this->manajerUser->id,
+            'category' => 'cuti',
+            'title' => 'Pengajuan Cuti Baru (Tingkat 1)',
+        ]);
+
+        // Belum disetujui -> cetak surat ditolak 403
+        $this->actingAs($this->doctorUser)->get("/cuti/{$leave->id}/surat")->assertStatus(403);
+        $this->actingAs($this->manajerUser)->get('/dasbor/notifikasi')->assertStatus(200)->assertSee('Pengajuan Cuti Baru (Tingkat 1)');
+
+        // Manajer approve L1 -> Direktur menerima notifikasi
+        $this->actingAs($this->manajerUser)->post("/dasbor/cuti/{$leave->id}/setujui-l1")->assertRedirect();
+        $this->assertDatabaseHas('notifications', [
+            'user_id' => $this->direkturUser->id,
+            'category' => 'cuti',
+            'title' => 'Pengajuan Cuti Menunggu Persetujuan Final (L2)',
+        ]);
+
+        // Direktur approve L2 -> surat cuti dapat dicetak oleh dokter pemilik & staf dashboard, ditolak untuk dokter lain
+        $this->actingAs($this->direkturUser)->post("/dasbor/cuti/{$leave->id}/setujui-l2")->assertRedirect();
+        $this->actingAs($this->doctorUser)->get("/cuti/{$leave->id}/surat")->assertStatus(200)->assertSee('Ringkasan Surat Persetujuan Cuti Dokter');
+        $this->actingAs($this->adminUser)->get("/dasbor/cuti/{$leave->id}/surat")->assertStatus(200);
+        $this->actingAs($this->replacementDoctor->user)->get("/cuti/{$leave->id}/surat")->assertStatus(403);
+
+        $att = $leave->attachments()->first();
+        if ($att) {
+            @unlink(base_path('../../storage/bukti-cuti/' . $att->storage_key));
+        }
     }
 }
