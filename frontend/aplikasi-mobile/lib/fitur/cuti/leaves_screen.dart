@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../inti/tema/app_theme.dart';
 import '../../inti/data/app_data_source.dart';
+import '../../inti/tema/app_theme.dart';
 import 'create_leave_screen.dart';
 
 class LeavesScreen extends StatefulWidget {
@@ -14,9 +14,22 @@ class _LeavesScreenState extends State<LeavesScreen> {
   final AppDataSource _dataSource = AppDataSource();
   int _selectedFilter = 0; // 0: Semua, 1: Pending, 2: Disetujui, 3: Ditolak
 
+  Future<void> _refresh() async {
+    try {
+      await _dataSource.fetchLeaves();
+    } catch (_) {}
+    if (mounted) setState(() {});
+  }
+
+  String _statusLabel(String status, String stage) {
+    if (status == 'disetujui') return 'DISETUJUI';
+    if (status == 'ditolak') return 'DITOLAK';
+    if (stage == 'level_2_review') return 'MENUNGGU DIREKTUR (L2)';
+    return 'MENUNGGU MANAJER (L1)';
+  }
+
   @override
   Widget build(BuildContext context) {
-    final quota = _dataSource.currentDoctor.annualLeaveQuota;
     final leaves = _dataSource.leaveRequests.where((item) {
       if (_selectedFilter == 1 && item.status != 'pending') return false;
       if (_selectedFilter == 2 && item.status != 'disetujui') return false;
@@ -27,45 +40,16 @@ class _LeavesScreenState extends State<LeavesScreen> {
     return Scaffold(
       backgroundColor: AppColors.lightSurface,
       appBar: AppBar(
-        title: const Text('Pengajuan Cuti'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.history_outlined),
-            onPressed: () {},
-          ),
-        ],
+        title: const Text('Riwayat Pengajuan Cuti'),
       ),
       body: Stack(
         children: [
           Column(
             children: [
-              // STATS BAR: Sisa Kuota, Terpakai, Total Cuti
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.cardBorder),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      _buildQuotaItem('$quota Hari', 'Sisa Kuota', AppColors.primaryPine),
-                      Container(height: 30, width: 1, color: AppColors.cardBorder),
-                      _buildQuotaItem('0 Hari', 'Terpakai', AppColors.textDark),
-                      Container(height: 30, width: 1, color: AppColors.cardBorder),
-                      _buildQuotaItem('12 Hari', 'Total Cuti', AppColors.textMuted),
-                    ],
-                  ),
-                ),
-              ),
-
-              // Filter Chips
+              // Filter Chips (tanpa kartu kuota — selaras dengan Web Dokter /cuti)
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
                 child: Row(
                   children: [
                     _buildFilterChip('Semua', 0),
@@ -78,107 +62,137 @@ class _LeavesScreenState extends State<LeavesScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 8),
 
-              // Leaves List
               Expanded(
-                child: ListView.builder(
-                  padding: const EdgeInsets.fromLTRB(16, 6, 16, 80),
-                  itemCount: leaves.length,
-                  itemBuilder: (context, idx) {
-                    final item = leaves[idx];
-                    Color badgeBg = AppColors.pendingBg;
-                    Color badgeText = AppColors.pendingText;
+                child: RefreshIndicator(
+                  onRefresh: _refresh,
+                  color: AppColors.primaryPine,
+                  child: leaves.isEmpty
+                      ? ListView(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          children: const [
+                            SizedBox(height: 80),
+                            Center(
+                              child: Text(
+                                'Belum ada riwayat pengajuan cuti.',
+                                style: TextStyle(color: AppColors.textMuted, fontSize: 13),
+                              ),
+                            ),
+                          ],
+                        )
+                      : ListView.builder(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 92),
+                          itemCount: leaves.length,
+                          itemBuilder: (context, idx) {
+                            final item = leaves[idx];
+                            Color badgeBg = AppColors.pendingBg;
+                            Color badgeText = AppColors.pendingText;
 
-                    if (item.status == 'disetujui') {
-                      badgeBg = AppColors.successBg;
-                      badgeText = AppColors.successText;
-                    } else if (item.status == 'ditolak') {
-                      badgeBg = AppColors.dangerBg;
-                      badgeText = AppColors.dangerText;
-                    }
+                            if (item.status == 'disetujui') {
+                              badgeBg = AppColors.successBg;
+                              badgeText = AppColors.successText;
+                            } else if (item.status == 'ditolak') {
+                              badgeBg = AppColors.dangerBg;
+                              badgeText = AppColors.dangerText;
+                            }
 
-                    return Card(
-                      margin: const EdgeInsets.only(bottom: 12),
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Row(
+                            return Card(
+                              margin: const EdgeInsets.only(bottom: 12),
+                              child: Padding(
+                                padding: const EdgeInsets.all(16),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    const Icon(Icons.date_range, size: 16, color: AppColors.primaryPine),
-                                    const SizedBox(width: 6),
-                                    Text(
-                                      '${item.startDate} s/d ${item.endDate} (${item.durationDays} Hari)',
-                                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Expanded(
+                                          child: Row(
+                                            children: [
+                                              const Icon(Icons.date_range, size: 16, color: AppColors.primaryPine),
+                                              const SizedBox(width: 6),
+                                              Flexible(
+                                                child: Text(
+                                                  '${item.startDate} s/d ${item.endDate} (${item.durationDays} Hari)',
+                                                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                          decoration: BoxDecoration(
+                                            color: badgeBg,
+                                            borderRadius: BorderRadius.circular(6),
+                                          ),
+                                          child: Text(
+                                            _statusLabel(item.status, item.approvalStage),
+                                            style: TextStyle(
+                                              fontSize: 10,
+                                              fontWeight: FontWeight.bold,
+                                              color: badgeText,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
                                     ),
+                                    const SizedBox(height: 10),
+                                    Text(
+                                      'Alasan: ${item.customLeaveReason ?? item.leaveReasonCategory}',
+                                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textDark),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Container(
+                                      width: double.infinity,
+                                      padding: const EdgeInsets.all(10),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.lightSurface,
+                                        borderRadius: BorderRadius.circular(10),
+                                        border: Border.all(color: AppColors.cardBorder),
+                                      ),
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text('Pengganti Poli: ${item.poliReplacementDoctorName}', style: const TextStyle(fontSize: 12)),
+                                          const SizedBox(height: 3),
+                                          Text('Pengganti IGD & Visite: ${item.igdVisiteReplacementDoctorName}', style: const TextStyle(fontSize: 12)),
+                                        ],
+                                      ),
+                                    ),
+                                    if (item.reviewerNote != null && item.reviewerNote!.isNotEmpty) ...[
+                                      const SizedBox(height: 8),
+                                      Text(
+                                        'Catatan: ${item.reviewerNote}',
+                                        style: const TextStyle(fontSize: 11, fontStyle: FontStyle.italic, color: AppColors.textMuted),
+                                      ),
+                                    ],
                                   ],
                                 ),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                  decoration: BoxDecoration(
-                                    color: badgeBg,
-                                    borderRadius: BorderRadius.circular(4),
-                                  ),
-                                  child: Text(
-                                    item.status.toUpperCase(),
-                                    style: TextStyle(color: badgeText, fontSize: 10, fontWeight: FontWeight.bold),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              'Alasan: ${item.customLeaveReason ?? item.leaveReasonCategory}',
-                              style: const TextStyle(fontSize: 13, color: AppColors.textDark),
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              'Dokter Pengganti: ${item.poliReplacementDoctorName} (Poli) & ${item.igdVisiteReplacementDoctorName} (IGD)',
-                              style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
-                            ),
-                            if (item.reviewerNote != null) ...[
-                              const SizedBox(height: 8),
-                              Container(
-                                width: double.infinity,
-                                padding: const EdgeInsets.all(8),
-                                decoration: BoxDecoration(
-                                  color: AppColors.inputBg,
-                                  borderRadius: BorderRadius.circular(6),
-                                ),
-                                child: Text(
-                                  'Catatan: ${item.reviewerNote!}',
-                                  style: const TextStyle(fontSize: 11, fontStyle: FontStyle.italic, color: AppColors.textDark),
-                                ),
                               ),
-                            ],
-                          ],
+                            );
+                          },
                         ),
-                      ),
-                    );
-                  },
                 ),
               ),
             ],
           ),
 
-          // Sticky Button "Ajukan Cuti Baru"
+          // Tombol Ajukan Cuti Baru di Bawah (selaras dengan Web Dokter /cuti)
           Positioned(
-            bottom: 16,
             left: 16,
             right: 16,
+            bottom: 16,
             child: ElevatedButton.icon(
-              icon: const Icon(Icons.add),
-              label: const Text('Ajukan Cuti Baru'),
               onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const CreateLeaveScreen()),
-                ).then((_) => setState(() {}));
+                Navigator.of(context)
+                    .push(MaterialPageRoute(builder: (_) => const CreateLeaveScreen()))
+                    .then((_) => _refresh());
               },
+              icon: const Icon(Icons.add, size: 18),
+              label: const Text('Ajukan Cuti Baru'),
             ),
           ),
         ],
@@ -186,37 +200,17 @@ class _LeavesScreenState extends State<LeavesScreen> {
     );
   }
 
-  Widget _buildQuotaItem(String count, String label, Color color) {
-    return Column(
-      children: [
-        Text(count, style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: color)),
-        const SizedBox(height: 2),
-        Text(label, style: const TextStyle(fontSize: 11, color: AppColors.textMuted)),
-      ],
-    );
-  }
-
   Widget _buildFilterChip(String label, int index) {
     final isSelected = _selectedFilter == index;
-    return GestureDetector(
-      onTap: () => setState(() => _selectedFilter = index),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: BoxDecoration(
-          color: isSelected ? AppColors.primaryPine : Colors.white,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: isSelected ? AppColors.primaryPine : AppColors.cardBorder,
-          ),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: isSelected ? Colors.white : AppColors.textDark,
-            fontSize: 12,
-            fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-          ),
-        ),
+    return ChoiceChip(
+      label: Text(label),
+      selected: isSelected,
+      onSelected: (_) => setState(() => _selectedFilter = index),
+      selectedColor: AppColors.primaryPine,
+      labelStyle: TextStyle(
+        color: isSelected ? Colors.white : AppColors.textDark,
+        fontWeight: FontWeight.bold,
+        fontSize: 12,
       ),
     );
   }

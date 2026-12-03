@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../inti/data/api_client.dart';
+import '../../inti/data/app_data_source.dart';
 import '../../inti/tema/app_theme.dart';
 import '../main_navigation_shell.dart';
 
@@ -10,14 +12,54 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final TextEditingController _nipController = TextEditingController(text: '198504122010121001');
-  final TextEditingController _passController = TextEditingController(text: 'password123');
+  final TextEditingController _usernameController = TextEditingController();
+  final TextEditingController _passController = TextEditingController();
   bool _obscureText = true;
+  bool _isLoading = false;
 
-  void _handleLogin() {
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (_) => const MainNavigationShell()),
-    );
+  @override
+  void dispose() {
+    _usernameController.dispose();
+    _passController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _handleLogin() async {
+    final username = _usernameController.text.trim();
+    final password = _passController.text;
+
+    if (username.isEmpty || password.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Username dan kata sandi wajib diisi.')),
+      );
+      return;
+    }
+
+    setState(() => _isLoading = true);
+    try {
+      await AppDataSource().loginAndSync(username, password);
+      if (!mounted) return;
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (_) => const MainNavigationShell()),
+      );
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.message), backgroundColor: AppColors.dangerText),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Tidak dapat terhubung ke server DokterAzra. Pastikan backend Laravel aktif.'),
+          backgroundColor: AppColors.dangerText,
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+    }
   }
 
   @override
@@ -26,25 +68,24 @@ class _LoginScreenState extends State<LoginScreen> {
       backgroundColor: Colors.white,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               const SizedBox(height: 24),
-              // App Logo
               Container(
-                width: 70,
-                height: 70,
+                width: 72,
+                height: 72,
                 decoration: BoxDecoration(
                   color: AppColors.mintAccent,
                   borderRadius: BorderRadius.circular(18),
                 ),
-                child: Center(
+                child: const Center(
                   child: Stack(
                     alignment: Alignment.center,
                     children: [
-                      Icon(Icons.add, size: 44, color: AppColors.primaryPine),
-                      const Text(
+                      Icon(Icons.add, size: 46, color: AppColors.primaryPine),
+                      Text(
                         'da',
                         style: TextStyle(
                           color: AppColors.darkPine,
@@ -58,7 +99,7 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
               const SizedBox(height: 20),
               const Text(
-                'Masuk Portal Dokter',
+                'Masuk Portal DokterAzra',
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
@@ -67,52 +108,42 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
               const SizedBox(height: 6),
               const Text(
-                'Gunakan NIP/Email terdaftar di RS Azra',
-                style: TextStyle(
-                  fontSize: 13,
-                  color: AppColors.textMuted,
-                ),
+                'Gunakan username & kata sandi dokter RS Azra Bogor',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 13, color: AppColors.textMuted),
               ),
               const SizedBox(height: 32),
 
-              // NIP Input
-              Align(
+              const Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  'NIP atau Surel',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textDark,
-                  ),
+                  'Username',
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textDark),
                 ),
               ),
               const SizedBox(height: 8),
               TextField(
-                controller: _nipController,
+                controller: _usernameController,
+                textInputAction: TextInputAction.next,
                 decoration: const InputDecoration(
                   prefixIcon: Icon(Icons.person_outline, color: AppColors.primaryPine),
-                  hintText: 'Contoh: 198504122010121001',
+                  hintText: 'Masukkan username Anda',
                 ),
               ),
               const SizedBox(height: 18),
 
-              // Password Input
-              Align(
+              const Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
                   'Kata Sandi',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textDark,
-                  ),
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textDark),
                 ),
               ),
               const SizedBox(height: 8),
               TextField(
                 controller: _passController,
                 obscureText: _obscureText,
+                onSubmitted: (_) => _handleLogin(),
                 decoration: InputDecoration(
                   prefixIcon: const Icon(Icons.lock_outline, color: AppColors.primaryPine),
                   suffixIcon: IconButton(
@@ -125,82 +156,19 @@ class _LoginScreenState extends State<LoginScreen> {
                   hintText: 'Masukkan kata sandi Anda',
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 28),
 
-              // Login Button
-              ElevatedButton(
-                onPressed: _handleLogin,
-                child: const Text('Masuk'),
-              ),
-              const SizedBox(height: 32),
-
-              // Demo Doctor Picker
-              Row(
-                children: [
-                  const Expanded(child: Divider()),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    child: Text(
-                      'ATAU PILIH DOKTER (DEMO)',
-                      style: TextStyle(
-                        fontSize: 11,
-                        letterSpacing: 0.5,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textMuted,
-                      ),
-                    ),
-                  ),
-                  const Expanded(child: Divider()),
-                ],
-              ),
-              const SizedBox(height: 16),
-
-              // Demo Account 1
-              Card(
-                child: ListTile(
-                  leading: CircleAvatar(
-                    backgroundColor: AppColors.mintAccent,
-                    child: const Text('A', style: TextStyle(color: AppColors.primaryPine, fontWeight: FontWeight.bold)),
-                  ),
-                  title: const Text('dr. Andi Pratama, Sp.PD', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-                  subtitle: const Text('Spesialis Penyakit Dalam', style: TextStyle(fontSize: 12)),
-                  trailing: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: AppColors.mintAccent,
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: const Text('Pilih', style: TextStyle(color: AppColors.primaryPine, fontSize: 12, fontWeight: FontWeight.bold)),
-                  ),
-                  onTap: () {
-                    _nipController.text = '198504122010121001';
-                    _handleLogin();
-                  },
-                ),
-              ),
-              const SizedBox(height: 8),
-
-              // Demo Account 2
-              Card(
-                child: ListTile(
-                  leading: CircleAvatar(
-                    backgroundColor: AppColors.mintAccent,
-                    child: const Text('R', style: TextStyle(color: AppColors.primaryPine, fontWeight: FontWeight.bold)),
-                  ),
-                  title: const Text('dr. Riko Kusuma, Sp.A', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-                  subtitle: const Text('Spesialis Anak', style: TextStyle(fontSize: 12)),
-                  trailing: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: AppColors.mintAccent,
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: const Text('Pilih', style: TextStyle(color: AppColors.primaryPine, fontSize: 12, fontWeight: FontWeight.bold)),
-                  ),
-                  onTap: () {
-                    _nipController.text = '198211052008121004';
-                    _handleLogin();
-                  },
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: _isLoading ? null : _handleLogin,
+                  child: _isLoading
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                        )
+                      : const Text('Masuk'),
                 ),
               ),
             ],
