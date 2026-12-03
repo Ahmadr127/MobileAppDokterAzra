@@ -12,6 +12,7 @@ use App\Models\Notification;
 use App\Models\Patient;
 use App\Models\PatientVisit;
 use App\Models\User;
+use App\Services\LeaveWorkflowService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -20,6 +21,9 @@ use Illuminate\Support\Facades\Hash;
 
 class DashboardController extends Controller
 {
+    public function __construct(
+        private readonly LeaveWorkflowService $leaveWorkflow
+    ) {}
     public function leaves(Request $request): JsonResponse
     {
         $user = $request->user();
@@ -72,25 +76,8 @@ class DashboardController extends Controller
 
     public function approveL1(Request $request, int $id): JsonResponse
     {
-        $user = $request->user();
-        DB::transaction(function () use ($id, $user) {
-            $leave = LeaveRequest::where('id', $id)->where('approval_stage', 'level_1_review')->lockForUpdate()->firstOrFail();
-            $oldValues = $leave->toArray();
-            $leave->update([
-                'approval_stage' => 'level_2_review',
-                'level_1_approved_by' => $user->id,
-                'level_1_approved_at' => Carbon::now(),
-                'reviewer_note' => 'Disetujui administratif oleh SDM. Diteruskan ke Direksi untuk review final.',
-            ]);
-            AuditLog::create([
-                'actor_user_id' => $user->id,
-                'action' => 'LEAVE_LEVEL_1_APPROVED',
-                'target_type' => 'LeaveRequest',
-                'target_id' => $leave->id,
-                'old_values' => $oldValues,
-                'new_values' => $leave->fresh()->toArray(),
-            ]);
-        });
+        $leave = LeaveRequest::findOrFail($id);
+        $this->leaveWorkflow->approveL1($leave, $request->user());
 
         return response()->json(['success' => true, 'message' => 'Pengajuan cuti disetujui di Level 1 dan diteruskan ke Direktur.']);
     }
@@ -98,65 +85,16 @@ class DashboardController extends Controller
     public function rejectL1(Request $request, int $id): JsonResponse
     {
         $request->validate(['reviewer_note' => 'required|string|min:5']);
-        $user = $request->user();
-
-        DB::transaction(function () use ($id, $user, $request) {
-            $leave = LeaveRequest::where('id', $id)->where('approval_stage', 'level_1_review')->lockForUpdate()->firstOrFail();
-            $oldValues = $leave->toArray();
-            $leave->update([
-                'status' => 'ditolak',
-                'approval_stage' => 'completed',
-                'reviewed_at' => Carbon::now(),
-                'reviewer_note' => $request->reviewer_note,
-            ]);
-            AuditLog::create([
-                'actor_user_id' => $user->id,
-                'action' => 'LEAVE_LEVEL_1_REJECTED',
-                'target_type' => 'LeaveRequest',
-                'target_id' => $leave->id,
-                'old_values' => $oldValues,
-                'new_values' => $leave->fresh()->toArray(),
-            ]);
-            Notification::create([
-                'doctor_id' => $leave->doctor_id,
-                'category' => 'cuti',
-                'title' => 'Pengajuan Cuti Ditolak di Level 1 (SDM)',
-                'body' => "Pengajuan cuti Anda ditolak oleh SDM. Catatan: {$request->reviewer_note}",
-                'is_read' => false,
-            ]);
-        });
+        $leave = LeaveRequest::findOrFail($id);
+        $this->leaveWorkflow->rejectL1($leave, $request->user(), $request->reviewer_note);
 
         return response()->json(['success' => true, 'message' => 'Pengajuan cuti ditolak pada Level 1.']);
     }
 
     public function approveL2(Request $request, int $id): JsonResponse
     {
-        $user = $request->user();
-
-        DB::transaction(function () use ($id, $user) {
-            $leave = LeaveRequest::where('id', $id)->where('approval_stage', 'level_2_review')->lockForUpdate()->firstOrFail();
-            $doctor = Doctor::where('id', $leave->doctor_id)->lockForUpdate()->firstOrFail();
-
-            $newQuota = max(0, $doctor->annual_leave_quota - $leave->duration_days);
-            $doctor->update(['annual_leave_quota' => $newQuota]);
-
-            $leave->update([
-                'status' => 'disetujui',
-                'approval_stage' => 'completed',
-                'level_2_approved_by' => $user->id,
-                'level_2_approved_at' => Carbon::now(),
-                'reviewed_at' => Carbon::now(),
-                'reviewer_note' => 'Disetujui lengkap oleh Direksi RS Azra. Kuota cuti resmi dipotong.',
-            ]);
-
-            Notification::create([
-                'doctor_id' => $leave->doctor_id,
-                'category' => 'cuti',
-                'title' => 'Pengajuan Cuti Disetujui Final',
-                'body' => 'Pengajuan cuti Anda telah disetujui penuh oleh Direksi RS Azra.',
-                'is_read' => false,
-            ]);
-        });
+        $leave = LeaveRequest::findOrFail($id);
+        $this->leaveWorkflow->approveL2($leave, $request->user());
 
         return response()->json(['success' => true, 'message' => 'Pengajuan cuti disetujui final oleh Direktur.']);
     }
@@ -164,24 +102,8 @@ class DashboardController extends Controller
     public function rejectL2(Request $request, int $id): JsonResponse
     {
         $request->validate(['reviewer_note' => 'required|string|min:5']);
-        $user = $request->user();
-
-        DB::transaction(function () use ($id, $user, $request) {
-            $leave = LeaveRequest::where('id', $id)->where('approval_stage', 'level_2_review')->lockForUpdate()->firstOrFail();
-            $leave->update([
-                'status' => 'ditolak',
-                'approval_stage' => 'completed',
-                'reviewed_at' => Carbon::now(),
-                'reviewer_note' => $request->reviewer_note,
-            ]);
-            Notification::create([
-                'doctor_id' => $leave->doctor_id,
-                'category' => 'cuti',
-                'title' => 'Pengajuan Cuti Ditolak oleh Direksi',
-                'body' => "Pengajuan cuti Anda ditolak pada tahap Direksi. Catatan: {$request->reviewer_note}",
-                'is_read' => false,
-            ]);
-        });
+        $leave = LeaveRequest::findOrFail($id);
+        $this->leaveWorkflow->rejectL2($leave, $request->user(), $request->reviewer_note);
 
         return response()->json(['success' => true, 'message' => 'Pengajuan cuti ditolak pada Level 2.']);
     }
@@ -321,8 +243,19 @@ class DashboardController extends Controller
 
     public function disburseJasmed(int $id): JsonResponse
     {
-        $item = JasmedItem::findOrFail($id);
+        $item = JasmedItem::with('doctor')->findOrFail($id);
         $item->update(['status' => 'cair', 'disbursed_at' => Carbon::now()]);
+
+        if ($item->doctor?->user_id) {
+            Notification::create([
+                'user_id' => $item->doctor->user_id,
+                'category' => 'jasmed',
+                'title' => 'Jasa Medis Telah Dicairkan',
+                'body' => "Honorarium tindakan {$item->service_type} sebesar Rp " . number_format($item->amount, 0, ',', '.') . ' telah dicairkan.',
+                'is_read' => false,
+            ]);
+        }
+
         return response()->json(['success' => true, 'message' => 'Dana jasmed berhasil dicairkan.']);
     }
 

@@ -130,6 +130,33 @@ class ApiV1DoctorTest extends TestCase
             ->assertJsonPath('data.status', 'pending')
             ->assertJsonPath('data.approval_stage', 'level_1_review');
 
+        $leaveId = $submit->json('data.id');
+
+        // Uji Approval L1 (Manajer) & Approval L2 (Direktur) via API Dashboard
+        Sanctum::actingAs($this->manajerUser);
+        $this->postJson("/api/v1/dashboard/leaves/{$leaveId}/approve-l1")
+            ->assertStatus(200)
+            ->assertJsonPath('success', true);
+
+        $direktur = User::create([
+            'name' => 'Direktur API Test',
+            'email' => 'direktur_api@rsazra.co.id',
+            'username' => 'direktur_api',
+            'password' => bcrypt('password123'),
+        ]);
+        $direktur->assignRole(UserRole::Direktur);
+
+        Sanctum::actingAs($direktur);
+        $this->postJson("/api/v1/dashboard/leaves/{$leaveId}/approve-l2")
+            ->assertStatus(200)
+            ->assertJsonPath('success', true);
+
+        $this->assertDatabaseHas('leave_requests', [
+            'id' => $leaveId,
+            'status' => 'disetujui',
+            'approval_stage' => 'completed',
+        ]);
+
         $attachment = LeaveAttachment::where('file_name', 'api_cuti.pdf')->latest('id')->first();
         if ($attachment) {
             @unlink(base_path('../../storage/bukti-cuti/' . $attachment->storage_key));
