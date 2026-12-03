@@ -5,7 +5,7 @@
 
 @section('content')
 @php($minLeaveDate = \Carbon\Carbon::tomorrow()->format('Y-m-d'))
-<div class="space-y-3.5">
+<div class="min-h-[calc(100dvh-3.5rem)] flex flex-col gap-3.5">
     <!-- Header Ringkas -->
     <div class="flex items-center justify-between gap-2">
         <div class="flex items-center space-x-2.5 min-w-0">
@@ -23,7 +23,7 @@
         </div>
     @endif
 
-    <form action="{{ route('leaves.store') }}" method="POST" enctype="multipart/form-data" class="space-y-3.5"
+    <form action="{{ route('leaves.store') }}" method="POST" enctype="multipart/form-data" class="flex-1 flex flex-col justify-between gap-4"
         data-confirm="Apakah Anda yakin data cuti dan dokter pengganti sudah benar?"
         data-confirm-title="Konfirmasi Pengajuan Cuti"
         data-confirm-btn="Ya, Kirim"
@@ -50,13 +50,13 @@
                 <label for="leave_category" class="block text-xs font-bold text-slate-700 mb-1">Kategori Alasan <span class="text-rose-500">*</span></label>
                 <select name="leave_reason_category" id="leave_category" required
                     class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-azra-pine focus:border-azra-pine">
-                    <option value="">-- Pilih Kategori Alasan --</option>
-                    <option value="seminar" {{ old('leave_reason_category') == 'seminar' ? 'selected' : '' }}>Seminar / Pelatihan</option>
-                    <option value="ibadah" {{ old('leave_reason_category') == 'ibadah' ? 'selected' : '' }}>Ibadah (Umroh / Haji)</option>
-                    <option value="liburan" {{ old('leave_reason_category') == 'liburan' ? 'selected' : '' }}>Liburan / Keperluan Pribadi</option>
+                    <option value="">-</option>
+                    <option value="seminar" {{ old('leave_reason_category') == 'seminar' ? 'selected' : '' }}>Seminar</option>
+                    <option value="ibadah" {{ old('leave_reason_category') == 'ibadah' ? 'selected' : '' }}>Ibadah</option>
+                    <option value="liburan" {{ old('leave_reason_category') == 'liburan' ? 'selected' : '' }}>Liburan</option>
                     <option value="keluarga" {{ old('leave_reason_category') == 'keluarga' ? 'selected' : '' }}>Keluarga</option>
-                    <option value="sakit" {{ old('leave_reason_category') == 'sakit' ? 'selected' : '' }}>Sakit / Rawat</option>
-                    <option value="pendidikan" {{ old('leave_reason_category') == 'pendidikan' ? 'selected' : '' }}>Pendidikan / Ujian</option>
+                    <option value="sakit" {{ old('leave_reason_category') == 'sakit' ? 'selected' : '' }}>Sakit</option>
+                    <option value="pendidikan" {{ old('leave_reason_category') == 'pendidikan' ? 'selected' : '' }}>Pendidikan</option>
                     <option value="lainnya" {{ old('leave_reason_category') == 'lainnya' ? 'selected' : '' }}>Lainnya</option>
                 </select>
             </div>
@@ -69,13 +69,13 @@
                     class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-azra-pine focus:border-azra-pine">
             </div>
 
-            <!-- 3. Dokter Pengganti -->
+            <!-- 3. Dokter Pengganti (Boleh sama untuk Poli & IGD/Visite) -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
                     <label for="poli_replacement_select" class="block text-xs font-bold text-slate-700 mb-1">Pengganti Poli <span class="text-rose-500">*</span></label>
                     <select name="poli_replacement_doctor_id" id="poli_replacement_select" required
                         class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-azra-pine focus:border-azra-pine">
-                        <option value="">-- Pilih Dokter Pengganti --</option>
+                        <option value="">-</option>
                         @foreach($replacementDoctors as $rd)
                             <option value="{{ $rd->id }}" {{ old('poli_replacement_doctor_id') == $rd->id ? 'selected' : '' }}>
                                 {{ $rd->full_name }}
@@ -87,7 +87,7 @@
                     <label for="igd_replacement_select" class="block text-xs font-bold text-slate-700 mb-1">Pengganti IGD & Visite <span class="text-rose-500">*</span></label>
                     <select name="igd_visite_replacement_doctor_id" id="igd_replacement_select" required
                         class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-azra-pine focus:border-azra-pine">
-                        <option value="">-- Pilih Dokter Pengganti --</option>
+                        <option value="">-</option>
                         @foreach($replacementDoctors as $rd)
                             <option value="{{ $rd->id }}" {{ old('igd_visite_replacement_doctor_id') == $rd->id ? 'selected' : '' }}>
                                 {{ $rd->full_name }}
@@ -97,15 +97,15 @@
                 </div>
             </div>
 
-            <!-- 4. Unggah Berkas Bukti (Ringkas) -->
+            <!-- 4. Unggah Berkas Bukti (Dengan tombol Ganti & Hapus) -->
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Berkas Bukti / Surat <span class="text-rose-500">*</span></label>
-                <div class="relative border border-dashed border-azra-pine/40 rounded-xl px-3.5 py-2.5 bg-azra-mint/15 hover:bg-azra-mint/30 transition cursor-pointer">
+                <div class="border border-dashed border-azra-pine/40 rounded-xl px-3.5 py-2.5 bg-azra-mint/15 transition">
                     <input type="file" name="attachment" id="attachment_input" accept=".pdf,.jpg,.jpeg,.png" required
-                        class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+                        class="hidden"
                         onchange="handleFileSelect(this)">
 
-                    <div id="upload_prompt" class="flex items-center justify-between gap-2">
+                    <div id="upload_prompt" onclick="document.getElementById('attachment_input').click()" class="flex items-center justify-between gap-2 cursor-pointer">
                         <div class="flex items-center space-x-2.5 min-w-0">
                             <span class="w-8 h-8 rounded-lg bg-azra-mint text-azra-pine flex items-center justify-center shrink-0">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -122,16 +122,26 @@
                             <svg class="w-4 h-4 text-azra-pine shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                             </svg>
-                            <span id="file_name_display" class="text-xs font-semibold text-slate-700 truncate"></span>
+                            <div class="min-w-0">
+                                <span id="file_name_display" class="text-xs font-semibold text-slate-700 truncate block"></span>
+                                <span id="file_size_display" class="text-[10px] text-slate-500 block"></span>
+                            </div>
                         </div>
-                        <span id="file_size_display" class="text-[11px] text-slate-500 shrink-0"></span>
+                        <div class="flex items-center space-x-1.5 shrink-0">
+                            <button type="button" onclick="replaceAttachmentFile()" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-azra-pine hover:bg-azra-mint/50 text-[11px] font-bold cursor-pointer transition">
+                                Ganti
+                            </button>
+                            <button type="button" onclick="removeAttachmentFile()" class="px-2.5 py-1 rounded-lg bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 text-[11px] font-bold cursor-pointer transition">
+                                Hapus
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
 
         <button type="submit" id="submitLeaveBtn" disabled
-            class="w-full bg-slate-300 text-slate-500 cursor-not-allowed font-bold py-3 rounded-xl transition flex items-center justify-center space-x-2 text-sm">
+            class="w-full bg-slate-300 text-slate-500 cursor-not-allowed font-bold py-3.5 rounded-xl transition flex items-center justify-center space-x-2 text-sm mt-auto">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
             <span>Kirim Pengajuan Cuti</span>
         </button>
@@ -190,29 +200,10 @@
         updateDurationBadge();
     }
 
-    // Sinkronisasi pilihan Dokter Pengganti Poli dan IGD agar tidak bentrok
     const poliSelect = document.getElementById('poli_replacement_select');
     const igdSelect = document.getElementById('igd_replacement_select');
-
-    function syncReplacementOptions(sourceSelect, targetSelect) {
-        const selectedVal = sourceSelect.value;
-        if (selectedVal && targetSelect.value === selectedVal) {
-            targetSelect.value = '';
-        }
-        Array.from(targetSelect.options).forEach(opt => {
-            if (!opt.value) return;
-            const isTaken = selectedVal !== '' && opt.value === selectedVal;
-            opt.disabled = isTaken;
-            opt.hidden = isTaken;
-        });
-    }
-
-    if (poliSelect && igdSelect) {
-        poliSelect.addEventListener('change', () => syncReplacementOptions(poliSelect, igdSelect));
-        igdSelect.addEventListener('change', () => syncReplacementOptions(igdSelect, poliSelect));
-        syncReplacementOptions(poliSelect, igdSelect);
-        syncReplacementOptions(igdSelect, poliSelect);
-    }
+    const attachmentInput = document.getElementById('attachment_input');
+    const submitLeaveBtn = document.getElementById('submitLeaveBtn');
 
     function handleFileSelect(input) {
         const prompt = document.getElementById('upload_prompt');
@@ -233,9 +224,18 @@
         validateLeaveFormReady();
     }
 
-    // Tombol aktif & hijau hanya jika seluruh isian & berkas lengkap
-    const attachmentInput = document.getElementById('attachment_input');
-    const submitLeaveBtn = document.getElementById('submitLeaveBtn');
+    function replaceAttachmentFile() {
+        if (attachmentInput) {
+            attachmentInput.click();
+        }
+    }
+
+    function removeAttachmentFile() {
+        if (attachmentInput) {
+            attachmentInput.value = '';
+            handleFileSelect(attachmentInput);
+        }
+    }
 
     function validateLeaveFormReady() {
         if (!submitLeaveBtn) return;
@@ -252,10 +252,10 @@
 
         if (isReady) {
             submitLeaveBtn.disabled = false;
-            submitLeaveBtn.className = 'w-full bg-azra-pine hover:bg-azra-dark text-white font-bold py-3 rounded-xl transition shadow-md shadow-azra-pine/20 flex items-center justify-center space-x-2 cursor-pointer text-sm';
+            submitLeaveBtn.className = 'w-full bg-azra-pine hover:bg-azra-dark text-white font-bold py-3.5 rounded-xl transition shadow-md shadow-azra-pine/20 flex items-center justify-center space-x-2 cursor-pointer text-sm mt-auto';
         } else {
             submitLeaveBtn.disabled = true;
-            submitLeaveBtn.className = 'w-full bg-slate-300 text-slate-500 cursor-not-allowed font-bold py-3 rounded-xl transition flex items-center justify-center space-x-2 text-sm';
+            submitLeaveBtn.className = 'w-full bg-slate-300 text-slate-500 cursor-not-allowed font-bold py-3.5 rounded-xl transition flex items-center justify-center space-x-2 text-sm mt-auto';
         }
     }
 

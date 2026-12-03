@@ -292,7 +292,7 @@ class DoctorWebFlowTest extends TestCase
         $form = $this->actingAs($this->doctorUser)->get('/cuti/ajukan');
         $form->assertStatus(200);
         $form->assertSee('Formulir Pengajuan Cuti');
-        $form->assertSee('-- Pilih Dokter Pengganti --');
+        $form->assertSee('<option value="">-</option>', false);
         $form->assertDontSee('Sisa:');
         $form->assertDontSee('Selamat Bertugas,');
         $form->assertDontSee('Beranda');
@@ -312,6 +312,16 @@ class DoctorWebFlowTest extends TestCase
             'igd_visite_replacement_doctor_id' => $otherDoctor2->id,
             'attachment' => $fakePdf,
         ])->assertSessionHasErrors('start_date');
+
+        // Dokter pengganti boleh sama untuk Poli dan IGD & Visite
+        $this->actingAs($this->doctorUser)->post('/cuti', [
+            'start_date' => date('Y-m-d', strtotime('+2 days')),
+            'end_date' => date('Y-m-d', strtotime('+3 days')),
+            'leave_reason_category' => 'seminar',
+            'poli_replacement_doctor_id' => $otherDoctor->id,
+            'igd_visite_replacement_doctor_id' => $otherDoctor->id,
+            'attachment' => UploadedFile::fake()->create('surat_double.pdf', 100, 'application/pdf'),
+        ])->assertRedirect(route('leaves.index'));
 
         $response = $this->actingAs($this->doctorUser)->post('/cuti', [
             'start_date' => date('Y-m-d', strtotime('+5 days')),
