@@ -213,6 +213,16 @@ class AppDataSource {
     leaveRequests.insert(0, request);
   }
 
+  Future<void> markNotificationAsRead(int notificationId) async {
+    if (api.isAuthenticated) {
+      await api.patchJson('/notifications/$notificationId/read');
+    }
+    final index = notifications.indexWhere((n) => n.id == notificationId);
+    if (index != -1) {
+      notifications[index].isRead = true;
+    }
+  }
+
   Future<void> markAllNotificationsAsRead() async {
     if (api.isAuthenticated) {
       await api.patchJson('/notifications/read-all');

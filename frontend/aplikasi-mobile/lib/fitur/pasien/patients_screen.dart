@@ -168,16 +168,26 @@ class _PatientsScreenState extends State<PatientsScreen> {
                                       backgroundColor: AppColors.primaryPine,
                                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                                     ),
-                                    onPressed: () {
-                                      setState(() {
-                                        _dataSource.markVisitComplete(item.id);
-                                      });
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        SnackBar(
-                                          content: Text('Visite untuk ${item.patient.fullName} selesai.'),
-                                          backgroundColor: AppColors.primaryPine,
-                                        ),
-                                      );
+                                    onPressed: () async {
+                                      try {
+                                        await _dataSource.markVisitCompleted(item.id);
+                                        if (!context.mounted) return;
+                                        setState(() {});
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          SnackBar(
+                                            content: Text('Visite untuk ${item.patient.fullName} selesai.'),
+                                            backgroundColor: AppColors.primaryPine,
+                                          ),
+                                        );
+                                      } catch (e) {
+                                        if (!context.mounted) return;
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          SnackBar(
+                                            content: Text('Gagal memperbarui status visite: $e'),
+                                            backgroundColor: Colors.red,
+                                          ),
+                                        );
+                                      }
                                     },
                                     child: const Text('Tandai Sudah Visite'),
                                   ),

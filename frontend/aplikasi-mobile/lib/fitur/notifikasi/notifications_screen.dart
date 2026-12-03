@@ -131,8 +131,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                                     const SizedBox(height: 8),
                                     if (!item.isRead)
                                       InkWell(
-                                        onTap: () {
-                                          setState(() => _dataSource.markNotificationAsRead(item.id));
+                                        onTap: () async {
+                                          await _dataSource.markNotificationAsRead(item.id);
+                                          if (!context.mounted) return;
+                                          setState(() {});
                                         },
                                         child: const Text(
                                           'Tandai sudah dibaca',
