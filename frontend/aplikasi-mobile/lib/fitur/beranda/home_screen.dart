@@ -130,35 +130,34 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   const SizedBox(height: 14),
                   Container(
+                    width: double.infinity,
                     padding: const EdgeInsets.only(top: 12),
                     decoration: BoxDecoration(border: Border(top: BorderSide(color: Colors.white.withValues(alpha: 0.15)))),
-                    child: Row(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Expanded(
-                          child: Text(
-                            upcomingVisit.patient.clinicalNote,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: Color(0xFFD1FAE5), fontSize: 12),
-                          ),
+                        Text(
+                          upcomingVisit.patient.clinicalNote,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: Color(0xFFD1FAE5), fontSize: 12, height: 1.4),
                         ),
-                        const SizedBox(width: 10),
+                        const SizedBox(height: 12),
                         ElevatedButton(
                           onPressed: () => widget.onNavigateTab(1),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Colors.white,
                             foregroundColor: AppColors.darkPine,
                             elevation: 0,
-                            minimumSize: const Size(0, 32),
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                            minimumSize: const Size(double.infinity, 42),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                           ),
                           child: const Row(
-                            mainAxisSize: MainAxisSize.min,
+                            mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Text('Lihat Pasien', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-                              SizedBox(width: 4),
-                              Icon(Icons.chevron_right_rounded, size: 16),
+                              Text('Lihat Pasien', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
+                              SizedBox(width: 6),
+                              Icon(Icons.chevron_right_rounded, size: 17),
                             ],
                           ),
                         ),
