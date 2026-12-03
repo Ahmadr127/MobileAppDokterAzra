@@ -8,10 +8,6 @@
     <div class="sticky top-[calc(4rem+1px)] z-10 bg-azra-surface/95 backdrop-blur-sm -mx-4 sm:-mx-6 px-4 sm:px-6 pt-1 pb-3 space-y-3 border-b border-slate-200/70">
         <div class="flex items-center justify-between gap-3">
             <h2 class="text-base sm:text-lg font-bold text-slate-800">Riwayat Cuti</h2>
-            <a href="{{ route('leaves.create') }}" class="bg-azra-pine hover:bg-azra-dark text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow-xs transition inline-flex items-center space-x-1.5 shrink-0">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path></svg>
-                <span>Ajukan Cuti Baru</span>
-            </a>
         </div>
 
         <!-- Filter Chips -->
@@ -32,7 +28,7 @@
     </div>
 
     <!-- Leaves List -->
-    <div class="space-y-3.5">
+    <div class="space-y-3.5 pb-16">
         @forelse($leaves as $item)
         <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-2xs space-y-3">
             <div class="flex justify-between items-start gap-2">
@@ -75,13 +71,18 @@
             @endif
         </div>
         @empty
-        <div class="text-center py-12 bg-white rounded-2xl border border-slate-200/80 space-y-3">
-            <p class="text-slate-400 text-xs sm:text-sm">Belum ada riwayat pengajuan cuti.</p>
-            <a href="{{ route('leaves.create') }}" class="inline-flex items-center space-x-1.5 bg-azra-pine hover:bg-azra-dark text-white font-bold text-xs px-4 py-2 rounded-xl transition">
-                <span>Ajukan Cuti Baru</span>
-            </a>
+        <div class="text-center py-12 bg-white rounded-2xl border border-slate-200/80 text-slate-400 text-xs sm:text-sm">
+            Belum ada riwayat pengajuan cuti.
         </div>
         @endforelse
+    </div>
+
+    <!-- Tombol Ajukan Cuti Baru di Bawah (di atas navbar bawah) -->
+    <div class="fixed bottom-[72px] left-1/2 -translate-x-1/2 max-w-2xl w-full px-4 sm:px-6 z-20 pointer-events-none">
+        <a href="{{ route('leaves.create') }}" class="pointer-events-auto w-full bg-azra-pine hover:bg-azra-dark text-white font-bold py-3.5 rounded-xl flex items-center justify-center space-x-2 shadow-lg shadow-azra-pine/25 transition active:scale-[0.99] text-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path></svg>
+            <span>Ajukan Cuti Baru</span>
+        </a>
     </div>
 </div>
 @endsection
