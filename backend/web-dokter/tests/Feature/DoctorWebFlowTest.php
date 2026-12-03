@@ -202,23 +202,20 @@ class DoctorWebFlowTest extends TestCase
         $akun->assertStatus(200);
         $akun->assertSee($this->doctor->full_name);
         $akun->assertSee('Skala Font Aplikasi');
-        $akun->assertSee('Sembunyikan Nominal Jasmed');
+        $akun->assertDontSee('Notifikasi & Pengingat Visite');
+        $akun->assertDontSee('Sembunyikan Nominal Jasmed');
         $akun->assertSee('azraConfirmModal');
         $akun->assertSee('data-confirm', false);
         $akun->assertDontSee('Sisa Kuota Cuti');
 
         $update = $this->actingAs($this->doctorUser)->patch('/akun', [
             'font_scale' => 'large',
-            'hide_jasmed_amount' => '1',
-            'reminder_lead_minutes' => '45',
         ]);
         $update->assertRedirect();
 
         $this->assertDatabaseHas('doctor_settings', [
             'doctor_id' => $this->doctor->id,
             'font_scale' => 'large',
-            'hide_jasmed_amount' => 1,
-            'reminder_lead_minutes' => 45,
         ]);
     }
 
