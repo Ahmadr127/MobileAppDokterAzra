@@ -143,16 +143,23 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                         ),
                         const SizedBox(width: 10),
-                        ElevatedButton.icon(
+                        ElevatedButton(
                           onPressed: () => widget.onNavigateTab(1),
-                          icon: const Icon(Icons.chevron_right_rounded, size: 16),
-                          label: const Text('Lihat Pasien', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Colors.white,
                             foregroundColor: AppColors.darkPine,
-                            minimumSize: const Size(0, 36),
-                            padding: const EdgeInsets.symmetric(horizontal: 14),
+                            elevation: 0,
+                            minimumSize: const Size(0, 32),
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                          ),
+                          child: const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text('Lihat Pasien', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                              SizedBox(width: 4),
+                              Icon(Icons.chevron_right_rounded, size: 16),
+                            ],
                           ),
                         ),
                       ],
