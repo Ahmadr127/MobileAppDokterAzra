@@ -40,6 +40,8 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
 
     // Dashboard Operasional API (Manajer, Direktur, Admin)
     Route::prefix('dashboard')->name('dashboard.')->middleware(['auth:sanctum', 'permission:dashboard:view'])->group(function () {
+        Route::get('/home', [DashboardController::class, 'home'])->name('home');
+
         Route::get('/leaves', [DashboardController::class, 'leaves'])
             ->middleware('permission:leave:view')->name('leaves.index');
         Route::patch('/leaves/{id}', [DashboardController::class, 'updateLeave'])
@@ -83,6 +85,20 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::post('/doctors', [DashboardController::class, 'storeDoctor'])->middleware('permission:doctor:create')->name('doctors.store');
             Route::patch('/doctors/{id}', [DashboardController::class, 'updateDoctor'])->middleware('permission:doctor:edit')->name('doctors.update');
             Route::delete('/doctors/{id}', [DashboardController::class, 'destroyDoctor'])->middleware('permission:doctor:delete')->name('doctors.destroy');
+        });
+
+        Route::middleware('permission:user:view')->group(function () {
+            Route::get('/users', [DashboardController::class, 'users'])->name('users.index');
+            Route::post('/users', [DashboardController::class, 'storeUser'])->middleware('permission:user:create')->name('users.store');
+            Route::patch('/users/{id}', [DashboardController::class, 'updateUser'])->middleware('permission:user:edit')->name('users.update');
+            Route::delete('/users/{id}', [DashboardController::class, 'destroyUser'])->middleware('permission:user:delete')->name('users.destroy');
+        });
+
+        Route::middleware('permission:role:view')->group(function () {
+            Route::get('/roles', [DashboardController::class, 'roles'])->name('roles.index');
+            Route::post('/roles', [DashboardController::class, 'storeRole'])->middleware('permission:role:create')->name('roles.store');
+            Route::patch('/roles/{id}', [DashboardController::class, 'updateRole'])->middleware('permission:role:edit')->name('roles.update');
+            Route::delete('/roles/{id}', [DashboardController::class, 'destroyRole'])->middleware('permission:role:delete')->name('roles.destroy');
         });
     });
 });

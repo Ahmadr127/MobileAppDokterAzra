@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\PermissionName;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
@@ -11,6 +12,8 @@ use App\Models\LeaveRequest;
 use App\Models\Notification;
 use App\Models\Patient;
 use App\Models\PatientVisit;
+use App\Models\Permission;
+use App\Models\Role;
 use App\Models\User;
 use App\Services\LeaveWorkflowService;
 use Carbon\Carbon;
@@ -24,6 +27,57 @@ class DashboardController extends Controller
     public function __construct(
         private readonly LeaveWorkflowService $leaveWorkflow
     ) {}
+
+    public function home(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        $pendingL1 = 0;
+        $pendingL2 = 0;
+        $approvedLeaves = 0;
+        $rejectedLeaves = 0;
+        $recentLeaves = [];
+
+        if ($user->hasPermission(PermissionName::LeaveView)) {
+            $pendingL1 = LeaveRequest::where('status', 'pending')->where('approval_stage', 'level_1_review')->count();
+            $pendingL2 = LeaveRequest::where('status', 'pending')->where('approval_stage', 'level_2_review')->count();
+            $approvedLeaves = LeaveRequest::where('status', 'disetujui')->count();
+            $rejectedLeaves = LeaveRequest::where('status', 'ditolak')->count();
+
+            $recentQuery = LeaveRequest::with('doctor')->orderByDesc('submitted_at')->limit(5);
+            if ($user->hasRole(UserRole::Manajer) && !$user->hasRole(UserRole::Direktur)) {
+                $recentQuery->where('approval_stage', '!=', 'level_2_review');
+            } elseif ($user->hasRole(UserRole::Direktur) && !$user->hasRole(UserRole::Manajer)) {
+                $recentQuery->where('approval_stage', '!=', 'level_1_review');
+            }
+            $recentLeaves = $recentQuery->get()->map(fn (LeaveRequest $l) => [
+                'id' => $l->id,
+                'doctor_name' => $l->doctor->full_name ?? '-',
+                'start_date' => $l->start_date?->format('Y-m-d'),
+                'end_date' => $l->end_date?->format('Y-m-d'),
+                'duration_days' => $l->duration_days,
+                'status' => $l->status,
+                'approval_stage' => $l->approval_stage,
+            ]);
+        }
+
+        return response()->json([
+            'success' => true,
+            'stats' => [
+                'pending_l1' => $pendingL1,
+                'pending_l2' => $pendingL2,
+                'approved_leaves' => $approvedLeaves,
+                'rejected_leaves' => $rejectedLeaves,
+                'total_users' => $user->hasPermission(PermissionName::UserView) ? User::count() : null,
+                'total_roles' => $user->hasPermission(PermissionName::RoleView) ? Role::count() : null,
+                'total_doctors' => $user->hasPermission(PermissionName::DoctorView) ? Doctor::where('is_active', true)->count() : null,
+                'total_patients' => $user->hasPermission(PermissionName::PatientView) ? Patient::count() : null,
+                'visits_today' => $user->hasPermission(PermissionName::VisitView) ? PatientVisit::whereDate('visit_date', Carbon::today())->count() : null,
+                'pending_jasmed' => $user->hasPermission(PermissionName::JasmedView) ? JasmedItem::where('status', 'pending')->count() : null,
+            ],
+            'recent_leaves' => $recentLeaves,
+        ]);
+    }
     public function leaves(Request $request): JsonResponse
     {
         $user = $request->user();
@@ -504,5 +558,179 @@ class DashboardController extends Controller
         });
 
         return response()->json(['success' => true, 'message' => 'Akun dokter berhasil dihapus.']);
+    }
+
+    // --- USERS (ADMIN) ---
+    public function users(): JsonResponse
+    {
+        $users = User::with(['roles', 'doctor'])->orderBy('id')->get()->map(fn (User $u) => [
+            'id' => $u->id,
+            'name' => $u->name,
+            'username' => $u->username,
+            'email' => $u->email,
+            'has_doctor' => $u->doctor !== null,
+            'roles' => $u->roles->map(fn (Role $r) => [
+                'id' => $r->id,
+                'name' => $r->name,
+                'display_name' => $r->display_name,
+            ])->values(),
+        ]);
+
+        $roles = Role::orderBy('display_name')->get(['id', 'name', 'display_name']);
+
+        return response()->json([
+            'success' => true,
+            'data' => $users,
+            'roles' => $roles,
+            'stats' => [
+                'total_users' => $users->count(),
+                'total_doctors' => $users->where('has_doctor', true)->count(),
+            ],
+        ]);
+    }
+
+    public function storeUser(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:150',
+            'username' => 'required|string|max:50|unique:users,username',
+            'email' => 'required|email|unique:users,email',
+            'password' => 'required|string|min:6',
+            'role_ids' => 'required|array|min:1',
+            'role_ids.*' => 'integer|exists:roles,id',
+        ]);
+
+        DB::transaction(function () use ($validated) {
+            $user = User::create([
+                'name' => $validated['name'],
+                'username' => $validated['username'],
+                'email' => $validated['email'],
+                'password' => Hash::make($validated['password']),
+            ]);
+            $user->roles()->sync($validated['role_ids']);
+        });
+
+        return response()->json(['success' => true, 'message' => 'User baru berhasil dibuat.'], 201);
+    }
+
+    public function updateUser(Request $request, int $id): JsonResponse
+    {
+        $user = User::findOrFail($id);
+        $validated = $request->validate([
+            'name' => 'required|string|max:150',
+            'username' => 'required|string|max:50|unique:users,username,' . $user->id,
+            'email' => 'required|email|unique:users,email,' . $user->id,
+            'password' => 'nullable|string|min:6',
+            'role_ids' => 'required|array|min:1',
+            'role_ids.*' => 'integer|exists:roles,id',
+        ]);
+
+        DB::transaction(function () use ($user, $validated) {
+            $data = [
+                'name' => $validated['name'],
+                'username' => $validated['username'],
+                'email' => $validated['email'],
+            ];
+            if (!empty($validated['password'])) {
+                $data['password'] = Hash::make($validated['password']);
+            }
+            $user->update($data);
+            $user->roles()->sync($validated['role_ids']);
+            $user->flushRbacCache();
+        });
+
+        return response()->json(['success' => true, 'message' => 'Data user berhasil diperbarui.']);
+    }
+
+    public function destroyUser(Request $request, int $id): JsonResponse
+    {
+        if ($request->user()->id === $id) {
+            return response()->json(['success' => false, 'message' => 'Anda tidak dapat menghapus akun Anda sendiri.'], 422);
+        }
+        User::findOrFail($id)->delete();
+
+        return response()->json(['success' => true, 'message' => 'User berhasil dihapus.']);
+    }
+
+    // --- ROLES (ADMIN) ---
+    public function roles(): JsonResponse
+    {
+        $systemRoles = UserRole::values();
+        $roles = Role::with('permissions')->withCount('users')->orderBy('id')->get()->map(fn (Role $r) => [
+            'id' => $r->id,
+            'name' => $r->name,
+            'display_name' => $r->display_name,
+            'description' => $r->description,
+            'is_system' => in_array($r->name, $systemRoles, true),
+            'users_count' => $r->users_count,
+            'permission_ids' => $r->permissions->pluck('id')->values(),
+            'permissions_count' => $r->permissions->count(),
+        ]);
+
+        $permissions = Permission::orderBy('group')->orderBy('name')->get(['id', 'name', 'group', 'description']);
+
+        return response()->json([
+            'success' => true,
+            'data' => $roles,
+            'permissions' => $permissions,
+            'stats' => [
+                'total_roles' => $roles->count(),
+                'total_permissions' => $permissions->count(),
+            ],
+        ]);
+    }
+
+    public function storeRole(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:60|alpha_dash|unique:roles,name',
+            'display_name' => 'required|string|max:100',
+            'description' => 'nullable|string|max:255',
+            'permission_ids' => 'array',
+            'permission_ids.*' => 'integer|exists:permissions,id',
+        ]);
+
+        DB::transaction(function () use ($validated) {
+            $role = Role::create([
+                'name' => strtolower($validated['name']),
+                'display_name' => $validated['display_name'],
+                'description' => $validated['description'] ?? null,
+            ]);
+            $role->permissions()->sync($validated['permission_ids'] ?? []);
+        });
+
+        return response()->json(['success' => true, 'message' => 'Role baru berhasil dibuat.'], 201);
+    }
+
+    public function updateRole(Request $request, int $id): JsonResponse
+    {
+        $role = Role::findOrFail($id);
+        $validated = $request->validate([
+            'display_name' => 'required|string|max:100',
+            'description' => 'nullable|string|max:255',
+            'permission_ids' => 'array',
+            'permission_ids.*' => 'integer|exists:permissions,id',
+        ]);
+
+        DB::transaction(function () use ($role, $validated) {
+            $role->update([
+                'display_name' => $validated['display_name'],
+                'description' => $validated['description'] ?? null,
+            ]);
+            $role->permissions()->sync($validated['permission_ids'] ?? []);
+        });
+
+        return response()->json(['success' => true, 'message' => 'Role & hak akses berhasil diperbarui.']);
+    }
+
+    public function destroyRole(int $id): JsonResponse
+    {
+        $role = Role::findOrFail($id);
+        if (in_array($role->name, UserRole::values(), true)) {
+            return response()->json(['success' => false, 'message' => 'Role sistem bawaan tidak boleh dihapus.'], 422);
+        }
+        $role->delete();
+
+        return response()->json(['success' => true, 'message' => 'Role berhasil dihapus.']);
     }
 }

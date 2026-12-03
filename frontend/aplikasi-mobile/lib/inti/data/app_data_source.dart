@@ -20,13 +20,21 @@ class AppDataSource {
   bool get isDashboardStaff => !isDoctor && (isManajer || isDirektur || isAdmin || permissions.contains('dashboard:view'));
   bool get isApproverL1 => permissions.contains('leave:approve:manager') || (permissions.isEmpty && isManajer);
   bool get isApproverL2 => permissions.contains('leave:approve:director') || (permissions.isEmpty && isDirektur);
-  bool get canViewLeaves => permissions.contains('leave:view') || isAdmin || isManajer || isDirektur;
-  bool get canDeleteLeaves => permissions.contains('leave:delete') || isAdmin;
-  bool get canViewJasmed => permissions.contains('jasmed:view') || isAdmin;
-  bool get canViewPatients => permissions.contains('patient:view') || isAdmin;
-  bool get canViewVisits => permissions.contains('visit:view') || isAdmin;
-  bool get canViewDoctors => permissions.contains('doctor:view') || isAdmin;
-  bool get isKeuangan => permissions.contains('jasmed:verify') || isAdmin;
+  bool get canViewLeaves => permissions.contains('leave:view') || (permissions.isEmpty && (isAdmin || isManajer || isDirektur));
+  bool get canDeleteLeaves => permissions.contains('leave:delete') || (permissions.isEmpty && isAdmin);
+  bool get canViewJasmed => permissions.contains('jasmed:view') || (permissions.isEmpty && isAdmin);
+  bool get canViewPatients => permissions.contains('patient:view') || (permissions.isEmpty && isAdmin);
+  bool get canViewVisits => permissions.contains('visit:view') || (permissions.isEmpty && isAdmin);
+  bool get canViewDoctors => permissions.contains('doctor:view') || (permissions.isEmpty && isAdmin);
+  bool get canViewUsers => permissions.contains('user:view') || (permissions.isEmpty && isAdmin);
+  bool get canCreateUser => permissions.contains('user:create') || (permissions.isEmpty && isAdmin);
+  bool get canEditUser => permissions.contains('user:edit') || (permissions.isEmpty && isAdmin);
+  bool get canDeleteUser => permissions.contains('user:delete') || (permissions.isEmpty && isAdmin);
+  bool get canViewRoles => permissions.contains('role:view') || (permissions.isEmpty && isAdmin);
+  bool get canCreateRole => permissions.contains('role:create') || (permissions.isEmpty && isAdmin);
+  bool get canEditRole => permissions.contains('role:edit') || (permissions.isEmpty && isAdmin);
+  bool get canDeleteRole => permissions.contains('role:delete') || (permissions.isEmpty && isAdmin);
+  bool get isKeuangan => permissions.contains('jasmed:verify') || (permissions.isEmpty && isAdmin);
   bool get hasUnreadNotifications => notifications.any((n) => !n.isRead);
 
   String get roleDisplayLabel {

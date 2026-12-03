@@ -4,9 +4,12 @@ import '../../inti/tema/app_theme.dart';
 import '../../inti/widgets/azra_confirm_dialog.dart';
 import '../autentikasi/login_screen.dart';
 import 'dashboard_doctors_tab.dart';
+import 'dashboard_home_tab.dart';
 import 'dashboard_jasmed_tab.dart';
 import 'dashboard_leaves_tab.dart';
 import 'dashboard_patients_tab.dart';
+import 'dashboard_roles_tab.dart';
+import 'dashboard_users_tab.dart';
 import 'dashboard_visits_tab.dart';
 
 class _DashboardMenuItem {
@@ -34,8 +37,21 @@ class _DashboardShellState extends State<DashboardShell> {
   final AppDataSource _dataSource = AppDataSource();
   int _selectedIndex = 0;
 
+  void _navigateByKey(String key) {
+    final idx = _allowedItems.indexWhere((item) => item.key == key);
+    if (idx != -1) {
+      setState(() => _selectedIndex = idx);
+    }
+  }
+
   List<_DashboardMenuItem> get _allowedItems {
     return [
+      _DashboardMenuItem(
+        key: 'home',
+        title: 'Dashboard',
+        icon: Icons.home_outlined,
+        builder: () => DashboardHomeTab(onNavigateKey: _navigateByKey),
+      ),
       if (_dataSource.canViewLeaves)
         _DashboardMenuItem(
           key: 'leaves',
@@ -70,6 +86,20 @@ class _DashboardShellState extends State<DashboardShell> {
           title: 'Data Dokter',
           icon: Icons.groups_outlined,
           builder: () => const DashboardDoctorsTab(),
+        ),
+      if (_dataSource.canViewUsers)
+        _DashboardMenuItem(
+          key: 'users',
+          title: 'Manajemen User',
+          icon: Icons.manage_accounts_outlined,
+          builder: () => const DashboardUsersTab(),
+        ),
+      if (_dataSource.canViewRoles)
+        _DashboardMenuItem(
+          key: 'roles',
+          title: 'Manajemen Role',
+          icon: Icons.verified_user_outlined,
+          builder: () => const DashboardRolesTab(),
         ),
     ];
   }
