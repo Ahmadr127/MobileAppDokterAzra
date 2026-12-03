@@ -18,24 +18,51 @@ class AppDataSource {
   bool get isDirektur => roles.contains('direktur');
   bool get isAdmin => roles.contains('admin');
   bool get isDashboardStaff => !isDoctor && (isManajer || isDirektur || isAdmin || permissions.contains('dashboard:view'));
+  bool hasPermission(String perm) => permissions.contains(perm) || (permissions.isEmpty && isAdmin);
+
   bool get isApproverL1 => permissions.contains('leave:approve:manager') || (permissions.isEmpty && isManajer);
   bool get isApproverL2 => permissions.contains('leave:approve:director') || (permissions.isEmpty && isDirektur);
   bool get canViewLeaves => permissions.contains('leave:view') || (permissions.isEmpty && (isAdmin || isManajer || isDirektur));
-  bool get canDeleteLeaves => permissions.contains('leave:delete') || (permissions.isEmpty && isAdmin);
-  bool get canViewJasmed => permissions.contains('jasmed:view') || (permissions.isEmpty && isAdmin);
-  bool get canViewPatients => permissions.contains('patient:view') || (permissions.isEmpty && isAdmin);
-  bool get canViewVisits => permissions.contains('visit:view') || (permissions.isEmpty && isAdmin);
-  bool get canViewDoctors => permissions.contains('doctor:view') || (permissions.isEmpty && isAdmin);
-  bool get canViewUsers => permissions.contains('user:view') || (permissions.isEmpty && isAdmin);
-  bool get canCreateUser => permissions.contains('user:create') || (permissions.isEmpty && isAdmin);
-  bool get canEditUser => permissions.contains('user:edit') || (permissions.isEmpty && isAdmin);
-  bool get canDeleteUser => permissions.contains('user:delete') || (permissions.isEmpty && isAdmin);
-  bool get canViewRoles => permissions.contains('role:view') || (permissions.isEmpty && isAdmin);
-  bool get canCreateRole => permissions.contains('role:create') || (permissions.isEmpty && isAdmin);
-  bool get canEditRole => permissions.contains('role:edit') || (permissions.isEmpty && isAdmin);
-  bool get canDeleteRole => permissions.contains('role:delete') || (permissions.isEmpty && isAdmin);
-  bool get isKeuangan => permissions.contains('jasmed:verify') || (permissions.isEmpty && isAdmin);
+  bool get canDeleteLeaves => hasPermission('leave:delete');
+
+  bool get canViewJasmed => hasPermission('jasmed:view');
+  bool get canCreateJasmed => hasPermission('jasmed:create');
+  bool get canEditJasmed => hasPermission('jasmed:edit');
+  bool get canDeleteJasmed => hasPermission('jasmed:delete');
+  bool get canVerifyJasmed => hasPermission('jasmed:verify');
+  bool get canDisburseJasmed => hasPermission('jasmed:disburse');
+
+  bool get canViewPatients => hasPermission('patient:view');
+  bool get canCreatePatient => hasPermission('patient:create');
+  bool get canEditPatient => hasPermission('patient:edit');
+  bool get canDeletePatient => hasPermission('patient:delete');
+
+  bool get canViewVisits => hasPermission('visit:view');
+  bool get canCreateVisit => hasPermission('visit:create');
+  bool get canEditVisit => hasPermission('visit:edit');
+  bool get canDeleteVisit => hasPermission('visit:delete');
+
+  bool get canViewDoctors => hasPermission('doctor:view');
+  bool get canCreateDoctor => hasPermission('doctor:create');
+  bool get canEditDoctor => hasPermission('doctor:edit');
+  bool get canDeleteDoctor => hasPermission('doctor:delete');
+
+  bool get canViewUsers => hasPermission('user:view');
+  bool get canCreateUser => hasPermission('user:create');
+  bool get canEditUser => hasPermission('user:edit');
+  bool get canDeleteUser => hasPermission('user:delete');
+
+  bool get canViewRoles => hasPermission('role:view');
+  bool get canCreateRole => hasPermission('role:create');
+  bool get canEditRole => hasPermission('role:edit');
+  bool get canDeleteRole => hasPermission('role:delete');
+
+  bool get hasOperationalStats =>
+      canViewUsers || canViewRoles || canViewDoctors || canViewJasmed || canViewPatients || canViewVisits;
+
+  bool get isKeuangan => hasPermission('jasmed:verify');
   bool get hasUnreadNotifications => notifications.any((n) => !n.isRead);
+  int dashboardUnreadNotifications = 0;
 
   String get roleDisplayLabel {
     if (isDirektur) return 'Direktur';

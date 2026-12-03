@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../inti/data/app_data_source.dart';
 import '../../inti/tema/app_theme.dart';
 import '../../inti/widgets/azra_confirm_dialog.dart';
+import 'dashboard_leave_detail_screen.dart';
 import 'dashboard_summary_bar.dart';
 
 class DashboardLeavesTab extends StatefulWidget {
@@ -16,7 +17,6 @@ class _DashboardLeavesTabState extends State<DashboardLeavesTab> {
   bool _loading = true;
   String? _error;
   List<Map<String, dynamic>> _leaves = [];
-  List<Map<String, dynamic>> _doctors = [];
   Map<String, dynamic> _stats = {};
 
   @override
@@ -34,7 +34,6 @@ class _DashboardLeavesTabState extends State<DashboardLeavesTab> {
       final res = await _dataSource.api.getJson('/dashboard/leaves');
       setState(() {
         _leaves = List<Map<String, dynamic>>.from(res['data'] ?? []);
-        _doctors = List<Map<String, dynamic>>.from(res['doctors'] ?? []);
         _stats = Map<String, dynamic>.from(res['stats'] ?? {});
       });
     } catch (e) {
@@ -121,97 +120,6 @@ class _DashboardLeavesTabState extends State<DashboardLeavesTab> {
     }
   }
 
-  Future<void> _editLeave(Map<String, dynamic> item) async {
-    final startCtrl = TextEditingController(text: (item['start_date'] ?? '').toString());
-    final endCtrl = TextEditingController(text: (item['end_date'] ?? '').toString());
-    final customCtrl = TextEditingController(text: (item['custom_leave_reason'] ?? '').toString());
-    final noteCtrl = TextEditingController(text: (item['reviewer_note'] ?? '').toString());
-    String category = (item['leave_reason_category'] ?? 'seminar').toString();
-    int? poliId = item['poli_replacement_doctor_id'] as int?;
-    int? igdId = item['igd_visite_replacement_doctor_id'] as int?;
-
-    final saved = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDialogState) => AlertDialog(
-          title: const Text('Ubah Pengajuan Cuti', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(controller: startCtrl, decoration: const InputDecoration(labelText: 'Tanggal Mulai (YYYY-MM-DD)')),
-                const SizedBox(height: 10),
-                TextField(controller: endCtrl, decoration: const InputDecoration(labelText: 'Tanggal Selesai (YYYY-MM-DD)')),
-                const SizedBox(height: 10),
-                DropdownButtonFormField<String>(
-                  value: category,
-                  decoration: const InputDecoration(labelText: 'Kategori'),
-                  items: const [
-                    DropdownMenuItem(value: 'seminar', child: Text('Seminar')),
-                    DropdownMenuItem(value: 'ibadah', child: Text('Ibadah')),
-                    DropdownMenuItem(value: 'liburan', child: Text('Liburan')),
-                    DropdownMenuItem(value: 'keluarga', child: Text('Keluarga')),
-                    DropdownMenuItem(value: 'sakit', child: Text('Sakit')),
-                    DropdownMenuItem(value: 'pendidikan', child: Text('Pendidikan')),
-                    DropdownMenuItem(value: 'lainnya', child: Text('Lainnya')),
-                  ],
-                  onChanged: (v) => setDialogState(() => category = v ?? 'seminar'),
-                ),
-                const SizedBox(height: 10),
-                TextField(controller: customCtrl, decoration: const InputDecoration(labelText: 'Alasan Kustom')),
-                const SizedBox(height: 10),
-                if (_doctors.isNotEmpty) ...[
-                  DropdownButtonFormField<int>(
-                    value: poliId,
-                    isExpanded: true,
-                    decoration: const InputDecoration(labelText: 'Pengganti Poli'),
-                    items: _doctors.map((d) => DropdownMenuItem<int>(value: d['id'] as int, child: Text(d['full_name'].toString()))).toList(),
-                    onChanged: (v) => setDialogState(() => poliId = v),
-                  ),
-                  const SizedBox(height: 10),
-                  DropdownButtonFormField<int>(
-                    value: igdId,
-                    isExpanded: true,
-                    decoration: const InputDecoration(labelText: 'Pengganti IGD & Visite'),
-                    items: _doctors.map((d) => DropdownMenuItem<int>(value: d['id'] as int, child: Text(d['full_name'].toString()))).toList(),
-                    onChanged: (v) => setDialogState(() => igdId = v),
-                  ),
-                  const SizedBox(height: 10),
-                ],
-                TextField(controller: noteCtrl, decoration: const InputDecoration(labelText: 'Catatan Peninjau')),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Batal')),
-            ElevatedButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              style: ElevatedButton.styleFrom(minimumSize: const Size(0, 38)),
-              child: const Text('Simpan'),
-            ),
-          ],
-        ),
-      ),
-    );
-    if (saved != true) return;
-
-    try {
-      await _dataSource.api.patchJson('/dashboard/leaves/${item['id']}', {
-        'start_date': startCtrl.text.trim(),
-        'end_date': endCtrl.text.trim(),
-        'leave_reason_category': category,
-        'custom_leave_reason': customCtrl.text.trim(),
-        'poli_replacement_doctor_id': poliId,
-        'igd_visite_replacement_doctor_id': igdId,
-        'reviewer_note': noteCtrl.text.trim(),
-      });
-      await _load();
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final isTablet = MediaQuery.of(context).size.width >= 768;
@@ -288,24 +196,43 @@ class _DashboardLeavesTabState extends State<DashboardLeavesTab> {
     );
   }
 
+  Future<void> _openDetail(Map<String, dynamic> item) async {
+    final changed = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(builder: (_) => DashboardLeaveDetailScreen(leave: item)),
+    );
+    if (changed == true) {
+      await _load();
+    }
+  }
+
   Widget _leaveCard(Map<String, dynamic> item) {
     final status = (item['status'] ?? 'pending').toString();
     final stage = (item['approval_stage'] ?? '').toString();
+    final hasL1 = item['level_1_approved_at'] != null;
+    final hasL2 = item['level_2_approved_at'] != null;
     final canApproveL1 = status == 'pending' && stage == 'level_1_review' && _dataSource.isApproverL1;
     final canApproveL2 = status == 'pending' && stage == 'level_2_review' && _dataSource.isApproverL2;
 
-    Color badgeBg = AppColors.pendingBg;
-    Color badgeText = AppColors.pendingText;
-    String badgeLabel = stage == 'level_1_review' ? 'Tinjauan L1' : 'Tinjauan L2';
-    if (status == 'disetujui') {
-      badgeBg = AppColors.successBg;
-      badgeText = AppColors.successText;
-      badgeLabel = 'Disetujui';
-    } else if (status == 'ditolak') {
-      badgeBg = AppColors.dangerBg;
-      badgeText = AppColors.dangerText;
-      badgeLabel = 'Ditolak';
-    }
+    Widget statusPill(String text, Color bg, Color fg) => Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+          decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(6)),
+          child: Text(text, style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: fg)),
+        );
+
+    final l1Pill = hasL1
+        ? statusPill('Manajer: Disetujui', const Color(0xFFD1FAE5), const Color(0xFF065F46))
+        : (status == 'ditolak'
+            ? statusPill('Manajer: Ditolak', const Color(0xFFFFE4E6), const Color(0xFF9F1239))
+            : statusPill('Manajer: Menunggu', const Color(0xFFFEF3C7), const Color(0xFF92400E)));
+
+    final l2Pill = hasL2
+        ? statusPill('Direktur: Disetujui', const Color(0xFFD1FAE5), const Color(0xFF065F46))
+        : (status == 'ditolak' && hasL1
+            ? statusPill('Direktur: Ditolak', const Color(0xFFFFE4E6), const Color(0xFF9F1239))
+            : (status == 'pending' && stage == 'level_2_review'
+                ? statusPill('Direktur: Menunggu', const Color(0xFFDBEAFE), const Color(0xFF1E40AF))
+                : statusPill('Direktur: -', const Color(0xFFF1F5F9), const Color(0xFF64748B))));
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -322,6 +249,7 @@ class _DashboardLeavesTabState extends State<DashboardLeavesTab> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Expanded(
@@ -333,10 +261,14 @@ class _DashboardLeavesTabState extends State<DashboardLeavesTab> {
                       ],
                     ),
                   ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(color: badgeBg, borderRadius: BorderRadius.circular(8)),
-                    child: Text(badgeLabel, style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: badgeText)),
+                  const SizedBox(width: 8),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      l1Pill,
+                      const SizedBox(height: 4),
+                      l2Pill,
+                    ],
                   ),
                 ],
               ),
@@ -419,14 +351,13 @@ class _DashboardLeavesTabState extends State<DashboardLeavesTab> {
                 ),
                 const SizedBox(height: 8),
               ],
-              if (_dataSource.canDeleteLeaves) ...[
               Row(
                 children: [
                   Expanded(
                     child: TextButton.icon(
-                      onPressed: () => _editLeave(item),
-                      icon: const Icon(Icons.edit_outlined, size: 15, color: AppColors.primaryPine),
-                      label: const Text('Ubah', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.primaryPine)),
+                      onPressed: () => _openDetail(item),
+                      icon: const Icon(Icons.visibility_outlined, size: 15, color: AppColors.primaryPine),
+                      label: const Text('Detail', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.primaryPine)),
                       style: TextButton.styleFrom(
                         backgroundColor: const Color(0xFFF1F5F9),
                         minimumSize: const Size(0, 36),
@@ -434,23 +365,24 @@ class _DashboardLeavesTabState extends State<DashboardLeavesTab> {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () => _deleteLeave(item),
-                      icon: const Icon(Icons.delete_outline_rounded, size: 15),
-                      label: const Text('Hapus', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: AppColors.dangerText,
-                        side: BorderSide(color: AppColors.dangerText.withValues(alpha: 0.3)),
-                        minimumSize: const Size(0, 36),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  if (_dataSource.canDeleteLeaves) ...[
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () => _deleteLeave(item),
+                        icon: const Icon(Icons.delete_outline_rounded, size: 15),
+                        label: const Text('Hapus', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.dangerText,
+                          side: BorderSide(color: AppColors.dangerText.withValues(alpha: 0.3)),
+                          minimumSize: const Size(0, 36),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        ),
                       ),
                     ),
-                  ),
+                  ],
                 ],
               ),
-              ],
             ],
           ),
         ],

@@ -179,13 +179,15 @@ class _DashboardVisitsTabState extends State<DashboardVisitsTab> {
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
-              ElevatedButton.icon(
-                onPressed: () => _openFormModal(),
-                icon: const Icon(Icons.add_rounded, size: 16),
-                label: const Text('Tambah', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-                style: ElevatedButton.styleFrom(minimumSize: const Size(0, 36), padding: const EdgeInsets.symmetric(horizontal: 12)),
-              ),
+              if (_dataSource.canCreateVisit) ...[
+                const SizedBox(width: 8),
+                ElevatedButton.icon(
+                  onPressed: () => _openFormModal(),
+                  icon: const Icon(Icons.add_rounded, size: 16),
+                  label: const Text('Tambah', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                  style: ElevatedButton.styleFrom(minimumSize: const Size(0, 36), padding: const EdgeInsets.symmetric(horizontal: 12)),
+                ),
+              ],
             ],
           ),
         ),
@@ -268,28 +270,32 @@ class _DashboardVisitsTabState extends State<DashboardVisitsTab> {
               ),
             ],
           ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(
-                child: TextButton.icon(
-                  onPressed: () => _openFormModal(v),
-                  icon: const Icon(Icons.edit_outlined, size: 14, color: AppColors.primaryPine),
-                  label: const Text('Ubah', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.primaryPine)),
-                  style: TextButton.styleFrom(backgroundColor: const Color(0xFFF1F5F9), minimumSize: const Size(0, 34), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: () => _deleteVisit(v),
-                  icon: const Icon(Icons.delete_outline_rounded, size: 14),
-                  label: const Text('Hapus', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-                  style: OutlinedButton.styleFrom(foregroundColor: AppColors.dangerText, side: BorderSide(color: AppColors.dangerText.withValues(alpha: 0.3)), minimumSize: const Size(0, 34), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
-                ),
-              ),
-            ],
-          ),
+          if (_dataSource.canEditVisit || _dataSource.canDeleteVisit) ...[
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                if (_dataSource.canEditVisit)
+                  Expanded(
+                    child: TextButton.icon(
+                      onPressed: () => _openFormModal(v),
+                      icon: const Icon(Icons.edit_outlined, size: 14, color: AppColors.primaryPine),
+                      label: const Text('Ubah', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.primaryPine)),
+                      style: TextButton.styleFrom(backgroundColor: const Color(0xFFF1F5F9), minimumSize: const Size(0, 34), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
+                    ),
+                  ),
+                if (_dataSource.canEditVisit && _dataSource.canDeleteVisit) const SizedBox(width: 8),
+                if (_dataSource.canDeleteVisit)
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () => _deleteVisit(v),
+                      icon: const Icon(Icons.delete_outline_rounded, size: 14),
+                      label: const Text('Hapus', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                      style: OutlinedButton.styleFrom(foregroundColor: AppColors.dangerText, side: BorderSide(color: AppColors.dangerText.withValues(alpha: 0.3)), minimumSize: const Size(0, 34), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
+                    ),
+                  ),
+              ],
+            ),
+          ],
         ],
       ),
     );

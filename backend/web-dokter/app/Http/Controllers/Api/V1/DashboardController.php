@@ -53,16 +53,20 @@ class DashboardController extends Controller
             $recentLeaves = $recentQuery->get()->map(fn (LeaveRequest $l) => [
                 'id' => $l->id,
                 'doctor_name' => $l->doctor->full_name ?? '-',
+                'leave_reason_category' => $l->leave_reason_category,
                 'start_date' => $l->start_date?->format('Y-m-d'),
                 'end_date' => $l->end_date?->format('Y-m-d'),
                 'duration_days' => $l->duration_days,
                 'status' => $l->status,
                 'approval_stage' => $l->approval_stage,
+                'level_1_approved_at' => $l->level_1_approved_at?->toIso8601String(),
+                'level_2_approved_at' => $l->level_2_approved_at?->toIso8601String(),
             ]);
         }
 
         return response()->json([
             'success' => true,
+            'unread_notifications' => Notification::where('user_id', $user->id)->where('is_read', false)->count(),
             'stats' => [
                 'pending_l1' => $pendingL1,
                 'pending_l2' => $pendingL2,
@@ -81,8 +85,15 @@ class DashboardController extends Controller
     public function leaves(Request $request): JsonResponse
     {
         $user = $request->user();
-        $query = LeaveRequest::with(['doctor', 'poliReplacementDoctor', 'igdVisiteReplacementDoctor', 'attachments'])
-            ->orderByDesc('submitted_at');
+        $query = LeaveRequest::with([
+            'doctor',
+            'poliReplacementDoctor',
+            'igdVisiteReplacementDoctor',
+            'level1Approver',
+            'level2Approver',
+            'rejector',
+            'attachments',
+        ])->orderByDesc('submitted_at');
 
         if ($user->hasRole(UserRole::Manajer) && !$user->hasRole(UserRole::Direktur)) {
             $query->where('approval_stage', '!=', 'level_2_review');
@@ -94,6 +105,7 @@ class DashboardController extends Controller
             return [
                 'id' => $item->id,
                 'doctor_id' => $item->doctor_id,
+                'doctor_code' => $item->doctor->doctor_code ?? null,
                 'doctor_name' => $item->doctor->full_name ?? '-',
                 'doctor_specialty' => $item->doctor->specialty ?? '-',
                 'annual_leave_quota' => $item->doctor->annual_leave_quota ?? 0,
@@ -108,6 +120,13 @@ class DashboardController extends Controller
                 'igd_visite_replacement_doctor_name' => $item->igdVisiteReplacementDoctor->full_name ?? '-',
                 'status' => $item->status,
                 'approval_stage' => $item->approval_stage,
+                'submitted_at' => $item->submitted_at?->toIso8601String(),
+                'level_1_approved_at' => $item->level_1_approved_at?->toIso8601String(),
+                'level_1_approver_name' => $item->level1Approver?->name,
+                'level_2_approved_at' => $item->level_2_approved_at?->toIso8601String(),
+                'level_2_approver_name' => $item->level2Approver?->name,
+                'rejected_at' => $item->rejected_at?->toIso8601String(),
+                'rejector_name' => $item->rejector?->name,
                 'reviewer_note' => $item->reviewer_note,
                 'attachment_name' => $item->attachments->first()?->file_name,
             ];
@@ -732,5 +751,53 @@ class DashboardController extends Controller
         $role->delete();
 
         return response()->json(['success' => true, 'message' => 'Role berhasil dihapus.']);
+    }
+
+    public function notifications(Request $request): JsonResponse
+    {
+        $userId = $request->user()->id;
+        $items = Notification::where('user_id', $userId)
+            ->orderByDesc('created_at')
+            ->get()
+            ->map(fn (Notification $n) => [
+                'id' => $n->id,
+                'user_id' => $n->user_id,
+                'category' => $n->category,
+                'title' => $n->title,
+                'body' => $n->body,
+                'is_read' => (bool) $n->is_read,
+                'created_at' => $n->created_at?->toIso8601String(),
+            ]);
+
+        $unreadCount = Notification::where('user_id', $userId)->where('is_read', false)->count();
+
+        return response()->json([
+            'success' => true,
+            'unread_count' => $unreadCount,
+            'data' => $items,
+        ]);
+    }
+
+    public function markNotificationAsRead(Request $request, int $id): JsonResponse
+    {
+        Notification::where('id', $id)
+            ->where('user_id', $request->user()->id)
+            ->update(['is_read' => true]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Notifikasi ditandai dibaca.',
+        ]);
+    }
+
+    public function markAllNotificationsAsRead(Request $request): JsonResponse
+    {
+        Notification::where('user_id', $request->user()->id)
+            ->update(['is_read' => true]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Semua notifikasi ditandai dibaca.',
+        ]);
     }
 }

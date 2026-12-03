@@ -7,6 +7,7 @@ import 'dashboard_doctors_tab.dart';
 import 'dashboard_home_tab.dart';
 import 'dashboard_jasmed_tab.dart';
 import 'dashboard_leaves_tab.dart';
+import 'dashboard_notifications_screen.dart';
 import 'dashboard_patients_tab.dart';
 import 'dashboard_roles_tab.dart';
 import 'dashboard_users_tab.dart';
@@ -36,6 +37,33 @@ class DashboardShell extends StatefulWidget {
 class _DashboardShellState extends State<DashboardShell> {
   final AppDataSource _dataSource = AppDataSource();
   int _selectedIndex = 0;
+  int _unreadNotifCount = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _unreadNotifCount = _dataSource.dashboardUnreadNotifications;
+    _refreshUnreadCount();
+  }
+
+  Future<void> _refreshUnreadCount() async {
+    try {
+      final res = await _dataSource.api.getJson('/dashboard/notifications');
+      final unread = (res['unread_count'] as num?)?.toInt() ?? 0;
+      _dataSource.dashboardUnreadNotifications = unread;
+      if (mounted) {
+        setState(() => _unreadNotifCount = unread);
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _openNotifications() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const DashboardNotificationsScreen()),
+    );
+    await _refreshUnreadCount();
+  }
 
   void _navigateByKey(String key) {
     final idx = _allowedItems.indexWhere((item) => item.key == key);
@@ -153,12 +181,8 @@ class _DashboardShellState extends State<DashboardShell> {
                 ],
               ),
               actions: [
-                Container(
-                  margin: const EdgeInsets.only(right: 12),
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(color: AppColors.mintAccent, borderRadius: BorderRadius.circular(20)),
-                  child: Text(_dataSource.roleDisplayLabel, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.primaryPine)),
-                ),
+                _buildNotificationButton(),
+                const SizedBox(width: 6),
               ],
             ),
       body: isTablet
@@ -179,17 +203,7 @@ class _DashboardShellState extends State<DashboardShell> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(pageTitle, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: AppColors.textDark)),
-                            Row(
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-                                  decoration: BoxDecoration(color: AppColors.mintAccent, borderRadius: BorderRadius.circular(20)),
-                                  child: Text(_dataSource.roleDisplayLabel, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.primaryPine)),
-                                ),
-                                const SizedBox(width: 10),
-                                Text(_dataSource.currentUser?.name ?? '', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textDark)),
-                              ],
-                            ),
+                            _buildNotificationButton(),
                           ],
                         ),
                       ),
@@ -200,6 +214,37 @@ class _DashboardShellState extends State<DashboardShell> {
               ],
             )
           : pageWidget,
+    );
+  }
+
+  Widget _buildNotificationButton() {
+    return IconButton(
+      onPressed: _openNotifications,
+      tooltip: 'Notifikasi',
+      icon: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          const Icon(Icons.notifications_none_rounded, color: Color(0xFF64748B), size: 22),
+          if (_unreadNotifCount > 0)
+            Positioned(
+              right: -4,
+              top: -4,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
+                decoration: const BoxDecoration(
+                  color: Color(0xFFF43F5E),
+                  shape: BoxShape.circle,
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  _unreadNotifCount > 99 ? '99+' : '$_unreadNotifCount',
+                  style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold),
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 
@@ -231,10 +276,22 @@ class _DashboardShellState extends State<DashboardShell> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text('RS AZRA BOGOR', style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w800)),
-                        Text('Portal Operasional', style: TextStyle(color: Color(0xFF6EE7B7), fontSize: 10)),
+                        Text(
+                          'Portal Operasional & Persetujuan',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: Color(0xFF6EE7B7), fontSize: 10),
+                        ),
                       ],
                     ),
                   ),
+                  if (closeDrawerOnTap)
+                    IconButton(
+                      onPressed: () => Navigator.pop(context),
+                      icon: const Icon(Icons.close_rounded, color: Color(0xFFCBD5E1), size: 20),
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(),
+                    ),
                 ],
               ),
             ),
@@ -272,30 +329,30 @@ class _DashboardShellState extends State<DashboardShell> {
               decoration: BoxDecoration(
                 border: Border(top: BorderSide(color: Colors.white.withValues(alpha: 0.1))),
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+              child: Row(
                 children: [
-                  Text(
-                    _dataSource.currentUser?.name ?? 'Staff RS Azra',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
-                  ),
-                  Text(
-                    _dataSource.roleDisplayLabel,
-                    style: const TextStyle(color: Color(0xFF6EE7B7), fontSize: 11),
-                  ),
-                  const SizedBox(height: 10),
-                  OutlinedButton.icon(
-                    onPressed: _logout,
-                    icon: const Icon(Icons.logout_rounded, size: 16),
-                    label: const Text('Keluar', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: const Color(0xFFFCA5A5),
-                      side: BorderSide(color: Colors.white.withValues(alpha: 0.2)),
-                      minimumSize: const Size(double.infinity, 38),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          _dataSource.currentUser?.name ?? 'Petugas RS Azra',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          _dataSource.roleDisplayLabel.toUpperCase(),
+                          style: const TextStyle(color: Color(0xFF6EE7B7), fontSize: 10, fontWeight: FontWeight.w600),
+                        ),
+                      ],
                     ),
+                  ),
+                  IconButton(
+                    onPressed: _logout,
+                    tooltip: 'Keluar',
+                    icon: const Icon(Icons.logout_rounded, color: Color(0xFF94A3B8), size: 20),
                   ),
                 ],
               ),

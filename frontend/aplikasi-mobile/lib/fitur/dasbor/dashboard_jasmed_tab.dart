@@ -179,13 +179,15 @@ class _DashboardJasmedTabState extends State<DashboardJasmedTab> {
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
-              ElevatedButton.icon(
-                onPressed: () => _openFormModal(),
-                icon: const Icon(Icons.add_rounded, size: 16),
-                label: const Text('Tambah', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-                style: ElevatedButton.styleFrom(minimumSize: const Size(0, 36), padding: const EdgeInsets.symmetric(horizontal: 12)),
-              ),
+              if (_dataSource.canCreateJasmed) ...[
+                const SizedBox(width: 8),
+                ElevatedButton.icon(
+                  onPressed: () => _openFormModal(),
+                  icon: const Icon(Icons.add_rounded, size: 16),
+                  label: const Text('Tambah', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                  style: ElevatedButton.styleFrom(minimumSize: const Size(0, 36), padding: const EdgeInsets.symmetric(horizontal: 12)),
+                ),
+              ],
             ],
           ),
         ),
@@ -276,47 +278,52 @@ class _DashboardJasmedTabState extends State<DashboardJasmedTab> {
               ),
             ],
           ),
-          const SizedBox(height: 8),
-          Column(
-            children: [
-              if (status == 'pending') ...[
-                ElevatedButton(
-                  onPressed: () => _action('/dashboard/jasmed/${item['id']}/verify', 'Konfirmasi Verifikasi', 'Verifikasi tagihan ${item['service_type']}?'),
-                  style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF2563EB), minimumSize: const Size(double.infinity, 36)),
-                  child: const Text('Verifikasi', style: TextStyle(fontSize: 12)),
-                ),
-                const SizedBox(height: 6),
-              ] else if (status == 'terverifikasi') ...[
-                ElevatedButton(
-                  onPressed: () => _action('/dashboard/jasmed/${item['id']}/disburse', 'Konfirmasi Pencairan', 'Cairkan dana jasmed ${item['service_type']}?'),
-                  style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF059669), minimumSize: const Size(double.infinity, 36)),
-                  child: const Text('Cairkan Dana', style: TextStyle(fontSize: 12)),
-                ),
-                const SizedBox(height: 6),
-              ],
-              Row(
-                children: [
-                  Expanded(
-                    child: TextButton.icon(
-                      onPressed: () => _openFormModal(item),
-                      icon: const Icon(Icons.edit_outlined, size: 14, color: AppColors.primaryPine),
-                      label: const Text('Ubah', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.primaryPine)),
-                      style: TextButton.styleFrom(backgroundColor: const Color(0xFFF1F5F9), minimumSize: const Size(0, 34), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
-                    ),
+          if (_dataSource.canVerifyJasmed || _dataSource.canDisburseJasmed || _dataSource.canEditJasmed || _dataSource.canDeleteJasmed) ...[
+            const SizedBox(height: 8),
+            Column(
+              children: [
+                if (_dataSource.canVerifyJasmed && status == 'pending') ...[
+                  ElevatedButton(
+                    onPressed: () => _action('/dashboard/jasmed/${item['id']}/verify', 'Konfirmasi Verifikasi', 'Verifikasi tagihan ${item['service_type']}?'),
+                    style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF2563EB), minimumSize: const Size(double.infinity, 36)),
+                    child: const Text('Verifikasi', style: TextStyle(fontSize: 12)),
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () => _action('/dashboard/jasmed/${item['id']}', 'Hapus Jasmed', 'Hapus tagihan ${item['service_type']}?', isDanger: true, method: 'DELETE'),
-                      icon: const Icon(Icons.delete_outline_rounded, size: 14),
-                      label: const Text('Hapus', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-                      style: OutlinedButton.styleFrom(foregroundColor: AppColors.dangerText, side: BorderSide(color: AppColors.dangerText.withValues(alpha: 0.3)), minimumSize: const Size(0, 34), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
-                    ),
+                  const SizedBox(height: 6),
+                ] else if (_dataSource.canDisburseJasmed && status == 'terverifikasi') ...[
+                  ElevatedButton(
+                    onPressed: () => _action('/dashboard/jasmed/${item['id']}/disburse', 'Konfirmasi Pencairan', 'Cairkan dana jasmed ${item['service_type']}?'),
+                    style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF059669), minimumSize: const Size(double.infinity, 36)),
+                    child: const Text('Cairkan Dana', style: TextStyle(fontSize: 12)),
                   ),
+                  const SizedBox(height: 6),
                 ],
-              ),
-            ],
-          ),
+                if (_dataSource.canEditJasmed || _dataSource.canDeleteJasmed)
+                  Row(
+                    children: [
+                      if (_dataSource.canEditJasmed)
+                        Expanded(
+                          child: TextButton.icon(
+                            onPressed: () => _openFormModal(item),
+                            icon: const Icon(Icons.edit_outlined, size: 14, color: AppColors.primaryPine),
+                            label: const Text('Ubah', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.primaryPine)),
+                            style: TextButton.styleFrom(backgroundColor: const Color(0xFFF1F5F9), minimumSize: const Size(0, 34), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
+                          ),
+                        ),
+                      if (_dataSource.canEditJasmed && _dataSource.canDeleteJasmed) const SizedBox(width: 8),
+                      if (_dataSource.canDeleteJasmed)
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: () => _action('/dashboard/jasmed/${item['id']}', 'Hapus Jasmed', 'Hapus tagihan ${item['service_type']}?', isDanger: true, method: 'DELETE'),
+                            icon: const Icon(Icons.delete_outline_rounded, size: 14),
+                            label: const Text('Hapus', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                            style: OutlinedButton.styleFrom(foregroundColor: AppColors.dangerText, side: BorderSide(color: AppColors.dangerText.withValues(alpha: 0.3)), minimumSize: const Size(0, 34), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
+                          ),
+                        ),
+                    ],
+                  ),
+              ],
+            ),
+          ],
         ],
       ),
     );

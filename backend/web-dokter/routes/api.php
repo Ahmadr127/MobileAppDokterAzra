@@ -41,6 +41,9 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
     // Dashboard Operasional API (Manajer, Direktur, Admin)
     Route::prefix('dashboard')->name('dashboard.')->middleware(['auth:sanctum', 'permission:dashboard:view'])->group(function () {
         Route::get('/home', [DashboardController::class, 'home'])->name('home');
+        Route::get('/notifications', [DashboardController::class, 'notifications'])->name('notifications.index');
+        Route::patch('/notifications/{id}/read', [DashboardController::class, 'markNotificationAsRead'])->name('notifications.read');
+        Route::patch('/notifications/read-all', [DashboardController::class, 'markAllNotificationsAsRead'])->name('notifications.read-all');
 
         Route::get('/leaves', [DashboardController::class, 'leaves'])
             ->middleware('permission:leave:view')->name('leaves.index');
