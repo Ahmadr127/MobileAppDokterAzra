@@ -1,0 +1,67 @@
+<?php
+
+namespace App\Policies;
+
+use App\Enums\PermissionName;
+use App\Models\LeaveRequest;
+use App\Models\User;
+
+class LeaveRequestPolicy
+{
+    public function viewAny(User $user): bool
+    {
+        return $user->hasPermission(PermissionName::LeavesViewDashboard)
+            || $user->hasPermission(PermissionName::PortalDoctor);
+    }
+
+    public function create(User $user): bool
+    {
+        return $user->hasPermission(PermissionName::LeavesCreate)
+            && $user->doctor()->exists();
+    }
+
+    public function approveL1(User $user, LeaveRequest $leave): bool
+    {
+        return $user->hasPermission(PermissionName::LeavesApproveL1)
+            && $leave->status === 'pending'
+            && $leave->approval_stage === 'level_1_review';
+    }
+
+    public function rejectL1(User $user, LeaveRequest $leave): bool
+    {
+        return $this->approveL1($user, $leave);
+    }
+
+    public function approveL2(User $user, LeaveRequest $leave): bool
+    {
+        return $user->hasPermission(PermissionName::LeavesApproveL2)
+            && $leave->status === 'pending'
+            && $leave->approval_stage === 'level_2_review';
+    }
+
+    public function rejectL2(User $user, LeaveRequest $leave): bool
+    {
+        return $this->approveL2($user, $leave);
+    }
+
+    public function update(User $user, LeaveRequest $leave): bool
+    {
+        return $user->hasPermission(PermissionName::LeavesManage)
+            && $leave->status === 'pending';
+    }
+
+    public function delete(User $user, LeaveRequest $leave): bool
+    {
+        return $user->hasPermission(PermissionName::LeavesManage)
+            && $leave->status === 'pending';
+    }
+
+    public function downloadAttachment(User $user, LeaveRequest $leave): bool
+    {
+        if ($user->hasPermission(PermissionName::LeavesViewDashboard)) {
+            return true;
+        }
+
+        return $user->doctor?->id === $leave->doctor_id;
+    }
+}

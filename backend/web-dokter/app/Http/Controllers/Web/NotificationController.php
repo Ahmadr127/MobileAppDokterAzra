@@ -12,7 +12,7 @@ class NotificationController extends Controller
 {
     public function index(Request $request)
     {
-        $doctor = Auth::user()->doctor ?? Doctor::first();
+        $doctor = Auth::user()->requireDoctor();
         $query = Notification::where('doctor_id', $doctor->id)
             ->orderByDesc('created_at');
 
@@ -27,7 +27,7 @@ class NotificationController extends Controller
 
     public function markAsRead($id)
     {
-        $doctor = Auth::user()->doctor ?? Doctor::first();
+        $doctor = Auth::user()->requireDoctor();
         Notification::where('id', $id)
             ->where('doctor_id', $doctor->id)
             ->update(['is_read' => true]);
@@ -37,7 +37,7 @@ class NotificationController extends Controller
 
     public function markAllAsRead()
     {
-        $doctor = Auth::user()->doctor ?? Doctor::first();
+        $doctor = Auth::user()->requireDoctor();
         Notification::where('doctor_id', $doctor->id)
             ->update(['is_read' => true]);
 

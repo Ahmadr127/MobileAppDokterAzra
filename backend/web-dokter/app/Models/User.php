@@ -2,21 +2,30 @@
 
 namespace App\Models;
 
+use App\Enums\PermissionName;
+use App\Enums\UserRole;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
 {
-    use HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, Notifiable;
+
+    /** @var list<string>|null */
+    protected ?array $cachedRoleNames = null;
+
+    /** @var list<string>|null */
+    protected ?array $cachedPermissionNames = null;
 
     protected $fillable = [
         'name',
         'email',
         'username',
         'password',
-        'role',
     ];
 
     protected $hidden = [
@@ -31,63 +40,186 @@ class User extends Authenticatable
         ];
     }
 
-    public function doctor()
+    public function doctor(): HasOne
     {
         return $this->hasOne(Doctor::class);
     }
 
+    public function requireDoctor(): Doctor
+    {
+        $doctor = $this->doctor;
+        if (!$doctor) {
+            abort(403, 'Profil dokter belum terhubung ke akun Anda.');
+        }
+
+        return $doctor;
+    }
+
+    public function roles(): BelongsToMany
+    {
+        return $this->belongsToMany(Role::class, 'role_user');
+    }
+
+    public function flushRbacCache(): void
+    {
+        $this->cachedRoleNames = null;
+        $this->cachedPermissionNames = null;
+        $this->unsetRelation('roles');
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function roleNames(): array
+    {
+        if ($this->cachedRoleNames === null) {
+            $this->cachedRoleNames = $this->roles()->pluck('name')->all();
+        }
+
+        return $this->cachedRoleNames;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function permissionNames(): array
+    {
+        if ($this->cachedPermissionNames === null) {
+            $this->cachedPermissionNames = Permission::query()
+                ->whereHas('roles', fn ($q) => $q->whereIn('roles.name', $this->roleNames()))
+                ->pluck('name')
+                ->unique()
+                ->values()
+                ->all();
+        }
+
+        return $this->cachedPermissionNames;
+    }
+
+    public function hasRole(UserRole|string $role): bool
+    {
+        $name = $role instanceof UserRole ? $role->value : $role;
+
+        return in_array($name, $this->roleNames(), true);
+    }
+
+    /**
+     * @param  array<int, UserRole|string>  $roles
+     */
+    public function hasAnyRole(array $roles): bool
+    {
+        foreach ($roles as $role) {
+            if ($this->hasRole($role)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public function hasPermission(PermissionName|string $permission): bool
+    {
+        $name = $permission instanceof PermissionName ? $permission->value : $permission;
+
+        return in_array($name, $this->permissionNames(), true);
+    }
+
+    public function assignRole(UserRole|string $role): void
+    {
+        $name = $role instanceof UserRole ? $role->value : $role;
+        $roleModel = Role::where('name', $name)->firstOrFail();
+
+        $this->roles()->syncWithoutDetaching([$roleModel->id]);
+        $this->flushRbacCache();
+    }
+
+    /**
+     * @param  array<int, UserRole|string>  $roles
+     */
+    public function syncRoles(array $roles): void
+    {
+        $names = array_map(
+            fn (UserRole|string $r) => $r instanceof UserRole ? $r->value : $r,
+            $roles
+        );
+
+        $roleIds = Role::whereIn('name', $names)->pluck('id')->all();
+        $this->roles()->sync($roleIds);
+        $this->flushRbacCache();
+    }
+
+    public function primaryRoleDisplayName(): string
+    {
+        return $this->roles()->value('display_name') ?? 'Staf';
+    }
+
     public function isDoctor(): bool
     {
-        return $this->role === 'doctor';
+        return $this->hasRole(UserRole::Doctor);
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->hasRole(UserRole::Admin);
     }
 
     public function isManajer(): bool
     {
-        return $this->role === 'manajer';
+        return $this->hasRole(UserRole::Manajer);
     }
 
     public function isDirektur(): bool
     {
-        return $this->role === 'direktur';
+        return $this->hasRole(UserRole::Direktur);
     }
 
     public function isDashboardStaff(): bool
     {
-        return $this->isManajer() || $this->isDirektur();
+        return $this->hasPermission(PermissionName::DashboardAccess);
     }
 
     public function isApproverL1(): bool
     {
-        return $this->isManajer();
+        return $this->hasPermission(PermissionName::LeavesApproveL1);
     }
 
     public function isApproverL2(): bool
     {
-        return $this->isDirektur();
+        return $this->hasPermission(PermissionName::LeavesApproveL2);
     }
 
     public function isKeuangan(): bool
     {
-        return $this->isDashboardStaff();
+        return $this->hasPermission(PermissionName::JasmedManage);
     }
 
     public function canAccessLeaves(): bool
     {
-        return $this->isDashboardStaff();
+        return $this->hasPermission(PermissionName::LeavesViewDashboard);
     }
 
     public function canAccessJasmed(): bool
     {
-        return $this->isDashboardStaff();
+        return $this->hasPermission(PermissionName::JasmedManage);
     }
 
     public function canAccessPatientSchedule(): bool
     {
-        return $this->isDashboardStaff();
+        return $this->hasPermission(PermissionName::PatientsManage)
+            || $this->hasPermission(PermissionName::VisitsManage);
+    }
+
+    public function canAccessDoctors(): bool
+    {
+        return $this->hasPermission(PermissionName::DoctorsManage);
     }
 
     public function defaultHomeRoute(): string
     {
-        return $this->isDoctor() ? 'home' : 'dashboard.leaves.index';
+        if ($this->hasPermission(PermissionName::DashboardAccess)) {
+            return 'dashboard.leaves.index';
+        }
+
+        return 'home';
     }
 }

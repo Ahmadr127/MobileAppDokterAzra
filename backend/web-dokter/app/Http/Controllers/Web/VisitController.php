@@ -15,7 +15,7 @@ class VisitController extends Controller
 {
     public function index(Request $request)
     {
-        $doctor = Auth::user()->doctor ?? Doctor::first();
+        $doctor = Auth::user()->requireDoctor();
         $query = PatientVisit::with('patient')
             ->where('doctor_id', $doctor->id)
             ->orderBy('scheduled_at');
@@ -38,7 +38,7 @@ class VisitController extends Controller
 
     public function complete($visitId)
     {
-        $doctor = Auth::user()->doctor ?? Doctor::first();
+        $doctor = Auth::user()->requireDoctor();
 
         // Concurrency Control: DB::transaction + lockForUpdate
         DB::transaction(function () use ($visitId, $doctor) {

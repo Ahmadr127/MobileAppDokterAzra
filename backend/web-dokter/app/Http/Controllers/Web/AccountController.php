@@ -13,7 +13,7 @@ class AccountController extends Controller
     public function index()
     {
         $user = Auth::user();
-        $doctor = $user->doctor ?? Doctor::first();
+        $doctor = $user->requireDoctor();
         $settings = $doctor->settings ?? DoctorSetting::firstOrCreate(['doctor_id' => $doctor->id]);
 
         return view('account.index', compact('doctor', 'settings', 'user'));
@@ -21,7 +21,7 @@ class AccountController extends Controller
 
     public function update(Request $request)
     {
-        $doctor = Auth::user()->doctor ?? Doctor::first();
+        $doctor = Auth::user()->requireDoctor();
         $request->validate([
             'font_scale' => 'required|in:normal,large,extra_large',
         ]);

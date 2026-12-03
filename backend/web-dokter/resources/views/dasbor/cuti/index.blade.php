@@ -131,53 +131,57 @@
 
                 <!-- Tombol Aksi Cepat (Tanpa Gulir Kanan-Kiri) -->
                 <div class="space-y-2 pt-1">
-                    @if($item->status == 'pending')
-                        @if($item->approval_stage == 'level_1_review' && Auth::user()?->isApproverL1())
-                            <div class="grid grid-cols-2 gap-2">
-                                <form action="{{ route('dashboard.leaves.approve-l1', $item->id) }}" method="POST"
-                                    data-confirm="Apakah Anda yakin ingin menyetujui (Tingkat 1 Manajer) pengajuan cuti untuk {{ $item->doctor->full_name ?? 'dokter ini' }}?"
-                                    data-confirm-title="Konfirmasi Persetujuan Manajer (L1)"
-                                    data-confirm-btn="Ya, Setujui L1"
-                                    data-confirm-cancel="Tidak">
-                                    @csrf
-                                    <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs shadow-xs cursor-pointer inline-flex items-center justify-center space-x-1.5">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                                        <span>Setujui L1</span>
-                                    </button>
-                                </form>
-                                <button type="button" onclick="openRejectModal('{{ $item->id }}', '1')" class="w-full border border-rose-400 text-rose-600 hover:bg-rose-50 font-bold py-2.5 px-3 rounded-xl text-xs cursor-pointer inline-flex items-center justify-center space-x-1.5">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                                    <span>Tolak</span>
+                    @can('approveL1', $item)
+                        <div class="grid grid-cols-2 gap-2">
+                            <form action="{{ route('dashboard.leaves.approve-l1', $item->id) }}" method="POST"
+                                data-confirm="Apakah Anda yakin ingin menyetujui (Tingkat 1 Manajer) pengajuan cuti untuk {{ $item->doctor->full_name ?? 'dokter ini' }}?"
+                                data-confirm-title="Konfirmasi Persetujuan Manajer (L1)"
+                                data-confirm-btn="Ya, Setujui L1"
+                                data-confirm-cancel="Tidak">
+                                @csrf
+                                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs shadow-xs cursor-pointer inline-flex items-center justify-center space-x-1.5">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                    <span>Setujui L1</span>
                                 </button>
-                            </div>
-                        @elseif($item->approval_stage == 'level_2_review' && Auth::user()?->isApproverL2())
-                            <div class="grid grid-cols-2 gap-2">
-                                <form action="{{ route('dashboard.leaves.approve-l2', $item->id) }}" method="POST"
-                                    data-confirm="Apakah Anda yakin ingin menyetujui FINAL (Tingkat 2 Direktur) pengajuan cuti untuk {{ $item->doctor->full_name ?? 'dokter ini' }}?"
-                                    data-confirm-title="Konfirmasi Persetujuan Final (L2)"
-                                    data-confirm-btn="Ya, Setujui Final"
-                                    data-confirm-cancel="Tidak">
-                                    @csrf
-                                    <button type="submit" class="w-full bg-azra-pine hover:bg-azra-dark text-white font-bold py-2.5 px-3 rounded-xl text-xs shadow-xs cursor-pointer inline-flex items-center justify-center space-x-1.5">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                                        <span>Setujui Final (L2)</span>
-                                    </button>
-                                </form>
-                                <button type="button" onclick="openRejectModal('{{ $item->id }}', '2')" class="w-full border border-rose-400 text-rose-600 hover:bg-rose-50 font-bold py-2.5 px-3 rounded-xl text-xs cursor-pointer inline-flex items-center justify-center space-x-1.5">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                                    <span>Tolak</span>
-                                </button>
-                            </div>
-                        @endif
-                    @endif
+                            </form>
+                            <button type="button" onclick="openRejectModal('{{ $item->id }}', '1')" class="w-full border border-rose-400 text-rose-600 hover:bg-rose-50 font-bold py-2.5 px-3 rounded-xl text-xs cursor-pointer inline-flex items-center justify-center space-x-1.5">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                                <span>Tolak</span>
+                            </button>
+                        </div>
+                    @endcan
 
+                    @can('approveL2', $item)
+                        <div class="grid grid-cols-2 gap-2">
+                            <form action="{{ route('dashboard.leaves.approve-l2', $item->id) }}" method="POST"
+                                data-confirm="Apakah Anda yakin ingin menyetujui FINAL (Tingkat 2 Direktur) pengajuan cuti untuk {{ $item->doctor->full_name ?? 'dokter ini' }}?"
+                                data-confirm-title="Konfirmasi Persetujuan Final (L2)"
+                                data-confirm-btn="Ya, Setujui Final"
+                                data-confirm-cancel="Tidak">
+                                @csrf
+                                <button type="submit" class="w-full bg-azra-pine hover:bg-azra-dark text-white font-bold py-2.5 px-3 rounded-xl text-xs shadow-xs cursor-pointer inline-flex items-center justify-center space-x-1.5">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                    <span>Setujui Final (L2)</span>
+                                </button>
+                            </form>
+                            <button type="button" onclick="openRejectModal('{{ $item->id }}', '2')" class="w-full border border-rose-400 text-rose-600 hover:bg-rose-50 font-bold py-2.5 px-3 rounded-xl text-xs cursor-pointer inline-flex items-center justify-center space-x-1.5">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                                <span>Tolak</span>
+                            </button>
+                        </div>
+                    @endcan
+
+                    @if(Auth::user()?->can('update', $item) || Auth::user()?->can('delete', $item))
                     <div class="grid grid-cols-2 gap-2">
+                        @can('update', $item)
                         <button type="button"
                             onclick="openEditLeaveModal('{{ $item->id }}', '{{ $item->start_date->format('Y-m-d') }}', '{{ $item->end_date->format('Y-m-d') }}', {{ json_encode($item->leave_reason_category) }}, {{ json_encode($item->custom_leave_reason ?? '') }}, '{{ $item->poli_replacement_doctor_id }}', '{{ $item->igd_visite_replacement_doctor_id }}', {{ json_encode($item->reviewer_note ?? '') }})"
                             class="w-full py-2 px-3 bg-slate-100 hover:bg-azra-mint text-azra-pine font-bold rounded-xl text-xs inline-flex items-center justify-center space-x-1.5 cursor-pointer transition">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                             <span>Ubah</span>
                         </button>
+                        @endcan
+                        @can('delete', $item)
                         <form action="{{ route('dashboard.leaves.destroy', $item->id) }}" method="POST"
                             data-confirm="Apakah Anda yakin ingin menghapus data pengajuan cuti untuk {{ $item->doctor->full_name ?? 'dokter ini' }}?"
                             data-confirm-title="Konfirmasi Hapus Cuti"
@@ -191,7 +195,9 @@
                                 <span>Hapus</span>
                             </button>
                         </form>
+                        @endcan
                     </div>
+                    @endif
                 </div>
             </div>
             @empty
@@ -258,53 +264,54 @@
                         </td>
                         <td class="py-3.5 px-4 text-center">
                             <div class="flex flex-wrap items-center justify-center gap-1.5">
-                                @if($item->status == 'pending')
-                                    @if($item->approval_stage == 'level_1_review' && Auth::user()?->isApproverL1())
-                                        <!-- Aksi Manajer Tingkat 1 -->
-                                        <form action="{{ route('dashboard.leaves.approve-l1', $item->id) }}" method="POST"
-                                            data-confirm="Apakah Anda yakin ingin menyetujui (Tingkat 1 Manajer) pengajuan cuti untuk {{ $item->doctor->full_name ?? 'dokter ini' }}?"
-                                            data-confirm-title="Konfirmasi Persetujuan Manajer (L1)"
-                                            data-confirm-btn="Ya, Setujui L1"
-                                            data-confirm-cancel="Tidak">
-                                            @csrf
-                                            <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-2.5 py-1.5 rounded-lg text-[11px] shadow cursor-pointer inline-flex items-center space-x-1">
-                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                                                <span>Setujui L1</span>
-                                            </button>
-                                        </form>
-                                        <button onclick="openRejectModal('{{ $item->id }}', '1')" class="border border-rose-400 text-rose-600 hover:bg-rose-50 font-bold px-2.5 py-1.5 rounded-lg text-[11px] cursor-pointer inline-flex items-center space-x-1">
-                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                                            <span>Tolak</span>
+                                @can('approveL1', $item)
+                                    <!-- Aksi Manajer Tingkat 1 -->
+                                    <form action="{{ route('dashboard.leaves.approve-l1', $item->id) }}" method="POST"
+                                        data-confirm="Apakah Anda yakin ingin menyetujui (Tingkat 1 Manajer) pengajuan cuti untuk {{ $item->doctor->full_name ?? 'dokter ini' }}?"
+                                        data-confirm-title="Konfirmasi Persetujuan Manajer (L1)"
+                                        data-confirm-btn="Ya, Setujui L1"
+                                        data-confirm-cancel="Tidak">
+                                        @csrf
+                                        <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-2.5 py-1.5 rounded-lg text-[11px] shadow cursor-pointer inline-flex items-center space-x-1">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                            <span>Setujui L1</span>
                                         </button>
-                                    @elseif($item->approval_stage == 'level_2_review' && Auth::user()?->isApproverL2())
-                                        <!-- Aksi Direktur Tingkat 2 Final -->
-                                        <form action="{{ route('dashboard.leaves.approve-l2', $item->id) }}" method="POST"
-                                            data-confirm="Apakah Anda yakin ingin menyetujui FINAL (Tingkat 2 Direktur) pengajuan cuti untuk {{ $item->doctor->full_name ?? 'dokter ini' }}?"
-                                            data-confirm-title="Konfirmasi Persetujuan Final (L2)"
-                                            data-confirm-btn="Ya, Setujui Final"
-                                            data-confirm-cancel="Tidak">
-                                            @csrf
-                                            <button type="submit" class="bg-azra-pine hover:bg-azra-dark text-white font-bold px-2.5 py-1.5 rounded-lg text-[11px] shadow cursor-pointer inline-flex items-center space-x-1">
-                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                                                <span>Setujui Final (L2)</span>
-                                            </button>
-                                        </form>
-                                        <button onclick="openRejectModal('{{ $item->id }}', '2')" class="border border-rose-400 text-rose-600 hover:bg-rose-50 font-bold px-2.5 py-1.5 rounded-lg text-[11px] cursor-pointer inline-flex items-center space-x-1">
-                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                                            <span>Tolak</span>
-                                        </button>
-                                    @else
-                                        <span class="text-slate-400 italic text-[11px]">Menunggu hak akses peran</span>
-                                    @endif
-                                @endif
+                                    </form>
+                                    <button onclick="openRejectModal('{{ $item->id }}', '1')" class="border border-rose-400 text-rose-600 hover:bg-rose-50 font-bold px-2.5 py-1.5 rounded-lg text-[11px] cursor-pointer inline-flex items-center space-x-1">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                                        <span>Tolak</span>
+                                    </button>
+                                @endcan
 
-                                <!-- Tombol Ubah & Hapus -->
+                                @can('approveL2', $item)
+                                    <!-- Aksi Direktur Tingkat 2 Final -->
+                                    <form action="{{ route('dashboard.leaves.approve-l2', $item->id) }}" method="POST"
+                                        data-confirm="Apakah Anda yakin ingin menyetujui FINAL (Tingkat 2 Direktur) pengajuan cuti untuk {{ $item->doctor->full_name ?? 'dokter ini' }}?"
+                                        data-confirm-title="Konfirmasi Persetujuan Final (L2)"
+                                        data-confirm-btn="Ya, Setujui Final"
+                                        data-confirm-cancel="Tidak">
+                                        @csrf
+                                        <button type="submit" class="bg-azra-pine hover:bg-azra-dark text-white font-bold px-2.5 py-1.5 rounded-lg text-[11px] shadow cursor-pointer inline-flex items-center space-x-1">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                            <span>Setujui Final (L2)</span>
+                                        </button>
+                                    </form>
+                                    <button onclick="openRejectModal('{{ $item->id }}', '2')" class="border border-rose-400 text-rose-600 hover:bg-rose-50 font-bold px-2.5 py-1.5 rounded-lg text-[11px] cursor-pointer inline-flex items-center space-x-1">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                                        <span>Tolak</span>
+                                    </button>
+                                @endcan
+
+                                <!-- Tombol Ubah & Hapus (Khusus Admin saat Pending) -->
+                                @can('update', $item)
                                 <button type="button"
                                     onclick="openEditLeaveModal('{{ $item->id }}', '{{ $item->start_date->format('Y-m-d') }}', '{{ $item->end_date->format('Y-m-d') }}', {{ json_encode($item->leave_reason_category) }}, {{ json_encode($item->custom_leave_reason ?? '') }}, '{{ $item->poli_replacement_doctor_id }}', '{{ $item->igd_visite_replacement_doctor_id }}', {{ json_encode($item->reviewer_note ?? '') }})"
                                     class="px-2.5 py-1.5 bg-slate-100 hover:bg-azra-mint text-azra-pine font-bold rounded-lg text-[11px] inline-flex items-center space-x-1 cursor-pointer transition">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                                     <span>Ubah</span>
                                 </button>
+                                @endcan
+                                @can('delete', $item)
                                 <form action="{{ route('dashboard.leaves.destroy', $item->id) }}" method="POST"
                                     data-confirm="Apakah Anda yakin ingin menghapus data pengajuan cuti untuk {{ $item->doctor->full_name ?? 'dokter ini' }}?"
                                     data-confirm-title="Konfirmasi Hapus Cuti"
@@ -318,6 +325,11 @@
                                         <span>Hapus</span>
                                     </button>
                                 </form>
+                                @endcan
+
+                                @if($item->status !== 'pending')
+                                    <span class="text-slate-400 italic text-[11px]">Selesai</span>
+                                @endif
                             </div>
                         </td>
                     </tr>

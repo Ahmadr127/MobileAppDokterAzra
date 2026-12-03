@@ -13,7 +13,7 @@ class JasmedController extends Controller
 {
     public function index(Request $request)
     {
-        $doctor = Auth::user()->doctor ?? Doctor::first();
+        $doctor = Auth::user()->requireDoctor();
         $periodKey = $request->input('period', Carbon::now()->format('Y-m'));
 
         $query = JasmedItem::where('doctor_id', $doctor->id)

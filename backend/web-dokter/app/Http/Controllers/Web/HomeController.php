@@ -14,7 +14,7 @@ class HomeController extends Controller
     public function index()
     {
         $user = Auth::user();
-        $doctor = $user->doctor ?? Doctor::first();
+        $doctor = $user->requireDoctor();
 
         $today = Carbon::today();
         $visits = PatientVisit::with('patient')

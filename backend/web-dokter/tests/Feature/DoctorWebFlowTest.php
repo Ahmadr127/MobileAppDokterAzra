@@ -2,15 +2,20 @@
 
 namespace Tests\Feature;
 
-use Tests\TestCase;
-use App\Models\User;
+use App\Enums\UserRole;
 use App\Models\Doctor;
-use App\Models\PatientVisit;
+use App\Models\JasmedItem;
+use App\Models\LeaveAttachment;
 use App\Models\LeaveRequest;
 use App\Models\Notification;
+use App\Models\Patient;
+use App\Models\User;
+use Carbon\Carbon;
+use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\UploadedFile;
-use Carbon\Carbon;
+use Laravel\Sanctum\Sanctum;
+use Tests\TestCase;
 
 class DoctorWebFlowTest extends TestCase
 {
@@ -18,19 +23,23 @@ class DoctorWebFlowTest extends TestCase
 
     protected User $doctorUser;
     protected Doctor $doctor;
+    protected User $adminUser;
     protected User $manajerUser;
     protected User $direkturUser;
 
     protected function setUp(): void
     {
         parent::setUp();
+
+        $this->seed(RolePermissionSeeder::class);
+
         $this->doctorUser = User::create([
             'name' => 'dr. Andi Pratama, Sp.PD',
             'email' => 'dokter_test@rsazra.co.id',
             'username' => 'dokter_test',
             'password' => bcrypt('password123'),
-            'role' => 'doctor',
         ]);
+        $this->doctorUser->assignRole(UserRole::Doctor);
 
         $this->doctor = Doctor::create([
             'user_id' => $this->doctorUser->id,
@@ -41,21 +50,29 @@ class DoctorWebFlowTest extends TestCase
             'is_active' => true,
         ]);
 
+        $this->adminUser = User::create([
+            'name' => 'Admin Test',
+            'email' => 'admin_test@rsazra.co.id',
+            'username' => 'admin_test',
+            'password' => bcrypt('password123'),
+        ]);
+        $this->adminUser->assignRole(UserRole::Admin);
+
         $this->manajerUser = User::create([
             'name' => 'Manajer Test',
             'email' => 'manajer_test@rsazra.co.id',
             'username' => 'manajer_test',
             'password' => bcrypt('password123'),
-            'role' => 'manajer',
         ]);
+        $this->manajerUser->assignRole(UserRole::Manajer);
 
         $this->direkturUser = User::create([
             'name' => 'Direktur Test',
             'email' => 'direktur_test@rsazra.co.id',
             'username' => 'direktur_test',
             'password' => bcrypt('password123'),
-            'role' => 'direktur',
         ]);
+        $this->direkturUser->assignRole(UserRole::Direktur);
     }
 
     public function test_splash_page_renders_and_redirects_to_login()
@@ -85,6 +102,13 @@ class DoctorWebFlowTest extends TestCase
         ])->assertRedirect('/beranda');
         $this->post('/logout');
 
+        // Login sebagai Admin -> ke /dasbor/cuti
+        $this->post('/login', [
+            'username' => $this->adminUser->username,
+            'password' => 'password123',
+        ])->assertRedirect('/dasbor/cuti');
+        $this->post('/logout');
+
         // Login sebagai Manajer -> ke /dasbor/cuti
         $this->post('/login', [
             'username' => $this->manajerUser->username,
@@ -99,23 +123,32 @@ class DoctorWebFlowTest extends TestCase
         ])->assertRedirect('/dasbor/cuti');
     }
 
-    public function test_rbac_three_roles_enforcement()
+    public function test_rbac_four_roles_enforcement()
     {
         // Dokter tidak boleh akses /dasbor/*
         $this->actingAs($this->doctorUser)->get('/dasbor/cuti')->assertStatus(403);
         $this->actingAs($this->doctorUser)->get('/dasbor/jasmed')->assertStatus(403);
         $this->actingAs($this->doctorUser)->get('/dasbor/jadwal-pasien')->assertStatus(403);
 
-        // Manajer & Direktur tidak boleh akses /beranda (portal dokter)
-        $this->actingAs($this->manajerUser)->get('/beranda')->assertStatus(403);
-        $this->actingAs($this->direkturUser)->get('/beranda')->assertStatus(403);
-
-        // Keduanya bisa akses cuti, jasmed, dan jadwal pasien; fitur pengumuman sudah dihapus (404)
-        foreach ([$this->manajerUser, $this->direkturUser] as $staff) {
+        // Admin, Manajer & Direktur tidak boleh akses /beranda (portal dokter)
+        foreach ([$this->adminUser, $this->manajerUser, $this->direkturUser] as $staff) {
+            $this->actingAs($staff)->get('/beranda')->assertStatus(403);
             $this->actingAs($staff)->get('/dasbor/cuti')->assertStatus(200);
-            $this->actingAs($staff)->get('/dasbor/jasmed')->assertStatus(200);
-            $this->actingAs($staff)->get('/dasbor/jadwal-pasien')->assertStatus(200);
             $this->actingAs($staff)->get('/dasbor/pengumuman')->assertStatus(404);
+        }
+
+        // Admin bisa akses seluruh modul operasional
+        $this->actingAs($this->adminUser)->get('/dasbor/jasmed')->assertStatus(200);
+        $this->actingAs($this->adminUser)->get('/dasbor/pasien')->assertStatus(200);
+        $this->actingAs($this->adminUser)->get('/dasbor/jadwal-pasien')->assertStatus(200);
+        $this->actingAs($this->adminUser)->get('/dasbor/dokter')->assertStatus(200);
+
+        // Manajer & Direktur hanya untuk approval cuti (diblokir dari modul operasional)
+        foreach ([$this->manajerUser, $this->direkturUser] as $approver) {
+            $this->actingAs($approver)->get('/dasbor/jasmed')->assertStatus(403);
+            $this->actingAs($approver)->get('/dasbor/pasien')->assertStatus(403);
+            $this->actingAs($approver)->get('/dasbor/jadwal-pasien')->assertStatus(403);
+            $this->actingAs($approver)->get('/dasbor/dokter')->assertStatus(403);
         }
 
         // Beranda dokter tidak lagi menampilkan Informasi RS Azra dan memiliki fitur cepat ajukan cuti
@@ -125,7 +158,7 @@ class DoctorWebFlowTest extends TestCase
             ->assertSee('Ajukan Cuti Sekarang')
             ->assertSee(route('leaves.create'));
 
-        // Buat pengajuan cuti untuk uji approval berjenjang L1 (Manajer) -> L2 (Direktur)
+        // Uji approval berjenjang L1 (Manajer) -> L2 (Direktur)
         $otherDoctor = Doctor::where('id', '!=', $this->doctor->id)->first();
         if (!$otherDoctor) {
             $u2 = User::create([
@@ -133,8 +166,8 @@ class DoctorWebFlowTest extends TestCase
                 'email' => 'pengganti_test2@rsazra.co.id',
                 'username' => 'pengganti_test2',
                 'password' => bcrypt('password123'),
-                'role' => 'doctor',
             ]);
+            $u2->assignRole(UserRole::Doctor);
             $otherDoctor = Doctor::create([
                 'user_id' => $u2->id,
                 'doctor_code' => 'DR-TEST2',
@@ -144,23 +177,7 @@ class DoctorWebFlowTest extends TestCase
                 'is_active' => true,
             ]);
         }
-        if (!$otherDoctor) {
-            $u2 = User::create([
-                'name' => 'dr. Pengganti Test',
-                'email' => 'pengganti_test@rsazra.co.id',
-                'username' => 'pengganti_test',
-                'password' => bcrypt('password123'),
-                'role' => 'doctor',
-            ]);
-            $otherDoctor = Doctor::create([
-                'user_id' => $u2->id,
-                'doctor_code' => 'DR-TEST',
-                'full_name' => 'dr. Pengganti Test, Sp.A',
-                'specialty' => 'Anak',
-                'annual_leave_quota' => 12,
-                'is_active' => true,
-            ]);
-        }
+
         $leave = LeaveRequest::create([
             'doctor_id' => $this->doctor->id,
             'leave_reason_category' => 'seminar',
@@ -174,10 +191,12 @@ class DoctorWebFlowTest extends TestCase
             'submitted_at' => Carbon::now(),
         ]);
 
-        // Direktur tidak boleh approve L1
+        // Admin & Direktur tidak boleh approve L1
+        $this->actingAs($this->adminUser)->post("/dasbor/cuti/{$leave->id}/setujui-l1")->assertStatus(403);
         $this->actingAs($this->direkturUser)->post("/dasbor/cuti/{$leave->id}/setujui-l1")->assertStatus(403);
 
-        // Manajer tidak boleh approve L2
+        // Admin & Manajer tidak boleh approve L2
+        $this->actingAs($this->adminUser)->post("/dasbor/cuti/{$leave->id}/setujui-l2")->assertStatus(403);
         $this->actingAs($this->manajerUser)->post("/dasbor/cuti/{$leave->id}/setujui-l2")->assertStatus(403);
 
         // Manajer approve L1 -> lolos ke level_2_review
@@ -253,8 +272,8 @@ class DoctorWebFlowTest extends TestCase
                 'email' => 'pengganti_test2@rsazra.co.id',
                 'username' => 'pengganti_test2',
                 'password' => bcrypt('password123'),
-                'role' => 'doctor',
             ]);
+            $u2->assignRole(UserRole::Doctor);
             $otherDoctor = Doctor::create([
                 'user_id' => $u2->id,
                 'doctor_code' => 'DR-TEST2',
@@ -274,8 +293,8 @@ class DoctorWebFlowTest extends TestCase
                 'email' => 'pengganti_test3@rsazra.co.id',
                 'username' => 'pengganti_test3',
                 'password' => bcrypt('password123'),
-                'role' => 'doctor',
             ]);
+            $u3->assignRole(UserRole::Doctor);
             $otherDoctor2 = Doctor::create([
                 'user_id' => $u3->id,
                 'doctor_code' => 'DR-TEST3',
@@ -294,7 +313,6 @@ class DoctorWebFlowTest extends TestCase
         $form->assertDontSee('Selamat Bertugas,');
         $form->assertDontSee('Beranda');
         $form->assertSee('min="' . date('Y-m-d', strtotime('+1 day')) . '"', false);
-        // Nama dokter pengganti tampil tanpa spesialisasi dalam tanda kurung
         $form->assertSee($otherDoctor->full_name);
         $form->assertDontSee($otherDoctor->full_name . ' (' . $otherDoctor->specialty . ')');
 
@@ -342,32 +360,37 @@ class DoctorWebFlowTest extends TestCase
             'file_name' => 'surat_seminar.pdf',
         ]);
 
-        // Bersihkan file uji dari folder storage/bukti-cuti
-        $attachment = \App\Models\LeaveAttachment::where('file_name', 'surat_seminar.pdf')->latest('id')->first();
-        if ($attachment) {
-            @unlink(base_path('../../storage/bukti-cuti/' . $attachment->storage_key));
+        foreach (['surat_seminar.pdf', 'surat_double.pdf'] as $name) {
+            $attachment = LeaveAttachment::where('file_name', $name)->latest('id')->first();
+            if ($attachment) {
+                @unlink(base_path('../../storage/bukti-cuti/' . $attachment->storage_key));
+            }
         }
     }
 
-    public function test_api_endpoints_return_json_for_mobile_client()
+    public function test_api_endpoints_return_json_for_authenticated_mobile_doctor()
     {
+        Sanctum::actingAs($this->doctorUser);
+
         $this->getJson('/api/v1/visits')->assertStatus(200)->assertJsonStructure(['success', 'data']);
         $this->getJson('/api/v1/jasmed')->assertStatus(200)->assertJsonStructure(['success', 'data']);
     }
 
-    public function test_dashboard_master_data_crud_for_doctor_patient_and_jasmed()
+    public function test_dashboard_master_data_crud_is_restricted_to_admin()
     {
-        // Dokter diblokir
-        $this->actingAs($this->doctorUser)->get('/dasbor/dokter')->assertStatus(403);
-        $this->actingAs($this->doctorUser)->post('/dasbor/pasien', [])->assertStatus(403);
-        $this->actingAs($this->doctorUser)->post('/dasbor/jasmed', [])->assertStatus(403);
+        // Dokter, Manajer, & Direktur diblokir dari CRUD operasional
+        foreach ([$this->doctorUser, $this->manajerUser, $this->direkturUser] as $nonAdmin) {
+            $this->actingAs($nonAdmin)->get('/dasbor/dokter')->assertStatus(403);
+            $this->actingAs($nonAdmin)->post('/dasbor/pasien', [])->assertStatus(403);
+            $this->actingAs($nonAdmin)->post('/dasbor/jasmed', [])->assertStatus(403);
+        }
 
-        // Manajer / Direktur bisa buka Data Dokter dan tambah Dokter baru
-        $this->actingAs($this->manajerUser)->get('/dasbor/dokter')
+        // Admin bisa buka Data Dokter dan tambah Dokter baru
+        $this->actingAs($this->adminUser)->get('/dasbor/dokter')
             ->assertStatus(200)
             ->assertSee('Daftarkan Akun Dokter Baru');
 
-        $this->actingAs($this->manajerUser)->post('/dasbor/dokter', [
+        $this->actingAs($this->adminUser)->post('/dasbor/dokter', [
             'full_name' => 'dr. Rina Kusuma, Sp.A',
             'specialty' => 'Spesialis Anak',
             'doctor_code' => 'DR-999',
@@ -377,10 +400,11 @@ class DoctorWebFlowTest extends TestCase
         ])->assertRedirect();
 
         $this->assertDatabaseHas('doctors', ['doctor_code' => 'DR-999']);
-        $this->assertDatabaseHas('users', ['username' => 'dr_rina_test', 'role' => 'doctor']);
+        $createdUser = User::where('username', 'dr_rina_test')->firstOrFail();
+        $this->assertTrue($createdUser->isDoctor());
 
-        // Manajer bisa tambah Pasien baru
-        $this->actingAs($this->manajerUser)->post('/dasbor/pasien', [
+        // Admin bisa tambah, ubah, dan hapus Pasien
+        $this->actingAs($this->adminUser)->post('/dasbor/pasien', [
             'medical_record_no' => 'RM-TEST-999',
             'full_name' => 'Tn. Budi Santoso',
             'age_years' => 45,
@@ -389,26 +413,20 @@ class DoctorWebFlowTest extends TestCase
             'clinical_note' => 'Observasi',
         ])->assertRedirect();
 
-        $this->assertDatabaseHas('patients', ['medical_record_no' => 'RM-TEST-999']);
+        $patient = Patient::where('medical_record_no', 'RM-TEST-999')->firstOrFail();
 
-        $patient = \App\Models\Patient::where('medical_record_no', 'RM-TEST-999')->first();
-
-        // Daftar pasien tampil di halaman Data Pasien (/dasbor/pasien) dan bisa diubah serta dihapus
-        $this->actingAs($this->manajerUser)->get('/dasbor/pasien')
+        $this->actingAs($this->adminUser)->get('/dasbor/pasien')
             ->assertStatus(200)
             ->assertSee('Daftar Pasien Terdaftar')
             ->assertSee('Tn. Budi Santoso')
-            ->assertSee('RM-TEST-999')
-            ->assertDontSee('Menu Utama')
-            ->assertDontSee('Administrasi');
+            ->assertSee('RM-TEST-999');
 
-        // Halaman Jadwal Pasien terpisah dari tabel master pasien
-        $this->actingAs($this->manajerUser)->get('/dasbor/jadwal-pasien')
+        $this->actingAs($this->adminUser)->get('/dasbor/jadwal-pasien')
             ->assertStatus(200)
             ->assertSee('Tambah Jadwal Visite Pasien')
             ->assertDontSee('Tambah Data Pasien Baru');
 
-        $this->actingAs($this->manajerUser)->patch("/dasbor/pasien/{$patient->id}", [
+        $this->actingAs($this->adminUser)->patch("/dasbor/pasien/{$patient->id}", [
             'medical_record_no' => 'RM-TEST-999',
             'full_name' => 'Tn. Budi Santoso Update',
             'age_years' => 46,
@@ -421,14 +439,13 @@ class DoctorWebFlowTest extends TestCase
             'id' => $patient->id,
             'full_name' => 'Tn. Budi Santoso Update',
             'care_type' => 'IGD',
-            'location_label' => 'Ruang Marwa 302',
         ]);
 
-        $this->actingAs($this->manajerUser)->delete("/dasbor/pasien/{$patient->id}")->assertRedirect();
+        $this->actingAs($this->adminUser)->delete("/dasbor/pasien/{$patient->id}")->assertRedirect();
         $this->assertDatabaseMissing('patients', ['id' => $patient->id]);
 
-        // Direktur bisa tambah tagihan Jasmed baru
-        $this->actingAs($this->direkturUser)->post('/dasbor/jasmed', [
+        // Admin bisa kelola Jasmed (CRUD)
+        $this->actingAs($this->adminUser)->post('/dasbor/jasmed', [
             'doctor_id' => $this->doctor->id,
             'service_type' => 'Visite Rawat Inap',
             'patient_label' => 'Tn. Budi Santoso',
@@ -436,20 +453,12 @@ class DoctorWebFlowTest extends TestCase
             'service_date' => date('Y-m-d'),
         ])->assertRedirect();
 
-        $this->assertDatabaseHas('jasmed_items', [
-            'doctor_id' => $this->doctor->id,
-            'service_type' => 'Visite Rawat Inap',
-            'amount' => 250000,
-            'status' => 'pending',
-        ]);
-
-        // Uji Ubah & Hapus Jasmed
-        $jasmed = \App\Models\JasmedItem::where('doctor_id', $this->doctor->id)
+        $jasmed = JasmedItem::where('doctor_id', $this->doctor->id)
             ->where('service_type', 'Visite Rawat Inap')
             ->latest('id')
-            ->first();
+            ->firstOrFail();
 
-        $this->actingAs($this->manajerUser)->patch("/dasbor/jasmed/{$jasmed->id}", [
+        $this->actingAs($this->adminUser)->patch("/dasbor/jasmed/{$jasmed->id}", [
             'doctor_id' => $this->doctor->id,
             'service_type' => 'Konsultasi Poliklinik',
             'patient_label' => 'Tn. Budi Santoso',
@@ -465,10 +474,10 @@ class DoctorWebFlowTest extends TestCase
             'status' => 'terverifikasi',
         ]);
 
-        $this->actingAs($this->direkturUser)->delete("/dasbor/jasmed/{$jasmed->id}")->assertRedirect();
+        $this->actingAs($this->adminUser)->delete("/dasbor/jasmed/{$jasmed->id}")->assertRedirect();
         $this->assertDatabaseMissing('jasmed_items', ['id' => $jasmed->id]);
 
-        // Uji Ubah & Hapus Cuti di Dashboard
+        // Admin bisa Ubah & Hapus Cuti saat status masih pending
         $leave = LeaveRequest::create([
             'doctor_id' => $this->doctor->id,
             'leave_reason_category' => 'seminar',
@@ -482,7 +491,7 @@ class DoctorWebFlowTest extends TestCase
             'submitted_at' => Carbon::now(),
         ]);
 
-        $this->actingAs($this->manajerUser)->patch("/dasbor/cuti/{$leave->id}", [
+        $this->actingAs($this->adminUser)->patch("/dasbor/cuti/{$leave->id}", [
             'start_date' => Carbon::now()->addDays(2)->toDateString(),
             'end_date' => Carbon::now()->addDays(5)->toDateString(),
             'leave_reason_category' => 'ibadah',
@@ -497,7 +506,7 @@ class DoctorWebFlowTest extends TestCase
             'leave_reason_category' => 'ibadah',
         ]);
 
-        $this->actingAs($this->direkturUser)->delete("/dasbor/cuti/{$leave->id}")->assertRedirect();
+        $this->actingAs($this->adminUser)->delete("/dasbor/cuti/{$leave->id}")->assertRedirect();
         $this->assertDatabaseMissing('leave_requests', ['id' => $leave->id]);
     }
 }

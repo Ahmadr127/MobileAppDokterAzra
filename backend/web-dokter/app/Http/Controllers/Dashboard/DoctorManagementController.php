@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use App\Enums\UserRole;
 use App\Models\User;
 use App\Models\Doctor;
 use App\Models\DoctorSetting;
@@ -40,8 +41,9 @@ class DoctorManagementController extends Controller
                 'username' => $request->username,
                 'email' => $request->email,
                 'password' => Hash::make($request->password),
-                'role' => 'doctor',
             ]);
+
+            $user->assignRole(UserRole::Doctor);
 
             $doctor = Doctor::create([
                 'user_id' => $user->id,

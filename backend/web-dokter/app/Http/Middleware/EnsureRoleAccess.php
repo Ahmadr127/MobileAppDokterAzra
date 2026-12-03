@@ -14,14 +14,20 @@ class EnsureRoleAccess
      */
     public function handle(Request $request, Closure $next, string $scope): Response
     {
-        $user = Auth::user();
+        $user = $request->user() ?? Auth::user();
+        $isApi = $request->is('api/*') || $request->expectsJson();
 
         if (!$user) {
+            if ($isApi) {
+                return response()->json(['success' => false, 'message' => 'Unauthenticated.'], 401);
+            }
+
             return redirect()->route('login');
         }
 
         $allowed = match ($scope) {
             'doctor' => $user->isDoctor(),
+            'admin' => $user->isAdmin(),
             'dashboard' => $user->isDashboardStaff(),
             'manajer' => $user->isManajer(),
             'direktur' => $user->isDirektur(),
@@ -29,6 +35,13 @@ class EnsureRoleAccess
         };
 
         if (!$allowed) {
+            if ($isApi) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Anda tidak memiliki hak akses untuk tindakan ini.',
+                ], 403);
+            }
+
             abort(403, 'Anda tidak memiliki hak akses untuk halaman atau tindakan ini.');
         }
 

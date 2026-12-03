@@ -21,14 +21,14 @@ Route::get('/', function () {
 // Splash Screen
 Route::get('/splash', [AuthController::class, 'showSplash'])->name('splash');
 
-// Autentikasi Terpadu (1 Halaman Login untuk Dokter, Manajer, dan Direktur)
+// Autentikasi Terpadu (1 Halaman Login untuk Dokter, Admin, Manajer, dan Direktur)
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::get('/masuk', fn () => redirect()->route('login'));
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-// Rute Portal Dokter (Khusus Role: doctor)
-Route::middleware(['web', 'auth', 'role.access:doctor'])->group(function () {
+// Rute Portal Dokter (Khusus Permission: portal.doctor)
+Route::middleware(['web', 'auth', 'permission:portal.doctor'])->group(function () {
     Route::get('/beranda', [HomeController::class, 'index'])->name('home');
 
     // Pasien & Visit
@@ -41,8 +41,10 @@ Route::middleware(['web', 'auth', 'role.access:doctor'])->group(function () {
 
     // Cuti & Pengajuan Cuti
     Route::get('/cuti', [LeaveController::class, 'index'])->name('leaves.index');
-    Route::get('/cuti/ajukan', [LeaveController::class, 'create'])->name('leaves.create');
-    Route::post('/cuti', [LeaveController::class, 'store'])->name('leaves.store');
+    Route::middleware('permission:leaves.create')->group(function () {
+        Route::get('/cuti/ajukan', [LeaveController::class, 'create'])->name('leaves.create');
+        Route::post('/cuti', [LeaveController::class, 'store'])->name('leaves.store');
+    });
 
     // Notifikasi
     Route::get('/notifikasi', [NotificationController::class, 'index'])->name('notifications.index');
@@ -52,51 +54,65 @@ Route::middleware(['web', 'auth', 'role.access:doctor'])->group(function () {
     // Akun & Profil Dokter
     Route::get('/akun', [AccountController::class, 'index'])->name('account.index');
     Route::patch('/akun', [AccountController::class, 'update'])->name('account.update');
-    Route::get('/pengaturan', fn() => redirect()->route('account.index'));
+    Route::get('/pengaturan', fn () => redirect()->route('account.index'));
 });
 
-// Rute Web Dashboard (Khusus Role: manajer & direktur)
-Route::prefix('dasbor')->name('dashboard.')->middleware(['web', 'auth', 'role.access:dashboard'])->group(function () {
+// Rute Web Dashboard (Khusus Permission: dashboard.access — Admin, Manajer, & Direktur)
+Route::prefix('dasbor')->name('dashboard.')->middleware(['web', 'auth', 'permission:dashboard.access'])->group(function () {
     Route::get('/', fn () => redirect()->route('dashboard.leaves.index'));
 
-    // Persetujuan Cuti 2 Level (L1 Manajer, L2 Direktur)
-    Route::get('/cuti', [LeaveApprovalController::class, 'index'])->name('leaves.index');
-    Route::patch('/cuti/{id}', [LeaveApprovalController::class, 'update'])->name('leaves.update');
-    Route::delete('/cuti/{id}', [LeaveApprovalController::class, 'destroy'])->name('leaves.destroy');
-    Route::get('/cuti/{id}/lampiran', [LeaveApprovalController::class, 'downloadAttachment'])->name('leaves.attachment');
+    // Persetujuan Cuti 2 Level (L1 Manajer, L2 Direktur) & Kelola Cuti (Admin)
+    Route::middleware('permission:leaves.view_dashboard')->group(function () {
+        Route::get('/cuti', [LeaveApprovalController::class, 'index'])->name('leaves.index');
+        Route::get('/cuti/{id}/lampiran', [LeaveApprovalController::class, 'downloadAttachment'])->name('leaves.attachment');
+    });
 
-    Route::middleware('role.access:manajer')->group(function () {
+    Route::middleware('permission:leaves.manage')->group(function () {
+        Route::patch('/cuti/{id}', [LeaveApprovalController::class, 'update'])->name('leaves.update');
+        Route::delete('/cuti/{id}', [LeaveApprovalController::class, 'destroy'])->name('leaves.destroy');
+    });
+
+    Route::middleware('permission:leaves.approve_l1')->group(function () {
         Route::post('/cuti/{id}/setujui-l1', [LeaveApprovalController::class, 'approveL1'])->name('leaves.approve-l1');
         Route::post('/cuti/{id}/tolak-l1', [LeaveApprovalController::class, 'rejectL1'])->name('leaves.reject-l1');
     });
 
-    Route::middleware('role.access:direktur')->group(function () {
+    Route::middleware('permission:leaves.approve_l2')->group(function () {
         Route::post('/cuti/{id}/setujui-l2', [LeaveApprovalController::class, 'approveL2'])->name('leaves.approve-l2');
         Route::post('/cuti/{id}/tolak-l2', [LeaveApprovalController::class, 'rejectL2'])->name('leaves.reject-l2');
     });
 
-    // Manajemen Real Bill Jasmed (Manajer & Direktur)
-    Route::get('/jasmed', [JasmedManagementController::class, 'index'])->name('jasmed.index');
-    Route::post('/jasmed', [JasmedManagementController::class, 'store'])->name('jasmed.store');
-    Route::patch('/jasmed/{id}', [JasmedManagementController::class, 'update'])->name('jasmed.update');
-    Route::delete('/jasmed/{id}', [JasmedManagementController::class, 'destroy'])->name('jasmed.destroy');
-    Route::patch('/jasmed/{id}/verifikasi', [JasmedManagementController::class, 'verify'])->name('jasmed.verify');
-    Route::patch('/jasmed/{id}/cairkan', [JasmedManagementController::class, 'disburse'])->name('jasmed.disburse');
+    // Manajemen Real Bill Jasmed (Khusus Admin: jasmed.manage)
+    Route::middleware('permission:jasmed.manage')->group(function () {
+        Route::get('/jasmed', [JasmedManagementController::class, 'index'])->name('jasmed.index');
+        Route::post('/jasmed', [JasmedManagementController::class, 'store'])->name('jasmed.store');
+        Route::patch('/jasmed/{id}', [JasmedManagementController::class, 'update'])->name('jasmed.update');
+        Route::delete('/jasmed/{id}', [JasmedManagementController::class, 'destroy'])->name('jasmed.destroy');
+        Route::patch('/jasmed/{id}/verifikasi', [JasmedManagementController::class, 'verify'])->name('jasmed.verify');
+        Route::patch('/jasmed/{id}/cairkan', [JasmedManagementController::class, 'disburse'])->name('jasmed.disburse');
+    });
 
-    // Manajemen Data Master Pasien & Jadwal Visite (Manajer & Direktur)
-    Route::get('/pasien', [PatientScheduleController::class, 'patientsIndex'])->name('patients.master.index');
-    Route::post('/pasien', [PatientScheduleController::class, 'storePatient'])->name('patients.master.store');
-    Route::patch('/pasien/{id}', [PatientScheduleController::class, 'updatePatient'])->name('patients.master.update');
-    Route::delete('/pasien/{id}', [PatientScheduleController::class, 'destroyPatient'])->name('patients.master.destroy');
+    // Manajemen Data Master Pasien (Khusus Admin: patients.manage)
+    Route::middleware('permission:patients.manage')->group(function () {
+        Route::get('/pasien', [PatientScheduleController::class, 'patientsIndex'])->name('patients.master.index');
+        Route::post('/pasien', [PatientScheduleController::class, 'storePatient'])->name('patients.master.store');
+        Route::patch('/pasien/{id}', [PatientScheduleController::class, 'updatePatient'])->name('patients.master.update');
+        Route::delete('/pasien/{id}', [PatientScheduleController::class, 'destroyPatient'])->name('patients.master.destroy');
+    });
 
-    Route::get('/jadwal-pasien', [PatientScheduleController::class, 'index'])->name('patients.index');
-    Route::post('/jadwal-pasien', [PatientScheduleController::class, 'store'])->name('patients.store');
-    Route::patch('/jadwal-pasien/{id}', [PatientScheduleController::class, 'update'])->name('patients.update');
-    Route::delete('/jadwal-pasien/{id}', [PatientScheduleController::class, 'destroy'])->name('patients.destroy');
+    // Manajemen Jadwal Visite (Khusus Admin: visits.manage)
+    Route::middleware('permission:visits.manage')->group(function () {
+        Route::get('/jadwal-pasien', [PatientScheduleController::class, 'index'])->name('patients.index');
+        Route::post('/jadwal-pasien', [PatientScheduleController::class, 'store'])->name('patients.store');
+        Route::patch('/jadwal-pasien/{id}', [PatientScheduleController::class, 'update'])->name('patients.update');
+        Route::delete('/jadwal-pasien/{id}', [PatientScheduleController::class, 'destroy'])->name('patients.destroy');
+    });
 
-    // Manajemen Akun & Profil Dokter (Manajer & Direktur)
-    Route::get('/dokter', [DoctorManagementController::class, 'index'])->name('doctors.index');
-    Route::post('/dokter', [DoctorManagementController::class, 'store'])->name('doctors.store');
-    Route::patch('/dokter/{id}', [DoctorManagementController::class, 'update'])->name('doctors.update');
-    Route::delete('/dokter/{id}', [DoctorManagementController::class, 'destroy'])->name('doctors.destroy');
+    // Manajemen Akun & Profil Dokter (Khusus Admin: doctors.manage)
+    Route::middleware('permission:doctors.manage')->group(function () {
+        Route::get('/dokter', [DoctorManagementController::class, 'index'])->name('doctors.index');
+        Route::post('/dokter', [DoctorManagementController::class, 'store'])->name('doctors.store');
+        Route::patch('/dokter/{id}', [DoctorManagementController::class, 'update'])->name('doctors.update');
+        Route::delete('/dokter/{id}', [DoctorManagementController::class, 'destroy'])->name('doctors.destroy');
+    });
 });

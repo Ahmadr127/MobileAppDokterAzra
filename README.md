@@ -6,7 +6,6 @@ DokterAzra mengintegrasikan aplikasi web terpadu dan aplikasi mobile di atas 1 b
    - **Manajer (`manajer`)**: Web Dashboard (`/dasbor/*`) — Approval Cuti Tingkat 1, Manajemen Jasmed, Informasi RS, & Jadwal Pasien
    - **Direktur (`direktur`)**: Web Dashboard (`/dasbor/*`) — Approval Cuti Tingkat 2 Final, Manajemen Jasmed, Informasi RS, & Jadwal Pasien
 2. `frontend/aplikasi-mobile`: Klien Mobile Dokter (Flutter 3.x / Dart)
-3. `backend/database`: Skema master 11 tabel PostgreSQL (`schema.sql`), migrasi ekosistem, dan seeder idempoten
 
 ## Struktur Direktori
 - `backend/`
@@ -15,7 +14,7 @@ DokterAzra mengintegrasikan aplikasi web terpadu dan aplikasi mobile di atas 1 b
     - `app/Http/Controllers/Dashboard/` : Kontroler Web Dashboard (Cuti, Jasmed, Pengumuman, Jadwal Pasien)
     - `app/Http/Controllers/Api/` : REST API untuk Aplikasi Mobile
     - `resources/views/` : Tampilan Portal Dokter (`auth/`, `doctor/`, `patients/`, `jasmed/`, `leaves/`, `notifications/`, `account/`, `layouts/`) dan Web Dashboard (`dasbor/`, `tata-letak/`)
-  - `database/` : Skema master 11 tabel PostgreSQL (`schema.sql`), migrasi ekosistem, dan seeder
+    - `database/` : Sumber tunggal migrasi Laravel (`migrations/`), seeder (`seeders/`), factory (`factories/`), serta referensi SQL mentah (`sql/schema.sql`, `sql/seed_data.sql`)
 - `frontend/`
   - `aplikasi-mobile/` : Aplikasi mobile dokter (Flutter / Dart) dengan struktur `lib/inti/` dan `lib/fitur/`
 - `storage/` : Penyimpanan berkas lampiran cuti bersama (`storage/bukti-cuti/`)
