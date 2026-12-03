@@ -107,7 +107,7 @@ class ApiClient {
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw ApiException(
         response.statusCode,
-        (body['message'] ?? 'Gagal memproses permintaan.').toString(),
+        _extractErrorMessage(body, 'Gagal memproses permintaan.'),
       );
     }
     return body;
@@ -126,10 +126,20 @@ class ApiClient {
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw ApiException(
         response.statusCode,
-        (body['message'] ?? 'Gagal memperbarui data.').toString(),
+        _extractErrorMessage(body, 'Gagal memperbarui data.'),
       );
     }
     return body;
+  }
+
+  String _extractErrorMessage(Map<String, dynamic> body, String fallback) {
+    if (body['errors'] is Map && (body['errors'] as Map).isNotEmpty) {
+      final firstError = (body['errors'] as Map).values.first;
+      if (firstError is List && firstError.isNotEmpty) {
+        return firstError.first.toString();
+      }
+    }
+    return (body['message'] ?? fallback).toString();
   }
 
   Future<Map<String, dynamic>> deleteJson(String path) async {

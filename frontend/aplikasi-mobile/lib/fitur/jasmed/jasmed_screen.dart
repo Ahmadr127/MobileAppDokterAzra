@@ -26,6 +26,15 @@ class _JasmedScreenState extends State<JasmedScreen> {
     return '${now.year}-${now.month.toString().padLeft(2, '0')}';
   }
 
+  String _formatIndoDate(String? raw) {
+    if (raw == null || raw.isEmpty) return '-';
+    final dt = DateTime.tryParse(raw);
+    if (dt == null) return raw;
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    final local = dt.toLocal();
+    return '${local.day.toString().padLeft(2, '0')} ${months[local.month - 1]} ${local.year}';
+  }
+
   @override
   Widget build(BuildContext context) {
     final all = _dataSource.jasmedList;
@@ -259,9 +268,9 @@ class _JasmedScreenState extends State<JasmedScreen> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text('Layanan: ${item.serviceDate}', style: const TextStyle(fontSize: 11, color: AppColors.textMuted)),
+                    Text('Layanan: ${_formatIndoDate(item.serviceDate)}', style: const TextStyle(fontSize: 11, color: AppColors.textMuted)),
                     Text(
-                      'Verif: ${item.verifiedAt ?? 'Belum verif'}',
+                      'Verif: ${item.verifiedAt != null ? _formatIndoDate(item.verifiedAt) : 'Belum verif'}',
                       style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: item.verifiedAt != null ? AppColors.primaryPine : AppColors.textMuted),
                     ),
                   ],

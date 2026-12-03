@@ -156,8 +156,10 @@ class _LeavesScreenState extends State<LeavesScreen> {
   Widget _leaveCard(LeaveRequestModel item) {
     Color badgeBg = AppColors.pendingBg;
     Color badgeText = AppColors.pendingText;
-    String badgeLabel = 'Menunggu';
-    if (item.status == 'disetujui') {
+    String badgeLabel = item.approvalStage == 'level_2_review' ? 'Disetujui L1' : 'Menunggu';
+    if (item.status == 'approved_l1') {
+      badgeLabel = 'Disetujui L1';
+    } else if (item.status == 'disetujui') {
       badgeBg = AppColors.successBg;
       badgeText = AppColors.successText;
       badgeLabel = 'Disetujui';

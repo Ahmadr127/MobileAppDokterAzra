@@ -271,7 +271,7 @@ class _DashboardLeavesTabState extends State<DashboardLeavesTab> {
                                     crossAxisCount: 2,
                                     crossAxisSpacing: 14,
                                     mainAxisSpacing: 14,
-                                    mainAxisExtent: 280,
+                                    mainAxisExtent: 330,
                                   ),
                                   itemCount: _leaves.length,
                                   itemBuilder: (_, i) => _leaveCard(_leaves[i]),
@@ -353,6 +353,32 @@ class _DashboardLeavesTabState extends State<DashboardLeavesTab> {
                     Text('Alasan: ${item['leave_reason_category']}${item['custom_leave_reason'] != null ? ' — ${item['custom_leave_reason']}' : ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, color: AppColors.textMuted)),
                     const SizedBox(height: 3),
                     Text('Poli: ${item['poli_replacement_doctor_name']} | IGD: ${item['igd_visite_replacement_doctor_name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, color: AppColors.textDark)),
+                    if (item['attachment_name'] != null) ...[
+                      const SizedBox(height: 3),
+                      Row(
+                        children: [
+                          const Icon(Icons.attach_file_rounded, size: 13, color: AppColors.primaryPine),
+                          const SizedBox(width: 4),
+                          Expanded(
+                            child: Text(
+                              'Lampiran: ${item['attachment_name']}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.primaryPine),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                    if (item['reviewer_note'] != null && item['reviewer_note'].toString().isNotEmpty) ...[
+                      const SizedBox(height: 3),
+                      Text(
+                        'Catatan: ${item['reviewer_note']}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 11, fontStyle: FontStyle.italic, color: AppColors.textMuted),
+                      ),
+                    ],
                   ],
                 ),
               ),
