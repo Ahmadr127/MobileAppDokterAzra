@@ -10,7 +10,7 @@ class Notification extends Model
     use HasFactory;
 
     protected $fillable = [
-        'doctor_id',
+        'user_id',
         'category',
         'title',
         'body',
@@ -21,8 +21,8 @@ class Notification extends Model
         'is_read' => 'boolean',
     ];
 
-    public function doctor()
+    public function user()
     {
-        return $this->belongsTo(Doctor::class);
+        return $this->belongsTo(User::class);
     }
 }

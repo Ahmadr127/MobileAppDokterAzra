@@ -4,10 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class LeaveRequest extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'doctor_id',
@@ -24,6 +25,7 @@ class LeaveRequest extends Model
         'level_1_approved_at',
         'level_2_approved_by',
         'level_2_approved_at',
+        'rejected_by',
         'reviewer_note',
         'submitted_at',
         'reviewed_at',
@@ -62,6 +64,11 @@ class LeaveRequest extends Model
     public function level2Approver()
     {
         return $this->belongsTo(User::class, 'level_2_approved_by');
+    }
+
+    public function rejector()
+    {
+        return $this->belongsTo(User::class, 'rejected_by');
     }
 
     public function attachments()

@@ -134,13 +134,15 @@ class JasmedManagementController extends Controller
                 'new_values' => $item->fresh()->toArray(),
             ]);
 
-            Notification::create([
-                'doctor_id' => $item->doctor_id,
-                'category' => 'jasmed',
-                'title' => 'Jasa Medis Telah Dicairkan',
-                'body' => "Honorarium tindakan {$item->service_type} sebesar Rp " . number_format($item->amount, 0, ',', '.') . " telah dicairkan.",
-                'is_read' => false,
-            ]);
+            if ($item->doctor?->user_id) {
+                Notification::create([
+                    'user_id' => $item->doctor->user_id,
+                    'category' => 'jasmed',
+                    'title' => 'Jasa Medis Telah Dicairkan',
+                    'body' => "Honorarium tindakan {$item->service_type} sebesar Rp " . number_format($item->amount, 0, ',', '.') . " telah dicairkan.",
+                    'is_read' => false,
+                ]);
+            }
         });
 
         return back()->with('success', 'Dana tagihan jasmed telah dicairkan ke payroll dokter.');

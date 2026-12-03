@@ -24,9 +24,11 @@ return new class extends Migration
             $table->timestamp('level_1_approved_at')->nullable();
             $table->foreignId('level_2_approved_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamp('level_2_approved_at')->nullable();
+            $table->foreignId('rejected_by')->nullable()->constrained('users')->nullOnDelete();
             $table->text('reviewer_note')->nullable();
             $table->timestamp('submitted_at')->useCurrent();
             $table->timestamp('reviewed_at')->nullable();
+            $table->softDeletes();
             $table->timestamps();
 
             $table->index(['doctor_id', 'status', 'approval_stage'], 'idx_leaves_doctor_status_stage');

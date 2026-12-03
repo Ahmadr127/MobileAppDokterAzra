@@ -231,17 +231,14 @@ class DoctorWebFlowTest extends TestCase
             'font_scale' => 'large',
         ]);
         $update->assertRedirect();
-
-        $this->assertDatabaseHas('doctor_settings', [
-            'doctor_id' => $this->doctor->id,
-            'font_scale' => 'large',
-        ]);
+        $update->assertSessionHas('font_scale', 'large');
+        $update->assertCookie('font_scale', 'large');
     }
 
     public function test_notifications_filter_works_by_category()
     {
         Notification::create([
-            'doctor_id' => $this->doctor->id,
+            'user_id' => $this->doctorUser->id,
             'category' => 'jasmed',
             'title' => 'Jasmed Terverifikasi',
             'body' => 'Rincian jasa medis telah terverifikasi.',
@@ -475,7 +472,7 @@ class DoctorWebFlowTest extends TestCase
         ]);
 
         $this->actingAs($this->adminUser)->delete("/dasbor/jasmed/{$jasmed->id}")->assertRedirect();
-        $this->assertDatabaseMissing('jasmed_items', ['id' => $jasmed->id]);
+        $this->assertSoftDeleted('jasmed_items', ['id' => $jasmed->id]);
 
         // Admin bisa Ubah & Hapus Cuti saat status masih pending
         $leave = LeaveRequest::create([
@@ -507,6 +504,6 @@ class DoctorWebFlowTest extends TestCase
         ]);
 
         $this->actingAs($this->adminUser)->delete("/dasbor/cuti/{$leave->id}")->assertRedirect();
-        $this->assertDatabaseMissing('leave_requests', ['id' => $leave->id]);
+        $this->assertSoftDeleted('leave_requests', ['id' => $leave->id]);
     }
 }

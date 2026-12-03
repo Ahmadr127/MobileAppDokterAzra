@@ -20,6 +20,7 @@ return new class extends Migration
             $table->timestamp('verified_at')->nullable();
             $table->timestamp('disbursed_at')->nullable();
             $table->timestamp('synced_at')->useCurrent();
+            $table->softDeletes();
             $table->timestamps();
 
             $table->index(['doctor_id', 'period_key', 'status'], 'idx_jasmed_doctor_period');

@@ -34,8 +34,7 @@ class JasmedController extends Controller
         $totalPending = $allItems->where('status', 'pending')->sum('amount');
         $totalCair = $allItems->where('status', 'cair')->sum('amount');
 
-        $settings = $doctor->settings;
-        $hideAmount = session('hide_jasmed', $settings->hide_jasmed_amount ?? false);
+        $hideAmount = session('hide_jasmed', false);
 
         return view('jasmed.index', compact(
             'items',

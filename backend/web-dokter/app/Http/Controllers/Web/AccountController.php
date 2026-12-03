@@ -5,34 +5,30 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use App\Models\Doctor;
-use App\Models\DoctorSetting;
 
 class AccountController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $user = Auth::user();
         $doctor = $user->requireDoctor();
-        $settings = $doctor->settings ?? DoctorSetting::firstOrCreate(['doctor_id' => $doctor->id]);
+        $fontScale = session('font_scale', $request->cookie('font_scale', 'normal'));
+        $settings = (object) ['font_scale' => $fontScale];
 
         return view('account.index', compact('doctor', 'settings', 'user'));
     }
 
     public function update(Request $request)
     {
-        $doctor = Auth::user()->requireDoctor();
-        $request->validate([
+        $request->user()->requireDoctor();
+        $validated = $request->validate([
             'font_scale' => 'required|in:normal,large,extra_large',
         ]);
 
-        DoctorSetting::updateOrCreate(
-            ['doctor_id' => $doctor->id],
-            [
-                'font_scale' => $request->font_scale,
-            ]
-        );
+        session(['font_scale' => $validated['font_scale']]);
 
-        return back()->with('success', 'Profil dan pengaturan akun berhasil diperbarui.');
+        return back()
+            ->withCookie(cookie('font_scale', $validated['font_scale'], 60 * 24 * 365))
+            ->with('success', 'Profil dan pengaturan akun berhasil diperbarui.');
     }
 }

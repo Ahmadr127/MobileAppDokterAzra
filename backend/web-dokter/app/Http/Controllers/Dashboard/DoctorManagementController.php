@@ -10,7 +10,6 @@ use Illuminate\Support\Facades\Hash;
 use App\Enums\UserRole;
 use App\Models\User;
 use App\Models\Doctor;
-use App\Models\DoctorSetting;
 use App\Models\AuditLog;
 
 class DoctorManagementController extends Controller
@@ -52,14 +51,6 @@ class DoctorManagementController extends Controller
                 'specialty' => $request->specialty,
                 'annual_leave_quota' => 12,
                 'is_active' => true,
-            ]);
-
-            DoctorSetting::create([
-                'doctor_id' => $doctor->id,
-                'font_scale' => 'normal',
-                'hide_jasmed_amount' => false,
-                'reminder_lead_minutes' => 30,
-                'reminder_sound_enabled' => true,
             ]);
 
             AuditLog::create([

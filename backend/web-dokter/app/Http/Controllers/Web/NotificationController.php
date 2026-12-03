@@ -3,17 +3,18 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Models\Notification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use App\Models\Doctor;
-use App\Models\Notification;
 
 class NotificationController extends Controller
 {
     public function index(Request $request)
     {
-        $doctor = Auth::user()->requireDoctor();
-        $query = Notification::where('doctor_id', $doctor->id)
+        $user = Auth::user();
+        $user->requireDoctor();
+
+        $query = Notification::where('user_id', $user->id)
             ->orderByDesc('created_at');
 
         if ($request->filled('category')) {
@@ -27,9 +28,11 @@ class NotificationController extends Controller
 
     public function markAsRead($id)
     {
-        $doctor = Auth::user()->requireDoctor();
+        $user = Auth::user();
+        $user->requireDoctor();
+
         Notification::where('id', $id)
-            ->where('doctor_id', $doctor->id)
+            ->where('user_id', $user->id)
             ->update(['is_read' => true]);
 
         return back()->with('success', 'Notifikasi ditandai dibaca.');
@@ -37,8 +40,10 @@ class NotificationController extends Controller
 
     public function markAllAsRead()
     {
-        $doctor = Auth::user()->requireDoctor();
-        Notification::where('doctor_id', $doctor->id)
+        $user = Auth::user();
+        $user->requireDoctor();
+
+        Notification::where('user_id', $user->id)
             ->update(['is_read' => true]);
 
         return back()->with('success', 'Semua notifikasi ditandai dibaca.');

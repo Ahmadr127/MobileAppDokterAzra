@@ -36,8 +36,7 @@
         }
     </script>
     @php
-        $doctorSetting = Auth::user()->doctor->settings ?? null;
-        $fontScale = $doctorSetting->font_scale ?? 'normal';
+        $fontScale = session('font_scale', request()->cookie('font_scale', 'normal'));
     @endphp
     <style>
         body { background-color: #F8FAFB; }
@@ -59,9 +58,8 @@
 </head>
 <body class="bg-slate-100 text-slate-800 antialiased font-sans">
     @php
-        $currentDoctor = Auth::user()?->doctor;
-        $hasUnreadNotif = $currentDoctor
-            ? \App\Models\Notification::where('doctor_id', $currentDoctor->id)->where('is_read', false)->exists()
+        $hasUnreadNotif = Auth::check()
+            ? \App\Models\Notification::where('user_id', Auth::id())->where('is_read', false)->exists()
             : false;
     @endphp
     <div class="max-w-2xl mx-auto min-h-screen bg-azra-surface sm:border-x sm:border-slate-200/80 relative {{ View::hasSection('hide_nav') ? 'pb-6' : 'pb-24' }} flex flex-col">

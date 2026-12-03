@@ -36,6 +36,8 @@ class RolePermissionSeeder extends Seeder
                 PermissionName::PatientsManage,
                 PermissionName::VisitsManage,
                 PermissionName::DoctorsManage,
+                PermissionName::UsersManage,
+                PermissionName::RolesManage,
             ],
             UserRole::Manajer->value => [
                 PermissionName::DashboardAccess,

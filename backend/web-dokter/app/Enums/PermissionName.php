@@ -15,6 +15,8 @@ enum PermissionName: string
     case PatientsManage = 'patients.manage';
     case VisitsManage = 'visits.manage';
     case DoctorsManage = 'doctors.manage';
+    case UsersManage = 'users.manage';
+    case RolesManage = 'roles.manage';
 
     public function group(): string
     {
@@ -30,6 +32,8 @@ enum PermissionName: string
             self::PatientsManage => 'patients',
             self::VisitsManage => 'visits',
             self::DoctorsManage => 'doctors',
+            self::UsersManage,
+            self::RolesManage => 'rbac',
         };
     }
 
@@ -47,6 +51,8 @@ enum PermissionName: string
             self::PatientsManage => 'Mengelola data master pasien',
             self::VisitsManage => 'Mengelola jadwal visite pasien',
             self::DoctorsManage => 'Mengelola akun dan profil master dokter',
+            self::UsersManage => 'Mengelola akun user dan penetapan role di Web Dashboard',
+            self::RolesManage => 'Mengelola role dan penetapan permission di Web Dashboard',
         };
     }
 

@@ -4,10 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Doctor extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'user_id',
@@ -28,11 +29,6 @@ class Doctor extends Model
         return $this->belongsTo(User::class);
     }
 
-    public function settings()
-    {
-        return $this->hasOne(DoctorSetting::class);
-    }
-
     public function visits()
     {
         return $this->hasMany(PatientVisit::class);
@@ -46,10 +42,5 @@ class Doctor extends Model
     public function leaveRequests()
     {
         return $this->hasMany(LeaveRequest::class);
-    }
-
-    public function notifications()
-    {
-        return $this->hasMany(Notification::class);
     }
 }

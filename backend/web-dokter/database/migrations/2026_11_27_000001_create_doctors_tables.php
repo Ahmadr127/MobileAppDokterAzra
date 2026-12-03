@@ -16,25 +16,13 @@ return new class extends Migration
             $table->string('specialty', 100);
             $table->unsignedInteger('annual_leave_quota')->default(12);
             $table->boolean('is_active')->default(true)->index();
-            $table->timestamps();
-        });
-
-        Schema::create('doctor_settings', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('doctor_id')->unique()->constrained('doctors')->cascadeOnDelete();
-            $table->boolean('notifications_enabled')->default(true);
-            $table->string('font_scale', 20)->default('normal');
-            $table->unsignedInteger('reminder_lead_minutes')->default(30);
-            $table->boolean('hide_jasmed_amount')->default(false);
-            $table->boolean('reminder_sound_enabled')->default(true);
+            $table->softDeletes();
             $table->timestamps();
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('doctor_settings');
         Schema::dropIfExists('doctors');
     }
 };
-

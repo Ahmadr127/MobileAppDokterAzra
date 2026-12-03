@@ -39,7 +39,7 @@ class NotificationSeeder extends Seeder
         foreach ($notifications as $notif) {
             Notification::updateOrCreate(
                 [
-                    'doctor_id' => $doctor->id,
+                    'user_id' => $doctor->user_id,
                     'category' => $notif['category'],
                     'title' => $notif['title'],
                 ],

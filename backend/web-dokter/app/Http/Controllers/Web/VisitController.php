@@ -55,7 +55,7 @@ class VisitController extends Controller
 
                 // Record Notification
                 Notification::create([
-                    'doctor_id' => $doctor->id,
+                    'user_id' => $doctor->user_id,
                     'category' => 'visit',
                     'title' => 'Visite Pasien Selesai',
                     'body' => "Pemeriksaan untuk pasien {$visit->patient->full_name} telah selesai ditandai.",

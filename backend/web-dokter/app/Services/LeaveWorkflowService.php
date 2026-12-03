@@ -109,6 +109,7 @@ class LeaveWorkflowService
             $locked->update([
                 'status' => 'ditolak',
                 'approval_stage' => 'completed',
+                'rejected_by' => $actor->id,
                 'reviewed_at' => Carbon::now(),
                 'reviewer_note' => $note,
             ]);
@@ -122,13 +123,15 @@ class LeaveWorkflowService
                 'new_values' => $locked->fresh()->toArray(),
             ]);
 
-            Notification::create([
-                'doctor_id' => $locked->doctor_id,
-                'category' => 'cuti',
-                'title' => 'Pengajuan Cuti Ditolak di Tingkat 1 (Manajer)',
-                'body' => "Pengajuan cuti Anda ditolak oleh Manajer. Catatan: {$note}",
-                'is_read' => false,
-            ]);
+            if ($locked->doctor?->user_id) {
+                Notification::create([
+                    'user_id' => $locked->doctor->user_id,
+                    'category' => 'cuti',
+                    'title' => 'Pengajuan Cuti Ditolak di Tingkat 1 (Manajer)',
+                    'body' => "Pengajuan cuti Anda ditolak oleh Manajer. Catatan: {$note}",
+                    'is_read' => false,
+                ]);
+            }
 
             return $locked->fresh();
         });
@@ -170,20 +173,22 @@ class LeaveWorkflowService
             ]);
 
             Notification::create([
-                'doctor_id' => $locked->doctor_id,
+                'user_id' => $doctor->user_id,
                 'category' => 'cuti',
                 'title' => 'Pengajuan Cuti Disetujui Lengkap!',
                 'body' => "Pengajuan cuti ({$locked->duration_days} hari) disetujui Direktur. Sisa kuota cuti Anda: {$newQuota} hari.",
                 'is_read' => false,
             ]);
 
-            Notification::create([
-                'doctor_id' => $locked->poli_replacement_doctor_id,
-                'category' => 'cuti',
-                'title' => 'Tugas Pengganti Praktik Poli',
-                'body' => "Anda ditugaskan menggantikan praktik poli {$doctor->full_name} pada {$locked->start_date->format('d M')} - {$locked->end_date->format('d M Y')}.",
-                'is_read' => false,
-            ]);
+            if ($locked->poliReplacementDoctor?->user_id) {
+                Notification::create([
+                    'user_id' => $locked->poliReplacementDoctor->user_id,
+                    'category' => 'cuti',
+                    'title' => 'Tugas Pengganti Praktik Poli',
+                    'body' => "Anda ditugaskan menggantikan praktik poli {$doctor->full_name} pada {$locked->start_date->format('d M')} - {$locked->end_date->format('d M Y')}.",
+                    'is_read' => false,
+                ]);
+            }
 
             return $locked->fresh();
         });
@@ -203,6 +208,7 @@ class LeaveWorkflowService
             $locked->update([
                 'status' => 'ditolak',
                 'approval_stage' => 'completed',
+                'rejected_by' => $actor->id,
                 'reviewed_at' => Carbon::now(),
                 'reviewer_note' => $note,
             ]);
@@ -216,13 +222,15 @@ class LeaveWorkflowService
                 'new_values' => $locked->fresh()->toArray(),
             ]);
 
-            Notification::create([
-                'doctor_id' => $locked->doctor_id,
-                'category' => 'cuti',
-                'title' => 'Pengajuan Cuti Ditolak oleh Direktur (Tingkat 2)',
-                'body' => "Pengajuan cuti Anda tidak disetujui oleh Direktur RS. Catatan: {$note}",
-                'is_read' => false,
-            ]);
+            if ($locked->doctor?->user_id) {
+                Notification::create([
+                    'user_id' => $locked->doctor->user_id,
+                    'category' => 'cuti',
+                    'title' => 'Pengajuan Cuti Ditolak oleh Direktur (Tingkat 2)',
+                    'body' => "Pengajuan cuti Anda tidak disetujui oleh Direktur RS. Catatan: {$note}",
+                    'is_read' => false,
+                ]);
+            }
 
             return $locked->fresh();
         });

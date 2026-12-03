@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Enums\UserRole;
 use App\Models\Doctor;
-use App\Models\DoctorSetting;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -66,7 +65,7 @@ class UserAndDoctorSeeder extends Seeder
 
             $doctorRole?->users()->syncWithoutDetaching([$user->id]);
 
-            $doctor = Doctor::updateOrCreate(
+            Doctor::updateOrCreate(
                 ['doctor_code' => $data['doctor_code']],
                 [
                     'user_id' => $user->id,
@@ -74,17 +73,6 @@ class UserAndDoctorSeeder extends Seeder
                     'specialty' => $data['specialty'],
                     'annual_leave_quota' => $data['annual_leave_quota'],
                     'is_active' => true,
-                ]
-            );
-
-            DoctorSetting::updateOrCreate(
-                ['doctor_id' => $doctor->id],
-                [
-                    'notifications_enabled' => true,
-                    'font_scale' => 'normal',
-                    'reminder_lead_minutes' => 30,
-                    'hide_jasmed_amount' => false,
-                    'reminder_sound_enabled' => true,
                 ]
             );
         }

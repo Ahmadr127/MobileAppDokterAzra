@@ -10,14 +10,14 @@ return new class extends Migration
     {
         Schema::create('notifications', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('doctor_id')->constrained('doctors')->cascadeOnDelete();
+            $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
             $table->string('category', 50);
             $table->string('title', 200);
             $table->text('body');
             $table->boolean('is_read')->default(false);
             $table->timestamps();
 
-            $table->index(['doctor_id', 'is_read', 'created_at'], 'idx_notifications_doctor_read');
+            $table->index(['user_id', 'is_read', 'created_at'], 'idx_notifications_user_read');
         });
 
         Schema::create('audit_logs', function (Blueprint $table) {
