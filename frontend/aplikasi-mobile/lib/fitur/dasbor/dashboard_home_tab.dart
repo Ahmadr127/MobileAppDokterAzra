@@ -72,28 +72,6 @@ class _DashboardHomeTabState extends State<DashboardHomeTab> {
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(colors: [AppColors.darkPine, AppColors.primaryPine]),
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Selamat Datang, ${_dataSource.currentUser?.name ?? 'Staff'}',
-                  style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Colors.white),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Peran aktif: ${_dataSource.roleDisplayLabel} • Portal Operasional RS Azra Bogor',
-                  style: const TextStyle(fontSize: 12, color: Color(0xFFD1FAE5)),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
           GridView.count(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
