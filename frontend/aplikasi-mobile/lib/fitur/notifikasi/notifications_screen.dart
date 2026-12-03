@@ -110,6 +110,16 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     );
   }
 
+  String _relativeTime(String raw) {
+    final dt = DateTime.tryParse(raw);
+    if (dt == null) return raw;
+    final diff = DateTime.now().difference(dt.toLocal());
+    if (diff.inSeconds < 60) return 'Baru saja';
+    if (diff.inMinutes < 60) return '${diff.inMinutes} menit yang lalu';
+    if (diff.inHours < 24) return '${diff.inHours} jam yang lalu';
+    return '${diff.inDays} hari yang lalu';
+  }
+
   Widget _notificationCard(NotificationModel item) {
     Color catBg = const Color(0xFFF3E8FF);
     Color catText = const Color(0xFF7E22CE);
@@ -142,7 +152,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 decoration: BoxDecoration(color: catBg, borderRadius: BorderRadius.circular(6)),
                 child: Text(catLabel, style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: catText)),
               ),
-              Text(item.createdAt, style: const TextStyle(fontSize: 11, color: AppColors.textMuted)),
+              Text(_relativeTime(item.createdAt), style: const TextStyle(fontSize: 11, color: AppColors.textMuted)),
             ],
           ),
           const SizedBox(height: 8),

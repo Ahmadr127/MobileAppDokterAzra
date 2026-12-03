@@ -254,7 +254,14 @@ class _PatientsScreenState extends State<PatientsScreen> {
                 child: Text(item.patient.careType, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.textDark)),
               ),
               const Text('•', style: TextStyle(color: AppColors.textMuted)),
-              Text(item.scheduledTime, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.textMuted)),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.access_time_rounded, size: 13, color: AppColors.textMuted),
+                  const SizedBox(width: 3),
+                  Text('Jadwal ${item.scheduledTime}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.textMuted)),
+                ],
+              ),
             ],
           ),
           const SizedBox(height: 12),

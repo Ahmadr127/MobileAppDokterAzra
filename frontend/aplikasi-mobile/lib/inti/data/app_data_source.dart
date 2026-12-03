@@ -272,6 +272,7 @@ class AppDataSource {
   Future<void> markVisitCompleted(int visitId) async {
     if (api.isAuthenticated) {
       await api.patchJson('/visits/$visitId/complete');
+      await fetchNotifications();
     }
     final index = visits.indexWhere((v) => v.id == visitId);
     if (index != -1) {

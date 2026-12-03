@@ -217,7 +217,9 @@ class _LeavesScreenState extends State<LeavesScreen> {
               children: [
                 const TextSpan(text: 'Alasan: '),
                 TextSpan(
-                  text: item.customLeaveReason ?? _capitalize(item.leaveReasonCategory),
+                  text: (item.customLeaveReason != null && item.customLeaveReason!.trim().isNotEmpty)
+                      ? item.customLeaveReason!
+                      : _capitalize(item.leaveReasonCategory),
                   style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.textDark),
                 ),
               ],

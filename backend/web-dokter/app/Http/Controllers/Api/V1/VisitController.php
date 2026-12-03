@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\PatientVisitResource;
+use App\Models\Notification;
 use App\Models\PatientVisit;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
@@ -18,7 +19,6 @@ class VisitController extends Controller
 
         $visits = PatientVisit::with('patient')
             ->where('doctor_id', $doctor->id)
-            ->whereDate('visit_date', Carbon::today())
             ->orderBy('scheduled_at')
             ->get();
 
@@ -33,7 +33,8 @@ class VisitController extends Controller
         $doctor = $request->user()->requireDoctor();
 
         DB::transaction(function () use ($visit, $doctor) {
-            $record = PatientVisit::where('id', $visit)
+            $record = PatientVisit::with('patient')
+                ->where('id', $visit)
                 ->where('doctor_id', $doctor->id)
                 ->lockForUpdate()
                 ->firstOrFail();
@@ -43,6 +44,17 @@ class VisitController extends Controller
                     'visit_status' => 'sudah_visit',
                     'visited_at' => Carbon::now(),
                 ]);
+
+                if ($doctor->user_id) {
+                    $patientName = $record->patient?->full_name ?? 'Pasien';
+                    Notification::create([
+                        'user_id' => $doctor->user_id,
+                        'category' => 'visit',
+                        'title' => 'Visite Pasien Selesai',
+                        'body' => "Visite pasien {$patientName} telah diselesaikan pada " . Carbon::now()->format('H:i') . ' WIB.',
+                        'is_read' => false,
+                    ]);
+                }
             }
         });
 

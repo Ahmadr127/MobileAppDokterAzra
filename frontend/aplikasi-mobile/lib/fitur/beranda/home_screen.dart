@@ -29,7 +29,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final visits = _dataSource.visits;
+    final now = DateTime.now();
+    final todayIso = '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+    final visits = _dataSource.visits.where((v) => v.visitDate == todayIso).toList();
     final totalInap = visits.where((v) => v.patient.careType.contains('Rawat Inap')).length;
     final belumVisit = visits.where((v) => v.visitStatus == 'belum_visit').length;
     final poli = visits.where((v) => v.patient.careType.contains('Poli')).length;
