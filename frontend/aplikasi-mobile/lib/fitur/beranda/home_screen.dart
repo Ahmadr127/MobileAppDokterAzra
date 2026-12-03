@@ -275,9 +275,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         style: TextStyle(fontSize: 12, color: AppColors.textMuted, height: 1.45),
                       ),
                       const SizedBox(height: 14),
-                      Wrap(
-                        spacing: 10,
-                        runSpacing: 8,
+                      Row(
                         children: [
                           ElevatedButton.icon(
                             onPressed: () async {
@@ -287,24 +285,26 @@ class _HomeScreenState extends State<HomeScreen> {
                                 widget.onDataChanged();
                               }
                             },
-                            icon: const Icon(Icons.add_rounded, size: 18),
+                            icon: const Icon(Icons.add_rounded, size: 16),
                             label: const Text('Ajukan Cuti Sekarang', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppColors.primaryPine,
                               foregroundColor: Colors.white,
-                              minimumSize: const Size(0, 40),
-                              padding: const EdgeInsets.symmetric(horizontal: 16),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                              elevation: 0,
+                              minimumSize: const Size(0, 38),
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                             ),
                           ),
+                          const SizedBox(width: 8),
                           TextButton(
                             onPressed: () => widget.onNavigateTab(3),
                             style: TextButton.styleFrom(
                               backgroundColor: const Color(0xFFF1F5F9),
                               foregroundColor: const Color(0xFF334155),
-                              minimumSize: const Size(0, 40),
-                              padding: const EdgeInsets.symmetric(horizontal: 16),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                              minimumSize: const Size(0, 38),
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                             ),
                             child: const Text('Riwayat Cuti', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
                           ),
