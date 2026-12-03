@@ -1,0 +1,228 @@
+<?php
+
+namespace App\Http\Controllers\Dashboard;
+
+use App\Enums\UserRole;
+use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
+use App\Models\Doctor;
+use App\Models\Role;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
+
+class UserManagementController extends Controller
+{
+    public function index()
+    {
+        $users = User::with(['roles', 'doctor'])
+            ->orderBy('id')
+            ->get();
+
+        $roles = Role::orderBy('id')->get();
+        $doctorRoleId = $roles->firstWhere('name', UserRole::Doctor->value)?->id;
+        $totalUsers = $users->count();
+        $totalDoctors = $users->filter(fn (User $u) => $u->doctor !== null)->count();
+
+        return view('dasbor.users.index', compact(
+            'users',
+            'roles',
+            'doctorRoleId',
+            'totalUsers',
+            'totalDoctors'
+        ));
+    }
+
+    public function store(Request $request)
+    {
+        $doctorRoleId = Role::where('name', UserRole::Doctor->value)->value('id');
+        $selectedRoleIds = array_map('intval', (array) $request->input('roles', []));
+        $hasDoctorRole = $doctorRoleId && in_array((int) $doctorRoleId, $selectedRoleIds, true);
+
+        $rules = [
+            'name' => 'required|string|max:150',
+            'username' => 'required|string|max:50|unique:users,username',
+            'email' => 'required|email|max:150|unique:users,email',
+            'password' => 'required|string|min:6',
+            'roles' => 'required|array|min:1',
+            'roles.*' => 'integer|exists:roles,id',
+        ];
+
+        if ($hasDoctorRole) {
+            $rules['doctor_code'] = 'required|string|max:30|unique:doctors,doctor_code';
+            $rules['specialty'] = 'required|string|max:100';
+            $rules['annual_leave_quota'] = 'nullable|integer|min:0|max:60';
+        }
+
+        $validated = $request->validate($rules);
+
+        DB::transaction(function () use ($validated, $selectedRoleIds, $hasDoctorRole) {
+            $user = User::create([
+                'name' => $validated['name'],
+                'username' => $validated['username'],
+                'email' => $validated['email'],
+                'password' => Hash::make($validated['password']),
+            ]);
+
+            $user->roles()->sync($selectedRoleIds);
+
+            if ($hasDoctorRole) {
+                Doctor::create([
+                    'user_id' => $user->id,
+                    'doctor_code' => $validated['doctor_code'],
+                    'full_name' => $validated['name'],
+                    'specialty' => $validated['specialty'],
+                    'annual_leave_quota' => $validated['annual_leave_quota'] ?? 12,
+                    'is_active' => true,
+                ]);
+            }
+
+            AuditLog::create([
+                'actor_user_id' => Auth::id(),
+                'action' => 'USER_CREATED',
+                'target_type' => 'User',
+                'target_id' => $user->id,
+                'new_values' => [
+                    'username' => $user->username,
+                    'email' => $user->email,
+                    'roles' => $user->roles()->pluck('name')->all(),
+                ],
+            ]);
+        });
+
+        return back()->with('success', "Akun user \"{$validated['name']}\" berhasil dibuat.");
+    }
+
+    public function update(Request $request, int $id)
+    {
+        $user = User::with(['roles', 'doctor'])->findOrFail($id);
+        $doctorRoleId = Role::where('name', UserRole::Doctor->value)->value('id');
+        $adminRoleId = Role::where('name', UserRole::Admin->value)->value('id');
+        $selectedRoleIds = array_map('intval', (array) $request->input('roles', []));
+        $hasDoctorRole = $doctorRoleId && in_array((int) $doctorRoleId, $selectedRoleIds, true);
+
+        // Proteksi anti-lockout: admin tidak boleh mencabut role admin dari dirinya sendiri
+        if ($user->id === Auth::id() && $adminRoleId && !in_array((int) $adminRoleId, $selectedRoleIds, true)) {
+            return back()->withErrors(['roles' => 'Anda tidak dapat mencabut role Admin dari akun Anda sendiri.']);
+        }
+
+        $rules = [
+            'name' => 'required|string|max:150',
+            'username' => ['required', 'string', 'max:50', Rule::unique('users', 'username')->ignore($user->id)],
+            'email' => ['required', 'email', 'max:150', Rule::unique('users', 'email')->ignore($user->id)],
+            'password' => 'nullable|string|min:6',
+            'roles' => 'required|array|min:1',
+            'roles.*' => 'integer|exists:roles,id',
+        ];
+
+        if ($hasDoctorRole) {
+            $existingDoctorId = $user->doctor?->id;
+            $rules['doctor_code'] = ['required', 'string', 'max:30', Rule::unique('doctors', 'doctor_code')->ignore($existingDoctorId)];
+            $rules['specialty'] = 'required|string|max:100';
+            $rules['annual_leave_quota'] = 'nullable|integer|min:0|max:60';
+        }
+
+        $validated = $request->validate($rules);
+
+        $oldValues = [
+            'name' => $user->name,
+            'username' => $user->username,
+            'email' => $user->email,
+            'roles' => $user->roles->pluck('name')->all(),
+        ];
+
+        DB::transaction(function () use ($user, $validated, $selectedRoleIds, $hasDoctorRole, $oldValues) {
+            $updateData = [
+                'name' => $validated['name'],
+                'username' => $validated['username'],
+                'email' => $validated['email'],
+            ];
+
+            if (!empty($validated['password'])) {
+                $updateData['password'] = Hash::make($validated['password']);
+            }
+
+            $user->update($updateData);
+            $user->roles()->sync($selectedRoleIds);
+
+            if ($hasDoctorRole) {
+                $existingDoctor = Doctor::withTrashed()->where('user_id', $user->id)->first();
+                if ($existingDoctor) {
+                    if ($existingDoctor->trashed()) {
+                        $existingDoctor->restore();
+                    }
+                    $existingDoctor->update([
+                        'doctor_code' => $validated['doctor_code'],
+                        'full_name' => $validated['name'],
+                        'specialty' => $validated['specialty'],
+                        'annual_leave_quota' => $validated['annual_leave_quota'] ?? $existingDoctor->annual_leave_quota,
+                    ]);
+                } else {
+                    Doctor::create([
+                        'user_id' => $user->id,
+                        'doctor_code' => $validated['doctor_code'],
+                        'full_name' => $validated['name'],
+                        'specialty' => $validated['specialty'],
+                        'annual_leave_quota' => $validated['annual_leave_quota'] ?? 12,
+                        'is_active' => true,
+                    ]);
+                }
+            }
+
+            AuditLog::create([
+                'actor_user_id' => Auth::id(),
+                'action' => 'USER_UPDATED',
+                'target_type' => 'User',
+                'target_id' => $user->id,
+                'old_values' => $oldValues,
+                'new_values' => [
+                    'name' => $user->name,
+                    'username' => $user->username,
+                    'email' => $user->email,
+                    'roles' => $user->roles()->pluck('name')->all(),
+                ],
+            ]);
+        });
+
+        return back()->with('success', "Data user \"{$validated['name']}\" berhasil diperbarui.");
+    }
+
+    public function destroy(int $id)
+    {
+        $user = User::with('roles')->findOrFail($id);
+
+        if ($user->id === Auth::id()) {
+            return back()->withErrors(['user' => 'Anda tidak dapat menghapus akun Anda sendiri.']);
+        }
+
+        if (AuditLog::where('actor_user_id', $user->id)->exists()) {
+            return back()->withErrors(['user' => "Akun \"{$user->name}\" memiliki riwayat Audit Log sehingga tidak dapat dihapus permanen."]);
+        }
+
+        $oldValues = [
+            'name' => $user->name,
+            'username' => $user->username,
+            'email' => $user->email,
+            'roles' => $user->roles->pluck('name')->all(),
+        ];
+
+        DB::transaction(function () use ($user, $oldValues) {
+            $userId = $user->id;
+            $user->roles()->detach();
+            $user->delete();
+
+            AuditLog::create([
+                'actor_user_id' => Auth::id(),
+                'action' => 'USER_DELETED',
+                'target_type' => 'User',
+                'target_id' => $userId,
+                'old_values' => $oldValues,
+            ]);
+        });
+
+        return back()->with('success', "Akun user \"{$user->name}\" berhasil dihapus.");
+    }
+}

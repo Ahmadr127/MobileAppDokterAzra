@@ -12,6 +12,8 @@ use App\Http\Controllers\Dashboard\LeaveApprovalController;
 use App\Http\Controllers\Dashboard\JasmedManagementController;
 use App\Http\Controllers\Dashboard\PatientScheduleController;
 use App\Http\Controllers\Dashboard\DoctorManagementController;
+use App\Http\Controllers\Dashboard\RoleManagementController;
+use App\Http\Controllers\Dashboard\UserManagementController;
 
 // Redirect root to splash screen
 Route::get('/', function () {
@@ -114,5 +116,21 @@ Route::prefix('dasbor')->name('dashboard.')->middleware(['web', 'auth', 'permiss
         Route::post('/dokter', [DoctorManagementController::class, 'store'])->name('doctors.store');
         Route::patch('/dokter/{id}', [DoctorManagementController::class, 'update'])->name('doctors.update');
         Route::delete('/dokter/{id}', [DoctorManagementController::class, 'destroy'])->name('doctors.destroy');
+    });
+
+    // Manajemen Role & Permission (Khusus Admin: roles.manage)
+    Route::middleware('permission:roles.manage')->group(function () {
+        Route::get('/roles', [RoleManagementController::class, 'index'])->name('roles.index');
+        Route::post('/roles', [RoleManagementController::class, 'store'])->name('roles.store');
+        Route::patch('/roles/{id}', [RoleManagementController::class, 'update'])->name('roles.update');
+        Route::delete('/roles/{id}', [RoleManagementController::class, 'destroy'])->name('roles.destroy');
+    });
+
+    // Manajemen Akun User & Penetapan Role (Khusus Admin: users.manage)
+    Route::middleware('permission:users.manage')->group(function () {
+        Route::get('/users', [UserManagementController::class, 'index'])->name('users.index');
+        Route::post('/users', [UserManagementController::class, 'store'])->name('users.store');
+        Route::patch('/users/{id}', [UserManagementController::class, 'update'])->name('users.update');
+        Route::delete('/users/{id}', [UserManagementController::class, 'destroy'])->name('users.destroy');
     });
 });
