@@ -233,9 +233,6 @@
                             </span>
                         @endif
                     </a>
-                    <span class="text-[10px] sm:text-xs bg-azra-mint text-azra-pine font-bold px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full whitespace-nowrap">
-                        {{ \Carbon\Carbon::now()->translatedFormat('l, d F Y') }}
-                    </span>
                 </div>
             </header>
 
