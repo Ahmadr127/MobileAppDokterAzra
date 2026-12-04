@@ -1,6 +1,4 @@
-import 'dart:convert';
-import 'dart:io';
-import 'package:flutter/foundation.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import '../../inti/data/app_data_source.dart';
 import '../../inti/tema/app_theme.dart';
@@ -104,75 +102,43 @@ class _CreateLeaveScreenState extends State<CreateLeaveScreen> {
   }
 
   Future<void> _pickAttachment() async {
-    final pathController = TextEditingController();
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-      builder: (ctx) {
-        return Padding(
-          padding: EdgeInsets.fromLTRB(20, 20, 20, MediaQuery.of(ctx).viewInsets.bottom + 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text('Pilih Berkas Bukti / Surat', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textDark)),
-              const SizedBox(height: 12),
-              if (!kIsWeb) ...[
-                TextField(
-                  controller: pathController,
-                  decoration: const InputDecoration(
-                    labelText: 'Path File Lokal (PDF / JPG / PNG)',
-                    hintText: 'Contoh: /sdcard/Download/surat_cuti.pdf',
-                  ),
-                ),
-                const SizedBox(height: 10),
-                ElevatedButton(
-                  onPressed: () async {
-                    final path = pathController.text.trim();
-                    if (path.isEmpty) return;
-                    final file = File(path);
-                    if (!await file.exists()) {
-                      if (!ctx.mounted) return;
-                      ScaffoldMessenger.of(ctx).showSnackBar(const SnackBar(content: Text('File tidak ditemukan pada path tersebut.')));
-                      return;
-                    }
-                    final bytes = await file.readAsBytes();
-                    if (!ctx.mounted) return;
-                    setState(() {
-                      _attachmentBytes = bytes;
-                      _attachmentName = path.split(Platform.pathSeparator).last;
-                    });
-                    Navigator.pop(ctx);
-                  },
-                  child: const Text('Gunakan File dari Path'),
-                ),
-                const SizedBox(height: 8),
-              ],
-              OutlinedButton.icon(
-                onPressed: () {
-                  final samplePdf = utf8.encode('%PDF-1.4\n% Surat Keterangan Cuti DokterAzra\n');
-                  setState(() {
-                    _attachmentBytes = samplePdf;
-                    _attachmentName = 'surat_pengajuan_cuti.pdf';
-                  });
-                  Navigator.pop(ctx);
-                },
-                icon: const Icon(Icons.description_outlined, size: 18),
-                label: const Text('Lampirkan Surat Digital (surat_pengajuan_cuti.pdf)'),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.primaryPine,
-                  side: const BorderSide(color: AppColors.primaryPine),
-                  minimumSize: const Size(double.infinity, 44),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                ),
-              ),
-            ],
-          ),
+    try {
+      final picked = await FilePicker.pickFile(
+        dialogTitle: 'Pilih Berkas Bukti / Surat',
+        type: FileType.custom,
+        allowedExtensions: const ['pdf', 'jpg', 'jpeg', 'png'],
+      );
+      if (picked == null) return;
+
+      final bytes = await picked.readAsBytes();
+      if (bytes.isEmpty) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Gagal membaca isi berkas yang dipilih.')),
         );
-      },
-    );
+        return;
+      }
+
+      const maxBytes = 5 * 1024 * 1024;
+      if (bytes.length > maxBytes) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Ukuran berkas maksimal 5 MB.')),
+        );
+        return;
+      }
+
+      if (!mounted) return;
+      setState(() {
+        _attachmentBytes = bytes;
+        _attachmentName = picked.name;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Gagal memilih berkas: $e')),
+      );
+    }
   }
 
   Future<void> _submit() async {
