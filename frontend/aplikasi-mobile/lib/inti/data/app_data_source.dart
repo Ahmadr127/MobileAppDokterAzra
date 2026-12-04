@@ -110,8 +110,7 @@ class AppDataSource {
   final List<LeaveRequestModel> leaveRequests = [];
   final List<NotificationModel> notifications = [];
 
-  Future<void> loginAndSync(String username, String password) async {
-    final res = await api.login(username, password);
+  void _applyAuthPayload(Map<String, dynamic> res) {
     final doctorJson = res['doctor'] as Map<String, dynamic>?;
     final userJson = res['user'] as Map<String, dynamic>?;
 
@@ -138,9 +137,35 @@ class AppDataSource {
         isActive: doctorJson['is_active'] ?? true,
       );
     }
+  }
+
+  Future<void> loginAndSync(String username, String password) async {
+    final res = await api.login(username, password);
+    _applyAuthPayload(res);
 
     if (isDoctor) {
       await syncAll();
+    }
+  }
+
+  Future<bool> tryRestoreSession() async {
+    await api.loadStoredToken();
+    if (!api.isAuthenticated) return false;
+
+    try {
+      final res = await api.getJson('/auth/me');
+      _applyAuthPayload(res);
+      if (isDoctor) {
+        await syncAll();
+      }
+      return currentUser != null;
+    } on ApiException catch (e) {
+      if (e.statusCode == 401 || e.statusCode == 403) {
+        await api.clearStoredToken();
+      }
+      return false;
+    } catch (_) {
+      return false;
     }
   }
 

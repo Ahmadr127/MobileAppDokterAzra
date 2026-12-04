@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 
 class ApiException implements Exception {
   final int statusCode;
@@ -22,6 +23,8 @@ class ApiClient {
     defaultValue: 'http://10.0.2.2:8000/api/v1',
   );
 
+  static const String _tokenStorageKey = 'azra_auth_token';
+
   String? _token;
 
   String? get token => _token;
@@ -29,6 +32,26 @@ class ApiClient {
 
   void setToken(String? token) {
     _token = token;
+  }
+
+  Future<void> loadStoredToken() async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getString(_tokenStorageKey);
+    _token = (saved != null && saved.isNotEmpty) ? saved : null;
+  }
+
+  Future<void> _persistToken(String? token) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (token == null || token.isEmpty) {
+      await prefs.remove(_tokenStorageKey);
+    } else {
+      await prefs.setString(_tokenStorageKey, token);
+    }
+  }
+
+  Future<void> clearStoredToken() async {
+    _token = null;
+    await _persistToken(null);
   }
 
   Map<String, String> _headers({bool jsonContent = true}) {
@@ -63,11 +86,15 @@ class ApiClient {
     }
 
     _token = body['token']?.toString();
+    await _persistToken(_token);
     return body;
   }
 
   Future<void> logout() async {
-    if (!isAuthenticated) return;
+    if (!isAuthenticated) {
+      await clearStoredToken();
+      return;
+    }
     try {
       await http
           .post(Uri.parse('$baseUrl/auth/logout'), headers: _headers())
@@ -75,7 +102,7 @@ class ApiClient {
     } catch (_) {
       // Tetap bersihkan token lokal meskipun jaringan sedang offline
     } finally {
-      _token = null;
+      await clearStoredToken();
     }
   }
 

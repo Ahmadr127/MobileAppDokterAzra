@@ -1,6 +1,9 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../../inti/data/app_data_source.dart';
 import '../../inti/tema/app_theme.dart';
+import '../dasbor/dashboard_shell.dart';
+import '../main_navigation_shell.dart';
 import 'login_screen.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -11,27 +14,34 @@ class SplashScreen extends StatefulWidget {
 }
 
 class _SplashScreenState extends State<SplashScreen> {
-  Timer? _timer;
   bool _navigated = false;
+  bool _restored = false;
 
   @override
   void initState() {
     super.initState();
-    _timer = Timer(const Duration(milliseconds: 1800), _goToLogin);
+    _initAndNavigate();
   }
 
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
+  Future<void> _initAndNavigate() async {
+    final results = await Future.wait([
+      AppDataSource().tryRestoreSession(),
+      Future.delayed(const Duration(milliseconds: 1400)),
+    ]);
+    _restored = results[0] == true;
+    _navigateNext();
   }
 
-  void _goToLogin() {
+  void _navigateNext() {
     if (_navigated || !mounted) return;
     _navigated = true;
+    final dataSource = AppDataSource();
+    final Widget destination = _restored
+        ? (dataSource.isDoctor ? const MainNavigationShell() : const DashboardShell())
+        : const LoginScreen();
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(builder: (_) => const LoginScreen()),
+      MaterialPageRoute(builder: (_) => destination),
     );
   }
 
@@ -97,7 +107,7 @@ class _SplashScreenState extends State<SplashScreen> {
               ),
               const SizedBox(height: 12),
               GestureDetector(
-                onTap: _goToLogin,
+                onTap: _navigateNext,
                 child: const Text(
                   'Klik jika tidak diarahkan otomatis',
                   style: TextStyle(
