@@ -18,7 +18,6 @@
     <div class="sticky top-16 z-10 bg-slate-100 -mx-4 sm:-mx-6 md:-mx-8 px-4 sm:px-6 md:px-8 pt-1 pb-3 border-b border-slate-200/70">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
             <div class="flex flex-wrap items-center gap-2 text-xs">
-                <span class="font-bold text-slate-700">Ringkasan Jasmed</span>
                 <div id="dashboardSummaryInline" class="hidden flex flex-wrap items-center gap-1.5 text-[11px]">
                     <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">Proses: Rp {{ number_format($pendingAmount, 0, ',', '.') }}</span>
                     <span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-bold">Verifikasi: Rp {{ number_format($verifiedAmount, 0, ',', '.') }}</span>
@@ -65,7 +64,7 @@
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-wrap justify-between items-center gap-3 bg-slate-50/50">
             <div class="flex flex-wrap items-center gap-3">
-                <h3 class="font-bold text-sm text-slate-800">Daftar Tagihan Jasa Medis Periode {{ $periodKey }}</h3>
+                <h3 class="font-bold text-sm text-slate-800">Daftar Tagihan Jasa Medis</h3>
                 <div class="flex space-x-1.5 overflow-x-auto">
                     <a href="{{ route('dashboard.jasmed.index') }}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap {{ !request('status') ? 'bg-azra-dark text-white' : 'bg-white border border-slate-200 text-slate-600' }}">Semua</a>
                     <a href="{{ route('dashboard.jasmed.index', ['status' => 'pending']) }}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap {{ request('status') == 'pending' ? 'bg-azra-dark text-white' : 'bg-white border border-slate-200 text-slate-600' }}">Proses</a>

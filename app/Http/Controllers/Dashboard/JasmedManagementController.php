@@ -16,9 +16,7 @@ class JasmedManagementController extends Controller
 {
     public function index(Request $request)
     {
-        $periodKey = $request->input('period', Carbon::now()->format('Y-m'));
         $query = JasmedItem::with('doctor')
-            ->where('period_key', $periodKey)
             ->orderByDesc('service_date');
 
         if ($request->filled('status')) {
@@ -28,7 +26,7 @@ class JasmedManagementController extends Controller
         $items = $query->get();
         $doctors = Doctor::where('is_active', true)->orderBy('full_name')->get();
 
-        $allItems = JasmedItem::where('period_key', $periodKey)->get();
+        $allItems = JasmedItem::all();
         $pendingAmount = $allItems->where('status', 'pending')->sum('amount');
         $verifiedAmount = $allItems->where('status', 'terverifikasi')->sum('amount');
         $disbursedAmount = $allItems->where('status', 'cair')->sum('amount');
@@ -38,8 +36,7 @@ class JasmedManagementController extends Controller
             'doctors',
             'pendingAmount',
             'verifiedAmount',
-            'disbursedAmount',
-            'periodKey'
+            'disbursedAmount'
         ));
     }
 
