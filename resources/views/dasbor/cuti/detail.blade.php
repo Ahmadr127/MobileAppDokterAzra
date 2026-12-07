@@ -8,11 +8,6 @@
     $rejectedByManager = $leave->status === 'ditolak' && !$leave->level_1_approved_at;
     $rejectedByDirector = $leave->status === 'ditolak' && (bool) $leave->level_1_approved_at;
     $doctorName = $leave->doctor->full_name ?? 'Dokter';
-    $initials = collect(explode(' ', preg_replace('/^(dr\.?|prof\.?)\s+/i', '', $doctorName)))
-        ->filter()
-        ->take(2)
-        ->map(fn ($w) => strtoupper(mb_substr($w, 0, 1)))
-        ->implode('') ?: 'DR';
 @endphp
 
 <div class="space-y-5">
@@ -96,20 +91,12 @@
     <div class="bg-white rounded-xl border border-slate-200 divide-y divide-slate-200">
             <!-- Identitas Pemohon -->
             <div class="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div class="flex items-center gap-3.5 min-w-0">
-                    <div class="w-11 h-11 rounded-xl bg-azra-mint text-azra-pine font-extrabold text-sm flex items-center justify-center shrink-0">
-                        {{ $initials }}
-                    </div>
-                    <div class="min-w-0">
-                        <h2 class="text-base sm:text-lg font-extrabold text-slate-900 truncate">{{ $doctorName }}</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">
-                            {{ $leave->doctor->specialty ?? '-' }}
-                            @if($leave->doctor?->doctor_code)
-                                · <span class="font-mono font-semibold text-slate-700">{{ $leave->doctor->doctor_code }}</span>
-                            @endif
-                            · Sisa Kuota: <span class="font-bold text-azra-pine tabular-nums">{{ $leave->doctor->annual_leave_quota ?? 0 }} hari</span>
-                        </p>
-                    </div>
+                <div class="min-w-0">
+                    <h2 class="text-base sm:text-lg font-extrabold text-slate-900 truncate">{{ $doctorName }}</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">
+                        {{ $leave->doctor->specialty ?? '-' }}
+                        · Sisa Kuota: <span class="font-bold text-azra-pine tabular-nums">{{ $leave->doctor->annual_leave_quota ?? 0 }} hari</span>
+                    </p>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-1.5 shrink-0">
