@@ -1,30 +1,32 @@
-# Root .gitignore for DokterAzra Monorepo
+# DokterAzra Web App .gitignore
 
 # PHP & Composer
-/backend/*/vendor/
-/backend/*/.env
-/backend/*/.env.backup
-/backend/*/.phpunit.result.cache
-/backend/*/storage/*.key
-/backend/*/storage/framework/cache/*
-/backend/*/storage/framework/sessions/*
-/backend/*/storage/framework/views/*
-/backend/*/storage/logs/*
-/backend/*/bootstrap/cache/*
+/vendor/
+.env
+.env.backup
+.env.production
+.phpunit.result.cache
+/.phpunit.cache
+/storage/*.key
+/storage/framework/cache/*
+/storage/framework/sessions/*
+/storage/framework/views/*
+/storage/logs/*
+/storage/pail
+/bootstrap/cache/*
 
 # Node.js
-node_modules/
+/node_modules/
 npm-debug.log
 yarn-error.log
+/public/build
+/public/fonts-manifest.dev.json
+/public/hot
+/public/storage
 
-# Flutter & Dart
-/frontend/aplikasi-mobile/.dart_tool/
-/frontend/aplikasi-mobile/.flutter-plugins
-/frontend/aplikasi-mobile/.flutter-plugins-dependencies
-/frontend/aplikasi-mobile/.packages
-/frontend/aplikasi-mobile/build/
-/frontend/aplikasi-mobile/.pub-cache/
-/frontend/aplikasi-mobile/.pub/
+# Uploaded leave attachments (preserve folder)
+/public/bukti-cuti/*
+!/public/bukti-cuti/.gitkeep
 
 # IDE & OS Files
 .idea/
@@ -34,9 +36,3 @@ yarn-error.log
 *~
 .DS_Store
 Thumbs.db
-
-# Shared storage uploads (preserve directory structure)
-/storage/bukti-cuti/*
-!/storage/bukti-cuti/.gitkeep
-/storage/pengumuman/*
-!/storage/pengumuman/.gitkeep
