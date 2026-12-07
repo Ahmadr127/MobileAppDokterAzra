@@ -170,7 +170,7 @@ class ApiV1DoctorTest extends TestCase
 
         $attachment = LeaveAttachment::where('file_name', 'api_cuti.pdf')->latest('id')->first();
         if ($attachment) {
-            @unlink(base_path('../../storage/bukti-cuti/' . $attachment->storage_key));
+            @unlink(public_path('bukti-cuti/' . $attachment->storage_key));
         }
     }
 }

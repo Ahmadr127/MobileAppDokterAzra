@@ -81,7 +81,7 @@ class LeaveApprovalController extends Controller
 
         Gate::authorize('view', $leave);
 
-        return view('dasbor.cuti.show', compact('leave'));
+        return view('dasbor.cuti.detail', compact('leave'));
     }
 
     public function approveL1($id)
@@ -131,7 +131,13 @@ class LeaveApprovalController extends Controller
 
         $attachment = $leave->attachments()->firstOrFail();
 
-        $path = base_path('../../storage/bukti-cuti/' . $attachment->storage_key);
+        $path = public_path('bukti-cuti/' . $attachment->storage_key);
+        if (!file_exists($path)) {
+            $legacyPath = base_path('../../storage/bukti-cuti/' . $attachment->storage_key);
+            if (file_exists($legacyPath)) {
+                $path = $legacyPath;
+            }
+        }
         if (!file_exists($path)) {
             return response("Berkas Lampiran Cuti #{$leaveId}: {$attachment->file_name}\nUkuran: {$attachment->file_size_bytes} bytes\nTelah terverifikasi oleh sistem penyimpanan bersama DokterAzra.", 200, [
                 'Content-Type' => 'text/plain',
@@ -157,7 +163,7 @@ class LeaveApprovalController extends Controller
 
         Gate::authorize('printLetter', $leave);
 
-        return view('leaves.letter', compact('leave'));
+        return view('dokter.cuti.surat', compact('leave'));
     }
 
     public function destroy($id)
@@ -169,7 +175,10 @@ class LeaveApprovalController extends Controller
 
         DB::transaction(function () use ($leave) {
             foreach ($leave->attachments as $att) {
-                $path = base_path('../../storage/bukti-cuti/' . $att->storage_key);
+                $path = public_path('bukti-cuti/' . $att->storage_key);
+                if (!file_exists($path)) {
+                    $path = base_path('../../storage/bukti-cuti/' . $att->storage_key);
+                }
                 if (file_exists($path)) {
                     @unlink($path);
                 }

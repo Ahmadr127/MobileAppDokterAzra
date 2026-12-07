@@ -15,7 +15,7 @@ class AccountController extends Controller
         $fontScale = session('font_scale', $request->cookie('font_scale', 'normal'));
         $settings = (object) ['font_scale' => $fontScale];
 
-        return view('account.index', compact('doctor', 'settings', 'user'));
+        return view('dokter.akun.index', compact('doctor', 'settings', 'user'));
     }
 
     public function update(Request $request)

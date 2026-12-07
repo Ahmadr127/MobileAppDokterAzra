@@ -23,7 +23,7 @@ class NotificationController extends Controller
 
         $notifications = $query->get();
 
-        return view('notifications.index', compact('notifications'));
+        return view('dokter.notifikasi.index', compact('notifications'));
     }
 
     public function markAsRead($id)

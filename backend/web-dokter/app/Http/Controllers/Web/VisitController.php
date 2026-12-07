@@ -38,7 +38,7 @@ class VisitController extends Controller
         }
 
         $visits = $query->paginate(15)->withQueryString();
-        return view('patients.index', compact('visits', 'doctor'));
+        return view('dokter.pasien.index', compact('visits', 'doctor'));
     }
 
     public function complete($visitId)

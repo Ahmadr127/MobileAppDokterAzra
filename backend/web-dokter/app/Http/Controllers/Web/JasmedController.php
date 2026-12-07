@@ -32,7 +32,7 @@ class JasmedController extends Controller
 
         $hideAmount = session('hide_jasmed', false);
 
-        return view('jasmed.index', compact(
+        return view('dokter.jasmed.index', compact(
             'items',
             'totalKlaim',
             'totalPending',

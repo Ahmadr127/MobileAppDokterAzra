@@ -1,4 +1,4 @@
-@extends('errors.layout')
+@extends('errors.tata-letak')
 
 @section('code', '404')
 @section('title', 'Halaman Tidak Ditemukan')

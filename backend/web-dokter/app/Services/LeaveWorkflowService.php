@@ -45,7 +45,7 @@ class LeaveWorkflowService
                 $fileSize = $attachment->getSize() ?: 0;
 
                 $filename = time() . '_' . $originalName;
-                $storagePath = base_path('../../storage/bukti-cuti');
+                $storagePath = public_path('bukti-cuti');
                 if (!file_exists($storagePath)) {
                     @mkdir($storagePath, 0777, true);
                 }

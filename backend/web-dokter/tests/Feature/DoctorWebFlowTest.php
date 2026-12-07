@@ -263,7 +263,7 @@ class DoctorWebFlowTest extends TestCase
         $cutiIndex = $this->actingAs($this->doctorUser)->get('/cuti');
         $cutiIndex->assertStatus(200);
         $cutiIndex->assertSee('Ajukan Cuti Baru');
-        $cutiIndex->assertDontSee('Sisa Kuota');
+        $cutiIndex->assertSee('Sisa Kuota');
         $cutiIndex->assertDontSee('Total Kuota');
 
         $otherDoctor = Doctor::where('id', '!=', $this->doctor->id)->first();
@@ -364,7 +364,7 @@ class DoctorWebFlowTest extends TestCase
         foreach (['surat_seminar.pdf', 'surat_double.pdf'] as $name) {
             $attachment = LeaveAttachment::where('file_name', $name)->latest('id')->first();
             if ($attachment) {
-                @unlink(base_path('../../storage/bukti-cuti/' . $attachment->storage_key));
+                @unlink(public_path('bukti-cuti/' . $attachment->storage_key));
             }
         }
     }

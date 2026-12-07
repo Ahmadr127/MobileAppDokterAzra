@@ -32,7 +32,7 @@ class HomeController extends Controller
             ->whereIn('status', ['pending', 'approved_l1'])
             ->count();
 
-        return view('doctor.home', compact(
+        return view('dokter.beranda', compact(
             'doctor',
             'visits',
             'totalInap',

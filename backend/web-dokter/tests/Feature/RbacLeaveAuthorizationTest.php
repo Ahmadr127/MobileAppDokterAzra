@@ -117,7 +117,7 @@ class RbacLeaveAuthorizationTest extends TestCase
             ->assertStatus(200)
             ->assertSee($this->doctor->full_name)
             ->assertSee('Manajer: Disetujui')
-            ->assertSee('Direktur: Menunggu');
+            ->assertSee('Direktur: Proses');
 
         // Manajer tidak bisa approve L1 dua kali
         $this->actingAs($this->manajerUser)->post("/dashboard/cuti/{$leave->id}/setujui-l1")->assertStatus(403);
@@ -272,7 +272,7 @@ class RbacLeaveAuthorizationTest extends TestCase
 
         $att = $leave->attachments()->first();
         if ($att) {
-            @unlink(base_path('../../storage/bukti-cuti/' . $att->storage_key));
+            @unlink(public_path('bukti-cuti/' . $att->storage_key));
         }
     }
 }

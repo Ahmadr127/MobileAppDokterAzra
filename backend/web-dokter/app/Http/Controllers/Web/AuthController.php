@@ -12,7 +12,7 @@ class AuthController extends Controller
 {
     public function showSplash()
     {
-        return view('auth.splash');
+        return view('autentikasi.pembuka');
     }
 
     public function showLogin()
@@ -20,7 +20,7 @@ class AuthController extends Controller
         if (Auth::check()) {
             return redirect()->route(Auth::user()->defaultHomeRoute());
         }
-        return view('auth.login');
+        return view('autentikasi.masuk');
     }
 
     public function login(Request $request)

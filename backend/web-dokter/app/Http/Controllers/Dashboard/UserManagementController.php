@@ -25,7 +25,7 @@ class UserManagementController extends Controller
         $totalUsers = $users->count();
         $totalDoctors = $users->filter(fn (User $u) => $u->doctor !== null)->count();
 
-        return view('dasbor.users.index', compact(
+        return view('dasbor.pengguna.index', compact(
             'users',
             'totalUsers',
             'totalDoctors'
@@ -37,7 +37,7 @@ class UserManagementController extends Controller
         $selectedRoles = $this->resolveSelectedRoles(old('roles', []));
         $doctorRoleSlug = UserRole::Doctor->value;
 
-        return view('dasbor.users.create', compact('selectedRoles', 'doctorRoleSlug'));
+        return view('dasbor.pengguna.buat', compact('selectedRoles', 'doctorRoleSlug'));
     }
 
     public function edit(int $id)
@@ -53,7 +53,7 @@ class UserManagementController extends Controller
 
         $doctorRoleSlug = UserRole::Doctor->value;
 
-        return view('dasbor.users.edit', compact('user', 'selectedRoles', 'doctorRoleSlug'));
+        return view('dasbor.pengguna.ubah', compact('user', 'selectedRoles', 'doctorRoleSlug'));
     }
 
     /**

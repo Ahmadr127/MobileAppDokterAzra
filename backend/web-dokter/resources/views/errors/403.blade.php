@@ -1,4 +1,4 @@
-@extends('errors.layout')
+@extends('errors.tata-letak')
 
 @section('code', '403')
 @section('title', 'Akses Ditolak')

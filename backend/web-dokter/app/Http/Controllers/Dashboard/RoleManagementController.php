@@ -27,7 +27,7 @@ class RoleManagementController extends Controller
         $totalRoles = $roles->count();
         $totalPermissions = Permission::count();
 
-        return view('dasbor.roles.index', compact(
+        return view('dasbor.peran.index', compact(
             'roles',
             'systemRoles',
             'totalRoles',
@@ -72,7 +72,7 @@ class RoleManagementController extends Controller
             ->get()
             ->groupBy('group');
 
-        return view('dasbor.roles.create', compact('permissionsByGroup'));
+        return view('dasbor.peran.buat', compact('permissionsByGroup'));
     }
 
     public function edit(int $id)
@@ -86,7 +86,7 @@ class RoleManagementController extends Controller
             ->get()
             ->groupBy('group');
 
-        return view('dasbor.roles.edit', compact(
+        return view('dasbor.peran.ubah', compact(
             'role',
             'isSystemRole',
             'selectedPermissionIds',

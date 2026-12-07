@@ -30,7 +30,7 @@ class LeaveController extends Controller
         $leaves = $query->get();
         $quota = $doctor->annual_leave_quota;
 
-        return view('leaves.index', compact('leaves', 'quota', 'doctor'));
+        return view('dokter.cuti.index', compact('leaves', 'quota', 'doctor'));
     }
 
     public function create(Request $request)
@@ -40,7 +40,7 @@ class LeaveController extends Controller
             ->where('id', '!=', $doctor->id)
             ->get();
 
-        return view('leaves.create', compact('doctor', 'replacementDoctors'));
+        return view('dokter.cuti.ajukan', compact('doctor', 'replacementDoctors'));
     }
 
     public function store(StoreLeaveRequest $request)
@@ -68,6 +68,6 @@ class LeaveController extends Controller
 
         Gate::authorize('printLetter', $leave);
 
-        return view('leaves.letter', compact('leave'));
+        return view('dokter.cuti.surat', compact('leave'));
     }
 }
