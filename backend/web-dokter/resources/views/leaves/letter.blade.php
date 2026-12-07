@@ -18,16 +18,16 @@
             <button type="button" onclick="window.history.back()" class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold text-xs cursor-pointer hover:bg-slate-50">
                 ← Kembali
             </button>
-            <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-[#0B5A47] hover:bg-[#074033] text-white font-bold text-xs cursor-pointer shadow">
+            <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-[#82BE42] hover:bg-[#689F2E] text-white font-bold text-xs cursor-pointer shadow">
                 Cetak / Simpan PDF
             </button>
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-10 space-y-6">
             <!-- Kop Surat -->
-            <div class="border-b-2 border-[#0B5A47] pb-4 flex items-center justify-between gap-4">
+            <div class="border-b-2 border-[#82BE42] pb-4 flex items-center justify-between gap-4">
                 <div>
-                    <div class="text-lg font-extrabold text-[#074033] tracking-wide">RUMAH SAKIT AZRA BOGOR</div>
+                    <div class="text-lg font-extrabold text-[#689F2E] tracking-wide">RUMAH SAKIT AZRA BOGOR</div>
                     <div class="text-xs text-slate-500">Jl. Raya Pajajaran No. 219, Bogor · Ekosistem Digital DokterAzra</div>
                 </div>
                 <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold uppercase">Disetujui Final</span>

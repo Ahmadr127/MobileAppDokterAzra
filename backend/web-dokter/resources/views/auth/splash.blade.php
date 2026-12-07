@@ -18,9 +18,9 @@
                 extend: {
                     colors: {
                         azra: {
-                            pine: '#0B5A47',
-                            dark: '#074033',
-                            mint: '#EAF4F0',
+                            pine: '#82BE42',
+                            dark: '#689F2E',
+                            mint: '#F2F9E9',
                         }
                     }
                 }
