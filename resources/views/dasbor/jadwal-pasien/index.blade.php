@@ -229,30 +229,32 @@
         <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Pasien</label>
             <select name="patient_id" required class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs">
+                <option value="" disabled {{ old('patient_id') ? '' : 'selected' }}>-- Pilih Pasien --</option>
                 @forelse($patients as $patient)
-                    <option value="{{ $patient->id }}">{{ $patient->full_name }} ({{ $patient->location_label }})</option>
+                    <option value="{{ $patient->id }}" {{ old('patient_id') == $patient->id ? 'selected' : '' }}>{{ $patient->full_name }} ({{ $patient->location_label }})</option>
                 @empty
-                    <option value="" disabled selected>Belum ada data pasien</option>
+                    <option value="" disabled>Belum ada data pasien</option>
                 @endforelse
             </select>
         </div>
         <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Dokter Penanggung Jawab (DPJP)</label>
             <select name="doctor_id" required class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs">
+                <option value="" disabled {{ old('doctor_id') ? '' : 'selected' }}>-- Pilih Dokter DPJP --</option>
                 @foreach($doctors as $doctor)
-                    <option value="{{ $doctor->id }}">{{ $doctor->full_name }} — {{ $doctor->specialty }}</option>
+                    <option value="{{ $doctor->id }}" {{ old('doctor_id') == $doctor->id ? 'selected' : '' }}>{{ $doctor->full_name }} — {{ $doctor->specialty }}</option>
                 @endforeach
             </select>
         </div>
         <div class="grid grid-cols-2 gap-3">
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Visite</label>
-                <input type="date" name="visit_date" value="{{ old('visit_date', date('Y-m-d')) }}" required
+                <input type="date" name="visit_date" value="{{ old('visit_date') }}" required
                     class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs">
             </div>
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Jam Jadwal (WIB)</label>
-                <input type="time" name="scheduled_time" value="{{ old('scheduled_time', '09:00') }}" required
+                <input type="time" name="scheduled_time" value="{{ old('scheduled_time') }}" required
                     class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs">
             </div>
         </div>
