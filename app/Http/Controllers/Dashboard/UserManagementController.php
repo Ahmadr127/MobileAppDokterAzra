@@ -98,6 +98,7 @@ class UserManagementController extends Controller
             $rules['doctor_code'] = 'required|string|max:30|unique:doctors,doctor_code';
             $rules['specialty'] = 'required|string|max:100';
             $rules['annual_leave_quota'] = 'nullable|integer|min:0|max:60';
+            $rules['is_active'] = 'nullable|boolean';
         }
 
         $validated = $request->validate($rules);
@@ -119,7 +120,7 @@ class UserManagementController extends Controller
                     'full_name' => $validated['name'],
                     'specialty' => $validated['specialty'],
                     'annual_leave_quota' => $validated['annual_leave_quota'] ?? 12,
-                    'is_active' => true,
+                    'is_active' => array_key_exists('is_active', $validated) ? (bool) $validated['is_active'] : true,
                 ]);
             }
 
@@ -167,6 +168,7 @@ class UserManagementController extends Controller
             $rules['doctor_code'] = ['required', 'string', 'max:30', Rule::unique('doctors', 'doctor_code')->ignore($existingDoctorId)];
             $rules['specialty'] = 'required|string|max:100';
             $rules['annual_leave_quota'] = 'nullable|integer|min:0|max:60';
+            $rules['is_active'] = 'nullable|boolean';
         }
 
         $validated = $request->validate($rules);
@@ -203,6 +205,7 @@ class UserManagementController extends Controller
                         'full_name' => $validated['name'],
                         'specialty' => $validated['specialty'],
                         'annual_leave_quota' => $validated['annual_leave_quota'] ?? $existingDoctor->annual_leave_quota,
+                        'is_active' => array_key_exists('is_active', $validated) ? (bool) $validated['is_active'] : $existingDoctor->is_active,
                     ]);
                 } else {
                     Doctor::create([
@@ -211,7 +214,7 @@ class UserManagementController extends Controller
                         'full_name' => $validated['name'],
                         'specialty' => $validated['specialty'],
                         'annual_leave_quota' => $validated['annual_leave_quota'] ?? 12,
-                        'is_active' => true,
+                        'is_active' => array_key_exists('is_active', $validated) ? (bool) $validated['is_active'] : true,
                     ]);
                 }
             }

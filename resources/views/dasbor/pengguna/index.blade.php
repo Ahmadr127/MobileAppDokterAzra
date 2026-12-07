@@ -84,8 +84,11 @@
                     @endforelse
                 </div>
                 @if($u->doctor)
-                <div class="text-[11px] text-slate-600 bg-slate-50 rounded-xl px-3 py-2 border border-slate-200/60">
-                    Dokter: <span class="font-mono font-bold text-azra-pine">{{ $u->doctor->doctor_code }}</span> · {{ $u->doctor->specialty }} · Kuota {{ $u->doctor->annual_leave_quota }} hr
+                <div class="text-[11px] text-slate-600 bg-slate-50 rounded-xl px-3 py-2 border border-slate-200/60 flex items-center justify-between gap-2">
+                    <span>Dokter: <span class="font-mono font-bold text-azra-pine">{{ $u->doctor->doctor_code }}</span> · {{ $u->doctor->specialty }} · Kuota {{ $u->doctor->annual_leave_quota }} hr</span>
+                    <span class="px-2 py-0.5 rounded-md font-bold text-[10px] uppercase {{ $u->doctor->is_active ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700' }}">
+                        {{ $u->doctor->is_active ? 'Aktif' : 'Nonaktif' }}
+                    </span>
                 </div>
                 @endif
                 @if($canEditUser || ($canDeleteUser && $u->id !== Auth::id()))

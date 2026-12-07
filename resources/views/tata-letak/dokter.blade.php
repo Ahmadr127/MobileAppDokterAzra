@@ -23,7 +23,7 @@
                     },
                     colors: {
                         azra: {
-                            pine: '#0D5F5D',
+                            pine: '#007774',
                             dark: '#094745',
                             mint: '#EAF4F0',
                             input: '#EDF4F1',

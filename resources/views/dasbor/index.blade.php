@@ -295,7 +295,7 @@
                 @endif
 
                 @if($canViewDoctors)
-                <a href="{{ route('dashboard.doctors.index') }}" class="px-4 py-3 flex items-center justify-between hover:bg-slate-50 transition">
+                <a href="{{ route('dashboard.users.index') }}" class="px-4 py-3 flex items-center justify-between hover:bg-slate-50 transition">
                     <div>
                         <div class="font-semibold text-slate-800">Dokter Aktif</div>
                         <div class="text-[11px] text-slate-400">Profil klinis & pengganti</div>

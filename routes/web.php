@@ -13,7 +13,6 @@ use App\Http\Controllers\Dashboard\DashboardNotificationController;
 use App\Http\Controllers\Dashboard\LeaveApprovalController;
 use App\Http\Controllers\Dashboard\JasmedManagementController;
 use App\Http\Controllers\Dashboard\PatientScheduleController;
-use App\Http\Controllers\Dashboard\DoctorManagementController;
 use App\Http\Controllers\Dashboard\RoleManagementController;
 use App\Http\Controllers\Dashboard\UserManagementController;
 
@@ -112,12 +111,6 @@ Route::prefix('dashboard')->name('dashboard.')->middleware(['web', 'auth', 'perm
     Route::post('/jadwal-pasien', [PatientScheduleController::class, 'store'])->middleware('permission:visit:create')->name('patients.store');
     Route::patch('/jadwal-pasien/{id}', [PatientScheduleController::class, 'update'])->middleware('permission:visit:edit')->name('patients.update');
     Route::delete('/jadwal-pasien/{id}', [PatientScheduleController::class, 'destroy'])->middleware('permission:visit:delete')->name('patients.destroy');
-
-    // Manajemen Akun & Profil Dokter (Granular: doctor:*)
-    Route::get('/dokter', [DoctorManagementController::class, 'index'])->middleware('permission:doctor:view')->name('doctors.index');
-    Route::post('/dokter', [DoctorManagementController::class, 'store'])->middleware('permission:doctor:create')->name('doctors.store');
-    Route::patch('/dokter/{id}', [DoctorManagementController::class, 'update'])->middleware('permission:doctor:edit')->name('doctors.update');
-    Route::delete('/dokter/{id}', [DoctorManagementController::class, 'destroy'])->middleware('permission:doctor:delete')->name('doctors.destroy');
 
     // Manajemen Role & Permission (Granular: role:*)
     Route::get('/roles', [RoleManagementController::class, 'index'])->middleware('permission:role:view')->name('roles.index');

@@ -23,7 +23,7 @@
                     },
                     colors: {
                         azra: {
-                            pine: '#0D5F5D',
+                            pine: '#007774',
                             dark: '#094745',
                             mint: '#EAF4F0',
                             border: '#E6EFEA',
@@ -146,16 +146,6 @@
                         <span class="sidebar-label truncate">Jadwal Pasien</span>
                         <span class="sidebar-tooltip hidden pointer-events-none absolute left-full ml-3 px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-semibold whitespace-nowrap shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-150 z-50">
                             Jadwal Pasien
-                        </span>
-                    </a>
-                    @endif
-
-                    @if($navUser?->canAccessDoctors())
-                    <a href="{{ route('dashboard.doctors.index') }}" class="sidebar-nav-link group relative flex items-center space-x-3 px-3 py-2.5 rounded-xl transition-all duration-200 {{ request()->routeIs('dashboard.doctors.*') ? 'bg-azra-pine text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
-                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                        <span class="sidebar-label truncate">Data Dokter</span>
-                        <span class="sidebar-tooltip hidden pointer-events-none absolute left-full ml-3 px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-semibold whitespace-nowrap shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-150 z-50">
-                            Data Dokter
                         </span>
                     </a>
                     @endif

@@ -145,14 +145,14 @@ class DoctorWebFlowTest extends TestCase
         $this->actingAs($this->adminUser)->get('/dashboard/jasmed')->assertStatus(200);
         $this->actingAs($this->adminUser)->get('/dashboard/pasien')->assertStatus(200);
         $this->actingAs($this->adminUser)->get('/dashboard/jadwal-pasien')->assertStatus(200);
-        $this->actingAs($this->adminUser)->get('/dashboard/dokter')->assertStatus(200);
+        $this->actingAs($this->adminUser)->get('/dashboard/users')->assertStatus(200);
 
         // Manajer & Direktur hanya untuk approval cuti (diblokir dari modul operasional)
         foreach ([$this->manajerUser, $this->direkturUser] as $approver) {
             $this->actingAs($approver)->get('/dashboard/jasmed')->assertStatus(403);
             $this->actingAs($approver)->get('/dashboard/pasien')->assertStatus(403);
             $this->actingAs($approver)->get('/dashboard/jadwal-pasien')->assertStatus(403);
-            $this->actingAs($approver)->get('/dashboard/dokter')->assertStatus(403);
+            $this->actingAs($approver)->get('/dashboard/users')->assertStatus(403);
         }
 
         // Beranda dokter tidak lagi menampilkan Informasi RS Azra dan memiliki fitur cepat ajukan cuti
@@ -381,23 +381,25 @@ class DoctorWebFlowTest extends TestCase
     {
         // Dokter, Manajer, & Direktur diblokir dari CRUD operasional
         foreach ([$this->doctorUser, $this->manajerUser, $this->direkturUser] as $nonAdmin) {
-            $this->actingAs($nonAdmin)->get('/dashboard/dokter')->assertStatus(403);
+            $this->actingAs($nonAdmin)->get('/dashboard/users')->assertStatus(403);
             $this->actingAs($nonAdmin)->post('/dashboard/pasien', [])->assertStatus(403);
             $this->actingAs($nonAdmin)->post('/dashboard/jasmed', [])->assertStatus(403);
         }
 
-        // Admin bisa buka Data Dokter dan tambah Dokter baru
-        $this->actingAs($this->adminUser)->get('/dashboard/dokter')
+        // Admin bisa buka Manajemen User dan tambah User Dokter baru
+        $this->actingAs($this->adminUser)->get('/dashboard/users')
             ->assertStatus(200)
-            ->assertSee('Daftarkan Akun Dokter Baru');
+            ->assertSee('Tambah User');
 
-        $this->actingAs($this->adminUser)->post('/dashboard/dokter', [
-            'full_name' => 'dr. Rina Kusuma, Sp.A',
+        $doctorRole = \App\Models\Role::where('name', \App\Enums\UserRole::Doctor->value)->firstOrFail();
+        $this->actingAs($this->adminUser)->post('/dashboard/users', [
+            'name' => 'dr. Rina Kusuma, Sp.A',
             'specialty' => 'Spesialis Anak',
             'doctor_code' => 'DR-999',
             'username' => 'dr_rina_test',
             'email' => 'rina_test@rsazra.co.id',
             'password' => 'password123',
+            'roles' => [$doctorRole->id],
         ])->assertRedirect();
 
         $this->assertDatabaseHas('doctors', ['doctor_code' => 'DR-999']);
