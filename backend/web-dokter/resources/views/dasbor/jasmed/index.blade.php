@@ -20,8 +20,8 @@
             <div class="flex flex-wrap items-center gap-2 text-xs">
                 <span class="font-bold text-slate-700">Ringkasan Jasmed</span>
                 <div id="dashboardSummaryInline" class="hidden flex flex-wrap items-center gap-1.5 text-[11px]">
-                    <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">Menunggu: Rp {{ number_format($pendingAmount, 0, ',', '.') }}</span>
-                    <span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-bold">Verif: Rp {{ number_format($verifiedAmount, 0, ',', '.') }}</span>
+                    <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">Proses: Rp {{ number_format($pendingAmount, 0, ',', '.') }}</span>
+                    <span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-bold">Verifikasi: Rp {{ number_format($verifiedAmount, 0, ',', '.') }}</span>
                     <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">Cair: Rp {{ number_format($disbursedAmount, 0, ',', '.') }}</span>
                 </div>
             </div>
@@ -34,19 +34,19 @@
         <div id="dashboardSummaryCards" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-4">
             <div class="bg-white p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-200 shadow-sm flex sm:block items-center justify-between">
                 <div>
-                    <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider">Menunggu Audit Keuangan</span>
-                    <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 sm:hidden">Status: menunggu</p>
+                    <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider">Proses Audit Keuangan</span>
+                    <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 sm:hidden">Status: proses</p>
                 </div>
                 <div class="text-lg sm:text-2xl font-extrabold text-amber-600 sm:mt-1 tabular-nums">Rp {{ number_format($pendingAmount, 0, ',', '.') }}</div>
-                <p class="hidden sm:block text-[11px] text-slate-400 mt-1">Status: menunggu</p>
+                <p class="hidden sm:block text-[11px] text-slate-400 mt-1">Status: proses</p>
             </div>
             <div class="bg-white p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-200 shadow-sm flex sm:block items-center justify-between">
                 <div>
-                    <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider">Telah Terverifikasi</span>
-                    <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 sm:hidden">Status: terverifikasi</p>
+                    <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider">Verifikasi</span>
+                    <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 sm:hidden">Status: verifikasi</p>
                 </div>
                 <div class="text-lg sm:text-2xl font-extrabold text-blue-600 sm:mt-1 tabular-nums">Rp {{ number_format($verifiedAmount, 0, ',', '.') }}</div>
-                <p class="hidden sm:block text-[11px] text-slate-400 mt-1">Status: terverifikasi (siap cair)</p>
+                <p class="hidden sm:block text-[11px] text-slate-400 mt-1">Status: verifikasi (siap cair)</p>
             </div>
             <div class="bg-white p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-200 shadow-sm flex sm:block items-center justify-between">
                 <div>
@@ -68,8 +68,8 @@
                 <h3 class="font-bold text-sm text-slate-800">Daftar Tagihan Jasa Medis Periode {{ $periodKey }}</h3>
                 <div class="flex space-x-1.5 overflow-x-auto">
                     <a href="{{ route('dashboard.jasmed.index') }}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap {{ !request('status') ? 'bg-azra-dark text-white' : 'bg-white border border-slate-200 text-slate-600' }}">Semua</a>
-                    <a href="{{ route('dashboard.jasmed.index', ['status' => 'pending']) }}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap {{ request('status') == 'pending' ? 'bg-azra-dark text-white' : 'bg-white border border-slate-200 text-slate-600' }}">Menunggu</a>
-                    <a href="{{ route('dashboard.jasmed.index', ['status' => 'terverifikasi']) }}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap {{ request('status') == 'terverifikasi' ? 'bg-azra-dark text-white' : 'bg-white border border-slate-200 text-slate-600' }}">Terverifikasi</a>
+                    <a href="{{ route('dashboard.jasmed.index', ['status' => 'pending']) }}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap {{ request('status') == 'pending' ? 'bg-azra-dark text-white' : 'bg-white border border-slate-200 text-slate-600' }}">Proses</a>
+                    <a href="{{ route('dashboard.jasmed.index', ['status' => 'terverifikasi']) }}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap {{ request('status') == 'terverifikasi' ? 'bg-azra-dark text-white' : 'bg-white border border-slate-200 text-slate-600' }}">Verifikasi</a>
                     <a href="{{ route('dashboard.jasmed.index', ['status' => 'cair']) }}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap {{ request('status') == 'cair' ? 'bg-azra-dark text-white' : 'bg-white border border-slate-200 text-slate-600' }}">Cair</a>
                 </div>
             </div>
@@ -93,7 +93,7 @@
                     </div>
                     <span class="px-2 py-0.5 rounded-lg font-bold uppercase text-[10px] shrink-0
                         {{ $item->status == 'cair' ? 'bg-emerald-100 text-emerald-800' : ($item->status == 'terverifikasi' ? 'bg-blue-100 text-blue-800' : 'bg-amber-100 text-amber-800') }}">
-                        {{ $item->status == 'pending' ? 'menunggu' : $item->status }}
+                        {{ $item->status == 'pending' ? 'proses' : ($item->status == 'terverifikasi' ? 'verifikasi' : $item->status) }}
                     </span>
                 </div>
 
@@ -190,7 +190,7 @@
                         <td class="py-3.5 px-4">
                             <span class="px-2 py-0.5 rounded font-bold uppercase text-[10px]
                                 {{ $item->status == 'cair' ? 'bg-emerald-100 text-emerald-800' : ($item->status == 'terverifikasi' ? 'bg-blue-100 text-blue-800' : 'bg-amber-100 text-amber-800') }}">
-                                {{ $item->status == 'pending' ? 'menunggu' : $item->status }}
+                                {{ $item->status == 'pending' ? 'proses' : ($item->status == 'terverifikasi' ? 'verifikasi' : $item->status) }}
                             </span>
                         </td>
                         @if($hasAnyRowAction)
@@ -350,8 +350,8 @@
         <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Status Klaim</label>
             <select name="status" id="editJasmedStatus" required class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs">
-                <option value="pending">Menunggu</option>
-                <option value="terverifikasi">Terverifikasi</option>
+                <option value="pending">Proses</option>
+                <option value="terverifikasi">Verifikasi</option>
                 <option value="cair">Cair</option>
             </select>
         </div>
