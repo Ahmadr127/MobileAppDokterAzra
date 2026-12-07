@@ -4,17 +4,23 @@
 @section('page_title', 'Antrean & Persetujuan Cuti Dokter RS Azra')
 
 @section('content')
+@php
+    $canApproveL1 = Auth::user()?->isApproverL1() ?? false;
+    $canApproveL2 = Auth::user()?->isApproverL2() ?? false;
+    $showL1Card = $canApproveL1 || !$canApproveL2;
+    $showL2Card = $canApproveL2 || !$canApproveL1;
+@endphp
 <div class="space-y-4 sm:space-y-6">
     <!-- Sticky Stat Metrics (Dapat ditutup agar tidak memakan banyak layar) -->
     <div class="sticky top-16 z-10 bg-slate-100 -mx-4 sm:-mx-6 md:-mx-8 px-4 sm:px-6 md:px-8 pt-1 pb-3 border-b border-slate-200/70">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
             <div class="flex flex-wrap items-center gap-2 text-xs">
                 <div id="leaveStatsInlineSummary" class="hidden flex flex-wrap items-center gap-1.5 text-[11px]">
-                    @if(Auth::user()?->isApproverL1())
-                    <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">Proses: {{ $pendingL1Count }}</span>
+                    @if($showL1Card)
+                    <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">Proses (L1): {{ $pendingL1Count }}</span>
                     @endif
-                    @if(Auth::user()?->isApproverL2())
-                    <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">Proses: {{ $pendingL2Count }}</span>
+                    @if($showL2Card)
+                    <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">Proses (L2): {{ $pendingL2Count }}</span>
                     @endif
                     <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">Disetujui: {{ $approvedCount }}</span>
                     <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold">Ditolak: {{ $rejectedCount }}</span>
@@ -27,20 +33,20 @@
             </button>
         </div>
 
-        <div id="leaveStatsCards" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-4">
-            @if(Auth::user()?->isApproverL1())
+        <div id="leaveStatsCards" class="grid {{ $showL1Card && $showL2Card ? 'grid-cols-2 lg:grid-cols-4' : 'grid-cols-1 sm:grid-cols-3' }} gap-2.5 sm:gap-4">
+            @if($showL1Card)
             <div class="bg-white p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-200 shadow-sm flex sm:block items-center justify-between">
                 <div>
-                    <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider block truncate">Antrean Tingkat 1 (Manajer)</span>
+                    <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider block truncate">Antrean Manajer (L1)</span>
                     <p class="hidden sm:block text-[11px] text-slate-400 mt-0.5 truncate">Verifikasi administratif & bukti</p>
                 </div>
                 <div class="text-xl sm:text-2xl font-extrabold text-amber-600 sm:mt-1">{{ $pendingL1Count }}</div>
             </div>
             @endif
-            @if(Auth::user()?->isApproverL2())
+            @if($showL2Card)
             <div class="bg-white p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-200 shadow-sm flex sm:block items-center justify-between">
                 <div>
-                    <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider block truncate">Antrean Tingkat 2 (Direktur)</span>
+                    <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider block truncate">Antrean Direktur (L2)</span>
                     <p class="hidden sm:block text-[11px] text-slate-400 mt-0.5 truncate">Persetujuan final & potong kuota</p>
                 </div>
                 <div class="text-xl sm:text-2xl font-extrabold text-amber-600 sm:mt-1">{{ $pendingL2Count }}</div>
