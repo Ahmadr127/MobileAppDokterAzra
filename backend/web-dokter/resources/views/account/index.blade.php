@@ -4,22 +4,11 @@
 
 @section('content')
 <div class="space-y-5 pb-8">
-    @php
-        $cleanName = preg_replace('/^dr\.?\s*/i', '', $doctor->full_name);
-        $initial = mb_strtoupper(mb_substr($cleanName ?: $doctor->full_name, 0, 1));
-    @endphp
     <!-- PROFIL DOKTER CARD -->
     <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs">
-        <div class="flex items-center space-x-4">
-            <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-azra-dark to-azra-pine text-white font-extrabold text-2xl flex items-center justify-center shadow-sm relative flex-shrink-0">
-                {{ $initial }}
-                <span class="absolute -bottom-1 -right-1 w-5 h-5 bg-emerald-500 border-2 border-white rounded-full flex items-center justify-center text-[10px] text-white">✓</span>
-            </div>
-            <div class="flex-1 min-w-0">
-                <h2 class="text-base sm:text-lg font-extrabold text-slate-800 truncate">{{ $doctor->full_name }}</h2>
-                <p class="text-xs sm:text-sm font-semibold text-azra-pine mt-0.5">{{ $doctor->specialty }}</p>
-                <p class="text-xs text-slate-400 mt-0.5">NIP: {{ $doctor->user->username ?? '-' }} • Kode: {{ $doctor->doctor_code }}</p>
-            </div>
+        <div class="min-w-0">
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-800 truncate">{{ $doctor->full_name }}</h2>
+            <p class="text-xs sm:text-sm font-semibold text-azra-pine mt-0.5">{{ $doctor->specialty }}</p>
         </div>
     </div>
 
