@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Dashboard;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RejectLeaveRequest;
 use App\Models\AuditLog;
+use App\Models\Doctor;
 use App\Models\LeaveRequest;
 use App\Services\LeaveWorkflowService;
 use Illuminate\Http\Request;
@@ -21,7 +22,7 @@ class LeaveApprovalController extends Controller
     public function index(Request $request)
     {
         $user = Auth::user();
-        $search = trim((string) $request->query('search', ''));
+        $search = mb_substr(trim((string) $request->query('search', '')), 0, 80);
         $statusFilter = trim((string) $request->query('status', ''));
 
         $query = LeaveRequest::with([
@@ -36,18 +37,19 @@ class LeaveApprovalController extends Controller
             ->visibleForDashboardUser($user)
             ->orderByDesc('submitted_at');
 
-        if ($search !== '') {
-            $needle = '%' . mb_strtolower($search) . '%';
-            $query->whereHas('doctor', function ($q) use ($needle) {
-                $q->whereRaw('LOWER(full_name) LIKE ?', [$needle]);
-            });
+        if (mb_strlen($search) >= 2) {
+            $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search);
+            $doctorIds = Doctor::query()
+                ->where('full_name', 'ilike', "%{$escaped}%")
+                ->pluck('id');
+            $query->whereIn('doctor_id', $doctorIds);
         }
 
         if (in_array($statusFilter, ['pending', 'disetujui', 'ditolak'], true)) {
             $query->where('status', $statusFilter);
         }
 
-        $leaves = $query->get();
+        $leaves = $query->paginate(15)->withQueryString();
 
         $pendingL1Count = LeaveRequest::where('status', 'pending')->where('approval_stage', 'level_1_review')->count();
         $pendingL2Count = LeaveRequest::where('status', 'pending')->where('approval_stage', 'level_2_review')->count();

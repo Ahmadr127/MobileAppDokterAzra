@@ -88,29 +88,33 @@
                 </div>
             </div>
 
-            <form action="{{ route('dashboard.leaves.index') }}" method="GET" class="flex items-center gap-2 w-full lg:w-auto">
+            <form id="leaveSearchForm" action="{{ route('dashboard.leaves.index') }}" method="GET" class="w-full lg:w-auto">
                 @if(!empty($statusFilter))
                     <input type="hidden" name="status" value="{{ $statusFilter }}">
                 @endif
-                <div class="relative flex-1 lg:w-64">
-                    <input type="text" name="search" value="{{ $search ?? '' }}"
-                        placeholder="Cari nama dokter..."
-                        class="w-full pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-700 placeholder-slate-400 focus:outline-none focus:border-azra-pine">
-                    <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-                    </svg>
+                <div class="flex items-center gap-2">
+                    <div class="relative flex-1 lg:w-72">
+                        <input type="text" id="leaveSearchInput" name="search" value="{{ $search ?? '' }}"
+                            maxlength="80" autocomplete="off"
+                            placeholder="Cari nama dokter (min. 2 huruf)..."
+                            class="w-full pl-8 pr-8 py-1.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-700 placeholder-slate-400 focus:outline-none focus:border-azra-pine">
+                        <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                        <svg id="leaveSearchSpinner" class="hidden w-3.5 h-3.5 text-azra-pine animate-spin absolute right-2.5 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                        </svg>
+                        <button type="button" id="leaveSearchClear" class="{{ !empty($search) ? '' : 'hidden' }} absolute right-2 top-1/2 -translate-y-1/2 p-0.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer" title="Hapus pencarian">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                        </button>
+                    </div>
                 </div>
-                <button type="submit" class="px-3 py-1.5 rounded-xl bg-azra-pine hover:bg-azra-dark text-white text-xs font-bold cursor-pointer transition shrink-0">
-                    Cari
-                </button>
-                @if(!empty($search))
-                    <a href="{{ route('dashboard.leaves.index', array_filter(['status' => $statusFilter ?? null])) }}"
-                        class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 text-xs font-semibold shrink-0">
-                        Reset
-                    </a>
-                @endif
+                <p id="leaveSearchHint" class="hidden text-[10px] text-amber-600 font-medium mt-1 pl-1">Ketik minimal 2 karakter untuk mencari...</p>
             </form>
         </div>
+
+        <div id="leavesListContainer" class="transition-opacity duration-150">
 
         <!-- Tampilan Kartu Ringkas untuk Mobile & Tablet (Tanpa Gulir Horizontal) -->
         <div class="lg:hidden divide-y divide-slate-100">
@@ -412,6 +416,13 @@
                 </tbody>
             </table>
         </div>
+
+        @if($leaves->hasPages())
+        <div class="p-4 border-t border-slate-200 bg-slate-50/40">
+            {{ $leaves->links() }}
+        </div>
+        @endif
+        </div>
     </div>
 </div>
 
@@ -489,5 +500,90 @@
     function closeRejectModal() {
         document.getElementById('rejectModal').classList.add('hidden');
     }
+
+    (function () {
+        const form = document.getElementById('leaveSearchForm');
+        const input = document.getElementById('leaveSearchInput');
+        const clearBtn = document.getElementById('leaveSearchClear');
+        const spinner = document.getElementById('leaveSearchSpinner');
+        const hint = document.getElementById('leaveSearchHint');
+        const containerId = 'leavesListContainer';
+        if (!form || !input) return;
+
+        let debounceTimer = null;
+        let activeController = null;
+        let lastFetchedQuery = input.value.trim();
+
+        function toggleClearAndHint(val) {
+            if (clearBtn) clearBtn.classList.toggle('hidden', val.length === 0 || !spinner.classList.contains('hidden'));
+            if (hint) hint.classList.toggle('hidden', val.length === 0 || val.length >= 2);
+        }
+
+        async function runSearch(query) {
+            if (query === lastFetchedQuery) return;
+            if (activeController) activeController.abort();
+            activeController = new AbortController();
+
+            const url = new URL(form.action, window.location.origin);
+            const statusInput = form.querySelector('input[name="status"]');
+            if (statusInput && statusInput.value) url.searchParams.set('status', statusInput.value);
+            if (query.length >= 2) url.searchParams.set('search', query);
+
+            const container = document.getElementById(containerId);
+            if (spinner) spinner.classList.remove('hidden');
+            if (clearBtn) clearBtn.classList.add('hidden');
+            if (container) container.classList.add('opacity-60');
+
+            try {
+                const res = await fetch(url.toString(), {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    signal: activeController.signal,
+                });
+                const html = await res.text();
+                const doc = new DOMParser().parseFromString(html, 'text/html');
+                const next = doc.getElementById(containerId);
+                if (next && container) {
+                    container.innerHTML = next.innerHTML;
+                    lastFetchedQuery = query;
+                    window.history.replaceState({}, '', url.toString());
+                }
+            } catch (err) {
+                if (err.name !== 'AbortError') console.error(err);
+            } finally {
+                if (spinner) spinner.classList.add('hidden');
+                if (container) container.classList.remove('opacity-60');
+                toggleClearAndHint(input.value.trim());
+            }
+        }
+
+        input.addEventListener('input', function () {
+            const val = input.value.trim();
+            toggleClearAndHint(val);
+            clearTimeout(debounceTimer);
+            if (val.length === 1) return;
+            debounceTimer = setTimeout(() => runSearch(val), 400);
+        });
+
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            clearTimeout(debounceTimer);
+            const val = input.value.trim();
+            if (val.length === 1) {
+                toggleClearAndHint(val);
+                return;
+            }
+            runSearch(val);
+        });
+
+        if (clearBtn) {
+            clearBtn.addEventListener('click', function () {
+                input.value = '';
+                toggleClearAndHint('');
+                clearTimeout(debounceTimer);
+                runSearch('');
+                input.focus();
+            });
+        }
+    })();
 </script>
 @endsection

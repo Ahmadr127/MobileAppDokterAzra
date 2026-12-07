@@ -11,21 +11,27 @@
         </div>
 
         <!-- Search Bar -->
-        <form action="{{ route('patients.index') }}" method="GET" class="flex items-center gap-2">
+        <form id="patientSearchForm" action="{{ route('patients.index') }}" method="GET" class="space-y-1.5">
             @if(request('status'))
                 <input type="hidden" name="status" value="{{ request('status') }}">
             @endif
-            <div class="relative flex-1">
-                <input type="text" name="search" value="{{ request('search') }}"
-                    placeholder="Cari nama pasien atau No. RM..."
-                    class="w-full bg-white border border-slate-200 rounded-xl pl-10 pr-4 py-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-azra-pine focus:border-azra-pine focus:outline-none shadow-2xs">
-                <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            <div class="flex items-center gap-2">
+                <div class="relative flex-1">
+                    <input type="text" id="patientSearchInput" name="search" value="{{ request('search') }}"
+                        maxlength="80" autocomplete="off"
+                        placeholder="Cari nama pasien atau No. RM (min. 2 huruf)..."
+                        class="w-full bg-white border border-slate-200 rounded-xl pl-10 pr-9 py-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-azra-pine focus:border-azra-pine focus:outline-none shadow-2xs">
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    <svg id="patientSearchSpinner" class="hidden w-4 h-4 text-azra-pine animate-spin absolute right-3 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                    </svg>
+                    <button type="button" id="patientSearchClear" class="{{ request('search') ? '' : 'hidden' }} absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer" title="Hapus pencarian">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
             </div>
-            @if(request('search'))
-                <a href="{{ route('patients.index', request('status') ? ['status' => request('status')] : []) }}" class="px-3 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50">
-                    Reset
-                </a>
-            @endif
+            <p id="patientSearchHint" class="hidden text-[11px] text-amber-600 font-medium pl-1">Ketik minimal 2 karakter untuk mencari...</p>
         </form>
 
         <!-- Filter Tabs -->
@@ -43,7 +49,7 @@
     </div>
 
     <!-- Patients List -->
-    <div class="space-y-3.5">
+    <div id="patientsListContainer" class="space-y-3.5 transition-opacity duration-150">
         @forelse($visits as $item)
         <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-2xs hover:shadow-sm transition space-y-3.5">
             <!-- Baris 1: Ruang/Bed & Status Visite -->
@@ -124,6 +130,99 @@
             Tidak ada jadwal visite yang sesuai kriteria.
         </div>
         @endforelse
+
+        @if($visits->hasPages())
+        <div class="pt-2">
+            {{ $visits->links() }}
+        </div>
+        @endif
     </div>
 </div>
+
+<script>
+    (function () {
+        const form = document.getElementById('patientSearchForm');
+        const input = document.getElementById('patientSearchInput');
+        const clearBtn = document.getElementById('patientSearchClear');
+        const spinner = document.getElementById('patientSearchSpinner');
+        const hint = document.getElementById('patientSearchHint');
+        const containerId = 'patientsListContainer';
+        if (!form || !input) return;
+
+        let debounceTimer = null;
+        let activeController = null;
+        let lastFetchedQuery = input.value.trim();
+
+        function toggleClearAndHint(val) {
+            if (clearBtn) clearBtn.classList.toggle('hidden', val.length === 0 || !spinner.classList.contains('hidden'));
+            if (hint) hint.classList.toggle('hidden', val.length === 0 || val.length >= 2);
+        }
+
+        async function runSearch(query) {
+            if (query === lastFetchedQuery) return;
+            if (activeController) activeController.abort();
+            activeController = new AbortController();
+
+            const url = new URL(form.action, window.location.origin);
+            const statusInput = form.querySelector('input[name="status"]');
+            if (statusInput && statusInput.value) url.searchParams.set('status', statusInput.value);
+            if (query.length >= 2) url.searchParams.set('search', query);
+
+            const container = document.getElementById(containerId);
+            if (spinner) spinner.classList.remove('hidden');
+            if (clearBtn) clearBtn.classList.add('hidden');
+            if (container) container.classList.add('opacity-60');
+
+            try {
+                const res = await fetch(url.toString(), {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    signal: activeController.signal,
+                });
+                const html = await res.text();
+                const doc = new DOMParser().parseFromString(html, 'text/html');
+                const next = doc.getElementById(containerId);
+                if (next && container) {
+                    container.innerHTML = next.innerHTML;
+                    lastFetchedQuery = query;
+                    window.history.replaceState({}, '', url.toString());
+                }
+            } catch (err) {
+                if (err.name !== 'AbortError') console.error(err);
+            } finally {
+                if (spinner) spinner.classList.add('hidden');
+                if (container) container.classList.remove('opacity-60');
+                toggleClearAndHint(input.value.trim());
+            }
+        }
+
+        input.addEventListener('input', function () {
+            const val = input.value.trim();
+            toggleClearAndHint(val);
+            clearTimeout(debounceTimer);
+            if (val.length === 1) return;
+            debounceTimer = setTimeout(() => runSearch(val), 400);
+        });
+
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            clearTimeout(debounceTimer);
+            const val = input.value.trim();
+            if (val.length === 1) {
+                toggleClearAndHint(val);
+                return;
+            }
+            runSearch(val);
+        });
+
+        if (clearBtn) {
+            clearBtn.addEventListener('click', function () {
+                input.value = '';
+                toggleClearAndHint('');
+                clearTimeout(debounceTimer);
+                runSearch('');
+                input.focus();
+            });
+        }
+    })();
+</script>
 @endsection

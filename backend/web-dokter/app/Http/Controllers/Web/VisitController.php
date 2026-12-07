@@ -7,8 +7,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use App\Models\Doctor;
-use App\Models\PatientVisit;
 use App\Models\Notification;
+use App\Models\Patient;
+use App\Models\PatientVisit;
 use Carbon\Carbon;
 
 class VisitController extends Controller
@@ -24,15 +25,19 @@ class VisitController extends Controller
             $query->where('visit_status', $request->status);
         }
 
-        if ($request->filled('search')) {
-            $search = $request->search;
-            $query->whereHas('patient', function ($q) use ($search) {
-                $q->where('full_name', 'ilike', "%{$search}%")
-                  ->orWhere('medical_record_no', 'ilike', "%{$search}%");
-            });
+        $search = mb_substr(trim((string) $request->query('search', '')), 0, 80);
+        if (mb_strlen($search) >= 2) {
+            $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search);
+            $pattern = "%{$escaped}%";
+            $patientIds = Patient::query()
+                ->where('full_name', 'ilike', $pattern)
+                ->orWhere('medical_record_no', 'ilike', $pattern)
+                ->pluck('id');
+
+            $query->whereIn('patient_id', $patientIds);
         }
 
-        $visits = $query->get();
+        $visits = $query->paginate(15)->withQueryString();
         return view('patients.index', compact('visits', 'doctor'));
     }
 
