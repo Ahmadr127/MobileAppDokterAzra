@@ -8,6 +8,9 @@
     <div class="sticky top-[calc(4rem+1px)] z-10 bg-azra-surface/95 backdrop-blur-sm -mx-4 sm:-mx-6 px-4 sm:px-6 pt-1 pb-3 space-y-3 border-b border-slate-200/70">
         <div class="flex items-center justify-between gap-3">
             <h2 class="text-base sm:text-lg font-bold text-slate-800">Riwayat Cuti</h2>
+            <span class="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-azra-mint border border-azra-pine/20 text-azra-pine text-xs font-bold tabular-nums">
+                <span>Sisa Kuota: {{ $quota ?? ($doctor->annual_leave_quota ?? 0) }} Hari</span>
+            </span>
         </div>
 
         <!-- Filter Chips -->

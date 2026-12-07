@@ -49,7 +49,6 @@
     <section>
         <div class="flex items-center justify-between mb-3">
             <h3 class="text-sm font-bold text-slate-800">Ringkasan Hari Ini</h3>
-            <span class="text-xs text-slate-500">{{ \Carbon\Carbon::now()->translatedFormat('d M Y') }}</span>
         </div>
         <div class="grid grid-cols-3 gap-3 text-center">
             <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs">

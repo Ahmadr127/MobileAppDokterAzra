@@ -14,7 +14,12 @@
             </a>
             <h2 class="text-base sm:text-lg font-bold text-slate-800 truncate">Formulir Pengajuan Cuti</h2>
         </div>
-        <span id="leaveDurationBadge" class="hidden text-xs font-bold px-2.5 py-1 rounded-full bg-azra-mint text-azra-pine shrink-0"></span>
+        <div class="flex items-center gap-1.5 shrink-0">
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-azra-mint text-azra-pine border border-azra-pine/20 tabular-nums">
+                Sisa Kuota: {{ $doctor->annual_leave_quota ?? 0 }} Hari
+            </span>
+            <span id="leaveDurationBadge" class="hidden text-xs font-bold px-2.5 py-1 rounded-full bg-azra-pine text-white"></span>
+        </div>
     </div>
 
     @if($errors->any())

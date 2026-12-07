@@ -92,10 +92,8 @@
         </div>
     </div>
 
-    <!-- Layout 2 Kolom Sejajar (Tanpa Card Dalam Card) -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
-        <!-- Kolom Kiri (2/3): Rincian Pengajuan Cuti -->
-        <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 divide-y divide-slate-200">
+    <!-- Detail Pengajuan Cuti -->
+    <div class="bg-white rounded-xl border border-slate-200 divide-y divide-slate-200">
             <!-- Identitas Pemohon -->
             <div class="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div class="flex items-center gap-3.5 min-w-0">
@@ -197,133 +195,6 @@
                     </dd>
                 </div>
             </dl>
-        </div>
-
-        <!-- Kolom Kanan (1/3): Timeline Persetujuan Vertikal dengan Ikon -->
-        <div class="bg-white rounded-xl border border-slate-200 p-5 sm:p-6">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-5">Alur Persetujuan</h3>
-
-            <ol class="relative space-y-6">
-                <!-- Langkah 1: Pengajuan Dikirim -->
-                <li class="relative flex items-start gap-3.5">
-                    <span class="absolute left-3.5 top-8 -bottom-6 w-px bg-slate-200" aria-hidden="true"></span>
-                    <span class="relative z-10 w-7 h-7 rounded-full bg-azra-mint text-azra-pine flex items-center justify-center shrink-0">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
-                    </span>
-                    <div class="min-w-0 pt-0.5">
-                        <div class="text-xs font-bold text-slate-800">Pengajuan Dikirim</div>
-                        <div class="text-[11px] text-slate-500 mt-0.5">{{ $doctorName }}</div>
-                        <div class="text-[11px] text-slate-400 tabular-nums mt-0.5">
-                            {{ $leave->submitted_at ? $leave->submitted_at->translatedFormat('d M Y, H:i') . ' WIB' : '-' }}
-                        </div>
-                    </div>
-                </li>
-
-                <!-- Langkah 2: Persetujuan Manajer (L1) -->
-                <li class="relative flex items-start gap-3.5">
-                    @if(!$rejectedByManager)
-                        <span class="absolute left-3.5 top-8 -bottom-6 w-px bg-slate-200" aria-hidden="true"></span>
-                    @endif
-
-                    @if($leave->level_1_approved_at)
-                        <span class="relative z-10 w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M5 13l4 4L19 7"></path></svg>
-                        </span>
-                    @elseif($rejectedByManager)
-                        <span class="relative z-10 w-7 h-7 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M6 18L18 6M6 6l12 12"></path></svg>
-                        </span>
-                    @else
-                        <span class="relative z-10 w-7 h-7 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        </span>
-                    @endif
-
-                    <div class="min-w-0 pt-0.5 flex-1">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="text-xs font-bold text-slate-800">Manajer (L1)</span>
-                            @if($leave->level_1_approved_at)
-                                <span class="text-[10px] font-bold text-emerald-700">Disetujui</span>
-                            @elseif($rejectedByManager)
-                                <span class="text-[10px] font-bold text-rose-600">Ditolak</span>
-                            @else
-                                <span class="text-[10px] font-bold text-amber-700">Proses</span>
-                            @endif
-                        </div>
-
-                        @if($leave->level_1_approved_at)
-                            <div class="text-[11px] text-slate-600 mt-0.5">{{ $leave->level1Approver->name ?? 'Manajer' }}</div>
-                            <div class="text-[11px] text-slate-400 tabular-nums mt-0.5">{{ $leave->level_1_approved_at->translatedFormat('d M Y, H:i') }} WIB</div>
-                        @elseif($rejectedByManager)
-                            <div class="text-[11px] text-slate-600 mt-0.5">{{ $leave->rejector->name ?? 'Manajer' }}</div>
-                            <div class="text-[11px] text-slate-400 tabular-nums mt-0.5">{{ $leave->reviewed_at?->translatedFormat('d M Y, H:i') ?? '-' }} WIB</div>
-                            @if($leave->reviewer_note)
-                                <p class="mt-2 pl-2.5 border-l-2 border-rose-300 text-xs text-rose-700 leading-relaxed">
-                                    "{{ $leave->reviewer_note }}"
-                                </p>
-                            @endif
-                        @else
-                            <div class="text-[11px] text-slate-500 mt-0.5">Menunggu tinjauan administratif.</div>
-                        @endif
-                    </div>
-                </li>
-
-                <!-- Langkah 3: Persetujuan Direktur (L2) — Disembunyikan bila sudah ditolak Manajer -->
-                @if(!$rejectedByManager)
-                <li class="relative flex items-start gap-3.5">
-                    @if($leave->level_2_approved_at)
-                        <span class="relative z-10 w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M5 13l4 4L19 7"></path></svg>
-                        </span>
-                    @elseif($rejectedByDirector)
-                        <span class="relative z-10 w-7 h-7 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M6 18L18 6M6 6l12 12"></path></svg>
-                        </span>
-                    @elseif($leave->status === 'pending' && $leave->approval_stage === 'level_2_review')
-                        <span class="relative z-10 w-7 h-7 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        </span>
-                    @else
-                        <span class="relative z-10 w-7 h-7 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center shrink-0">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        </span>
-                    @endif
-
-                    <div class="min-w-0 pt-0.5 flex-1">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="text-xs font-bold text-slate-800">Direktur (L2 Final)</span>
-                            @if($leave->level_2_approved_at)
-                                <span class="text-[10px] font-bold text-emerald-700">Disetujui</span>
-                            @elseif($rejectedByDirector)
-                                <span class="text-[10px] font-bold text-rose-600">Ditolak</span>
-                            @elseif($leave->status === 'pending' && $leave->approval_stage === 'level_2_review')
-                                <span class="text-[10px] font-bold text-amber-700">Proses</span>
-                            @else
-                                <span class="text-[10px] font-semibold text-slate-400">Proses</span>
-                            @endif
-                        </div>
-
-                        @if($leave->level_2_approved_at)
-                            <div class="text-[11px] text-slate-600 mt-0.5">{{ $leave->level2Approver->name ?? 'Direktur' }}</div>
-                            <div class="text-[11px] text-slate-400 tabular-nums mt-0.5">{{ $leave->level_2_approved_at->translatedFormat('d M Y, H:i') }} WIB</div>
-                        @elseif($rejectedByDirector)
-                            <div class="text-[11px] text-slate-600 mt-0.5">{{ $leave->rejector->name ?? 'Direktur' }}</div>
-                            <div class="text-[11px] text-slate-400 tabular-nums mt-0.5">{{ $leave->reviewed_at?->translatedFormat('d M Y, H:i') ?? '-' }} WIB</div>
-                            @if($leave->reviewer_note)
-                                <p class="mt-2 pl-2.5 border-l-2 border-rose-300 text-xs text-rose-700 leading-relaxed">
-                                    "{{ $leave->reviewer_note }}"
-                                </p>
-                            @endif
-                        @elseif($leave->status === 'pending' && $leave->approval_stage === 'level_2_review')
-                            <div class="text-[11px] text-slate-500 mt-0.5">Menunggu persetujuan final Direktur.</div>
-                        @else
-                            <div class="text-[11px] text-slate-400 mt-0.5">Diproses setelah persetujuan Manajer.</div>
-                        @endif
-                    </div>
-                </li>
-                @endif
-            </ol>
-        </div>
     </div>
 </div>
 

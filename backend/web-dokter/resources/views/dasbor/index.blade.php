@@ -86,7 +86,7 @@
             <!-- Mobile List -->
             <div class="md:hidden divide-y divide-slate-100">
                 @forelse($recentLeaves as $item)
-                <a href="{{ route('dashboard.leaves.show', $item->id) }}" class="block p-4 hover:bg-slate-50 transition">
+                <div class="p-4 space-y-2.5">
                     <div class="flex items-start justify-between gap-2">
                         <div class="min-w-0">
                             <div class="font-bold text-xs text-slate-800 truncate">{{ $item->doctor->full_name ?? 'Dokter' }}</div>
@@ -94,9 +94,9 @@
                                 {{ $item->start_date->translatedFormat('d M') }} – {{ $item->end_date->translatedFormat('d M Y') }} · {{ $item->duration_days }} hari
                             </div>
                         </div>
-                        <span class="text-[11px] font-bold text-azra-pine shrink-0">Detail →</span>
+                        <a href="{{ route('dashboard.leaves.show', $item->id) }}" class="text-[11px] font-bold text-azra-pine hover:underline shrink-0">Detail →</a>
                     </div>
-                    <div class="flex flex-wrap gap-1.5 mt-2">
+                    <div class="flex flex-wrap gap-1.5">
                         @if($item->level_1_approved_at)
                             <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-[10px] font-bold">Manajer: Disetujui</span>
                         @elseif($item->status === 'ditolak')
@@ -115,7 +115,37 @@
                             <span class="px-2 py-0.5 rounded bg-slate-50 text-slate-500 border border-slate-200 text-[10px] font-bold">Direktur: -</span>
                         @endif
                     </div>
-                </a>
+                    @can('approveL1', $item)
+                        <div class="grid grid-cols-2 gap-2 pt-1">
+                            <form action="{{ route('dashboard.leaves.approve-l1', $item->id) }}" method="POST"
+                                data-confirm="Apakah Anda yakin ingin menyetujui pengajuan cuti untuk {{ $item->doctor->full_name ?? 'dokter ini' }}?"
+                                data-confirm-title="Konfirmasi Persetujuan Manajer"
+                                data-confirm-btn="Ya, Setuju"
+                                data-confirm-cancel="Tidak">
+                                @csrf
+                                <button type="submit" class="w-full py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs cursor-pointer transition">Setuju</button>
+                            </form>
+                            <button type="button" onclick="openDashboardRejectModal('{{ $item->id }}', '1')" class="w-full py-2 px-3 border border-rose-300 text-rose-600 hover:bg-rose-50 font-bold rounded-xl text-xs cursor-pointer transition">Tolak</button>
+                        </div>
+                    @endcan
+                    @can('approveL2', $item)
+                        <div class="grid grid-cols-2 gap-2 pt-1">
+                            <form action="{{ route('dashboard.leaves.approve-l2', $item->id) }}" method="POST"
+                                data-confirm="Apakah Anda yakin ingin menyetujui final pengajuan cuti untuk {{ $item->doctor->full_name ?? 'dokter ini' }}?"
+                                data-confirm-title="Konfirmasi Persetujuan Direktur"
+                                data-confirm-btn="Ya, Setuju"
+                                data-confirm-cancel="Tidak">
+                                @csrf
+                                <button type="submit" class="w-full py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs cursor-pointer transition">Setuju</button>
+                            </form>
+                            <button type="button" onclick="openDashboardRejectModal('{{ $item->id }}', '2')" class="w-full py-2 px-3 border border-rose-300 text-rose-600 hover:bg-rose-50 font-bold rounded-xl text-xs cursor-pointer transition">Tolak</button>
+                        </div>
+                    @elseif(Auth::user()?->isApproverL2() && !Auth::user()?->isApproverL1() && $item->status === 'pending' && $item->approval_stage === 'level_1_review')
+                        <div class="py-1.5 px-2.5 rounded-lg bg-amber-50 border border-amber-200/80 text-amber-700 text-[10px] font-semibold text-center">
+                            Menunggu persetujuan Manajer terlebih dahulu
+                        </div>
+                    @endcan
+                </div>
                 @empty
                 <div class="p-6 text-center text-xs text-slate-400">Belum ada pengajuan cuti dokter.</div>
                 @endforelse
@@ -165,9 +195,45 @@
                                 </div>
                             </td>
                             <td class="py-3 px-4 text-right whitespace-nowrap">
-                                <a href="{{ route('dashboard.leaves.show', $item->id) }}" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-azra-mint text-azra-pine font-bold text-[11px] transition">
-                                    Detail
-                                </a>
+                                <div class="inline-flex items-center justify-end gap-1.5">
+                                    @can('approveL1', $item)
+                                        <form action="{{ route('dashboard.leaves.approve-l1', $item->id) }}" method="POST"
+                                            data-confirm="Apakah Anda yakin ingin menyetujui pengajuan cuti untuk {{ $item->doctor->full_name ?? 'dokter ini' }}?"
+                                            data-confirm-title="Konfirmasi Persetujuan Manajer"
+                                            data-confirm-btn="Ya, Setuju"
+                                            data-confirm-cancel="Tidak">
+                                            @csrf
+                                            <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] cursor-pointer transition">
+                                                Setuju
+                                            </button>
+                                        </form>
+                                        <button type="button" onclick="openDashboardRejectModal('{{ $item->id }}', '1')" class="px-2.5 py-1.5 rounded-lg bg-white border border-rose-300 text-rose-600 hover:bg-rose-50 font-bold text-[11px] cursor-pointer transition">
+                                            Tolak
+                                        </button>
+                                    @endcan
+                                    @can('approveL2', $item)
+                                        <form action="{{ route('dashboard.leaves.approve-l2', $item->id) }}" method="POST"
+                                            data-confirm="Apakah Anda yakin ingin menyetujui final pengajuan cuti untuk {{ $item->doctor->full_name ?? 'dokter ini' }}?"
+                                            data-confirm-title="Konfirmasi Persetujuan Direktur"
+                                            data-confirm-btn="Ya, Setuju"
+                                            data-confirm-cancel="Tidak">
+                                            @csrf
+                                            <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] cursor-pointer transition">
+                                                Setuju
+                                            </button>
+                                        </form>
+                                        <button type="button" onclick="openDashboardRejectModal('{{ $item->id }}', '2')" class="px-2.5 py-1.5 rounded-lg bg-white border border-rose-300 text-rose-600 hover:bg-rose-50 font-bold text-[11px] cursor-pointer transition">
+                                            Tolak
+                                        </button>
+                                    @elseif(Auth::user()?->isApproverL2() && !Auth::user()?->isApproverL1() && $item->status === 'pending' && $item->approval_stage === 'level_1_review')
+                                        <span class="px-2 py-1 rounded-lg bg-amber-50 border border-amber-200/80 text-amber-700 text-[10px] font-semibold">
+                                            Menunggu Manajer
+                                        </span>
+                                    @endcan
+                                    <a href="{{ route('dashboard.leaves.show', $item->id) }}" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-azra-mint text-azra-pine font-bold text-[11px] transition">
+                                        Detail
+                                    </a>
+                                </div>
                             </td>
                         </tr>
                         @empty
@@ -252,4 +318,46 @@
         @endif
     </div>
 </div>
+
+<!-- Modal Penolakan Cuti dari Dashboard -->
+<div id="dashboardRejectModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden flex items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+        <h3 class="font-bold text-base text-slate-800">Alasan Penolakan Pengajuan Cuti</h3>
+        <p class="text-xs text-slate-500 mt-1">Catatan penolakan wajib diisi untuk menginformasikan alasan ke dokter pemohon.</p>
+
+        <form id="dashboardRejectForm" method="POST" class="mt-4 space-y-4"
+            data-confirm="Apakah Anda yakin ingin menolak pengajuan cuti ini dengan catatan alasan tersebut?"
+            data-confirm-title="Konfirmasi Penolakan Cuti"
+            data-confirm-btn="Ya, Tolak Cuti"
+            data-confirm-cancel="Tidak"
+            data-confirm-danger="true">
+            @csrf
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Catatan Penolakan (Wajib)</label>
+                <textarea name="reviewer_note" required rows="3" placeholder="Tuliskan alasan penolakan cuti..."
+                    class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs focus:ring-2 focus:ring-rose-500 focus:outline-none"></textarea>
+            </div>
+
+            <div class="flex justify-end space-x-2 pt-2">
+                <button type="button" onclick="closeDashboardRejectModal()" class="px-4 py-2 border rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer">
+                    Batal
+                </button>
+                <button type="submit" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shadow cursor-pointer">
+                    Konfirmasi Tolak Cuti
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openDashboardRejectModal(leaveId, level) {
+        const form = document.getElementById('dashboardRejectForm');
+        form.action = `/dashboard/cuti/${leaveId}/tolak-l${level}`;
+        document.getElementById('dashboardRejectModal').classList.remove('hidden');
+    }
+    function closeDashboardRejectModal() {
+        document.getElementById('dashboardRejectModal').classList.add('hidden');
+    }
+</script>
 @endsection
