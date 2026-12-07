@@ -23,10 +23,10 @@
                     },
                     colors: {
                         azra: {
-                            pine: '#82BE42',
-                            dark: '#689F2E',
-                            mint: '#F2F9E9',
-                            border: '#E4F0D5',
+                            pine: '#0D5F5D',
+                            dark: '#094745',
+                            mint: '#EAF4F0',
+                            border: '#E6EFEA',
                         }
                     }
                 }
