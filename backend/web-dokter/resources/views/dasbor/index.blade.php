@@ -54,7 +54,7 @@
             </div>
             <div class="mt-2 flex items-baseline justify-between">
                 <span class="text-2xl font-extrabold text-slate-900 tabular-nums">{{ $stats['approved_leaves'] }}</span>
-                <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">Final</span>
+                <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">Disetujui</span>
             </div>
         </a>
 
