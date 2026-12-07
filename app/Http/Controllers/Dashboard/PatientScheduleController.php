@@ -79,7 +79,7 @@ class PatientScheduleController extends Controller
     {
         $request->validate([
             'doctor_id' => 'required|exists:doctors,id',
-            'visit_date' => 'required|date|after_or_equal:today',
+            'visit_date' => 'required|date',
             'scheduled_time' => 'required|date_format:H:i',
             'visit_status' => 'required|in:belum_visit,sudah_visit',
         ]);
