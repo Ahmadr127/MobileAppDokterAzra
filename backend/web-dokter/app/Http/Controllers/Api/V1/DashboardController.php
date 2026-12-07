@@ -47,8 +47,6 @@ class DashboardController extends Controller
             $recentQuery = LeaveRequest::with('doctor')->orderByDesc('submitted_at')->limit(5);
             if ($user->hasRole(UserRole::Manajer) && !$user->hasRole(UserRole::Direktur)) {
                 $recentQuery->where('approval_stage', '!=', 'level_2_review');
-            } elseif ($user->hasRole(UserRole::Direktur) && !$user->hasRole(UserRole::Manajer)) {
-                $recentQuery->where('approval_stage', '!=', 'level_1_review');
             }
             $recentLeaves = $recentQuery->get()->map(fn (LeaveRequest $l) => [
                 'id' => $l->id,
@@ -97,8 +95,6 @@ class DashboardController extends Controller
 
         if ($user->hasRole(UserRole::Manajer) && !$user->hasRole(UserRole::Direktur)) {
             $query->where('approval_stage', '!=', 'level_2_review');
-        } elseif ($user->hasRole(UserRole::Direktur) && !$user->hasRole(UserRole::Manajer)) {
-            $query->where('approval_stage', '!=', 'level_1_review');
         }
 
         if ($request->filled('search')) {

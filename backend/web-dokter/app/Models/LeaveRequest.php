@@ -80,20 +80,11 @@ class LeaveRequest extends Model
 
     /**
      * Scope daftar cuti yang tampil di Dashboard sesuai peran user.
-     * - Admin & Manajer (L1): melihat semua tahap (termasuk yang sudah diteruskan ke L2).
-     * - Direktur (L2 murni): hanya melihat pengajuan yang sudah lolos L1 atau selesai.
+     * Admin, Manajer (L1), dan Direktur (L2) dapat melihat seluruh pengajuan cuti
+     * (hak persetujuan tetap dibatasi sesuai stage oleh LeaveRequestPolicy).
      */
     public function scopeVisibleForDashboardUser(Builder $query, ?User $user): Builder
     {
-        if (!$user) {
-            return $query;
-        }
-
-        $canDelete = $user->hasPermission(PermissionName::LeaveDelete);
-        if (!$canDelete && $user->isApproverL2() && !$user->isApproverL1()) {
-            $query->where('approval_stage', '!=', 'level_1_review');
-        }
-
         return $query;
     }
 }

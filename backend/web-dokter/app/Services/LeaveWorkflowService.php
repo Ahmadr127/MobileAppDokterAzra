@@ -68,6 +68,13 @@ class LeaveWorkflowService
                 "{$doctor->full_name} mengajukan cuti {$durationDays} hari ({$startDate->format('d M Y')} - {$endDate->format('d M Y')}). Menunggu tinjauan Manajer."
             );
 
+            $this->notifyUsersWithPermission(
+                PermissionName::LeaveApproveDirector,
+                'cuti',
+                'Pengajuan Cuti Baru Masuk',
+                "{$doctor->full_name} mengajukan cuti {$durationDays} hari ({$startDate->format('d M Y')} - {$endDate->format('d M Y')}). Menunggu persetujuan Manajer terlebih dahulu."
+            );
+
             return $leave->load(['poliReplacementDoctor', 'igdVisiteReplacementDoctor', 'attachments']);
         });
     }

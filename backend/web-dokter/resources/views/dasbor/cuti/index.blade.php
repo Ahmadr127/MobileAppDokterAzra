@@ -219,6 +219,10 @@
                                 <span>Tolak</span>
                             </button>
                         </div>
+                    @elseif(Auth::user()?->isApproverL2() && !Auth::user()?->isApproverL1() && $item->status === 'pending' && $item->approval_stage === 'level_1_review')
+                        <div class="w-full py-2 px-3 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-700 text-[11px] font-semibold text-center">
+                            Menunggu persetujuan Manajer terlebih dahulu
+                        </div>
                     @endcan
 
                     <div class="flex flex-wrap gap-2">
@@ -363,6 +367,10 @@
                                         <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12"></path></svg>
                                         <span>Tolak</span>
                                     </button>
+                                @elseif(Auth::user()?->isApproverL2() && !Auth::user()?->isApproverL1() && $item->status === 'pending' && $item->approval_stage === 'level_1_review')
+                                    <span class="px-2 py-1 rounded-lg bg-amber-50 border border-amber-200/80 text-amber-700 text-[10px] font-semibold whitespace-nowrap">
+                                        Menunggu Manajer
+                                    </span>
                                 @endif
 
                                 @if($hasDecisionAction)
