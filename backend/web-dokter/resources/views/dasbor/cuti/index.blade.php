@@ -12,10 +12,10 @@
                 <span class="font-bold text-slate-700">Ringkasan Antrean</span>
                 <div id="leaveStatsInlineSummary" class="hidden flex flex-wrap items-center gap-1.5 text-[11px]">
                     @if(Auth::user()?->isApproverL1())
-                    <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">L1: {{ $pendingL1Count }}</span>
+                    <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">Proses: {{ $pendingL1Count }}</span>
                     @endif
                     @if(Auth::user()?->isApproverL2())
-                    <span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-bold">L2: {{ $pendingL2Count }}</span>
+                    <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">Proses: {{ $pendingL2Count }}</span>
                     @endif
                     <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">Disetujui: {{ $approvedCount }}</span>
                     <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold">Ditolak: {{ $rejectedCount }}</span>
@@ -44,7 +44,7 @@
                     <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider block truncate">Antrean Tingkat 2 (Direktur)</span>
                     <p class="hidden sm:block text-[11px] text-slate-400 mt-0.5 truncate">Persetujuan final & potong kuota</p>
                 </div>
-                <div class="text-xl sm:text-2xl font-extrabold text-blue-600 sm:mt-1">{{ $pendingL2Count }}</div>
+                <div class="text-xl sm:text-2xl font-extrabold text-amber-600 sm:mt-1">{{ $pendingL2Count }}</div>
             </div>
             @endif
             <div class="bg-white p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-200 shadow-sm flex sm:block items-center justify-between">
@@ -129,7 +129,7 @@
                         @elseif($item->status === 'ditolak')
                             <span class="px-2 py-0.5 bg-rose-100 text-rose-800 rounded-md font-bold text-[10px] whitespace-nowrap">Manajer: Ditolak</span>
                         @else
-                            <span class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded-md font-bold text-[10px] whitespace-nowrap">Manajer: Menunggu</span>
+                            <span class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded-md font-bold text-[10px] whitespace-nowrap">Manajer: Proses</span>
                         @endif
 
                         @if($item->level_2_approved_at)
@@ -137,7 +137,7 @@
                         @elseif($item->status === 'ditolak' && $item->level_1_approved_at)
                             <span class="px-2 py-0.5 bg-rose-100 text-rose-800 rounded-md font-bold text-[10px] whitespace-nowrap">Direktur: Ditolak</span>
                         @elseif($item->status === 'pending' && $item->approval_stage === 'level_2_review')
-                            <span class="px-2 py-0.5 bg-blue-100 text-blue-800 rounded-md font-bold text-[10px] whitespace-nowrap">Direktur: Menunggu</span>
+                            <span class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded-md font-bold text-[10px] whitespace-nowrap">Direktur: Proses</span>
                         @else
                             <span class="px-2 py-0.5 bg-slate-100 text-slate-500 rounded-md font-bold text-[10px] whitespace-nowrap">Direktur: -</span>
                         @endif
@@ -306,7 +306,7 @@
                                 @elseif($item->status === 'ditolak')
                                     <span class="px-2 py-0.5 bg-rose-100 text-rose-800 rounded font-bold text-[10px] whitespace-nowrap">Manajer: Ditolak</span>
                                 @else
-                                    <span class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded font-bold text-[10px] whitespace-nowrap">Manajer: Menunggu</span>
+                                    <span class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded font-bold text-[10px] whitespace-nowrap">Manajer: Proses</span>
                                 @endif
 
                                 @if($item->level_2_approved_at)
@@ -314,7 +314,7 @@
                                 @elseif($item->status === 'ditolak' && $item->level_1_approved_at)
                                     <span class="px-2 py-0.5 bg-rose-100 text-rose-800 rounded font-bold text-[10px] whitespace-nowrap">Direktur: Ditolak</span>
                                 @elseif($item->status === 'pending' && $item->approval_stage === 'level_2_review')
-                                    <span class="px-2 py-0.5 bg-blue-100 text-blue-800 rounded font-bold text-[10px] whitespace-nowrap">Direktur: Menunggu</span>
+                                    <span class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded font-bold text-[10px] whitespace-nowrap">Direktur: Proses</span>
                                 @else
                                     <span class="px-2 py-0.5 bg-slate-100 text-slate-500 rounded font-bold text-[10px] whitespace-nowrap">Direktur: -</span>
                                 @endif

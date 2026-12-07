@@ -120,7 +120,7 @@
                     @elseif($rejectedByManager)
                         <span class="px-2.5 py-1 rounded-md bg-rose-50 text-rose-700 border border-rose-200/70 text-[11px] font-bold">Manajer: Ditolak</span>
                     @else
-                        <span class="px-2.5 py-1 rounded-md bg-amber-50 text-amber-700 border border-amber-200/70 text-[11px] font-bold">Manajer: Menunggu</span>
+                        <span class="px-2.5 py-1 rounded-md bg-amber-50 text-amber-700 border border-amber-200/70 text-[11px] font-bold">Manajer: Proses</span>
                     @endif
 
                     @if(!$rejectedByManager)
@@ -129,7 +129,7 @@
                         @elseif($rejectedByDirector)
                             <span class="px-2.5 py-1 rounded-md bg-rose-50 text-rose-700 border border-rose-200/70 text-[11px] font-bold">Direktur: Ditolak</span>
                         @elseif($leave->status === 'pending' && $leave->approval_stage === 'level_2_review')
-                            <span class="px-2.5 py-1 rounded-md bg-blue-50 text-blue-700 border border-blue-200/70 text-[11px] font-bold">Direktur: Menunggu</span>
+                            <span class="px-2.5 py-1 rounded-md bg-amber-50 text-amber-700 border border-amber-200/70 text-[11px] font-bold">Direktur: Proses</span>
                         @else
                             <span class="px-2.5 py-1 rounded-md bg-slate-50 text-slate-500 border border-slate-200 text-[11px] font-bold">Direktur: -</span>
                         @endif
@@ -247,7 +247,7 @@
                             @elseif($rejectedByManager)
                                 <span class="text-[10px] font-bold text-rose-600">Ditolak</span>
                             @else
-                                <span class="text-[10px] font-bold text-amber-700">Menunggu</span>
+                                <span class="text-[10px] font-bold text-amber-700">Proses</span>
                             @endif
                         </div>
 
@@ -280,7 +280,7 @@
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M6 18L18 6M6 6l12 12"></path></svg>
                         </span>
                     @elseif($leave->status === 'pending' && $leave->approval_stage === 'level_2_review')
-                        <span class="relative z-10 w-7 h-7 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center shrink-0">
+                        <span class="relative z-10 w-7 h-7 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         </span>
                     @else
@@ -297,9 +297,9 @@
                             @elseif($rejectedByDirector)
                                 <span class="text-[10px] font-bold text-rose-600">Ditolak</span>
                             @elseif($leave->status === 'pending' && $leave->approval_stage === 'level_2_review')
-                                <span class="text-[10px] font-bold text-blue-700">Menunggu</span>
+                                <span class="text-[10px] font-bold text-amber-700">Proses</span>
                             @else
-                                <span class="text-[10px] font-semibold text-slate-400">Menunggu L1</span>
+                                <span class="text-[10px] font-semibold text-slate-400">Proses</span>
                             @endif
                         </div>
 
