@@ -8,9 +8,6 @@
     <div class="sticky top-[calc(4rem+1px)] z-10 bg-azra-surface/95 backdrop-blur-sm -mx-4 sm:-mx-6 px-4 sm:px-6 pt-1 pb-3 space-y-3 border-b border-slate-200/70">
         <div class="flex items-center justify-between">
             <h2 class="text-base sm:text-lg font-bold text-slate-800">Daftar Pasien Aktif</h2>
-            <span class="text-xs bg-azra-mint text-azra-pine font-bold px-3 py-1 rounded-full">
-                {{ \Carbon\Carbon::now()->translatedFormat('d M Y') }}
-            </span>
         </div>
 
         <!-- Search Bar -->

@@ -14,10 +14,8 @@ class JasmedController extends Controller
     public function index(Request $request)
     {
         $doctor = Auth::user()->requireDoctor();
-        $periodKey = $request->input('period', Carbon::now()->format('Y-m'));
 
         $query = JasmedItem::where('doctor_id', $doctor->id)
-            ->where('period_key', $periodKey)
             ->orderByDesc('service_date');
 
         if ($request->filled('status')) {
@@ -26,9 +24,7 @@ class JasmedController extends Controller
 
         $items = $query->get();
 
-        $allItems = JasmedItem::where('doctor_id', $doctor->id)
-            ->where('period_key', $periodKey)
-            ->get();
+        $allItems = JasmedItem::where('doctor_id', $doctor->id)->get();
 
         $totalKlaim = $allItems->sum('amount');
         $totalPending = $allItems->where('status', 'pending')->sum('amount');
@@ -41,7 +37,6 @@ class JasmedController extends Controller
             'totalKlaim',
             'totalPending',
             'totalCair',
-            'periodKey',
             'hideAmount'
         ));
     }
