@@ -20,7 +20,26 @@
 <div class="space-y-5">
     <!-- Baris KPI Ringkas (Langsung Data, Tanpa Banner Sambutan) -->
     @if($canViewLeaves)
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+    <div class="space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <div id="dashboardSummaryInline" class="hidden flex flex-wrap items-center gap-1.5 text-[11px]">
+                @if($canApproveL1 || !$canApproveL2)
+                <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">Proses (L1): {{ $stats['pending_l1'] }}</span>
+                @endif
+                @if($canApproveL2 || !$canApproveL1)
+                <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">Proses (L2): {{ $stats['pending_l2'] }}</span>
+                @endif
+                <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">Disetujui: {{ $stats['approved_leaves'] }}</span>
+                <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold">Ditolak: {{ $stats['rejected_leaves'] }}</span>
+            </div>
+            <button type="button" onclick="toggleDashboardSummary('azra_home_stats_collapsed')"
+                class="ml-auto inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-azra-pine hover:border-azra-pine/40 text-[11px] font-bold shadow-2xs cursor-pointer transition">
+                <span id="toggleDashboardSummaryText">Tutup Ringkasan</span>
+                <svg id="toggleDashboardSummaryIcon" class="w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path></svg>
+            </button>
+        </div>
+
+        <div id="dashboardSummaryCards" class="grid grid-cols-2 lg:grid-cols-4 gap-3">
         @if($canApproveL1 || !$canApproveL2)
         <a href="{{ route('dashboard.leaves.index') }}" class="group bg-white rounded-xl border border-slate-200 hover:border-azra-pine/40 p-4 transition">
             <div class="flex items-center justify-between gap-2">
@@ -68,6 +87,7 @@
                 <span class="text-[11px] font-semibold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-md">Ditolak</span>
             </div>
         </a>
+        </div>
     </div>
     @endif
 
@@ -359,5 +379,11 @@
     function closeDashboardRejectModal() {
         document.getElementById('dashboardRejectModal').classList.add('hidden');
     }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        if (typeof initDashboardSummary === 'function') {
+            initDashboardSummary('azra_home_stats_collapsed');
+        }
+    });
 </script>
 @endsection
