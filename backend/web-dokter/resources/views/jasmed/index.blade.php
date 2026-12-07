@@ -39,7 +39,7 @@
                 Semua
             </a>
             <a href="{{ route('jasmed.index', ['status' => 'pending']) }}" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition {{ request('status') == 'pending' ? 'bg-azra-pine text-white shadow-xs' : 'bg-white text-slate-600 border border-slate-200 hover:bg-azra-mint/50' }}">
-                Menunggu
+                Proses
             </a>
             <a href="{{ route('jasmed.index', ['status' => 'terverifikasi']) }}" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition {{ request('status') == 'terverifikasi' ? 'bg-azra-pine text-white shadow-xs' : 'bg-white text-slate-600 border border-slate-200 hover:bg-azra-mint/50' }}">
                 Verifikasi
@@ -86,7 +86,7 @@
                     @else
                         <span class="inline-flex items-center space-x-1.5 bg-amber-50 text-amber-700 border border-amber-200 text-[11px] font-bold px-2.5 py-0.5 rounded-full">
                             <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                            <span>Menunggu</span>
+                            <span>Proses</span>
                         </span>
                     @endif
                 </div>
