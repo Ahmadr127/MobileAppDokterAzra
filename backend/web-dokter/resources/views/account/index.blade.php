@@ -4,14 +4,6 @@
 
 @section('content')
 <div class="space-y-5 pb-8">
-    <!-- PROFIL DOKTER CARD -->
-    <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs">
-        <div class="min-w-0">
-            <h2 class="text-base sm:text-lg font-extrabold text-slate-800 truncate">{{ $doctor->full_name }}</h2>
-            <p class="text-xs sm:text-sm font-semibold text-azra-pine mt-0.5">{{ $doctor->specialty }}</p>
-        </div>
-    </div>
-
     <!-- PREFERENSI & PENGATURAN -->
     <form action="{{ route('account.update') }}" method="POST" class="space-y-4"
         data-confirm="Apakah Anda yakin ingin menyimpan perubahan pengaturan dan preferensi akun ini?"
