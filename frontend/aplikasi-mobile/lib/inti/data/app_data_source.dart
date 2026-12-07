@@ -279,6 +279,8 @@ class AppDataSource {
           igdVisiteReplacementDoctorName: (igd?['full_name'] ?? '-').toString(),
           status: (m['status'] ?? 'pending').toString(),
           approvalStage: (m['approval_stage'] ?? 'level_1_review').toString(),
+          level1ApprovedAt: m['level_1_approved_at']?.toString(),
+          level2ApprovedAt: m['level_2_approved_at']?.toString(),
           reviewerNote: m['reviewer_note']?.toString(),
           submittedAt: (m['submitted_at'] ?? '').toString(),
         );

@@ -101,6 +101,17 @@ class DashboardController extends Controller
             $query->where('approval_stage', '!=', 'level_1_review');
         }
 
+        if ($request->filled('search')) {
+            $needle = '%' . mb_strtolower(trim((string) $request->query('search'))) . '%';
+            $query->whereHas('doctor', function ($q) use ($needle) {
+                $q->whereRaw('LOWER(full_name) LIKE ?', [$needle]);
+            });
+        }
+
+        if (in_array($request->query('status'), ['pending', 'disetujui', 'ditolak'], true)) {
+            $query->where('status', $request->query('status'));
+        }
+
         $leaves = $query->get()->map(function (LeaveRequest $item) {
             return [
                 'id' => $item->id,

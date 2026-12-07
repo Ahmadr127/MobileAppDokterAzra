@@ -66,8 +66,51 @@
 
     <!-- Table Container -->
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50/50">
-            <h3 class="font-bold text-sm text-slate-800">Daftar Pengajuan Cuti Dokter</h3>
+        <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 bg-slate-50/50">
+            <div class="flex flex-wrap items-center gap-3">
+                <h3 class="font-bold text-sm text-slate-800">Daftar Pengajuan Cuti Dokter</h3>
+                <div class="flex flex-wrap gap-1.5">
+                    <a href="{{ route('dashboard.leaves.index', array_filter(['search' => $search ?? null])) }}"
+                        class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap {{ empty($statusFilter) ? 'bg-azra-dark text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50' }}">
+                        Semua
+                    </a>
+                    <a href="{{ route('dashboard.leaves.index', array_filter(['status' => 'pending', 'search' => $search ?? null])) }}"
+                        class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap {{ ($statusFilter ?? '') === 'pending' ? 'bg-azra-dark text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50' }}">
+                        Proses
+                    </a>
+                    <a href="{{ route('dashboard.leaves.index', array_filter(['status' => 'disetujui', 'search' => $search ?? null])) }}"
+                        class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap {{ ($statusFilter ?? '') === 'disetujui' ? 'bg-azra-dark text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50' }}">
+                        Disetujui
+                    </a>
+                    <a href="{{ route('dashboard.leaves.index', array_filter(['status' => 'ditolak', 'search' => $search ?? null])) }}"
+                        class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap {{ ($statusFilter ?? '') === 'ditolak' ? 'bg-azra-dark text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50' }}">
+                        Ditolak
+                    </a>
+                </div>
+            </div>
+
+            <form action="{{ route('dashboard.leaves.index') }}" method="GET" class="flex items-center gap-2 w-full lg:w-auto">
+                @if(!empty($statusFilter))
+                    <input type="hidden" name="status" value="{{ $statusFilter }}">
+                @endif
+                <div class="relative flex-1 lg:w-64">
+                    <input type="text" name="search" value="{{ $search ?? '' }}"
+                        placeholder="Cari nama dokter..."
+                        class="w-full pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-700 placeholder-slate-400 focus:outline-none focus:border-azra-pine">
+                    <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                </div>
+                <button type="submit" class="px-3 py-1.5 rounded-xl bg-azra-pine hover:bg-azra-dark text-white text-xs font-bold cursor-pointer transition shrink-0">
+                    Cari
+                </button>
+                @if(!empty($search))
+                    <a href="{{ route('dashboard.leaves.index', array_filter(['status' => $statusFilter ?? null])) }}"
+                        class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 text-xs font-semibold shrink-0">
+                        Reset
+                    </a>
+                @endif
+            </form>
         </div>
 
         <!-- Tampilan Kartu Ringkas untuk Mobile & Tablet (Tanpa Gulir Horizontal) -->

@@ -14,15 +14,39 @@ class DashboardLeavesTab extends StatefulWidget {
 
 class _DashboardLeavesTabState extends State<DashboardLeavesTab> {
   final AppDataSource _dataSource = AppDataSource();
+  final TextEditingController _searchController = TextEditingController();
   bool _loading = true;
   String? _error;
   List<Map<String, dynamic>> _leaves = [];
   Map<String, dynamic> _stats = {};
+  String _statusFilter = 'all';
+  String _searchQuery = '';
 
   @override
   void initState() {
     super.initState();
     _load();
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  List<Map<String, dynamic>> get _filteredLeaves {
+    final q = _searchQuery.trim().toLowerCase();
+    return _leaves.where((item) {
+      final status = (item['status'] ?? '').toString();
+      if (_statusFilter != 'all' && status != _statusFilter) {
+        return false;
+      }
+      if (q.isNotEmpty) {
+        final name = (item['doctor_name'] ?? '').toString().toLowerCase();
+        if (!name.contains(q)) return false;
+      }
+      return true;
+    }).toList();
   }
 
   Future<void> _load() async {
@@ -156,9 +180,65 @@ class _DashboardLeavesTabState extends State<DashboardLeavesTab> {
       ),
     ];
 
+    final filtered = _filteredLeaves;
+
     return Column(
       children: [
         DashboardSummaryBar(title: 'Ringkasan Antrean', items: summaryItems),
+        Container(
+          color: Colors.white,
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+          child: Column(
+            children: [
+              TextField(
+                controller: _searchController,
+                onChanged: (v) => setState(() => _searchQuery = v),
+                decoration: InputDecoration(
+                  hintText: 'Cari nama dokter...',
+                  prefixIcon: const Icon(Icons.search_rounded, size: 18, color: AppColors.textMuted),
+                  suffixIcon: _searchQuery.isNotEmpty
+                      ? IconButton(
+                          icon: const Icon(Icons.close_rounded, size: 18, color: AppColors.textMuted),
+                          onPressed: () {
+                            _searchController.clear();
+                            setState(() => _searchQuery = '');
+                          },
+                        )
+                      : null,
+                  isDense: true,
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  filled: true,
+                  fillColor: AppColors.inputBg,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(color: AppColors.cardBorder),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(color: AppColors.cardBorder),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              SizedBox(
+                height: 34,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  children: [
+                    _chip('all', 'Semua'),
+                    const SizedBox(width: 6),
+                    _chip('pending', 'Proses'),
+                    const SizedBox(width: 6),
+                    _chip('disetujui', 'Disetujui'),
+                    const SizedBox(width: 6),
+                    _chip('ditolak', 'Ditolak'),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const Divider(height: 1, color: AppColors.cardBorder),
         Expanded(
           child: _loading
               ? const Center(child: CircularProgressIndicator(color: AppColors.primaryPine))
@@ -167,10 +247,10 @@ class _DashboardLeavesTabState extends State<DashboardLeavesTab> {
                   : RefreshIndicator(
                       color: AppColors.primaryPine,
                       onRefresh: _load,
-                      child: _leaves.isEmpty
+                      child: filtered.isEmpty
                           ? ListView(
                               padding: const EdgeInsets.all(24),
-                              children: const [Center(child: Text('Tidak ada data cuti dalam antrean.', style: TextStyle(color: AppColors.textMuted)))],
+                              children: const [Center(child: Text('Tidak ada data cuti yang sesuai.', style: TextStyle(color: AppColors.textMuted)))],
                             )
                           : isTablet
                               ? GridView.builder(
@@ -181,18 +261,32 @@ class _DashboardLeavesTabState extends State<DashboardLeavesTab> {
                                     mainAxisSpacing: 14,
                                     mainAxisExtent: 330,
                                   ),
-                                  itemCount: _leaves.length,
-                                  itemBuilder: (_, i) => _leaveCard(_leaves[i]),
+                                  itemCount: filtered.length,
+                                  itemBuilder: (_, i) => _leaveCard(filtered[i]),
                                 )
                               : ListView.separated(
                                   padding: const EdgeInsets.all(16),
-                                  itemCount: _leaves.length,
+                                  itemCount: filtered.length,
                                   separatorBuilder: (_, __) => const SizedBox(height: 12),
-                                  itemBuilder: (_, i) => _leaveCard(_leaves[i]),
+                                  itemBuilder: (_, i) => _leaveCard(filtered[i]),
                                 ),
                     ),
         ),
       ],
+    );
+  }
+
+  Widget _chip(String status, String label) {
+    final active = _statusFilter == status;
+    return ChoiceChip(
+      label: Text(label),
+      selected: active,
+      showCheckmark: false,
+      onSelected: (_) => setState(() => _statusFilter = status),
+      selectedColor: AppColors.darkPine,
+      backgroundColor: Colors.white,
+      side: BorderSide(color: active ? AppColors.darkPine : AppColors.cardBorder),
+      labelStyle: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: active ? Colors.white : AppColors.textMuted),
     );
   }
 

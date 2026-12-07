@@ -150,6 +150,8 @@ class LeaveRequestModel {
   final String igdVisiteReplacementDoctorName;
   String status; // 'pending' | 'disetujui' | 'ditolak'
   String approvalStage; // 'level_1_review' | 'level_2_review' | 'completed'
+  final String? level1ApprovedAt;
+  final String? level2ApprovedAt;
   final String? reviewerNote;
   final String submittedAt;
 
@@ -165,6 +167,8 @@ class LeaveRequestModel {
     required this.igdVisiteReplacementDoctorName,
     required this.status,
     required this.approvalStage,
+    this.level1ApprovedAt,
+    this.level2ApprovedAt,
     this.reviewerNote,
     required this.submittedAt,
   });

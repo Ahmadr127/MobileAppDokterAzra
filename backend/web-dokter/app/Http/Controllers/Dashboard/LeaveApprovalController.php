@@ -21,7 +21,10 @@ class LeaveApprovalController extends Controller
     public function index(Request $request)
     {
         $user = Auth::user();
-        $leaves = LeaveRequest::with([
+        $search = trim((string) $request->query('search', ''));
+        $statusFilter = trim((string) $request->query('status', ''));
+
+        $query = LeaveRequest::with([
             'doctor',
             'poliReplacementDoctor',
             'igdVisiteReplacementDoctor',
@@ -31,8 +34,20 @@ class LeaveApprovalController extends Controller
             'rejector',
         ])
             ->visibleForDashboardUser($user)
-            ->orderByDesc('submitted_at')
-            ->get();
+            ->orderByDesc('submitted_at');
+
+        if ($search !== '') {
+            $needle = '%' . mb_strtolower($search) . '%';
+            $query->whereHas('doctor', function ($q) use ($needle) {
+                $q->whereRaw('LOWER(full_name) LIKE ?', [$needle]);
+            });
+        }
+
+        if (in_array($statusFilter, ['pending', 'disetujui', 'ditolak'], true)) {
+            $query->where('status', $statusFilter);
+        }
+
+        $leaves = $query->get();
 
         $pendingL1Count = LeaveRequest::where('status', 'pending')->where('approval_stage', 'level_1_review')->count();
         $pendingL2Count = LeaveRequest::where('status', 'pending')->where('approval_stage', 'level_2_review')->count();
@@ -44,7 +59,9 @@ class LeaveApprovalController extends Controller
             'pendingL1Count',
             'pendingL2Count',
             'approvedCount',
-            'rejectedCount'
+            'rejectedCount',
+            'search',
+            'statusFilter'
         ));
     }
 

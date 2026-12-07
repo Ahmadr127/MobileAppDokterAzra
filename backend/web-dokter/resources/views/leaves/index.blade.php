@@ -16,7 +16,7 @@
                 Semua
             </a>
             <a href="{{ route('leaves.index', ['status' => 'pending']) }}" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition {{ request('status') == 'pending' ? 'bg-azra-pine text-white shadow-xs' : 'bg-white text-slate-600 border border-slate-200 hover:bg-azra-mint/50' }}">
-                Menunggu
+                Proses
             </a>
             <a href="{{ route('leaves.index', ['status' => 'disetujui']) }}" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition {{ request('status') == 'disetujui' ? 'bg-azra-pine text-white shadow-xs' : 'bg-white text-slate-600 border border-slate-200 hover:bg-azra-mint/50' }}">
                 Disetujui
@@ -43,9 +43,21 @@
                 </div>
                 <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full shrink-0
                     {{ $item->status == 'disetujui' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : ($item->status == 'ditolak' ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-amber-50 text-amber-700 border border-amber-200') }}">
-                    {{ $item->status == 'pending' ? 'Menunggu' : ($item->status == 'approved_l1' ? 'Disetujui L1' : ($item->status == 'disetujui' ? 'Disetujui' : 'Ditolak')) }}
+                    {{ $item->status == 'disetujui' ? 'Disetujui' : ($item->status == 'ditolak' ? 'Ditolak' : 'Proses') }}
                 </span>
             </div>
+
+            @if($item->status == 'pending' && $item->level_1_approved_at)
+            <div class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200/80 text-[11px] font-semibold text-emerald-700">
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                <span>Sudah disetujui oleh Manajer · Menunggu persetujuan Direktur</span>
+            </div>
+            @elseif($item->status == 'ditolak')
+            <div class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200/80 text-[11px] font-semibold text-rose-700">
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                <span>{{ $item->level_1_approved_at ? 'Ditolak oleh Direktur' : 'Ditolak oleh Manajer' }}</span>
+            </div>
+            @endif
 
             <div class="text-xs text-slate-700">
                 <span class="text-slate-500">Alasan:</span>

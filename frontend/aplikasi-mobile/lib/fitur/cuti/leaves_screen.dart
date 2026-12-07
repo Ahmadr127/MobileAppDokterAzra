@@ -52,7 +52,7 @@ class _LeavesScreenState extends State<LeavesScreen> {
                       children: [
                         _filterChip('all', 'Semua'),
                         const SizedBox(width: 8),
-                        _filterChip('pending', 'Menunggu'),
+                        _filterChip('pending', 'Proses'),
                         const SizedBox(width: 8),
                         _filterChip('disetujui', 'Disetujui'),
                         const SizedBox(width: 8),
@@ -156,10 +156,8 @@ class _LeavesScreenState extends State<LeavesScreen> {
   Widget _leaveCard(LeaveRequestModel item) {
     Color badgeBg = AppColors.pendingBg;
     Color badgeText = AppColors.pendingText;
-    String badgeLabel = item.approvalStage == 'level_2_review' ? 'Disetujui L1' : 'Menunggu';
-    if (item.status == 'approved_l1') {
-      badgeLabel = 'Disetujui L1';
-    } else if (item.status == 'disetujui') {
+    String badgeLabel = 'Proses';
+    if (item.status == 'disetujui') {
       badgeBg = AppColors.successBg;
       badgeText = AppColors.successText;
       badgeLabel = 'Disetujui';
@@ -168,6 +166,10 @@ class _LeavesScreenState extends State<LeavesScreen> {
       badgeText = AppColors.dangerText;
       badgeLabel = 'Ditolak';
     }
+    final approvedL1InProcess = item.status == 'pending' &&
+        ((item.level1ApprovedAt != null && item.level1ApprovedAt!.isNotEmpty) || item.approvalStage == 'level_2_review');
+    final rejectedByDirector = item.status == 'ditolak' &&
+        (item.level1ApprovedAt != null && item.level1ApprovedAt!.isNotEmpty);
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -210,6 +212,51 @@ class _LeavesScreenState extends State<LeavesScreen> {
               ),
             ],
           ),
+          if (approvedL1InProcess) ...[
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: AppColors.successBg,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: const Color(0xFFA7F3D0)),
+              ),
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.check_rounded, size: 14, color: AppColors.successText),
+                  SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      'Sudah disetujui oleh Manajer · Menunggu persetujuan Direktur',
+                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.successText),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ] else if (item.status == 'ditolak') ...[
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: AppColors.dangerBg,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: const Color(0xFFFECDD3)),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.close_rounded, size: 14, color: AppColors.dangerText),
+                  const SizedBox(width: 6),
+                  Text(
+                    rejectedByDirector ? 'Ditolak oleh Direktur' : 'Ditolak oleh Manajer',
+                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.dangerText),
+                  ),
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: 12),
           RichText(
             text: TextSpan(

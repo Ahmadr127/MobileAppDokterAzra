@@ -22,6 +22,8 @@ class LeaveRequestResource extends JsonResource
             'duration_days' => $this->duration_days,
             'status' => $this->status,
             'approval_stage' => $this->approval_stage,
+            'level_1_approved_at' => $this->level_1_approved_at?->toIso8601String(),
+            'level_2_approved_at' => $this->level_2_approved_at?->toIso8601String(),
             'reviewer_note' => $this->reviewer_note,
             'submitted_at' => $this->submitted_at?->toIso8601String(),
             'reviewed_at' => $this->reviewed_at?->toIso8601String(),
