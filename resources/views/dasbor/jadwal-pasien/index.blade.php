@@ -251,7 +251,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
                 <label for="createVisitDate" class="block text-xs font-bold text-slate-700 mb-1.5">Tanggal Visite</label>
-                <input id="createVisitDate" type="date" name="visit_date" value="{{ old('visit_date') }}" required
+                <input id="createVisitDate" type="date" name="visit_date" min="{{ date('Y-m-d') }}" value="{{ old('visit_date') }}" required
                     class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-azra-pine/20 focus:border-azra-pine transition">
             </div>
             <div>
@@ -318,9 +318,14 @@
         const doctorSelect = document.getElementById('createVisitDoctorId');
         const dateInput = document.getElementById('createVisitDate');
         const timeInput = document.getElementById('createVisitTime');
+        const now = new Date();
+        const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
         if (patientSelect) patientSelect.value = '';
         if (doctorSelect) doctorSelect.value = '';
-        if (dateInput) dateInput.value = '';
+        if (dateInput) {
+            dateInput.min = today;
+            dateInput.value = '';
+        }
         if (timeInput) timeInput.value = '';
         document.getElementById('createVisitModal')?.classList.remove('hidden');
     }
