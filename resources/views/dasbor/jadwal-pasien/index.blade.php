@@ -220,16 +220,17 @@
 @if($canCreate)
 <!-- Modal Tambah Jadwal Visite Pasien -->
 <x-forms.modal id="createVisitModal" title="Tambah Jadwal Visite Pasien" subtitle="Tetapkan pasien, dokter DPJP, serta waktu kunjungan visite." max-width="max-w-md">
-    <form action="{{ route('dashboard.patients.store') }}" method="POST" class="space-y-4"
+    <form id="createVisitForm" action="{{ route('dashboard.patients.store') }}" method="POST" autocomplete="off" class="space-y-4"
         data-confirm="Apakah Anda yakin ingin menambahkan jadwal visite pasien ini?"
         data-confirm-title="Konfirmasi Tambah Jadwal Pasien"
         data-confirm-btn="Ya, Tambahkan"
         data-confirm-cancel="Tidak">
         @csrf
         <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Pasien</label>
-            <select name="patient_id" required class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs">
-                <option value="" disabled {{ old('patient_id') ? '' : 'selected' }}>-- Pilih Pasien --</option>
+            <label for="createVisitPatientId" class="block text-xs font-bold text-slate-700 mb-1.5">Pasien</label>
+            <select id="createVisitPatientId" name="patient_id" required
+                class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-azra-pine/20 focus:border-azra-pine transition">
+                <option value="" disabled {{ old('patient_id') ? '' : 'selected' }}>-</option>
                 @forelse($patients as $patient)
                     <option value="{{ $patient->id }}" {{ old('patient_id') == $patient->id ? 'selected' : '' }}>{{ $patient->full_name }} ({{ $patient->location_label }})</option>
                 @empty
@@ -238,29 +239,30 @@
             </select>
         </div>
         <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Dokter Penanggung Jawab (DPJP)</label>
-            <select name="doctor_id" required class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs">
-                <option value="" disabled {{ old('doctor_id') ? '' : 'selected' }}>-- Pilih Dokter DPJP --</option>
+            <label for="createVisitDoctorId" class="block text-xs font-bold text-slate-700 mb-1.5">Dokter Penanggung Jawab (DPJP)</label>
+            <select id="createVisitDoctorId" name="doctor_id" required
+                class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-azra-pine/20 focus:border-azra-pine transition">
+                <option value="" disabled {{ old('doctor_id') ? '' : 'selected' }}>-</option>
                 @foreach($doctors as $doctor)
                     <option value="{{ $doctor->id }}" {{ old('doctor_id') == $doctor->id ? 'selected' : '' }}>{{ $doctor->full_name }} — {{ $doctor->specialty }}</option>
                 @endforeach
             </select>
         </div>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Visite</label>
-                <input type="date" name="visit_date" value="{{ old('visit_date') }}" required
-                    class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs">
+                <label for="createVisitDate" class="block text-xs font-bold text-slate-700 mb-1.5">Tanggal Visite</label>
+                <input id="createVisitDate" type="date" name="visit_date" value="{{ old('visit_date') }}" required
+                    class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-azra-pine/20 focus:border-azra-pine transition">
             </div>
             <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Jam Jadwal (WIB)</label>
-                <input type="time" name="scheduled_time" value="{{ old('scheduled_time') }}" required
-                    class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs">
+                <label for="createVisitTime" class="block text-xs font-bold text-slate-700 mb-1.5">Jam Jadwal (WIB)</label>
+                <input id="createVisitTime" type="time" name="scheduled_time" value="{{ old('scheduled_time') }}" required
+                    class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-azra-pine/20 focus:border-azra-pine transition">
             </div>
         </div>
-        <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeCreateVisitModal()" class="px-4 py-2 border border-slate-200 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer">Batal</button>
-            <button type="submit" class="px-4 py-2 bg-azra-pine hover:bg-azra-dark text-white rounded-xl text-xs font-bold shadow-2xs cursor-pointer">Simpan Jadwal</button>
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+            <button type="button" onclick="closeCreateVisitModal()" class="px-4 py-2 border border-slate-200 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer transition">Batal</button>
+            <button type="submit" class="px-4 py-2 bg-azra-pine hover:bg-azra-dark text-white rounded-xl text-xs font-bold shadow-2xs cursor-pointer transition">Simpan Jadwal</button>
         </div>
     </form>
 </x-forms.modal>
@@ -312,6 +314,14 @@
 <script>
     document.addEventListener('DOMContentLoaded', () => initDashboardSummary('azra_jadwal_stats_collapsed'));
     function openCreateVisitModal() {
+        const patientSelect = document.getElementById('createVisitPatientId');
+        const doctorSelect = document.getElementById('createVisitDoctorId');
+        const dateInput = document.getElementById('createVisitDate');
+        const timeInput = document.getElementById('createVisitTime');
+        if (patientSelect) patientSelect.value = '';
+        if (doctorSelect) doctorSelect.value = '';
+        if (dateInput) dateInput.value = '';
+        if (timeInput) timeInput.value = '';
         document.getElementById('createVisitModal')?.classList.remove('hidden');
     }
     function closeCreateVisitModal() {
