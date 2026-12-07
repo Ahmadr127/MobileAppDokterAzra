@@ -9,7 +9,6 @@
     <div class="sticky top-16 z-10 bg-slate-100 -mx-4 sm:-mx-6 md:-mx-8 px-4 sm:px-6 md:px-8 pt-1 pb-3 border-b border-slate-200/70">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
             <div class="flex flex-wrap items-center gap-2 text-xs">
-                <span class="font-bold text-slate-700">Ringkasan Antrean</span>
                 <div id="leaveStatsInlineSummary" class="hidden flex flex-wrap items-center gap-1.5 text-[11px]">
                     @if(Auth::user()?->isApproverL1())
                     <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">Proses: {{ $pendingL1Count }}</span>

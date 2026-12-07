@@ -81,9 +81,6 @@
                     <h2 class="text-sm font-bold text-slate-800">Pengajuan Cuti Terbaru</h2>
                     <span class="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md tabular-nums">{{ $recentLeaves->count() }}</span>
                 </div>
-                <a href="{{ route('dashboard.leaves.index') }}" class="text-xs font-bold text-azra-pine hover:underline">
-                    Lihat semua →
-                </a>
             </div>
 
             <!-- Mobile List -->
