@@ -16,17 +16,24 @@ use Illuminate\Validation\Rule;
 
 class UserManagementController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $users = User::with(['roles', 'doctor'])
-            ->orderBy('id')
-            ->get();
+        $roleFilter = trim((string) $request->query('role', ''));
 
-        $totalUsers = $users->count();
-        $totalDoctors = $users->filter(fn (User $u) => $u->doctor !== null)->count();
+        $usersQuery = User::with('roles')->orderBy('id');
+        if ($roleFilter !== '') {
+            $usersQuery->whereHas('roles', fn ($q) => $q->where('name', $roleFilter));
+        }
+
+        $users = $usersQuery->get();
+        $roles = Role::withCount('users')->orderBy('id')->get();
+        $totalUsers = User::count();
+        $totalDoctors = User::whereHas('doctor')->count();
 
         return view('dasbor.pengguna.index', compact(
             'users',
+            'roles',
+            'roleFilter',
             'totalUsers',
             'totalDoctors'
         ));

@@ -15,10 +15,12 @@
     <div class="sticky top-16 z-10 bg-slate-100 -mx-4 sm:-mx-6 md:-mx-8 px-4 sm:px-6 md:px-8 pt-1 pb-3 border-b border-slate-200/70">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
             <div class="flex flex-wrap items-center gap-2 text-xs">
-                <span class="font-bold text-slate-700">Ringkasan User</span>
                 <div id="dashboardSummaryInline" class="hidden flex flex-wrap items-center gap-1.5 text-[11px]">
                     <span class="px-2 py-0.5 rounded-full bg-azra-mint text-azra-pine font-bold">Total User: {{ $totalUsers }}</span>
                     <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">Profil Dokter: {{ $totalDoctors }}</span>
+                    @foreach($roles as $role)
+                        <span class="px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-700 font-bold">{{ $role->display_name }}: {{ $role->users_count }}</span>
+                    @endforeach
                 </div>
             </div>
             <button type="button" onclick="toggleDashboardSummary('azra_users_stats_collapsed')"
@@ -27,32 +29,56 @@
                 <svg id="toggleDashboardSummaryIcon" class="w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path></svg>
             </button>
         </div>
-        <div id="dashboardSummaryCards" class="grid grid-cols-2 gap-2.5 sm:gap-4">
+        <div id="dashboardSummaryCards" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-2.5 sm:gap-3.5">
             <div class="bg-white p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-200 shadow-sm flex sm:block items-center justify-between">
                 <div>
                     <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Akun User</span>
                     <p class="text-[10px] text-slate-400 sm:hidden">Seluruh peran</p>
                 </div>
                 <div class="text-xl sm:text-2xl font-extrabold text-azra-pine sm:mt-1 tabular-nums">{{ $totalUsers }}</div>
-                <p class="hidden sm:block text-[11px] text-slate-400 mt-1">Admin, Manajer, Direktur, Dokter, & role tambahan</p>
+                <p class="hidden sm:block text-[11px] text-slate-400 mt-1">Seluruh akun terdaftar</p>
             </div>
             <div class="bg-white p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-200 shadow-sm flex sm:block items-center justify-between">
                 <div>
-                    <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider">Terhubung Profil Dokter</span>
+                    <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider">Profil Dokter</span>
                     <p class="text-[10px] text-slate-400 sm:hidden">Masuk tabel doctors</p>
                 </div>
                 <div class="text-xl sm:text-2xl font-extrabold text-emerald-600 sm:mt-1 tabular-nums">{{ $totalDoctors }}</div>
-                <p class="hidden sm:block text-[11px] text-slate-400 mt-1">Tersedia di Portal Dokter & pilihan dokter pengganti</p>
+                <p class="hidden sm:block text-[11px] text-slate-400 mt-1">Terhubung data dokter</p>
             </div>
+            @foreach($roles as $role)
+            <div class="bg-white p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-200 shadow-sm flex sm:block items-center justify-between">
+                <div class="min-w-0">
+                    <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider block truncate">{{ $role->display_name }}</span>
+                    <p class="text-[10px] text-slate-400 sm:hidden font-mono truncate">{{ $role->name }}</p>
+                </div>
+                <div class="text-xl sm:text-2xl font-extrabold text-slate-800 sm:mt-1 tabular-nums">{{ $role->users_count }}</div>
+                <p class="hidden sm:block text-[11px] text-slate-400 mt-1 font-mono truncate">Role: {{ $role->name }}</p>
+            </div>
+            @endforeach
         </div>
     </div>
 
     <!-- Tabel Daftar User (Bersih, Form Dipisah ke Halaman Penuh) -->
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="p-4 sm:p-5 border-b border-slate-200 bg-slate-50/50 flex flex-wrap items-center justify-between gap-3">
-            <div>
-                <h3 class="font-bold text-sm text-slate-800">Daftar Akun User Terdaftar</h3>
-                <p class="text-[11px] text-slate-500 mt-0.5">Kelola akun pengguna dan penetapan role RS Azra.</p>
+            <div class="flex flex-wrap items-center gap-3">
+                <div>
+                    <h3 class="font-bold text-sm text-slate-800">Daftar Akun User Terdaftar</h3>
+                    <p class="text-[11px] text-slate-500 mt-0.5">Kelola akun pengguna dan penetapan role RS Azra.</p>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                    <a href="{{ route('dashboard.users.index') }}"
+                        class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap {{ empty($roleFilter) ? 'bg-azra-dark text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50' }}">
+                        Semua
+                    </a>
+                    @foreach($roles as $role)
+                        <a href="{{ route('dashboard.users.index', ['role' => $role->name]) }}"
+                            class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap {{ ($roleFilter ?? '') === $role->name ? 'bg-azra-dark text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50' }}">
+                            {{ $role->display_name }}
+                        </a>
+                    @endforeach
+                </div>
             </div>
             @if($canCreateUser)
                 <a href="{{ route('dashboard.users.create') }}"
@@ -65,7 +91,7 @@
 
         <!-- Mobile / Tablet Card View -->
         <div class="lg:hidden divide-y divide-slate-100">
-            @foreach($users as $u)
+            @forelse($users as $u)
             <div class="p-4 space-y-3">
                 <div class="flex items-start justify-between gap-2">
                     <div class="min-w-0">
@@ -83,14 +109,6 @@
                         <span class="text-[11px] italic text-slate-400">Tanpa role</span>
                     @endforelse
                 </div>
-                @if($u->doctor)
-                <div class="text-[11px] text-slate-600 bg-slate-50 rounded-xl px-3 py-2 border border-slate-200/60 flex items-center justify-between gap-2">
-                    <span>Dokter: <span class="font-mono font-bold text-azra-pine">{{ $u->doctor->doctor_code }}</span> · {{ $u->doctor->specialty }} · Kuota {{ $u->doctor->annual_leave_quota }} hr</span>
-                    <span class="px-2 py-0.5 rounded-md font-bold text-[10px] uppercase {{ $u->doctor->is_active ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700' }}">
-                        {{ $u->doctor->is_active ? 'Aktif' : 'Nonaktif' }}
-                    </span>
-                </div>
-                @endif
                 @if($canEditUser || ($canDeleteUser && $u->id !== Auth::id()))
                 <div class="flex items-center gap-2 pt-1">
                     @if($canEditUser)
@@ -116,7 +134,9 @@
                 </div>
                 @endif
             </div>
-            @endforeach
+            @empty
+            <div class="p-8 text-center text-xs text-slate-400">Belum ada akun user untuk filter role ini.</div>
+            @endforelse
         </div>
 
         <!-- Desktop Table View -->
@@ -127,14 +147,13 @@
                         <th class="py-3.5 px-4">Nama & Email</th>
                         <th class="py-3.5 px-4">Username</th>
                         <th class="py-3.5 px-4">Role Aktif</th>
-                        <th class="py-3.5 px-4">Profil Dokter</th>
                         @if($canEditUser || $canDeleteUser)
                         <th class="py-3.5 px-4 text-center whitespace-nowrap">Aksi</th>
                         @endif
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
-                    @foreach($users as $u)
+                    @forelse($users as $u)
                     <tr class="hover:bg-slate-50/70">
                         <td class="py-3.5 px-4">
                             <div class="font-bold text-slate-800 flex items-center gap-1.5">
@@ -154,14 +173,6 @@
                                     <span class="text-[11px] italic text-slate-400">Tanpa role</span>
                                 @endforelse
                             </div>
-                        </td>
-                        <td class="py-3.5 px-4">
-                            @if($u->doctor)
-                                <div class="font-mono text-[11px] font-bold text-azra-pine">{{ $u->doctor->doctor_code }}</div>
-                                <div class="text-[11px] text-slate-500">{{ $u->doctor->specialty }} · {{ $u->doctor->annual_leave_quota }} hr</div>
-                            @else
-                                <span class="text-slate-400">-</span>
-                            @endif
                         </td>
                         @if($canEditUser || $canDeleteUser)
                         <td class="py-3.5 px-4 text-center whitespace-nowrap">
@@ -195,7 +206,13 @@
                         </td>
                         @endif
                     </tr>
-                    @endforeach
+                    @empty
+                    <tr>
+                        <td colspan="{{ ($canEditUser || $canDeleteUser) ? 4 : 3 }}" class="py-10 text-center text-slate-400">
+                            Belum ada akun user untuk filter role ini.
+                        </td>
+                    </tr>
+                    @endforelse
                 </tbody>
             </table>
         </div>
