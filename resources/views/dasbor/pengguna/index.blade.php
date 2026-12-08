@@ -43,8 +43,8 @@
 
     <!-- Tabel Daftar User (Bersih, Form Dipisah ke Halaman Penuh) -->
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="p-4 sm:p-5 border-b border-slate-200 bg-slate-50/50 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-            <div class="flex flex-wrap items-center gap-3">
+        <div class="p-4 sm:p-5 border-b border-slate-200 bg-slate-50/50 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-3 min-w-0">
                 <div>
                     <h3 class="font-bold text-sm text-slate-800">Daftar Akun User Terdaftar</h3>
                     <p class="text-[11px] text-slate-500 mt-0.5">Kelola akun pengguna dan penetapan role RS Azra.</p>
@@ -62,7 +62,7 @@
                     @endforeach
                 </div>
             </div>
-            <div class="flex flex-wrap items-center gap-2.5">
+            <div class="flex items-center gap-2.5 shrink-0">
                 <x-dashboard.live-search
                     :action="route('dashboard.users.index')"
                     :search="$search ?? ''"
@@ -72,7 +72,7 @@
                     :hidden-params="['role' => $roleFilter ?? null]" />
                 @if($canCreateUser)
                     <a href="{{ route('dashboard.users.create') }}"
-                        class="bg-azra-pine hover:bg-azra-dark text-white font-bold px-3.5 py-2 rounded-xl text-xs shadow-xs inline-flex items-center space-x-1.5 transition shrink-0">
+                        class="bg-azra-pine hover:bg-azra-dark text-white font-bold px-3.5 py-2 rounded-xl text-xs shadow-xs inline-flex items-center space-x-1.5 transition shrink-0 whitespace-nowrap">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
                         <span>Tambah User</span>
                     </a>
