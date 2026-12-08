@@ -1,0 +1,297 @@
+[
+    {
+        "tmid": 1,
+        "specialist": "Spesialis Anak Anak",
+        "doctors": [
+            { "pid": 2742, "dokter": "Wita Rostania, dr., Sp.A" },
+            { "pid": 2743, "dokter": "Ferry Hadinata,Dr. M.Ked (Ped), Sp.A, MMRS" },
+            { "pid": 2744, "dokter": "Ali Sjahri, dr., Sp.A" },
+            { "pid": 2746, "dokter": "Satyawati, dr., Sp.A" },
+            { "pid": 2747, "dokter": "Agus Darajat, dr., Sp.A, M. Kes" }
+        ]
+    },
+    {
+        "tmid": 2,
+        "specialist": "Spesialis Obstetri dan Ginekologi (Kebidanan dan Kandungan)",
+        "doctors": [
+            { "pid": 2621, "dokter": "Daud Kristianto, Dr, Sp.OG" },
+            { "pid": 2637, "dokter": "Arina Indriany, Sp.OG" },
+            { "pid": 2749, "dokter": "Dian Ambarwati, dr., Sp.OG" },
+            { "pid": 2750, "dokter": "Juliansyah Badar, dr., Sp.OG" },
+            { "pid": 2751, "dokter": "Elsina Krisnawati Pieterz, dr., Sp.OG" },
+            { "pid": 2752, "dokter": "Inayatullah Rifai, dr., Sp.OG" },
+            { "pid": 3796, "dokter": "Rizkha Adistyatama, Dr. Sp. OG" },
+            { "pid": 7133, "dokter": "Rafiyandi, dr.Sp.OG,Subsp.F.E.R, FMAS, DMAS, F.ART" },
+            { "pid": 8403, "dokter": "Achmad Feryanto, dr., SpOG, Subsp KFM" }
+        ]
+    },
+    {
+        "tmid": 3,
+        "specialist": "Spesialis Penyakit Dalam",
+        "doctors": [
+            { "pid": 2632, "dokter": "Kevin Irawan, dr. Sp.PD" },
+            { "pid": 2739, "dokter": "Suryanto, dr., Sp.PD" },
+            { "pid": 4567, "dokter": "Ummu Habibah, Sp.PD" },
+            { "pid": 5252, "dokter": "Joshua Patrick, dr. Sp.PD" },
+            { "pid": 5705, "dokter": "Satrio Sukmoko, dr. Sp.PD, FINASIM" },
+            { "pid": 9412, "dokter": "BORRIES FORESTO BUHARMAN, DR. SP.PD" }
+        ]
+    },
+    {
+        "tmid": 4,
+        "specialist": "Spesialis Bedah Umum",
+        "doctors": [
+            { "pid": 2699, "dokter": "Ooki Nico Junior, dr., Sp.B (K), Onk" },
+            { "pid": 2701, "dokter": "Maria Widhiastuti, dr., Sp.B" },
+            { "pid": 2702, "dokter": "Edwardsyah, dr., Sp.B" },
+            { "pid": 2703, "dokter": "Sani Sundana, dr., Sp.B" },
+            { "pid": 5658, "dokter": "Jefri Unggul Prabowo., dr. M. Si. Med., Sp. B" }
+        ]
+    },
+    {
+        "tmid": 5,
+        "specialist": "Spesialis Radiologi",
+        "doctors": [
+            { "pid": 2665, "dokter": "Laila Rose  Foresta, dr., Sp. Rad" },
+            { "pid": 2732, "dokter": "Ronald Simorangkir, dr., Sp.Rad" },
+            { "pid": 5369, "dokter": "Adhi Rommy Setyawan., dr., Sp. Rad" }
+        ]
+    },
+    {
+        "tmid": 6,
+        "specialist": "Spesialis Reham Medik",
+        "doctors": [
+            { "pid": 2727, "dokter": "Herlinawati Teruna, dr., Sp.KFR" }
+        ]
+    },
+    {
+        "tmid": 7,
+        "specialist": "Spesialis Anestesiologi dan Terapi Intensif",
+        "doctors": [
+            { "pid": 2733, "dokter": "Puja Laksana Maqbul, dr., Sp.An., FIPM" },
+            { "pid": 2734, "dokter": "Chrisma Adryana Albandjar, dr., Sp.An-KIC" },
+            { "pid": 7393, "dokter": "Stesy Natassa., dr. Sp. An" }
+        ]
+    },
+    {
+        "tmid": 8,
+        "specialist": "Spesialis Penyakit Jantung & Pembuluh Darah",
+        "doctors": [
+            { "pid": 7643, "dokter": "Christine Nathalina Sinaga S, dr., Sp.JP., FIHA" },
+            { "pid": 7773, "dokter": "Ismi Purnawan, dr.,Sp.JP Subsp,K.I (K),FIHA,MARS" }
+        ]
+    },
+    {
+        "tmid": 9,
+        "specialist": "Spesialis Mata",
+        "doctors": [
+            { "pid": 2658, "dokter": "Ahriani Achmad, Dr., Sp.M" },
+            { "pid": 2726, "dokter": "Rudy Soedjono Dorestia, dr., Sp.M" },
+            { "pid": 5601, "dokter": "Hidris Damanik, dr., Sp. M" }
+        ]
+    },
+    {
+        "tmid": 10,
+        "specialist": "T H T",
+        "doctors": [
+            { "pid": 2626, "dokter": "Dhini Vien Arista, Dr., Sp.THT-KL" },
+            { "pid": 2723, "dokter": "Teppy Hartubi Djohar, dr., Sp.THT-KL" },
+            { "pid": 4343, "dokter": "Heribertus Diwyacitra Aribawa, Dr.Sp.THT- BKL" }
+        ]
+    },
+    {
+        "tmid": 11,
+        "specialist": "Spesialis Kedokteran Jiwa atau Psikiatri",
+        "doctors": [
+            { "pid": 7217, "dokter": "Steaffie Eunike Cassandra, dr., SPKJ" }
+        ]
+    },
+    {
+        "tmid": 12,
+        "specialist": "UMUM",
+        "doctors": [
+            { "pid": 2671, "dokter": "Imelda Grace Carolina H, dr." },
+            { "pid": 2674, "dokter": "Patricia Luminda Batubara, dr." },
+            { "pid": 2675, "dokter": "Randilufti Santoso, dr." },
+            { "pid": 2676, "dokter": "Wisesa Nandiwardhana, dr." },
+            { "pid": 2677, "dokter": "Gresilva Sevyanti, dr." },
+            { "pid": 2678, "dokter": "Muhammad Ardyansyah Pratama, dr." },
+            { "pid": 2680, "dokter": "Rizki Wicaksono, dr." },
+            { "pid": 2684, "dokter": "Dian Yustinanda, dr." },
+            { "pid": 6501, "dokter": "Setiadi, DR" },
+            { "pid": 6645, "dokter": "ELNI OKTAVIANI, DR" },
+            { "pid": 7121, "dokter": "CHANDRA BHAKTI PERWIRA, DR" },
+            { "pid": 7375, "dokter": "Rahayu Puspawandari, dr." },
+            { "pid": 7529, "dokter": "PAHLEVI MARVELINO SIBORUTOROP., DR" }
+        ]
+    },
+    {
+        "tmid": 13,
+        "specialist": "Spesialis Gigi",
+        "doctors": [
+            { "pid": 2694, "dokter": "Triagris Tianti, drg." },
+            { "pid": 2695, "dokter": "Amiruddin Yahya, drg., MARS" },
+            { "pid": 2696, "dokter": "Daya Suryandaru, drg., MHA" },
+            { "pid": 2697, "dokter": "Dede Rukasa, drg., M.Kes" },
+            { "pid": 2698, "dokter": "Mutiara Putri lenggogeni, drg." },
+            { "pid": 4557, "dokter": "Debby Intan Fatimah, drg" }
+        ]
+    },
+    {
+        "tmid": 21,
+        "specialist": "Spesialis Bedah Orthopaedi dan Traumatologi",
+        "doctors": [
+            { "pid": 2714, "dokter": "Nurjaya Yudya Agni, dr., Sp.OT" },
+            { "pid": 9450, "dokter": "Karisa Kartika Sukotjo, dr. Sp. OT" },
+            { "pid": 10876, "dokter": "Timothy Alexander Liwang, dr., Sp. OT" }
+        ]
+    },
+    {
+        "tmid": 22,
+        "specialist": "Spesialis Bedah Anak",
+        "doctors": [
+            { "pid": 3397, "dokter": "Saskia Prathana, Sp.BA, FIAPS" }
+        ]
+    },
+    {
+        "tmid": 23,
+        "specialist": null,
+        "doctors": [
+            { "pid": 2728, "dokter": "Deviera Minelly Noor, dr., Sp.KFR" },
+            { "pid": 2729, "dokter": "Oey Yuni Dodasih, dr., Sp. KFR" },
+            { "pid": 4577, "dokter": "Binar Sasono, dr. Sp. KFR" }
+        ]
+    },
+    {
+        "tmid": 25,
+        "specialist": "Spesialis Psikologi",
+        "doctors": [
+            { "pid": 2685, "dokter": "Finda Diftrianita, M.Psi., Psikolog" },
+            { "pid": 2686, "dokter": "Dra. Darjanti Kalpita Rahajuningrum, Psikolog" },
+            { "pid": 11624, "dokter": "Kintan Ayu Utami, S. Psi., M. Psi., Psikolog" }
+        ]
+    },
+    {
+        "tmid": 27,
+        "specialist": "Spesialis Saraf",
+        "doctors": [
+            { "pid": 2719, "dokter": "Ramoti Irawati Mangapul, dr., Sp.N" },
+            { "pid": 2720, "dokter": "Supadmadi, dr., Sp.S" },
+            { "pid": 2721, "dokter": "Ully Husna, dr., Sp.S" },
+            { "pid": 5659, "dokter": "Lydia Agustina., dr.,M. Si. Med., Sp. N" }
+        ]
+    },
+    {
+        "tmid": 29,
+        "specialist": "UROLOGI",
+        "doctors": [
+            { "pid": 2709, "dokter": "Laura Sitanggo, dr., Sp.U" },
+            { "pid": 9475, "dokter": "Fakhri Zuhdian Nasher, dr., Sp. U" }
+        ]
+    },
+    {
+        "tmid": 30,
+        "specialist": "Spesialis Penyakit Kulit dan Kelamin",
+        "doctors": [
+            { "pid": 2715, "dokter": "Aninda Undiah Hasanah, dr., Sp.D.V.E FINSDV" },
+            { "pid": 2717, "dokter": "Etty S Winiar, dr., SpDVE, FINSDV" },
+            { "pid": 2718, "dokter": "Dewi Melati, dr., SpDVE, FINSDV, FAADV" }
+        ]
+    },
+    {
+        "tmid": 31,
+        "specialist": null,
+        "doctors": [
+            { "pid": 2634, "dokter": "Chusnul Chotimah, DR. drg. Sp.BM" },
+            { "pid": 2690, "dokter": "Jojo Suharjo, drg., Sp.BM" }
+        ]
+    },
+    {
+        "tmid": 33,
+        "specialist": "Spesialis Pulmonologi dan Kedokteran Respirasi (Paru)",
+        "doctors": [
+            { "pid": 2710, "dokter": "Felly Iswa, dr., Sp.P" },
+            { "pid": 2711, "dokter": "Fajriwan, dr., Sp.P" }
+        ]
+    },
+    {
+        "tmid": 34,
+        "specialist": "dokter",
+        "doctors": [
+            { "pid": 7391, "dokter": "Elies Fitriani., dr, M.Biomed, Sp.Ak" }
+        ]
+    },
+    {
+        "tmid": 35,
+        "specialist": "Spesialis Bedah Plastik Rekonstruksi dan Estetik",
+        "doctors": [
+            { "pid": 7152, "dokter": "Haris Cakrasana, dr., Sp. And" }
+        ]
+    },
+    {
+        "tmid": 37,
+        "specialist": "Terapis Wicara",
+        "doctors": [
+            { "pid": 10504, "dokter": "Aryanto Z Habibie, Sp.BP-RE, MH. Kes, dr." }
+        ]
+    },
+    {
+        "tmid": 38,
+        "specialist": "Terapis Okupasi",
+        "doctors": [
+            { "pid": 2707, "dokter": "Apollo S.M Napitu., dr., Sp.BS" },
+            { "pid": 2708, "dokter": "Trihadji, dr., Sp.BS" }
+        ]
+    },
+    {
+        "tmid": 43,
+        "specialist": "Spesialis Kedokteran Penerbangan",
+        "doctors": [
+            { "pid": 2687, "dokter": "Anna Hoengdrayana Then, dr., M.Gz., Sp.GK" },
+            { "pid": 6775, "dokter": "Arieska Felicia, dr. Sp. GK" }
+        ]
+    },
+    {
+        "tmid": 44,
+        "specialist": "pesialis Emergency Medic (Kedaruratan Medik)",
+        "doctors": [
+            { "pid": 2688, "dokter": "Nuzul Wardarma, drg., Sp.KG" }
+        ]
+    },
+    {
+        "tmid": 45,
+        "specialist": "Spesialis Konservasi Gigi",
+        "doctors": [
+            { "pid": 2692, "dokter": "Maria Theresia Ika Pratiwi, drg., Sp.KGA" },
+            { "pid": 2693, "dokter": "Christina Sri Respathy, drg., Sp.KGA" }
+        ]
+    },
+    {
+        "tmid": 53,
+        "specialist": "Spesialis Periodonsia",
+        "doctors": [
+            { "pid": 2691, "dokter": "Andi Herdiana, drg., Sp.ORT" }
+        ]
+    },
+    {
+        "tmid": 56,
+        "specialist": "Spesialis Pulmonologi dan Kedokteran Respirasi (Paru)",
+        "doctors": [
+            { "pid": 2689, "dokter": "Yany Widyastuti, drg., Sp.Perio" }
+        ]
+    },
+    {
+        "tmid": 57,
+        "specialist": "Spesialis Radiologi Kedokteran Gigi",
+        "doctors": [
+            { "pid": 7422, "dokter": "Eris Nurul Rahmadhini, drg., Sp. PM" }
+        ]
+    },
+    {
+        "tmid": 58,
+        "specialist": "Spesialis Prostodonsia",
+        "doctors": [
+            { "pid": 6774, "dokter": "Alda Arifialda., drg. Sp. Prost" }
+        ]
+    }
+]
