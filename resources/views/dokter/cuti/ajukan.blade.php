@@ -265,27 +265,34 @@
     function initDoctorPicker(id) {
         const wrapper = document.querySelector(`[data-doctor-picker="${id}"]`);
         const hiddenInput = document.getElementById(id);
-        const triggerBtn = document.getElementById(`${id}_trigger`);
-        const labelEl = document.getElementById(`${id}_label`);
+        const searchInput = document.getElementById(`${id}_search`);
+        const toggleBtn = document.getElementById(`${id}_toggle`);
         const clearBtn = document.getElementById(`${id}_clear`);
         const panel = document.getElementById(`${id}_panel`);
-        const searchInput = document.getElementById(`${id}_search`);
         const spinner = document.getElementById(`${id}_spinner`);
         const listEl = document.getElementById(`${id}_list`);
         const footerEl = document.getElementById(`${id}_footer`);
-        if (!wrapper || !hiddenInput || !triggerBtn || !panel || !searchInput || !listEl) return;
+        if (!wrapper || !hiddenInput || !panel || !searchInput || !listEl) return;
 
         let currentPage = 1;
         let hasMore = false;
         let isLoading = false;
         let loadedOnce = false;
         let currentQuery = '';
+        let selectedName = searchInput.value.trim();
         let debounceTimer = null;
         let abortController = null;
 
+        function updateClearVisibility() {
+            if (!clearBtn) return;
+            const hasText = searchInput.value.trim() !== '';
+            const spinnerActive = spinner && !spinner.classList.contains('hidden');
+            clearBtn.classList.toggle('hidden', !hasText || spinnerActive);
+        }
+
         function closePanel() {
             panel.classList.add('hidden');
-            triggerBtn.setAttribute('aria-expanded', 'false');
+            searchInput.setAttribute('aria-expanded', 'false');
         }
 
         function openPanel() {
@@ -293,22 +300,24 @@
                 if (el !== wrapper) {
                     const otherId = el.getAttribute('data-doctor-picker');
                     document.getElementById(`${otherId}_panel`)?.classList.add('hidden');
-                    document.getElementById(`${otherId}_trigger`)?.setAttribute('aria-expanded', 'false');
+                    document.getElementById(`${otherId}_search`)?.setAttribute('aria-expanded', 'false');
                 }
             });
             panel.classList.remove('hidden');
-            triggerBtn.setAttribute('aria-expanded', 'true');
+            searchInput.setAttribute('aria-expanded', 'true');
             if (!loadedOnce) {
+                const initialQuery = hiddenInput.value ? '' : searchInput.value.trim();
+                currentQuery = initialQuery;
                 fetchDoctors(currentQuery, 1, false);
             }
-            setTimeout(() => searchInput.focus(), 10);
         }
 
         function setSelected(doc) {
             hiddenInput.value = doc ? String(doc.id) : '';
-            labelEl.textContent = doc ? doc.full_name : '-';
-            labelEl.className = doc ? 'truncate text-slate-800 font-medium' : 'truncate text-slate-400';
-            if (clearBtn) clearBtn.classList.toggle('hidden', !doc);
+            selectedName = doc ? doc.full_name : '';
+            searchInput.value = selectedName;
+            searchInput.classList.toggle('font-medium', Boolean(doc));
+            updateClearVisibility();
             hiddenInput.dispatchEvent(new Event('change'));
             closePanel();
         }
@@ -355,6 +364,7 @@
             isLoading = true;
 
             if (spinner) spinner.classList.remove('hidden');
+            updateClearVisibility();
             if (append && footerEl) footerEl.classList.remove('hidden');
             if (!append && !loadedOnce) renderEmpty('Memuat daftar dokter...');
 
@@ -380,23 +390,48 @@
                 isLoading = false;
                 if (spinner) spinner.classList.add('hidden');
                 if (footerEl) footerEl.classList.add('hidden');
+                updateClearVisibility();
             }
         }
 
-        triggerBtn.addEventListener('click', () => {
-            if (panel.classList.contains('hidden')) openPanel();
-            else closePanel();
-        });
+        searchInput.addEventListener('focus', openPanel);
+        searchInput.addEventListener('click', openPanel);
+
+        if (toggleBtn) {
+            toggleBtn.addEventListener('click', () => {
+                if (panel.classList.contains('hidden')) {
+                    openPanel();
+                    searchInput.focus();
+                } else {
+                    closePanel();
+                }
+            });
+        }
 
         if (clearBtn) {
             clearBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
                 setSelected(null);
+                currentQuery = '';
+                fetchDoctors('', 1, false);
+                openPanel();
+                searchInput.focus();
             });
         }
 
         searchInput.addEventListener('input', () => {
             const val = searchInput.value.trim();
+            if (hiddenInput.value && val !== selectedName) {
+                hiddenInput.value = '';
+                selectedName = '';
+                searchInput.classList.remove('font-medium');
+                hiddenInput.dispatchEvent(new Event('change'));
+            }
+            updateClearVisibility();
+            if (panel.classList.contains('hidden')) {
+                panel.classList.remove('hidden');
+                searchInput.setAttribute('aria-expanded', 'true');
+            }
             clearTimeout(debounceTimer);
             debounceTimer = setTimeout(() => {
                 currentQuery = val;
