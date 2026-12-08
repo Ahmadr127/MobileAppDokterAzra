@@ -39,7 +39,10 @@ class PatientScheduleController extends Controller
 
         $visits = $query->get();
         $doctors = Doctor::where('is_active', true)->orderBy('full_name')->get();
-        $patients = Patient::orderBy('full_name')->get();
+        $oldVisitPatient = old('patient_id') ? Patient::find((int) old('patient_id'), ['id', 'full_name', 'location_label']) : null;
+        $oldVisitDoctor = old('doctor_id') ? Doctor::where('is_active', true)->find((int) old('doctor_id'), ['id', 'full_name', 'specialty']) : null;
+        $oldVisitPatientLabel = $oldVisitPatient ? "{$oldVisitPatient->full_name} ({$oldVisitPatient->location_label})" : '';
+        $oldVisitDoctorLabel = $oldVisitDoctor ? $oldVisitDoctor->full_name : '';
 
         $totalCount = PatientVisit::count();
         $pendingVisitCount = PatientVisit::where('visit_status', 'belum_visit')->count();
@@ -48,12 +51,70 @@ class PatientScheduleController extends Controller
         return view('dasbor.jadwal-pasien.index', compact(
             'visits',
             'doctors',
-            'patients',
+            'oldVisitPatientLabel',
+            'oldVisitDoctorLabel',
             'search',
             'totalCount',
             'pendingVisitCount',
             'completedVisitCount'
         ));
+    }
+
+    public function searchPatients(Request $request)
+    {
+        $search = mb_substr(trim((string) $request->query('q', '')), 0, 80);
+        $perPage = min(max((int) $request->query('per_page', 15), 5), 30);
+
+        $query = Patient::query()->orderBy('full_name');
+        if ($search !== '') {
+            $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], mb_strtolower($search));
+            $query->where(function ($q) use ($escaped) {
+                $q->whereRaw('LOWER(full_name) LIKE ?', ["%{$escaped}%"])
+                    ->orWhereRaw('LOWER(location_label) LIKE ?', ["%{$escaped}%"])
+                    ->orWhereRaw('LOWER(medical_record_no) LIKE ?', ["%{$escaped}%"]);
+            });
+        }
+
+        $paginator = $query->paginate($perPage, ['id', 'full_name', 'location_label', 'medical_record_no']);
+
+        return response()->json([
+            'data' => $paginator->getCollection()->map(fn (Patient $p) => [
+                'id' => $p->id,
+                'label' => "{$p->full_name} ({$p->location_label})",
+                'sublabel' => $p->medical_record_no,
+            ])->values(),
+            'current_page' => $paginator->currentPage(),
+            'last_page' => $paginator->lastPage(),
+            'has_more' => $paginator->hasMorePages(),
+        ]);
+    }
+
+    public function searchDoctors(Request $request)
+    {
+        $search = mb_substr(trim((string) $request->query('q', '')), 0, 80);
+        $perPage = min(max((int) $request->query('per_page', 15), 5), 30);
+
+        $query = Doctor::query()->where('is_active', true)->orderBy('full_name');
+        if ($search !== '') {
+            $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], mb_strtolower($search));
+            $query->where(function ($q) use ($escaped) {
+                $q->whereRaw('LOWER(full_name) LIKE ?', ["%{$escaped}%"])
+                    ->orWhereRaw('LOWER(specialty) LIKE ?', ["%{$escaped}%"]);
+            });
+        }
+
+        $paginator = $query->paginate($perPage, ['id', 'full_name', 'specialty']);
+
+        return response()->json([
+            'data' => $paginator->getCollection()->map(fn (Doctor $d) => [
+                'id' => $d->id,
+                'label' => $d->full_name,
+                'sublabel' => $d->specialty,
+            ])->values(),
+            'current_page' => $paginator->currentPage(),
+            'last_page' => $paginator->lastPage(),
+            'has_more' => $paginator->hasMorePages(),
+        ]);
     }
 
     public function store(Request $request)

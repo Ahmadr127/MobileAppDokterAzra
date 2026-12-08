@@ -121,6 +121,8 @@ Route::prefix('dashboard')->name('dashboard.')->middleware(['web', 'auth', 'perm
 
     // Manajemen Jadwal Visite (Granular: visit:*)
     Route::get('/jadwal-pasien', [PatientScheduleController::class, 'index'])->middleware('permission:visit:view')->name('patients.index');
+    Route::get('/jadwal-pasien/cari-pasien', [PatientScheduleController::class, 'searchPatients'])->middleware('permission:visit:create')->name('patients.search-patients');
+    Route::get('/jadwal-pasien/cari-dokter', [PatientScheduleController::class, 'searchDoctors'])->middleware('permission:visit:create')->name('patients.search-doctors');
     Route::post('/jadwal-pasien', [PatientScheduleController::class, 'store'])->middleware('permission:visit:create')->name('patients.store');
     Route::patch('/jadwal-pasien/{id}', [PatientScheduleController::class, 'update'])->middleware('permission:visit:edit')->name('patients.update');
     Route::delete('/jadwal-pasien/{id}', [PatientScheduleController::class, 'destroy'])->middleware('permission:visit:delete')->name('patients.destroy');

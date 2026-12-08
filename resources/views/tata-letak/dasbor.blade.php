@@ -550,6 +550,228 @@
                 });
             }
         }
+
+        function resetLazyCombobox(id) {
+            const hiddenInput = document.getElementById(id);
+            const searchInput = document.getElementById(`${id}_search`);
+            const clearBtn = document.getElementById(`${id}_clear`);
+            const panel = document.getElementById(`${id}_panel`);
+            if (hiddenInput) hiddenInput.value = '';
+            if (searchInput) {
+                searchInput.value = '';
+                searchInput.classList.remove('font-medium');
+                searchInput.setCustomValidity('');
+                searchInput.setAttribute('aria-expanded', 'false');
+            }
+            if (clearBtn) clearBtn.classList.add('hidden');
+            if (panel) panel.classList.add('hidden');
+        }
+
+        function initLazyCombobox({ id, endpoint, emptyText = 'Data tidak ditemukan.' }) {
+            const wrapper = document.querySelector(`[data-lazy-combobox="${id}"]`);
+            const hiddenInput = document.getElementById(id);
+            const searchInput = document.getElementById(`${id}_search`);
+            const toggleBtn = document.getElementById(`${id}_toggle`);
+            const clearBtn = document.getElementById(`${id}_clear`);
+            const panel = document.getElementById(`${id}_panel`);
+            const spinner = document.getElementById(`${id}_spinner`);
+            const listEl = document.getElementById(`${id}_list`);
+            const footerEl = document.getElementById(`${id}_footer`);
+            if (!wrapper || !hiddenInput || !searchInput || !panel || !listEl) return;
+
+            let currentPage = 1;
+            let hasMore = false;
+            let isLoading = false;
+            let loadedOnce = false;
+            let currentQuery = '';
+            let selectedName = searchInput.value.trim();
+            let debounceTimer = null;
+            let abortController = null;
+
+            function syncValidity() {
+                if (hiddenInput.value.trim() === '') {
+                    searchInput.setCustomValidity('Pilih salah satu dari daftar.');
+                } else {
+                    searchInput.setCustomValidity('');
+                }
+            }
+
+            function updateClearVisibility() {
+                if (!clearBtn) return;
+                const hasText = searchInput.value.trim() !== '';
+                const spinnerActive = spinner && !spinner.classList.contains('hidden');
+                clearBtn.classList.toggle('hidden', !hasText || spinnerActive);
+            }
+
+            function closePanel() {
+                panel.classList.add('hidden');
+                searchInput.setAttribute('aria-expanded', 'false');
+            }
+
+            function openPanel() {
+                document.querySelectorAll('[data-lazy-combobox]').forEach((el) => {
+                    if (el !== wrapper) {
+                        const otherId = el.getAttribute('data-lazy-combobox');
+                        document.getElementById(`${otherId}_panel`)?.classList.add('hidden');
+                        document.getElementById(`${otherId}_search`)?.setAttribute('aria-expanded', 'false');
+                    }
+                });
+                panel.classList.remove('hidden');
+                searchInput.setAttribute('aria-expanded', 'true');
+                if (!loadedOnce) {
+                    currentQuery = hiddenInput.value ? '' : searchInput.value.trim();
+                    fetchItems(currentQuery, 1, false);
+                }
+            }
+
+            function setSelected(item) {
+                hiddenInput.value = item ? String(item.id) : '';
+                selectedName = item ? item.label : '';
+                searchInput.value = selectedName;
+                searchInput.classList.toggle('font-medium', Boolean(item));
+                syncValidity();
+                updateClearVisibility();
+                hiddenInput.dispatchEvent(new Event('change'));
+                closePanel();
+            }
+
+            function renderEmpty(message) {
+                listEl.innerHTML = `<div class="px-3 py-4 text-center text-slate-400">${message}</div>`;
+            }
+
+            function appendItems(items, append) {
+                if (!append) listEl.innerHTML = '';
+                if (!append && items.length === 0) {
+                    renderEmpty(emptyText);
+                    return;
+                }
+                const selectedId = hiddenInput.value;
+                const frag = document.createDocumentFragment();
+                items.forEach((item) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.setAttribute('role', 'option');
+                    const isSelected = String(item.id) === selectedId;
+                    btn.className = `w-full px-3 py-2 text-left hover:bg-azra-mint/40 transition flex flex-col cursor-pointer ${isSelected ? 'bg-azra-mint/60 text-azra-pine font-bold' : 'text-slate-700'}`;
+
+                    const labelSpan = document.createElement('span');
+                    labelSpan.className = 'font-semibold truncate';
+                    labelSpan.textContent = item.label;
+                    btn.appendChild(labelSpan);
+
+                    if (item.sublabel) {
+                        const subSpan = document.createElement('span');
+                        subSpan.className = 'text-[10px] text-slate-400 truncate';
+                        subSpan.textContent = item.sublabel;
+                        btn.appendChild(subSpan);
+                    }
+
+                    btn.addEventListener('click', () => setSelected(item));
+                    frag.appendChild(btn);
+                });
+                listEl.appendChild(frag);
+            }
+
+            async function fetchItems(query, page, append) {
+                if (isLoading && append) return;
+                if (!append && abortController) abortController.abort();
+                abortController = new AbortController();
+                isLoading = true;
+
+                if (spinner) spinner.classList.remove('hidden');
+                updateClearVisibility();
+                if (append && footerEl) footerEl.classList.remove('hidden');
+                if (!append && !loadedOnce) renderEmpty('Memuat data...');
+
+                try {
+                    const url = new URL(endpoint, window.location.origin);
+                    if (query) url.searchParams.set('q', query);
+                    url.searchParams.set('page', String(page));
+
+                    const res = await fetch(url.toString(), {
+                        headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                        signal: abortController.signal,
+                    });
+                    const payload = await res.json();
+                    loadedOnce = true;
+                    currentPage = payload.current_page ?? page;
+                    hasMore = Boolean(payload.has_more);
+                    appendItems(payload.data ?? [], append);
+                } catch (err) {
+                    if (err.name !== 'AbortError' && !append) {
+                        renderEmpty('Gagal memuat data.');
+                    }
+                } finally {
+                    isLoading = false;
+                    if (spinner) spinner.classList.add('hidden');
+                    if (footerEl) footerEl.classList.add('hidden');
+                    updateClearVisibility();
+                }
+            }
+
+            searchInput.addEventListener('focus', openPanel);
+            searchInput.addEventListener('click', openPanel);
+
+            if (toggleBtn) {
+                toggleBtn.addEventListener('click', () => {
+                    if (panel.classList.contains('hidden')) {
+                        openPanel();
+                        searchInput.focus();
+                    } else {
+                        closePanel();
+                    }
+                });
+            }
+
+            if (clearBtn) {
+                clearBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    setSelected(null);
+                    currentQuery = '';
+                    fetchItems('', 1, false);
+                    openPanel();
+                    searchInput.focus();
+                });
+            }
+
+            searchInput.addEventListener('input', () => {
+                const val = searchInput.value.trim();
+                if (hiddenInput.value && val !== selectedName) {
+                    hiddenInput.value = '';
+                    selectedName = '';
+                    searchInput.classList.remove('font-medium');
+                    hiddenInput.dispatchEvent(new Event('change'));
+                }
+                syncValidity();
+                updateClearVisibility();
+                if (panel.classList.contains('hidden')) {
+                    panel.classList.remove('hidden');
+                    searchInput.setAttribute('aria-expanded', 'true');
+                }
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(() => {
+                    currentQuery = val;
+                    fetchItems(currentQuery, 1, false);
+                }, 300);
+            });
+
+            listEl.addEventListener('scroll', () => {
+                if (!hasMore || isLoading) return;
+                if (listEl.scrollTop + listEl.clientHeight >= listEl.scrollHeight - 24) {
+                    fetchItems(currentQuery, currentPage + 1, true);
+                }
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!wrapper.contains(e.target)) closePanel();
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') closePanel();
+            });
+
+            syncValidity();
+        }
     </script>
     @stack('scripts')
 </body>
