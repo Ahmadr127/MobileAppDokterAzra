@@ -102,7 +102,7 @@ class UserAndDoctorSeeder extends Seeder
                     ]
                 );
             }
-
+                                    
             $doctorRole?->users()->syncWithoutDetaching([$user->id]);
 
             Doctor::updateOrCreate(

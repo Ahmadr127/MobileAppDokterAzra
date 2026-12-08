@@ -29,33 +29,6 @@ class JasmedSeeder extends Seeder
                 'verified_at' => $now->copy()->subDay(),
                 'disbursed_at' => null,
             ],
-            [
-                'service_date' => $now->copy()->subDay()->toDateString(),
-                'service_type' => 'Visite Dokter Spesialis Rawat Inap',
-                'patient_label' => 'Ahmad Fauzi (Ruang Marwah)',
-                'amount' => 237500.00,
-                'status' => 'pending',
-                'verified_at' => null,
-                'disbursed_at' => null,
-            ],
-            [
-                'service_date' => $now->copy()->subDays(5)->toDateString(),
-                'service_type' => 'Tindakan Endoskopi Diagnostik',
-                'patient_label' => 'Pasien VIP Shofa',
-                'amount' => 1950000.00,
-                'status' => 'cair',
-                'verified_at' => $now->copy()->subDays(4),
-                'disbursed_at' => $now->copy()->subDays(2),
-            ],
-            [
-                'service_date' => $now->copy()->subDays(6)->toDateString(),
-                'service_type' => 'Visite Dokter Spesialis Rawat Inap',
-                'patient_label' => 'Bambang S (Ruang Shofa)',
-                'amount' => 425000.00,
-                'status' => 'cair',
-                'verified_at' => $now->copy()->subDays(5),
-                'disbursed_at' => $now->copy()->subDays(2),
-            ],
         ];
 
         foreach ($items as $item) {
