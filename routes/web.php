@@ -48,6 +48,7 @@ Route::middleware(['web', 'auth', 'permission:portal:doctor'])->group(function (
     Route::get('/cuti/{id}/surat', [LeaveController::class, 'letter'])->name('leaves.letter');
     Route::middleware('permission:leave:create')->group(function () {
         Route::get('/cuti/ajukan', [LeaveController::class, 'create'])->name('leaves.create');
+        Route::get('/cuti/dokter-pengganti', [LeaveController::class, 'searchReplacementDoctors'])->name('leaves.replacement-doctors');
         Route::post('/cuti', [LeaveController::class, 'store'])->name('leaves.store');
     });
 

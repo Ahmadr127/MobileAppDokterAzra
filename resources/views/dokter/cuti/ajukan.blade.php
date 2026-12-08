@@ -76,30 +76,19 @@
 
             <!-- 3. Dokter Pengganti (Boleh sama untuk Poli & IGD/Visite) -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <div>
-                    <label for="poli_replacement_select" class="block text-xs font-bold text-slate-700 mb-1">Pengganti Poli <span class="text-rose-500">*</span></label>
-                    <select name="poli_replacement_doctor_id" id="poli_replacement_select" required
-                        class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-azra-pine focus:border-azra-pine">
-                        <option value="">-</option>
-                        @foreach($replacementDoctors as $rd)
-                            <option value="{{ $rd->id }}" {{ old('poli_replacement_doctor_id') == $rd->id ? 'selected' : '' }}>
-                                {{ $rd->full_name }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-                <div>
-                    <label for="igd_replacement_select" class="block text-xs font-bold text-slate-700 mb-1">Pengganti IGD & Visite <span class="text-rose-500">*</span></label>
-                    <select name="igd_visite_replacement_doctor_id" id="igd_replacement_select" required
-                        class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-azra-pine focus:border-azra-pine">
-                        <option value="">-</option>
-                        @foreach($replacementDoctors as $rd)
-                            <option value="{{ $rd->id }}" {{ old('igd_visite_replacement_doctor_id') == $rd->id ? 'selected' : '' }}>
-                                {{ $rd->full_name }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
+                <x-dokter.doctor-picker
+                    id="poli_replacement_select"
+                    name="poli_replacement_doctor_id"
+                    label="Pengganti Poli"
+                    :selected-doctor="$oldPoliDoctor ?? null"
+                    :old-value="old('poli_replacement_doctor_id')" />
+
+                <x-dokter.doctor-picker
+                    id="igd_replacement_select"
+                    name="igd_visite_replacement_doctor_id"
+                    label="Pengganti IGD & Visite"
+                    :selected-doctor="$oldIgdDoctor ?? null"
+                    :old-value="old('igd_visite_replacement_doctor_id')" />
             </div>
 
             <!-- 4. Unggah Berkas Bukti (Dengan tombol Ganti & Hapus) -->
@@ -270,6 +259,169 @@
             el.addEventListener('input', validateLeaveFormReady);
         }
     });
+
+    const replacementDoctorsUrl = "{{ route('leaves.replacement-doctors') }}";
+
+    function initDoctorPicker(id) {
+        const wrapper = document.querySelector(`[data-doctor-picker="${id}"]`);
+        const hiddenInput = document.getElementById(id);
+        const triggerBtn = document.getElementById(`${id}_trigger`);
+        const labelEl = document.getElementById(`${id}_label`);
+        const clearBtn = document.getElementById(`${id}_clear`);
+        const panel = document.getElementById(`${id}_panel`);
+        const searchInput = document.getElementById(`${id}_search`);
+        const spinner = document.getElementById(`${id}_spinner`);
+        const listEl = document.getElementById(`${id}_list`);
+        const footerEl = document.getElementById(`${id}_footer`);
+        if (!wrapper || !hiddenInput || !triggerBtn || !panel || !searchInput || !listEl) return;
+
+        let currentPage = 1;
+        let hasMore = false;
+        let isLoading = false;
+        let loadedOnce = false;
+        let currentQuery = '';
+        let debounceTimer = null;
+        let abortController = null;
+
+        function closePanel() {
+            panel.classList.add('hidden');
+            triggerBtn.setAttribute('aria-expanded', 'false');
+        }
+
+        function openPanel() {
+            document.querySelectorAll('[data-doctor-picker]').forEach((el) => {
+                if (el !== wrapper) {
+                    const otherId = el.getAttribute('data-doctor-picker');
+                    document.getElementById(`${otherId}_panel`)?.classList.add('hidden');
+                    document.getElementById(`${otherId}_trigger`)?.setAttribute('aria-expanded', 'false');
+                }
+            });
+            panel.classList.remove('hidden');
+            triggerBtn.setAttribute('aria-expanded', 'true');
+            if (!loadedOnce) {
+                fetchDoctors(currentQuery, 1, false);
+            }
+            setTimeout(() => searchInput.focus(), 10);
+        }
+
+        function setSelected(doc) {
+            hiddenInput.value = doc ? String(doc.id) : '';
+            labelEl.textContent = doc ? doc.full_name : '-';
+            labelEl.className = doc ? 'truncate text-slate-800 font-medium' : 'truncate text-slate-400';
+            if (clearBtn) clearBtn.classList.toggle('hidden', !doc);
+            hiddenInput.dispatchEvent(new Event('change'));
+            closePanel();
+        }
+
+        function renderEmpty(message) {
+            listEl.innerHTML = `<div class="px-3 py-4 text-center text-slate-400">${message}</div>`;
+        }
+
+        function appendDoctors(items, append) {
+            if (!append) listEl.innerHTML = '';
+            if (!append && items.length === 0) {
+                renderEmpty('Dokter tidak ditemukan.');
+                return;
+            }
+            const selectedId = hiddenInput.value;
+            const frag = document.createDocumentFragment();
+            items.forEach((doc) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.setAttribute('role', 'option');
+                const isSelected = String(doc.id) === selectedId;
+                btn.className = `w-full px-3 py-2 text-left hover:bg-azra-mint/40 transition flex flex-col cursor-pointer ${isSelected ? 'bg-azra-mint/60 text-azra-pine font-bold' : 'text-slate-700'}`;
+
+                const nameSpan = document.createElement('span');
+                nameSpan.className = 'font-semibold truncate';
+                nameSpan.textContent = doc.full_name;
+
+                const specSpan = document.createElement('span');
+                specSpan.className = 'text-[10px] text-slate-400 truncate';
+                specSpan.textContent = doc.specialty || '-';
+
+                btn.appendChild(nameSpan);
+                btn.appendChild(specSpan);
+                btn.addEventListener('click', () => setSelected(doc));
+                frag.appendChild(btn);
+            });
+            listEl.appendChild(frag);
+        }
+
+        async function fetchDoctors(query, page, append) {
+            if (isLoading && append) return;
+            if (!append && abortController) abortController.abort();
+            abortController = new AbortController();
+            isLoading = true;
+
+            if (spinner) spinner.classList.remove('hidden');
+            if (append && footerEl) footerEl.classList.remove('hidden');
+            if (!append && !loadedOnce) renderEmpty('Memuat daftar dokter...');
+
+            try {
+                const url = new URL(replacementDoctorsUrl, window.location.origin);
+                if (query) url.searchParams.set('q', query);
+                url.searchParams.set('page', String(page));
+
+                const res = await fetch(url.toString(), {
+                    headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                    signal: abortController.signal,
+                });
+                const payload = await res.json();
+                loadedOnce = true;
+                currentPage = payload.current_page ?? page;
+                hasMore = Boolean(payload.has_more);
+                appendDoctors(payload.data ?? [], append);
+            } catch (err) {
+                if (err.name !== 'AbortError' && !append) {
+                    renderEmpty('Gagal memuat data dokter.');
+                }
+            } finally {
+                isLoading = false;
+                if (spinner) spinner.classList.add('hidden');
+                if (footerEl) footerEl.classList.add('hidden');
+            }
+        }
+
+        triggerBtn.addEventListener('click', () => {
+            if (panel.classList.contains('hidden')) openPanel();
+            else closePanel();
+        });
+
+        if (clearBtn) {
+            clearBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                setSelected(null);
+            });
+        }
+
+        searchInput.addEventListener('input', () => {
+            const val = searchInput.value.trim();
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => {
+                currentQuery = val;
+                fetchDoctors(currentQuery, 1, false);
+            }, 300);
+        });
+
+        listEl.addEventListener('scroll', () => {
+            if (!hasMore || isLoading) return;
+            if (listEl.scrollTop + listEl.clientHeight >= listEl.scrollHeight - 24) {
+                fetchDoctors(currentQuery, currentPage + 1, true);
+            }
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!wrapper.contains(e.target)) closePanel();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closePanel();
+        });
+    }
+
+    initDoctorPicker('poli_replacement_select');
+    initDoctorPicker('igd_replacement_select');
 
     validateLeaveFormReady();
 </script>

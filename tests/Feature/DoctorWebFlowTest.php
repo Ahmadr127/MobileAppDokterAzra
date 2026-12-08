@@ -307,13 +307,18 @@ class DoctorWebFlowTest extends TestCase
         $form = $this->actingAs($this->doctorUser)->get('/cuti/ajukan');
         $form->assertStatus(200);
         $form->assertSee('Formulir Pengajuan Cuti');
-        $form->assertSee('<option value="">-</option>', false);
+        $form->assertSee('name="poli_replacement_doctor_id"', false);
+        $form->assertSee('name="igd_visite_replacement_doctor_id"', false);
         $form->assertDontSee('Sisa:');
         $form->assertDontSee('Selamat Bertugas,');
         $form->assertDontSee('Beranda');
         $form->assertSee('min="' . date('Y-m-d', strtotime('+1 day')) . '"', false);
-        $form->assertSee($otherDoctor->full_name);
-        $form->assertDontSee($otherDoctor->full_name . ' (' . $otherDoctor->specialty . ')');
+
+        // Endpoint lazy-loading pencarian dokter pengganti
+        $searchRes = $this->actingAs($this->doctorUser)
+            ->getJson('/cuti/dokter-pengganti?q=' . urlencode('Citra'));
+        $searchRes->assertOk()
+            ->assertJsonFragment(['id' => $otherDoctor->id, 'full_name' => $otherDoctor->full_name]);
 
         $fakePdf = UploadedFile::fake()->create('surat_seminar.pdf', 120, 'application/pdf');
 
