@@ -9,6 +9,7 @@ use App\Models\Doctor;
 use App\Models\LeaveRequest;
 use App\Models\LeaveRequestApproval;
 use App\Services\LeaveWorkflowService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -141,6 +142,8 @@ class LeaveController extends Controller
 
         Gate::authorize('printLetter', $leave);
 
-        return view('dokter.cuti.surat', compact('leave'));
+        return Pdf::loadView('pdf.surat-cuti', compact('leave'))
+            ->setPaper('a4', 'portrait')
+            ->stream("surat-cuti-{$leave->id}.pdf");
     }
 }

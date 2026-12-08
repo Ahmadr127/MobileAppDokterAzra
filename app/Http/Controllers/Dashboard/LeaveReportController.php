@@ -4,12 +4,31 @@ namespace App\Http\Controllers\Dashboard;
 
 use App\Http\Controllers\Controller;
 use App\Models\LeaveRequest;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class LeaveReportController extends Controller
 {
     public function index(Request $request)
+    {
+        return view('dasbor.laporan-cuti.index', $this->buildReportData($request));
+    }
+
+    public function exportPdf(Request $request)
+    {
+        $data = $this->buildReportData($request);
+        $filePeriod = $data['period'] === 'all' ? 'semua-periode' : $data['period'];
+
+        return Pdf::loadView('pdf.laporan-cuti', $data)
+            ->setPaper('a4', 'portrait')
+            ->stream("laporan-cuti-dokter-{$filePeriod}.pdf");
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function buildReportData(Request $request): array
     {
         $rawPeriod = trim((string) $request->query('period', date('Y-m')));
         $isAllPeriods = $rawPeriod === 'all' || $rawPeriod === '';
@@ -73,7 +92,7 @@ class LeaveReportController extends Controller
             ? 'Semua Periode'
             : Carbon::createFromFormat('Y-m', $period)->translatedFormat('F Y');
 
-        return view('dasbor.laporan-cuti.index', compact(
+        return compact(
             'leaves',
             'period',
             'periodLabel',
@@ -86,6 +105,6 @@ class LeaveReportController extends Controller
             'cancelledRequests',
             'totalApprovedDays',
             'doctorSummaries'
-        ));
+        );
     }
 }

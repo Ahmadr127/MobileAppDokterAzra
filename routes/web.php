@@ -91,9 +91,10 @@ Route::prefix('dashboard')->name('dashboard.')->middleware(['web', 'auth', 'perm
         Route::post('/cuti/{id}/reject', [LeaveApprovalController::class, 'reject'])->name('leaves.reject');
     });
 
-    Route::get('/laporan-cuti', [LeaveReportController::class, 'index'])
-        ->middleware('permission:leave:report')
-        ->name('leave-reports.index');
+    Route::middleware('permission:leave:report')->group(function () {
+        Route::get('/laporan-cuti', [LeaveReportController::class, 'index'])->name('leave-reports.index');
+        Route::get('/laporan-cuti/pdf', [LeaveReportController::class, 'exportPdf'])->name('leave-reports.pdf');
+    });
 
     // Kelola Workflow Approval Dinamis (Granular: workflow:*)
     Route::get('/workflows', [WorkflowManagementController::class, 'index'])->middleware('permission:workflow:view')->name('workflows.index');

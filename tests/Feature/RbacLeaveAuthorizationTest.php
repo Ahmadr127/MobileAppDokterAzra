@@ -251,8 +251,15 @@ class RbacLeaveAuthorizationTest extends TestCase
         $adminUser->assignRole(UserRole::Admin);
 
         $this->actingAs($adminUser)->get('/dashboard/laporan-cuti')->assertStatus(200);
+        $this->actingAs($adminUser)->get('/dashboard/laporan-cuti/pdf')
+            ->assertStatus(200)
+            ->assertHeader('content-type', 'application/pdf');
         $this->actingAs($this->manajerUser)->get('/dashboard/laporan-cuti')->assertStatus(200);
+        $this->actingAs($this->manajerUser)->get('/dashboard/laporan-cuti/pdf')
+            ->assertStatus(200)
+            ->assertHeader('content-type', 'application/pdf');
         $this->actingAs($this->direkturUser)->get('/dashboard/laporan-cuti')->assertStatus(403);
+        $this->actingAs($this->direkturUser)->get('/dashboard/laporan-cuti/pdf')->assertStatus(403);
         $this->actingAs($this->doctorUser)->get('/dashboard/laporan-cuti')->assertStatus(403);
     }
 
@@ -303,10 +310,14 @@ class RbacLeaveAuthorizationTest extends TestCase
             'title' => 'Pengajuan Cuti Menunggu Persetujuan (Direktur)',
         ]);
 
-        // Direktur approve -> surat cuti dapat dicetak oleh dokter pemilik & staf dashboard, ditolak untuk dokter lain
+        // Direktur approve -> surat cuti PDF langsung di-stream oleh dokter pemilik & staf dashboard, ditolak untuk dokter lain
         $this->actingAs($this->direkturUser)->post("/dashboard/cuti/{$leave->id}/approve")->assertRedirect();
-        $this->actingAs($this->doctorUser)->get("/cuti/{$leave->id}/surat")->assertStatus(200)->assertSee('Surat Persetujuan Cuti Dokter');
-        $this->actingAs($this->adminUser)->get("/dashboard/cuti/{$leave->id}/surat")->assertStatus(200);
+        $this->actingAs($this->doctorUser)->get("/cuti/{$leave->id}/surat")
+            ->assertStatus(200)
+            ->assertHeader('content-type', 'application/pdf');
+        $this->actingAs($this->adminUser)->get("/dashboard/cuti/{$leave->id}/surat")
+            ->assertStatus(200)
+            ->assertHeader('content-type', 'application/pdf');
         $this->actingAs($this->replacementDoctor->user)->get("/cuti/{$leave->id}/surat")->assertStatus(403);
 
         $att = $leave->attachments()->first();

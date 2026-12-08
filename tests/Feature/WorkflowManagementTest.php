@@ -264,12 +264,10 @@ class WorkflowManagementTest extends TestCase
         $this->assertEquals($usedBefore + $leave->duration_days, $this->doctor->fresh()->usedLeaveDays());
         $this->assertEquals('disetujui', $leave->fresh()->status);
 
-        // Surat cuti menampilkan 3 persetujuan dinamis
+        // Surat cuti PDF langsung di-stream (tanpa page review HTML)
         $this->actingAs($this->doctorUser)->get("/cuti/{$leave->id}/surat")
             ->assertStatus(200)
-            ->assertSee('Kepala SMF')
-            ->assertSee('Manajer')
-            ->assertSee('Direktur');
+            ->assertHeader('content-type', 'application/pdf');
 
         // Lampiran disimpan di private storage (disk local), TIDAK di public/bukti-cuti/
         $att = $leave->attachments()->firstOrFail();

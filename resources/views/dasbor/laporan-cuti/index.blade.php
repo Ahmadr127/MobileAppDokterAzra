@@ -74,10 +74,12 @@
                 <button type="submit" class="px-4 py-2 bg-azra-pine hover:bg-azra-dark text-white font-bold rounded-xl text-xs shadow-2xs cursor-pointer transition">
                     Tampilkan
                 </button>
-                <button type="button" onclick="window.print()" class="px-3.5 py-2 bg-white border border-slate-200 hover:border-azra-pine/40 text-slate-700 font-bold rounded-xl text-xs inline-flex items-center gap-1.5 cursor-pointer transition">
+                <a href="{{ route('dashboard.leave-reports.pdf', array_filter(['period' => $period, 'status' => $statusFilter ?: null, 'search' => $search ?: null])) }}"
+                    target="_blank" rel="noopener"
+                    class="px-3.5 py-2 bg-white border border-slate-200 hover:border-azra-pine/40 text-slate-700 font-bold rounded-xl text-xs inline-flex items-center gap-1.5 transition">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
-                    <span>Cetak</span>
-                </button>
+                    <span>Cetak PDF</span>
+                </a>
             </div>
         </form>
     </div>
