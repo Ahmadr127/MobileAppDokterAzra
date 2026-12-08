@@ -16,8 +16,6 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
             <div class="flex flex-wrap items-center gap-2 text-xs">
                 <div id="dashboardSummaryInline" class="hidden flex flex-wrap items-center gap-1.5 text-[11px]">
-                    <span class="px-2 py-0.5 rounded-full bg-azra-mint text-azra-pine font-bold">Total User: {{ $totalUsers }}</span>
-                    <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">Profil Dokter: {{ $totalDoctors }}</span>
                     @foreach($roles as $role)
                         <span class="px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-700 font-bold">{{ $role->display_name }}: {{ $role->users_count }}</span>
                     @endforeach
@@ -29,23 +27,7 @@
                 <svg id="toggleDashboardSummaryIcon" class="w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path></svg>
             </button>
         </div>
-        <div id="dashboardSummaryCards" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-2.5 sm:gap-3.5">
-            <div class="bg-white p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-200 shadow-sm flex sm:block items-center justify-between">
-                <div>
-                    <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Akun User</span>
-                    <p class="text-[10px] text-slate-400 sm:hidden">Seluruh peran</p>
-                </div>
-                <div class="text-xl sm:text-2xl font-extrabold text-azra-pine sm:mt-1 tabular-nums">{{ $totalUsers }}</div>
-                <p class="hidden sm:block text-[11px] text-slate-400 mt-1">Seluruh akun terdaftar</p>
-            </div>
-            <div class="bg-white p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-200 shadow-sm flex sm:block items-center justify-between">
-                <div>
-                    <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider">Profil Dokter</span>
-                    <p class="text-[10px] text-slate-400 sm:hidden">Masuk tabel doctors</p>
-                </div>
-                <div class="text-xl sm:text-2xl font-extrabold text-emerald-600 sm:mt-1 tabular-nums">{{ $totalDoctors }}</div>
-                <p class="hidden sm:block text-[11px] text-slate-400 mt-1">Terhubung data dokter</p>
-            </div>
+        <div id="dashboardSummaryCards" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3.5">
             @foreach($roles as $role)
             <div class="bg-white p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-200 shadow-sm flex sm:block items-center justify-between">
                 <div class="min-w-0">
