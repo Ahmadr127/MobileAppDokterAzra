@@ -15,6 +15,8 @@ class PatientScheduleController extends Controller
 {
     public function index(Request $request)
     {
+        $search = mb_substr(trim((string) $request->query('search', '')), 0, 80);
+
         $query = PatientVisit::with(['doctor', 'patient'])
             ->orderByDesc('visit_date')
             ->orderBy('scheduled_at');
@@ -25,6 +27,14 @@ class PatientScheduleController extends Controller
 
         if ($request->filled('doctor_id')) {
             $query->where('doctor_id', $request->doctor_id);
+        }
+
+        if (mb_strlen($search) >= 2) {
+            $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], mb_strtolower($search));
+            $query->where(function ($q) use ($escaped) {
+                $q->whereHas('patient', fn ($pq) => $pq->whereRaw('LOWER(full_name) LIKE ?', ["%{$escaped}%"]))
+                    ->orWhereHas('doctor', fn ($dq) => $dq->whereRaw('LOWER(full_name) LIKE ?', ["%{$escaped}%"]));
+            });
         }
 
         $visits = $query->get();
@@ -39,6 +49,7 @@ class PatientScheduleController extends Controller
             'visits',
             'doctors',
             'patients',
+            'search',
             'totalCount',
             'pendingVisitCount',
             'completedVisitCount'
@@ -129,11 +140,28 @@ class PatientScheduleController extends Controller
         return back()->with('success', 'Jadwal visite pasien berhasil dihapus.');
     }
 
-    public function patientsIndex()
+    public function patientsIndex(Request $request)
     {
-        $patients = Patient::orderBy('full_name')->get();
+        $search = mb_substr(trim((string) $request->query('search', '')), 0, 80);
 
-        return view('dasbor.pasien.index', compact('patients'));
+        $query = Patient::orderBy('full_name');
+        if (mb_strlen($search) >= 2) {
+            $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], mb_strtolower($search));
+            $query->whereRaw('LOWER(full_name) LIKE ?', ["%{$escaped}%"]);
+        }
+
+        $patients = $query->get();
+        $totalPatients = Patient::count();
+        $inpatientCount = Patient::where('care_type', 'Rawat Inap')->count();
+        $outpatientCount = Patient::whereIn('care_type', ['IGD', 'Rawat Jalan'])->count();
+
+        return view('dasbor.pasien.index', compact(
+            'patients',
+            'search',
+            'totalPatients',
+            'inpatientCount',
+            'outpatientCount'
+        ));
     }
 
     public function storePatient(Request $request)

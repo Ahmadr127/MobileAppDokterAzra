@@ -453,6 +453,94 @@
         function initDashboardSummary(storageKey) {
             applyDashboardSummaryState(localStorage.getItem(storageKey) === '1');
         }
+
+        function initLiveSearch({ formId, inputId, clearId, spinnerId, hintId, containerId }) {
+            const form = document.getElementById(formId);
+            const input = document.getElementById(inputId);
+            const clearBtn = document.getElementById(clearId);
+            const spinner = document.getElementById(spinnerId);
+            const hint = document.getElementById(hintId);
+            if (!form || !input) return;
+
+            let debounceTimer = null;
+            let activeController = null;
+            let lastFetchedQuery = input.value.trim();
+
+            function toggleClearAndHint(val) {
+                if (clearBtn && spinner) clearBtn.classList.toggle('hidden', val.length === 0 || !spinner.classList.contains('hidden'));
+                if (hint) hint.classList.toggle('hidden', val.length === 0 || val.length >= 2);
+            }
+
+            async function runSearch(query) {
+                if (query === lastFetchedQuery) return;
+                if (activeController) activeController.abort();
+                activeController = new AbortController();
+
+                const url = new URL(form.action, window.location.origin);
+                form.querySelectorAll('input[type="hidden"]').forEach((hidden) => {
+                    if (hidden.name && hidden.value) {
+                        url.searchParams.set(hidden.name, hidden.value);
+                    }
+                });
+                if (query.length >= 2) url.searchParams.set('search', query);
+
+                const container = document.getElementById(containerId);
+                if (spinner) spinner.classList.remove('hidden');
+                if (clearBtn) clearBtn.classList.add('hidden');
+                if (container) container.classList.add('opacity-60');
+
+                try {
+                    const res = await fetch(url.toString(), {
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                        signal: activeController.signal,
+                    });
+                    const html = await res.text();
+                    const doc = new DOMParser().parseFromString(html, 'text/html');
+                    const next = doc.getElementById(containerId);
+                    if (next && container) {
+                        container.innerHTML = next.innerHTML;
+                        lastFetchedQuery = query;
+                        window.history.replaceState({}, '', url.toString());
+                    }
+                } catch (err) {
+                    if (err.name !== 'AbortError') console.error(err);
+                } finally {
+                    if (spinner) spinner.classList.add('hidden');
+                    if (container) container.classList.remove('opacity-60');
+                    toggleClearAndHint(input.value.trim());
+                }
+            }
+
+            input.addEventListener('input', function () {
+                const val = input.value.trim();
+                toggleClearAndHint(val);
+                clearTimeout(debounceTimer);
+                if (val.length === 1) return;
+                debounceTimer = setTimeout(() => runSearch(val), 400);
+            });
+
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                clearTimeout(debounceTimer);
+                const val = input.value.trim();
+                if (val.length === 1) {
+                    toggleClearAndHint(val);
+                    return;
+                }
+                runSearch(val);
+            });
+
+            if (clearBtn) {
+                clearBtn.addEventListener('click', function () {
+                    input.value = '';
+                    toggleClearAndHint('');
+                    clearTimeout(debounceTimer);
+                    runSearch('');
+                    input.focus();
+                });
+            }
+        }
     </script>
+    @stack('scripts')
 </body>
 </html>

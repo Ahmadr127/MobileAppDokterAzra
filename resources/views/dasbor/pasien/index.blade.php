@@ -16,9 +16,9 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
             <div class="flex flex-wrap items-center gap-2 text-xs">
                 <div id="dashboardSummaryInline" class="hidden flex flex-wrap items-center gap-1.5 text-[11px]">
-                    <span class="px-2 py-0.5 rounded-full bg-azra-mint text-azra-pine font-bold">Total: {{ $patients->count() }}</span>
-                    <span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 font-bold">Rawat Inap: {{ $patients->where('care_type', 'Rawat Inap')->count() }}</span>
-                    <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">IGD/Poli: {{ $patients->whereIn('care_type', ['IGD', 'Rawat Jalan'])->count() }}</span>
+                    <span class="px-2 py-0.5 rounded-full bg-azra-mint text-azra-pine font-bold">Total: {{ $totalPatients }}</span>
+                    <span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 font-bold">Rawat Inap: {{ $inpatientCount }}</span>
+                    <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">IGD/Poli: {{ $outpatientCount }}</span>
                 </div>
             </div>
             <button type="button" onclick="toggleDashboardSummary('azra_pasien_stats_collapsed')"
@@ -33,7 +33,7 @@
                     <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Pasien</span>
                     <p class="text-[10px] text-slate-400 sm:hidden">Seluruh data master pasien</p>
                 </div>
-                <div class="text-xl sm:text-2xl font-extrabold text-azra-pine sm:mt-1 tabular-nums">{{ $patients->count() }}</div>
+                <div class="text-xl sm:text-2xl font-extrabold text-azra-pine sm:mt-1 tabular-nums">{{ $totalPatients }}</div>
                 <p class="hidden sm:block text-[11px] text-slate-400 mt-1">Seluruh data master pasien</p>
             </div>
             <div class="bg-white p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-200 shadow-sm flex sm:block items-center justify-between">
@@ -41,7 +41,7 @@
                     <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider">Rawat Inap</span>
                     <p class="text-[10px] text-slate-400 sm:hidden">Pasien rawat inap</p>
                 </div>
-                <div class="text-xl sm:text-2xl font-extrabold text-sky-600 sm:mt-1 tabular-nums">{{ $patients->where('care_type', 'Rawat Inap')->count() }}</div>
+                <div class="text-xl sm:text-2xl font-extrabold text-sky-600 sm:mt-1 tabular-nums">{{ $inpatientCount }}</div>
                 <p class="hidden sm:block text-[11px] text-slate-400 mt-1">Pasien perawatan rawat inap</p>
             </div>
             <div class="bg-white p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-200 shadow-sm flex sm:block items-center justify-between">
@@ -49,7 +49,7 @@
                     <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider">IGD & Rawat Jalan</span>
                     <p class="text-[10px] text-slate-400 sm:hidden">Pasien IGD dan poli</p>
                 </div>
-                <div class="text-xl sm:text-2xl font-extrabold text-amber-600 sm:mt-1 tabular-nums">{{ $patients->whereIn('care_type', ['IGD', 'Rawat Jalan'])->count() }}</div>
+                <div class="text-xl sm:text-2xl font-extrabold text-amber-600 sm:mt-1 tabular-nums">{{ $outpatientCount }}</div>
                 <p class="hidden sm:block text-[11px] text-slate-400 mt-1">Pasien IGD & rawat jalan</p>
             </div>
         </div>
@@ -59,20 +59,29 @@
 
     <!-- Tabel Daftar Data Master Pasien (Bersih, Form Tambah & Edit di Modal) -->
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-wrap justify-between items-center gap-3 bg-slate-50/50">
+        <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 bg-slate-50/50">
             <div>
                 <h3 class="font-bold text-sm text-slate-800">Daftar Pasien Terdaftar</h3>
                 <p class="text-[11px] text-slate-500 mt-0.5">Kelola data pasien untuk kebutuhan penjadwalan visite dokter.</p>
             </div>
-            @if($canCreate)
-                <button type="button" onclick="openCreatePatientModal()"
-                    class="bg-azra-pine hover:bg-azra-dark text-white font-bold px-3.5 py-2 rounded-xl text-xs shadow-xs cursor-pointer inline-flex items-center space-x-1.5 transition">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-                    <span>Tambah Pasien</span>
-                </button>
-            @endif
+            <div class="flex flex-wrap items-center gap-2.5">
+                <x-dashboard.live-search
+                    :action="route('dashboard.patients.master.index')"
+                    :search="$search ?? ''"
+                    placeholder="Cari nama pasien (min. 2 huruf)..."
+                    container-id="patientsMasterListContainer"
+                    prefix="patientMasterSearch" />
+                @if($canCreate)
+                    <button type="button" onclick="openCreatePatientModal()"
+                        class="bg-azra-pine hover:bg-azra-dark text-white font-bold px-3.5 py-2 rounded-xl text-xs shadow-xs cursor-pointer inline-flex items-center space-x-1.5 transition shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                        <span>Tambah Pasien</span>
+                    </button>
+                @endif
+            </div>
         </div>
 
+        <div id="patientsMasterListContainer" class="transition-opacity duration-150">
         <!-- Mobile / Tablet Card View -->
         <div class="lg:hidden divide-y divide-slate-100">
             @forelse($patients as $patient)
@@ -200,6 +209,7 @@
                     @endforelse
                 </tbody>
             </table>
+        </div>
         </div>
     </div>
 </div>

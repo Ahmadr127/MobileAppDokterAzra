@@ -17,11 +17,21 @@ class JasmedManagementController extends Controller
 {
     public function index(Request $request)
     {
+        $search = mb_substr(trim((string) $request->query('search', '')), 0, 80);
+
         $query = JasmedItem::with('doctor')
             ->orderByDesc('service_date');
 
         if ($request->filled('status')) {
             $query->where('status', $request->status);
+        }
+
+        if (mb_strlen($search) >= 2) {
+            $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], mb_strtolower($search));
+            $query->where(function ($q) use ($escaped) {
+                $q->whereRaw('LOWER(patient_label) LIKE ?', ["%{$escaped}%"])
+                    ->orWhereHas('doctor', fn ($dq) => $dq->whereRaw('LOWER(full_name) LIKE ?', ["%{$escaped}%"]));
+            });
         }
 
         $items = $query->get();
@@ -37,6 +47,7 @@ class JasmedManagementController extends Controller
             'items',
             'doctors',
             'patients',
+            'search',
             'pendingAmount',
             'verifiedAmount',
             'disbursedAmount'

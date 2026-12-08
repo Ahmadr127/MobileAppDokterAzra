@@ -61,34 +61,44 @@
 
     <!-- Tabel Daftar User (Bersih, Form Dipisah ke Halaman Penuh) -->
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="p-4 sm:p-5 border-b border-slate-200 bg-slate-50/50 flex flex-wrap items-center justify-between gap-3">
+        <div class="p-4 sm:p-5 border-b border-slate-200 bg-slate-50/50 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
             <div class="flex flex-wrap items-center gap-3">
                 <div>
                     <h3 class="font-bold text-sm text-slate-800">Daftar Akun User Terdaftar</h3>
                     <p class="text-[11px] text-slate-500 mt-0.5">Kelola akun pengguna dan penetapan role RS Azra.</p>
                 </div>
                 <div class="flex flex-wrap gap-1.5">
-                    <a href="{{ route('dashboard.users.index') }}"
+                    <a href="{{ route('dashboard.users.index', array_filter(['search' => $search ?? null])) }}"
                         class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap {{ empty($roleFilter) ? 'bg-azra-dark text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50' }}">
                         Semua
                     </a>
                     @foreach($roles as $role)
-                        <a href="{{ route('dashboard.users.index', ['role' => $role->name]) }}"
+                        <a href="{{ route('dashboard.users.index', array_filter(['role' => $role->name, 'search' => $search ?? null])) }}"
                             class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap {{ ($roleFilter ?? '') === $role->name ? 'bg-azra-dark text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50' }}">
                             {{ $role->display_name }}
                         </a>
                     @endforeach
                 </div>
             </div>
-            @if($canCreateUser)
-                <a href="{{ route('dashboard.users.create') }}"
-                    class="bg-azra-pine hover:bg-azra-dark text-white font-bold px-3.5 py-2 rounded-xl text-xs shadow-xs inline-flex items-center space-x-1.5 transition">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-                    <span>Tambah User</span>
-                </a>
-            @endif
+            <div class="flex flex-wrap items-center gap-2.5">
+                <x-dashboard.live-search
+                    :action="route('dashboard.users.index')"
+                    :search="$search ?? ''"
+                    placeholder="Cari nama / username..."
+                    container-id="usersListContainer"
+                    prefix="userSearch"
+                    :hidden-params="['role' => $roleFilter ?? null]" />
+                @if($canCreateUser)
+                    <a href="{{ route('dashboard.users.create') }}"
+                        class="bg-azra-pine hover:bg-azra-dark text-white font-bold px-3.5 py-2 rounded-xl text-xs shadow-xs inline-flex items-center space-x-1.5 transition shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                        <span>Tambah User</span>
+                    </a>
+                @endif
+            </div>
         </div>
 
+        <div id="usersListContainer" class="transition-opacity duration-150">
         <!-- Mobile / Tablet Card View -->
         <div class="lg:hidden divide-y divide-slate-100">
             @forelse($users as $u)
@@ -215,6 +225,7 @@
                     @endforelse
                 </tbody>
             </table>
+        </div>
         </div>
     </div>
 </div>

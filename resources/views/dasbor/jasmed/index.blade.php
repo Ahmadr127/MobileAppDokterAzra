@@ -62,25 +62,35 @@
 
     <!-- Tabel Jasmed (Bersih, Form Tambah & Edit di Modal) -->
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-wrap justify-between items-center gap-3 bg-slate-50/50">
+        <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 bg-slate-50/50">
             <div class="flex flex-wrap items-center gap-3">
                 <h3 class="font-bold text-sm text-slate-800">Daftar Tagihan Jasa Medis</h3>
                 <div class="flex space-x-1.5 overflow-x-auto">
-                    <a href="{{ route('dashboard.jasmed.index') }}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap {{ !request('status') ? 'bg-azra-dark text-white' : 'bg-white border border-slate-200 text-slate-600' }}">Semua</a>
-                    <a href="{{ route('dashboard.jasmed.index', ['status' => 'pending']) }}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap {{ request('status') == 'pending' ? 'bg-azra-dark text-white' : 'bg-white border border-slate-200 text-slate-600' }}">Proses</a>
-                    <a href="{{ route('dashboard.jasmed.index', ['status' => 'terverifikasi']) }}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap {{ request('status') == 'terverifikasi' ? 'bg-azra-dark text-white' : 'bg-white border border-slate-200 text-slate-600' }}">Verifikasi</a>
-                    <a href="{{ route('dashboard.jasmed.index', ['status' => 'cair']) }}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap {{ request('status') == 'cair' ? 'bg-azra-dark text-white' : 'bg-white border border-slate-200 text-slate-600' }}">Cair</a>
+                    <a href="{{ route('dashboard.jasmed.index', array_filter(['search' => $search ?? null])) }}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap {{ !request('status') ? 'bg-azra-dark text-white' : 'bg-white border border-slate-200 text-slate-600' }}">Semua</a>
+                    <a href="{{ route('dashboard.jasmed.index', array_filter(['status' => 'pending', 'search' => $search ?? null])) }}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap {{ request('status') == 'pending' ? 'bg-azra-dark text-white' : 'bg-white border border-slate-200 text-slate-600' }}">Proses</a>
+                    <a href="{{ route('dashboard.jasmed.index', array_filter(['status' => 'terverifikasi', 'search' => $search ?? null])) }}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap {{ request('status') == 'terverifikasi' ? 'bg-azra-dark text-white' : 'bg-white border border-slate-200 text-slate-600' }}">Verifikasi</a>
+                    <a href="{{ route('dashboard.jasmed.index', array_filter(['status' => 'cair', 'search' => $search ?? null])) }}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap {{ request('status') == 'cair' ? 'bg-azra-dark text-white' : 'bg-white border border-slate-200 text-slate-600' }}">Cair</a>
                 </div>
             </div>
-            @if($canCreate)
-                <button type="button" onclick="openCreateJasmedModal()"
-                    class="bg-azra-pine hover:bg-azra-dark text-white font-bold px-3.5 py-2 rounded-xl text-xs shadow-xs cursor-pointer inline-flex items-center space-x-1.5 transition">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-                    <span>Tambah Jasmed</span>
-                </button>
-            @endif
+            <div class="flex flex-wrap items-center gap-2.5">
+                <x-dashboard.live-search
+                    :action="route('dashboard.jasmed.index')"
+                    :search="$search ?? ''"
+                    placeholder="Cari nama dokter / pasien..."
+                    container-id="jasmedListContainer"
+                    prefix="jasmedSearch"
+                    :hidden-params="['status' => request('status')]" />
+                @if($canCreate)
+                    <button type="button" onclick="openCreateJasmedModal()"
+                        class="bg-azra-pine hover:bg-azra-dark text-white font-bold px-3.5 py-2 rounded-xl text-xs shadow-xs cursor-pointer inline-flex items-center space-x-1.5 transition shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                        <span>Tambah Jasmed</span>
+                    </button>
+                @endif
+            </div>
         </div>
 
+        <div id="jasmedListContainer" class="transition-opacity duration-150">
         <!-- Mobile / Tablet Card View -->
         <div class="lg:hidden divide-y divide-slate-100">
             @forelse($items as $item)
@@ -259,6 +269,7 @@
                     @endforelse
                 </tbody>
             </table>
+        </div>
         </div>
     </div>
 </div>

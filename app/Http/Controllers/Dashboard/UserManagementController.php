@@ -19,10 +19,19 @@ class UserManagementController extends Controller
     public function index(Request $request)
     {
         $roleFilter = trim((string) $request->query('role', ''));
+        $search = mb_substr(trim((string) $request->query('search', '')), 0, 80);
 
         $usersQuery = User::with('roles')->orderBy('id');
         if ($roleFilter !== '') {
             $usersQuery->whereHas('roles', fn ($q) => $q->where('name', $roleFilter));
+        }
+
+        if (mb_strlen($search) >= 2) {
+            $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], mb_strtolower($search));
+            $usersQuery->where(function ($q) use ($escaped) {
+                $q->whereRaw('LOWER(name) LIKE ?', ["%{$escaped}%"])
+                    ->orWhereRaw('LOWER(username) LIKE ?', ["%{$escaped}%"]);
+            });
         }
 
         $users = $usersQuery->get();
@@ -34,6 +43,7 @@ class UserManagementController extends Controller
             'users',
             'roles',
             'roleFilter',
+            'search',
             'totalUsers',
             'totalDoctors'
         ));

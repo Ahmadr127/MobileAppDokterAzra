@@ -59,24 +59,34 @@
 
     <!-- Tabel Jadwal Pasien (Bersih, Form Tambah & Edit di Modal) -->
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-wrap justify-between items-center gap-3 bg-slate-50/50">
+        <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 bg-slate-50/50">
             <div class="flex flex-wrap items-center gap-3">
                 <h3 class="font-bold text-sm text-slate-800">Daftar Jadwal Visite Pasien</h3>
                 <div class="flex space-x-1.5 overflow-x-auto">
-                    <a href="{{ route('dashboard.patients.index') }}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap {{ !request('status') ? 'bg-azra-dark text-white' : 'bg-white border border-slate-200 text-slate-600' }}">Semua</a>
-                    <a href="{{ route('dashboard.patients.index', ['status' => 'belum_visit']) }}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap {{ request('status') == 'belum_visit' ? 'bg-azra-dark text-white' : 'bg-white border border-slate-200 text-slate-600' }}">Belum Visite</a>
-                    <a href="{{ route('dashboard.patients.index', ['status' => 'sudah_visit']) }}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap {{ request('status') == 'sudah_visit' ? 'bg-azra-dark text-white' : 'bg-white border border-slate-200 text-slate-600' }}">Sudah Visite</a>
+                    <a href="{{ route('dashboard.patients.index', array_filter(['search' => $search ?? null])) }}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap {{ !request('status') ? 'bg-azra-dark text-white' : 'bg-white border border-slate-200 text-slate-600' }}">Semua</a>
+                    <a href="{{ route('dashboard.patients.index', array_filter(['status' => 'belum_visit', 'search' => $search ?? null])) }}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap {{ request('status') == 'belum_visit' ? 'bg-azra-dark text-white' : 'bg-white border border-slate-200 text-slate-600' }}">Belum Visite</a>
+                    <a href="{{ route('dashboard.patients.index', array_filter(['status' => 'sudah_visit', 'search' => $search ?? null])) }}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap {{ request('status') == 'sudah_visit' ? 'bg-azra-dark text-white' : 'bg-white border border-slate-200 text-slate-600' }}">Sudah Visite</a>
                 </div>
             </div>
-            @if($canCreate)
-                <button type="button" onclick="openCreateVisitModal()"
-                    class="bg-azra-pine hover:bg-azra-dark text-white font-bold px-3.5 py-2 rounded-xl text-xs shadow-xs cursor-pointer inline-flex items-center space-x-1.5 transition">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-                    <span>Tambah Jadwal</span>
-                </button>
-            @endif
+            <div class="flex flex-wrap items-center gap-2.5">
+                <x-dashboard.live-search
+                    :action="route('dashboard.patients.index')"
+                    :search="$search ?? ''"
+                    placeholder="Cari nama pasien / dokter..."
+                    container-id="visitsListContainer"
+                    prefix="visitSearch"
+                    :hidden-params="['status' => request('status')]" />
+                @if($canCreate)
+                    <button type="button" onclick="openCreateVisitModal()"
+                        class="bg-azra-pine hover:bg-azra-dark text-white font-bold px-3.5 py-2 rounded-xl text-xs shadow-xs cursor-pointer inline-flex items-center space-x-1.5 transition shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                        <span>Tambah Jadwal</span>
+                    </button>
+                @endif
+            </div>
         </div>
 
+        <div id="visitsListContainer" class="transition-opacity duration-150">
         <!-- Mobile / Tablet Card View -->
         <div class="lg:hidden divide-y divide-slate-100">
             @forelse($visits as $visit)
@@ -212,6 +222,7 @@
                     @endforelse
                 </tbody>
             </table>
+        </div>
         </div>
     </div>
 </div>
