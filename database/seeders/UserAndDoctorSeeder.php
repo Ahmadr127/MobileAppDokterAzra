@@ -8,60 +8,100 @@ use App\Models\Role;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class UserAndDoctorSeeder extends Seeder
 {
     public function run(): void
     {
-        $hashedPassword = Hash::make('password123');
+        $hashedPassword = Hash::make('rsazra');
         $roles = Role::all()->keyBy('name');
+        $doctorRole = $roles->get(UserRole::Doctor->value);
 
         $doctorAccounts = [
             [
-                'name' => 'dr. Andi Pratama, Sp.PD',
-                'email' => 'andi.pratama@rsazra.co.id',
-                'username' => 'dr_andi',
-                'doctor_code' => 'AZ-SP-PD01',
-                'specialty' => 'Spesialis Penyakit Dalam',
-                'annual_leave_quota' => 9,
-            ],
-            [
                 'name' => 'dr. Budi Santoso, Sp.PD',
                 'email' => 'budi.santoso@rsazra.co.id',
-                'username' => 'dr_budi',
+                'username' => 'dr.budi',
                 'doctor_code' => 'AZ-SP-PD02',
                 'specialty' => 'Spesialis Penyakit Dalam',
                 'annual_leave_quota' => 12,
             ],
-            [
-                'name' => 'dr. Citra Dewi, Sp.PD',
-                'email' => 'citra.dewi@rsazra.co.id',
-                'username' => 'dr_citra',
-                'doctor_code' => 'AZ-SP-PD03',
-                'specialty' => 'Spesialis Penyakit Dalam',
-                'annual_leave_quota' => 10,
-            ],
-            [
-                'name' => 'dr. Riko Kusuma, Sp.A',
-                'email' => 'riko.kusuma@rsazra.co.id',
-                'username' => 'dr_riko',
-                'doctor_code' => 'AZ-SP-A01',
-                'specialty' => 'Spesialis Anak',
-                'annual_leave_quota' => 12,
-            ],
         ];
 
-        $doctorRole = $roles->get(UserRole::Doctor->value);
+        $jsonPath = database_path('data/doctors_master.json');
+        if (is_file($jsonPath)) {
+            $groups = json_decode((string) file_get_contents($jsonPath), true, 512, JSON_THROW_ON_ERROR);
+            $tmidFallbackSpecialties = [
+                23 => 'Spesialis Rehabilitasi Medik',
+                31 => 'Spesialis Bedah Mulut',
+            ];
+            $usedUsernames = collect($doctorAccounts)->pluck('username')->flip()->all();
+
+            foreach ($groups as $group) {
+                $tmid = (int) ($group['tmid'] ?? 0);
+                $rawSpecialty = trim((string) ($group['specialist'] ?? ''));
+                if ($rawSpecialty === '') {
+                    $rawSpecialty = $tmidFallbackSpecialties[$tmid] ?? 'Umum';
+                }
+                $specialty = mb_substr($rawSpecialty, 0, 100);
+
+                foreach ($group['doctors'] ?? [] as $doc) {
+                    $pid = (int) $doc['pid'];
+                    $fullName = mb_substr(trim((string) $doc['dokter']), 0, 150);
+                    $doctorCode = "AZ-PID-{$pid}";
+
+                    $baseName = trim((string) Str::before($fullName, ','));
+                    $cleanName = trim((string) preg_replace('/^(drg?\.|dr\.|dra\.)\s*/i', '', $baseName));
+                    $slugParts = array_values(array_filter(explode('-', Str::slug($cleanName))));
+
+                    $firstPart = $slugParts[0] ?? "dokter{$pid}";
+                    $username = mb_substr("dr.{$firstPart}", 0, 50);
+
+                    if (isset($usedUsernames[$username])) {
+                        $secondPart = $slugParts[1] ?? (string) $pid;
+                        $username = mb_substr("dr.{$firstPart}.{$secondPart}", 0, 50);
+                    }
+                    if (isset($usedUsernames[$username])) {
+                        $username = mb_substr("dr.{$firstPart}.{$pid}", 0, 50);
+                    }
+
+                    $usedUsernames[$username] = true;
+                    $emailSlug = implode('.', array_slice($slugParts, 0, 2)) ?: "dokter.{$pid}";
+
+                    $doctorAccounts[] = [
+                        'name' => $fullName,
+                        'email' => mb_substr("{$emailSlug}.{$pid}", 0, 130) . '@rsazra.co.id',
+                        'username' => $username,
+                        'doctor_code' => $doctorCode,
+                        'specialty' => $specialty,
+                        'annual_leave_quota' => 12,
+                    ];
+                }
+            }
+        }
 
         foreach ($doctorAccounts as $data) {
-            $user = User::updateOrCreate(
-                ['username' => $data['username']],
-                [
+            $existingDoctor = Doctor::where('doctor_code', $data['doctor_code'])->first();
+
+            if ($existingDoctor && $existingDoctor->user) {
+                $user = $existingDoctor->user;
+                $user->update([
                     'name' => $data['name'],
+                    'username' => $data['username'],
                     'email' => $data['email'],
                     'password' => $hashedPassword,
-                ]
-            );
+                ]);
+            } else {
+                $user = User::updateOrCreate(
+                    ['username' => $data['username']],
+                    [
+                        'name' => $data['name'],
+                        'email' => $data['email'],
+                        'password' => $hashedPassword,
+                    ]
+                );
+            }
 
             $doctorRole?->users()->syncWithoutDetaching([$user->id]);
 
@@ -79,21 +119,21 @@ class UserAndDoctorSeeder extends Seeder
 
         $dashboardAccounts = [
             [
-                'name' => 'Admin Operasional RS Azra',
+                'name' => 'Admin',
                 'email' => 'admin@rsazra.co.id',
-                'username' => 'admin_azra',
+                'username' => 'admin.azra',
                 'role' => UserRole::Admin->value,
             ],
             [
-                'name' => 'Siti Rahmawati, S.Psi (Manajer)',
+                'name' => 'Siti Rahmawati, S.Psi',
                 'email' => 'manajer@rsazra.co.id',
-                'username' => 'manajer_azra',
+                'username' => 'manajer.azra',
                 'role' => UserRole::Manajer->value,
             ],
             [
-                'name' => 'dr. H. Hendra Wijaya, MARS (Direktur)',
+                'name' => 'dr. H. Hendra Wijaya',
                 'email' => 'direktur@rsazra.co.id',
-                'username' => 'direktur_azra',
+                'username' => 'direktur.azra',
                 'role' => UserRole::Direktur->value,
             ],
         ];
