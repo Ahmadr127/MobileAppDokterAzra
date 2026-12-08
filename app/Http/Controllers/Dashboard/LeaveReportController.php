@@ -20,9 +20,13 @@ class LeaveReportController extends Controller
         $data = $this->buildReportData($request);
         $filePeriod = $data['period'] === 'all' ? 'semua-periode' : $data['period'];
 
-        return Pdf::loadView('pdf.laporan-cuti', $data)
-            ->setPaper('a4', 'portrait')
-            ->stream("laporan-cuti-dokter-{$filePeriod}.pdf");
+        $pdf = Pdf::loadView('pdf.laporan-cuti', $data)
+            ->setPaper('a4', 'portrait');
+
+        return response($pdf->output(), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => "inline; filename=\"laporan-cuti-dokter-{$filePeriod}.pdf\"",
+        ]);
     }
 
     /**

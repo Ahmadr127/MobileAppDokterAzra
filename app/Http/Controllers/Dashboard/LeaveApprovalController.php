@@ -173,9 +173,13 @@ class LeaveApprovalController extends Controller
 
         Gate::authorize('printLetter', $leave);
 
-        return Pdf::loadView('pdf.surat-cuti', compact('leave'))
-            ->setPaper('a4', 'portrait')
-            ->stream("surat-cuti-{$leave->id}.pdf");
+        $pdf = Pdf::loadView('pdf.surat-cuti', compact('leave'))
+            ->setPaper('a4', 'portrait');
+
+        return response($pdf->output(), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => "inline; filename=\"surat-cuti-{$leave->id}.pdf\"",
+        ]);
     }
 
     public function destroy(int $id)
