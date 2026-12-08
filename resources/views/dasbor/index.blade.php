@@ -29,6 +29,7 @@
                 <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">Diproses: {{ $stats['pending_leaves'] }}</span>
                 <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">Disetujui: {{ $stats['approved_leaves'] }}</span>
                 <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold">Ditolak: {{ $stats['rejected_leaves'] }}</span>
+                <span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 font-bold">Dibatalkan: {{ $stats['cancelled_leaves'] }}</span>
             </div>
             <button type="button" onclick="toggleDashboardSummary('azra_home_stats_collapsed')"
                 class="ml-auto inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-azra-pine hover:border-azra-pine/40 text-[11px] font-bold shadow-2xs cursor-pointer transition">
@@ -37,7 +38,7 @@
             </button>
         </div>
 
-        <div id="dashboardSummaryCards" class="grid {{ $canApproveLeaves ? 'grid-cols-2 lg:grid-cols-4' : 'grid-cols-1 sm:grid-cols-3' }} gap-3">
+        <div id="dashboardSummaryCards" class="grid {{ $canApproveLeaves ? 'grid-cols-2 lg:grid-cols-5' : 'grid-cols-2 lg:grid-cols-4' }} gap-3">
         @if($canApproveLeaves)
         <a href="{{ route('dashboard.leaves.index', ['status' => 'pending']) }}" class="group bg-white rounded-xl border border-slate-200 hover:border-azra-pine/40 p-4 transition">
             <div class="flex items-center justify-between gap-2">
@@ -73,7 +74,7 @@
             </div>
         </a>
 
-        <a href="{{ route('dashboard.leaves.index') }}" class="group bg-white rounded-xl border border-slate-200 hover:border-azra-pine/40 p-4 transition">
+        <a href="{{ route('dashboard.leaves.index', ['status' => 'ditolak']) }}" class="group bg-white rounded-xl border border-slate-200 hover:border-azra-pine/40 p-4 transition">
             <div class="flex items-center justify-between gap-2">
                 <span class="text-[11px] font-semibold text-slate-500">Cuti Ditolak</span>
                 <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
@@ -81,6 +82,17 @@
             <div class="mt-2 flex items-baseline justify-between">
                 <span class="text-2xl font-extrabold text-slate-900 tabular-nums">{{ $stats['rejected_leaves'] }}</span>
                 <span class="text-[11px] font-semibold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-md">Ditolak</span>
+            </div>
+        </a>
+
+        <a href="{{ route('dashboard.leaves.index', ['status' => 'dibatalkan']) }}" class="group bg-white rounded-xl border border-slate-200 hover:border-azra-pine/40 p-4 transition">
+            <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-semibold text-slate-500">Cuti Dibatalkan</span>
+                <span class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
+            </div>
+            <div class="mt-2 flex items-baseline justify-between">
+                <span class="text-2xl font-extrabold text-slate-900 tabular-nums">{{ $stats['cancelled_leaves'] }}</span>
+                <span class="text-[11px] font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md">Dibatalkan</span>
             </div>
         </a>
         </div>

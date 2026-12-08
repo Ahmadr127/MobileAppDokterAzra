@@ -26,6 +26,7 @@ class DashboardHomeController extends Controller
         $actionableLeaveCount = 0;
         $approvedLeaveCount = 0;
         $rejectedLeaveCount = 0;
+        $cancelledLeaveCount = 0;
         $recentLeaves = collect();
 
         if ($user->hasPermission(PermissionName::LeaveView)) {
@@ -44,6 +45,7 @@ class DashboardHomeController extends Controller
 
             $approvedLeaveCount = LeaveRequest::where('status', 'disetujui')->count();
             $rejectedLeaveCount = LeaveRequest::where('status', 'ditolak')->count();
+            $cancelledLeaveCount = LeaveRequest::where('status', 'dibatalkan')->count();
 
             $recentLeaves = LeaveRequest::with(['doctor', 'workflow', 'approvals.role', 'approvals.actor'])
                 ->visibleForDashboardUser($user)
@@ -57,6 +59,7 @@ class DashboardHomeController extends Controller
             'actionable_leaves' => $actionableLeaveCount,
             'approved_leaves' => $approvedLeaveCount,
             'rejected_leaves' => $rejectedLeaveCount,
+            'cancelled_leaves' => $cancelledLeaveCount,
             'total_users' => $user->hasPermission(PermissionName::UserView) ? User::count() : null,
             'total_roles' => $user->hasPermission(PermissionName::RoleView) ? Role::count() : null,
             'total_workflows' => $user->hasPermission(PermissionName::WorkflowView) ? ApprovalWorkflow::count() : null,

@@ -66,6 +66,7 @@ class LeaveApprovalController extends Controller
             : 0;
         $approvedCount = LeaveRequest::where('status', 'disetujui')->count();
         $rejectedCount = LeaveRequest::where('status', 'ditolak')->count();
+        $cancelledCount = LeaveRequest::where('status', 'dibatalkan')->count();
 
         return view('dasbor.cuti.index', compact(
             'leaves',
@@ -73,6 +74,7 @@ class LeaveApprovalController extends Controller
             'actionableCount',
             'approvedCount',
             'rejectedCount',
+            'cancelledCount',
             'search',
             'statusFilter'
         ));

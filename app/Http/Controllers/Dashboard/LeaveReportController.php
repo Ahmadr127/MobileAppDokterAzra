@@ -52,6 +52,7 @@ class LeaveReportController extends Controller
         $approvedRequests = $leaves->where('status', 'disetujui')->count();
         $pendingRequests = $leaves->where('status', 'pending')->count();
         $rejectedRequests = $leaves->where('status', 'ditolak')->count();
+        $cancelledRequests = $leaves->where('status', 'dibatalkan')->count();
         $totalApprovedDays = (int) $leaves->where('status', 'disetujui')->sum('duration_days');
 
         $doctorSummaries = $leaves->groupBy('doctor_id')->map(function ($items) {
@@ -82,6 +83,7 @@ class LeaveReportController extends Controller
             'approvedRequests',
             'pendingRequests',
             'rejectedRequests',
+            'cancelledRequests',
             'totalApprovedDays',
             'doctorSummaries'
         ));

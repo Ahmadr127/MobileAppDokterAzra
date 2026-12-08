@@ -22,6 +22,7 @@
                     <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">Proses: {{ $pendingCount }}</span>
                     <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">Disetujui: {{ $approvedCount }}</span>
                     <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold">Ditolak: {{ $rejectedCount }}</span>
+                    <span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 font-bold">Dibatalkan: {{ $cancelledCount }}</span>
                 </div>
             </div>
             <button type="button" id="toggleLeaveStatsBtn" onclick="toggleLeaveStatsCards()"
@@ -31,7 +32,7 @@
             </button>
         </div>
 
-        <div id="leaveStatsCards" class="grid {{ $canApproveLeaves ? 'grid-cols-2 lg:grid-cols-4' : 'grid-cols-1 sm:grid-cols-3' }} gap-2.5 sm:gap-4">
+        <div id="leaveStatsCards" class="grid {{ $canApproveLeaves ? 'grid-cols-2 lg:grid-cols-5' : 'grid-cols-2 lg:grid-cols-4' }} gap-2.5 sm:gap-4">
             @if($canApproveLeaves)
             <div class="bg-white p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-200 shadow-sm flex sm:block items-center justify-between">
                 <div>
@@ -61,6 +62,13 @@
                     <p class="hidden sm:block text-[11px] text-slate-400 mt-0.5 truncate">Tidak memenuhi syarat</p>
                 </div>
                 <div class="text-xl sm:text-2xl font-extrabold text-rose-600 sm:mt-1">{{ $rejectedCount }}</div>
+            </div>
+            <div class="bg-white p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-200 shadow-sm flex sm:block items-center justify-between">
+                <div>
+                    <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider block truncate">Cuti Dibatalkan</span>
+                    <p class="hidden sm:block text-[11px] text-slate-400 mt-0.5 truncate">Dibatalkan oleh dokter</p>
+                </div>
+                <div class="text-xl sm:text-2xl font-extrabold text-slate-600 sm:mt-1">{{ $cancelledCount }}</div>
             </div>
         </div>
     </div>
