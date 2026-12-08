@@ -1,0 +1,89 @@
+<?php
+
+namespace App\Http\Controllers\Dashboard;
+
+use App\Http\Controllers\Controller;
+use App\Models\LeaveRequest;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
+
+class LeaveReportController extends Controller
+{
+    public function index(Request $request)
+    {
+        $rawPeriod = trim((string) $request->query('period', date('Y-m')));
+        $isAllPeriods = $rawPeriod === 'all' || $rawPeriod === '';
+
+        if (!$isAllPeriods && !preg_match('/^\d{4}-\d{2}$/', $rawPeriod)) {
+            $rawPeriod = date('Y-m');
+        }
+
+        $period = $isAllPeriods ? 'all' : $rawPeriod;
+        $statusFilter = trim((string) $request->query('status', ''));
+        $search = mb_substr(trim((string) $request->query('search', '')), 0, 80);
+
+        $query = LeaveRequest::with([
+            'doctor',
+            'poliReplacementDoctor',
+            'igdVisiteReplacementDoctor',
+            'approvals',
+        ])->orderByDesc('start_date')->orderByDesc('submitted_at');
+
+        if ($period !== 'all') {
+            $monthStart = Carbon::createFromFormat('Y-m', $period)->startOfMonth()->toDateString();
+            $monthEnd = Carbon::createFromFormat('Y-m', $period)->endOfMonth()->toDateString();
+
+            $query->whereDate('start_date', '<=', $monthEnd)
+                ->whereDate('end_date', '>=', $monthStart);
+        }
+
+        if (in_array($statusFilter, ['pending', 'disetujui', 'ditolak'], true)) {
+            $query->where('status', $statusFilter);
+        }
+
+        if (mb_strlen($search) >= 2) {
+            $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], mb_strtolower($search));
+            $query->whereHas('doctor', fn ($dq) => $dq->whereRaw('LOWER(full_name) LIKE ?', ["%{$escaped}%"]));
+        }
+
+        $leaves = $query->get();
+
+        $totalRequests = $leaves->count();
+        $approvedRequests = $leaves->where('status', 'disetujui')->count();
+        $pendingRequests = $leaves->where('status', 'pending')->count();
+        $rejectedRequests = $leaves->where('status', 'ditolak')->count();
+        $totalApprovedDays = (int) $leaves->where('status', 'disetujui')->sum('duration_days');
+
+        $doctorSummaries = $leaves->groupBy('doctor_id')->map(function ($items) {
+            $doctor = $items->first()?->doctor;
+
+            return [
+                'doctor_name' => $doctor?->full_name ?? '-',
+                'specialty' => $doctor?->specialty ?? '-',
+                'total_requests' => $items->count(),
+                'approved_count' => $items->where('status', 'disetujui')->count(),
+                'pending_count' => $items->where('status', 'pending')->count(),
+                'rejected_count' => $items->where('status', 'ditolak')->count(),
+                'approved_days' => (int) $items->where('status', 'disetujui')->sum('duration_days'),
+            ];
+        })->sortByDesc('approved_days')->values();
+
+        $periodLabel = $period === 'all'
+            ? 'Semua Periode'
+            : Carbon::createFromFormat('Y-m', $period)->translatedFormat('F Y');
+
+        return view('dasbor.laporan-cuti.index', compact(
+            'leaves',
+            'period',
+            'periodLabel',
+            'statusFilter',
+            'search',
+            'totalRequests',
+            'approvedRequests',
+            'pendingRequests',
+            'rejectedRequests',
+            'totalApprovedDays',
+            'doctorSummaries'
+        ));
+    }
+}

@@ -123,7 +123,7 @@
                 <div class="flex items-start justify-between gap-2">
                     <div class="min-w-0">
                         <div class="font-bold text-sm text-slate-800 truncate">{{ $item->doctor->full_name }}</div>
-                        <div class="text-[11px] text-slate-500">{{ $item->doctor->specialty }} • Sisa: {{ $item->doctor->annual_leave_quota }} Hari</div>
+                        <div class="text-[11px] text-slate-500">{{ $item->doctor->specialty }} • Cuti Terpakai: {{ (int) ($item->doctor->used_leave_days ?? 0) }} Hari</div>
                     </div>
                     <div class="flex flex-col items-end gap-1 shrink-0">
                         @foreach($item->approvals as $step)
@@ -132,9 +132,9 @@
                                 <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded-md font-bold text-[10px] whitespace-nowrap">{{ $step->role_name }}: Disetujui</span>
                             @elseif($step->status === 'rejected')
                                 <span class="px-2 py-0.5 bg-rose-100 text-rose-800 rounded-md font-bold text-[10px] whitespace-nowrap">{{ $step->role_name }}: Ditolak</span>
-                            @elseif($item->status === 'pending' && $step->step_order === $item->current_step_order)
+                            @elseif($item->status === 'pending' && $step->step_order === $item->current_step_order && $step->step_order === 1)
                                 <span class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded-md font-bold text-[10px] whitespace-nowrap">{{ $step->role_name }}: Proses</span>
-                            @else
+                            @elseif($step->step_order === 1 || $item->status === 'pending')
                                 <span class="px-2 py-0.5 bg-slate-100 text-slate-500 rounded-md font-bold text-[10px] whitespace-nowrap">{{ $step->role_name }}: -</span>
                             @endif
                         @endforeach
@@ -198,10 +198,6 @@
                                 <span>Tolak</span>
                             </button>
                         </div>
-                    @elseif($canApproveLeaves && $item->status === 'pending' && $activeStep)
-                        <div class="w-full py-2 px-3 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-700 text-[11px] font-semibold text-center">
-                            Menunggu persetujuan {{ $activeStep->role_name }} terlebih dahulu
-                        </div>
                     @endcan
 
                     <div class="flex flex-wrap gap-2">
@@ -257,7 +253,7 @@
                     <tr class="hover:bg-slate-50/80 transition">
                         <td class="py-3.5 px-4">
                             <div class="font-bold text-slate-800">{{ $item->doctor->full_name }}</div>
-                            <div class="text-[11px] text-slate-500">{{ $item->doctor->specialty }} • Sisa: {{ $item->doctor->annual_leave_quota }} Hari</div>
+                            <div class="text-[11px] text-slate-500">{{ $item->doctor->specialty }} • Cuti Terpakai: {{ (int) ($item->doctor->used_leave_days ?? 0) }} Hari</div>
                         </td>
                         <td class="py-3.5 px-4">
                             <div class="font-semibold text-slate-800">{{ $item->start_date->translatedFormat('d M') }} - {{ $item->end_date->translatedFormat('d M Y') }}</div>
@@ -289,7 +285,7 @@
                                         <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded font-bold text-[10px] whitespace-nowrap">{{ $step->role_name }}: Disetujui</span>
                                     @elseif($step->status === 'rejected')
                                         <span class="px-2 py-0.5 bg-rose-100 text-rose-800 rounded font-bold text-[10px] whitespace-nowrap">{{ $step->role_name }}: Ditolak</span>
-                                    @elseif($item->status === 'pending' && $step->step_order === $item->current_step_order)
+                                    @elseif($item->status === 'pending' && $step->step_order === $item->current_step_order && $step->step_order === 1)
                                         <span class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded font-bold text-[10px] whitespace-nowrap">{{ $step->role_name }}: Proses</span>
                                     @else
                                         <span class="px-2 py-0.5 bg-slate-100 text-slate-500 rounded font-bold text-[10px] whitespace-nowrap">{{ $step->role_name }}: -</span>
@@ -322,10 +318,6 @@
                                         <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12"></path></svg>
                                         <span>Tolak</span>
                                     </button>
-                                @elseif($canApproveLeaves && $item->status === 'pending' && $activeStep)
-                                    <span class="px-2 py-1 rounded-lg bg-amber-50 border border-amber-200/80 text-amber-700 text-[10px] font-semibold whitespace-nowrap">
-                                        Menunggu {{ $activeStep->role_name }}
-                                    </span>
                                 @endif
 
                                 @if($canDecide)

@@ -261,8 +261,8 @@ class DoctorWebFlowTest extends TestCase
         $cutiIndex = $this->actingAs($this->doctorUser)->get('/cuti');
         $cutiIndex->assertStatus(200);
         $cutiIndex->assertSee('Ajukan Cuti Baru');
-        $cutiIndex->assertSee('Sisa Kuota');
-        $cutiIndex->assertDontSee('Total Kuota');
+        $cutiIndex->assertSee('Cuti Terpakai');
+        $cutiIndex->assertDontSee('Sisa Kuota');
 
         $otherDoctor = Doctor::where('id', '!=', $this->doctor->id)->first();
         if (!$otherDoctor) {

@@ -4,11 +4,14 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreLeaveRequest;
+use App\Models\AuditLog;
 use App\Models\Doctor;
 use App\Models\LeaveRequest;
 use App\Services\LeaveWorkflowService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 
 class LeaveController extends Controller
 {
@@ -28,14 +31,15 @@ class LeaveController extends Controller
         }
 
         $leaves = $query->get();
-        $quota = $doctor->annual_leave_quota;
+        $usedLeaveDays = $doctor->usedLeaveDays();
 
-        return view('dokter.cuti.index', compact('leaves', 'quota', 'doctor'));
+        return view('dokter.cuti.index', compact('leaves', 'usedLeaveDays', 'doctor'));
     }
 
     public function create(Request $request)
     {
         $doctor = $request->user()->requireDoctor();
+        $usedLeaveDays = $doctor->usedLeaveDays();
         $oldPoliDoctor = old('poli_replacement_doctor_id')
             ? Doctor::where('is_active', true)->where('id', '!=', $doctor->id)->find((int) old('poli_replacement_doctor_id'), ['id', 'full_name', 'specialty'])
             : null;
@@ -43,7 +47,7 @@ class LeaveController extends Controller
             ? Doctor::where('is_active', true)->where('id', '!=', $doctor->id)->find((int) old('igd_visite_replacement_doctor_id'), ['id', 'full_name', 'specialty'])
             : null;
 
-        return view('dokter.cuti.ajukan', compact('doctor', 'oldPoliDoctor', 'oldIgdDoctor'));
+        return view('dokter.cuti.ajukan', compact('doctor', 'usedLeaveDays', 'oldPoliDoctor', 'oldIgdDoctor'));
     }
 
     public function searchReplacementDoctors(Request $request)
@@ -90,6 +94,32 @@ class LeaveController extends Controller
         );
 
         return redirect()->route('leaves.index')->with('success', 'Pengajuan cuti berhasil dikirim dan masuk antrean persetujuan.');
+    }
+
+    public function cancel(Request $request, int $id)
+    {
+        $leave = LeaveRequest::with(['approvals', 'attachments'])->findOrFail($id);
+        Gate::authorize('cancel', $leave);
+
+        DB::transaction(function () use ($leave, $request) {
+            foreach ($leave->attachments as $attachment) {
+                if ($attachment->storage_key) {
+                    Storage::disk('local')->delete($attachment->storage_key);
+                }
+            }
+
+            AuditLog::create([
+                'actor_user_id' => $request->user()->id,
+                'action' => 'LEAVE_CANCELLED_BY_DOCTOR',
+                'target_type' => 'LeaveRequest',
+                'target_id' => $leave->id,
+                'old_values' => $leave->toArray(),
+            ]);
+
+            $leave->delete();
+        });
+
+        return redirect()->route('leaves.index')->with('success', 'Pengajuan cuti berhasil dibatalkan.');
     }
 
     public function letter(int $id)

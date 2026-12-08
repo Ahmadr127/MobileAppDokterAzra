@@ -53,17 +53,6 @@ class StoreLeaveRequest extends FormRequest
                     'Dokter pengganti tidak boleh diri sendiri.'
                 );
             }
-
-            $startDate = Carbon::parse($this->input('start_date'));
-            $endDate = Carbon::parse($this->input('end_date'));
-            $durationDays = (int) $startDate->diffInDays($endDate, true) + 1;
-
-            if ($durationDays > $doctor->annual_leave_quota) {
-                $validator->errors()->add(
-                    'end_date',
-                    "Durasi cuti ({$durationDays} hari) melebihi sisa kuota cuti tahunan Anda ({$doctor->annual_leave_quota} hari)."
-                );
-            }
         });
     }
 }

@@ -121,19 +121,21 @@ class RbacLeaveAuthorizationTest extends TestCase
         $this->assertNull($leave->fresh()->reviewer_note);
         $this->assertEquals(2, $leave->fresh()->current_step_order);
 
-        // Setelah Manajer setuju, pengajuan cuti TIDAK boleh hilang dari tabel Manajer (badge Manajer: Disetujui & Direktur: Proses)
+        // Setelah Manajer setuju, pengajuan cuti tetap tampil dengan badge Manajer: Disetujui tanpa status Direktur: Proses / Menunggu Direktur
         $this->actingAs($this->manajerUser)->get('/dashboard/cuti')
             ->assertStatus(200)
             ->assertSee($this->doctor->full_name)
             ->assertSee('Manajer: Disetujui')
-            ->assertSee('Direktur: Proses');
+            ->assertDontSee('Direktur: Proses')
+            ->assertDontSee('Menunggu Direktur');
 
         // Manajer tidak bisa approve dua kali
         $this->actingAs($this->manajerUser)->post("/dashboard/cuti/{$leave->id}/approve")->assertStatus(403);
 
-        // Step 2: Direktur approve final -> kuota berkurang dari 5 ke 3, reviewer_note tetap null
+        // Step 2: Direktur approve final -> jumlah cuti terpakai bertambah
+        $usedBefore = $this->doctor->usedLeaveDays();
         $this->actingAs($this->direkturUser)->post("/dashboard/cuti/{$leave->id}/approve")->assertRedirect();
-        $this->assertEquals(3, $this->doctor->fresh()->annual_leave_quota);
+        $this->assertEquals($usedBefore + $leave->duration_days, $this->doctor->fresh()->usedLeaveDays());
         $this->assertDatabaseHas('leave_requests', [
             'id' => $leave->id,
             'status' => 'disetujui',
@@ -203,16 +205,49 @@ class RbacLeaveAuthorizationTest extends TestCase
         $this->assertEquals(5, $this->doctor->fresh()->annual_leave_quota);
     }
 
-    public function test_doctor_cannot_submit_leave_exceeding_quota(): void
+    public function test_doctor_can_submit_without_quota_limit_and_cancel_only_before_manager_approval(): void
     {
+        // Tidak ada batasan kuota cuti (9 hari tetap diterima walau annual_leave_quota = 5)
         $this->actingAs($this->doctorUser)->post('/cuti', [
             'start_date' => Carbon::now()->addDays(2)->toDateString(),
-            'end_date' => Carbon::now()->addDays(10)->toDateString(), // 9 hari > kuota 5 hari
+            'end_date' => Carbon::now()->addDays(10)->toDateString(),
             'leave_reason_category' => 'liburan',
             'poli_replacement_doctor_id' => $this->replacementDoctor->id,
             'igd_visite_replacement_doctor_id' => $this->replacementDoctor->id,
             'attachment' => UploadedFile::fake()->create('cuti.pdf', 100, 'application/pdf'),
-        ])->assertSessionHasErrors('end_date');
+        ])->assertRedirect('/cuti');
+
+        $cancelableLeave = LeaveRequest::where('doctor_id', $this->doctor->id)->latest('id')->firstOrFail();
+
+        // Sebelum diapprove Manajer, dokter dapat membatalkan cutinya
+        $this->actingAs($this->doctorUser)
+            ->delete("/cuti/{$cancelableLeave->id}/batal")
+            ->assertRedirect('/cuti');
+        $this->assertSoftDeleted('leave_requests', ['id' => $cancelableLeave->id]);
+
+        // Ajukan ulang, lalu Manajer approve -> dokter TIDAK dapat membatalkan lagi
+        $lockedLeave = $this->submitPendingLeave(12, 13, 'seminar');
+        $this->actingAs($this->manajerUser)->post("/dashboard/cuti/{$lockedLeave->id}/approve")->assertRedirect();
+
+        $this->actingAs($this->doctorUser)
+            ->delete("/cuti/{$lockedLeave->id}/batal")
+            ->assertStatus(403);
+    }
+
+    public function test_leave_report_page_respects_leave_report_permission(): void
+    {
+        $adminUser = User::create([
+            'name' => 'Admin Laporan Test',
+            'email' => 'admin_laporan@rsazra.co.id',
+            'username' => 'admin_laporan_test',
+            'password' => bcrypt('password123'),
+        ]);
+        $adminUser->assignRole(UserRole::Admin);
+
+        $this->actingAs($adminUser)->get('/dashboard/laporan-cuti')->assertStatus(200);
+        $this->actingAs($this->manajerUser)->get('/dashboard/laporan-cuti')->assertStatus(200);
+        $this->actingAs($this->direkturUser)->get('/dashboard/laporan-cuti')->assertStatus(403);
+        $this->actingAs($this->doctorUser)->get('/dashboard/laporan-cuti')->assertStatus(403);
     }
 
     public function test_doctor_without_profile_gets_403_and_does_not_fallback(): void

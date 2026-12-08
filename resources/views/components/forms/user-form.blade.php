@@ -81,7 +81,7 @@
             <p class="text-[11px] text-slate-600 mt-0.5">Wajib diisi agar akun terhubung ke Portal Dokter dan pilihan dokter pengganti cuti.</p>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
                 <label for="userDoctorCode" class="block text-xs font-bold text-slate-700 mb-1.5">Kode Dokter <span class="text-rose-500">*</span></label>
                 <input id="userDoctorCode" type="text" name="doctor_code"
@@ -94,12 +94,6 @@
                 <input id="userDoctorSpecialty" type="text" name="specialty"
                     value="{{ old('specialty', $doctor->specialty ?? '') }}"
                     placeholder="Contoh: Spesialis Anak"
-                    class="w-full bg-white border border-slate-200 focus:border-azra-pine focus:outline-none rounded-xl px-3 py-2.5 text-xs transition">
-            </div>
-            <div>
-                <label for="userDoctorQuota" class="block text-xs font-bold text-slate-700 mb-1.5">Kuota Cuti Tahunan (Hari)</label>
-                <input id="userDoctorQuota" type="number" name="annual_leave_quota" min="0" max="60"
-                    value="{{ old('annual_leave_quota', $doctor->annual_leave_quota ?? 12) }}"
                     class="w-full bg-white border border-slate-200 focus:border-azra-pine focus:outline-none rounded-xl px-3 py-2.5 text-xs transition">
             </div>
             <div>

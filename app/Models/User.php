@@ -221,6 +221,11 @@ class User extends Authenticatable
         return $this->hasPermission(PermissionName::LeaveView);
     }
 
+    public function canAccessLeaveReport(): bool
+    {
+        return $this->hasPermission(PermissionName::LeaveReportView);
+    }
+
     public function canAccessJasmed(): bool
     {
         return $this->hasPermission(PermissionName::JasmedView);

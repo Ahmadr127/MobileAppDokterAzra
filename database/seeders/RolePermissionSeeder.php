@@ -35,6 +35,7 @@ class RolePermissionSeeder extends Seeder
                 PermissionName::DashboardView,
                 PermissionName::LeaveView,
                 PermissionName::LeaveDelete,
+                PermissionName::LeaveReportView,
                 PermissionName::WorkflowView,
                 PermissionName::WorkflowCreate,
                 PermissionName::WorkflowEdit,
@@ -66,6 +67,7 @@ class RolePermissionSeeder extends Seeder
                 PermissionName::DashboardView,
                 PermissionName::LeaveView,
                 PermissionName::LeaveApprove,
+                PermissionName::LeaveReportView,
             ],
             UserRole::Direktur->value => [
                 PermissionName::DashboardView,

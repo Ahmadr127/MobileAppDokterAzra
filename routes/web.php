@@ -11,6 +11,7 @@ use App\Http\Controllers\Web\AccountController;
 use App\Http\Controllers\Dashboard\DashboardHomeController;
 use App\Http\Controllers\Dashboard\DashboardNotificationController;
 use App\Http\Controllers\Dashboard\LeaveApprovalController;
+use App\Http\Controllers\Dashboard\LeaveReportController;
 use App\Http\Controllers\Dashboard\JasmedManagementController;
 use App\Http\Controllers\Dashboard\PatientScheduleController;
 use App\Http\Controllers\Dashboard\RoleManagementController;
@@ -50,6 +51,7 @@ Route::middleware(['web', 'auth', 'permission:portal:doctor'])->group(function (
         Route::get('/cuti/ajukan', [LeaveController::class, 'create'])->name('leaves.create');
         Route::get('/cuti/dokter-pengganti', [LeaveController::class, 'searchReplacementDoctors'])->name('leaves.replacement-doctors');
         Route::post('/cuti', [LeaveController::class, 'store'])->name('leaves.store');
+        Route::delete('/cuti/{id}/batal', [LeaveController::class, 'cancel'])->name('leaves.cancel');
     });
 
     // Notifikasi
@@ -88,6 +90,10 @@ Route::prefix('dashboard')->name('dashboard.')->middleware(['web', 'auth', 'perm
         Route::post('/cuti/{id}/approve', [LeaveApprovalController::class, 'approve'])->name('leaves.approve');
         Route::post('/cuti/{id}/reject', [LeaveApprovalController::class, 'reject'])->name('leaves.reject');
     });
+
+    Route::get('/laporan-cuti', [LeaveReportController::class, 'index'])
+        ->middleware('permission:leave:report')
+        ->name('leave-reports.index');
 
     // Kelola Workflow Approval Dinamis (Granular: workflow:*)
     Route::get('/workflows', [WorkflowManagementController::class, 'index'])->middleware('permission:workflow:view')->name('workflows.index');

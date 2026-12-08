@@ -28,7 +28,7 @@ class LeaveApprovalController extends Controller
         $statusFilter = trim((string) $request->query('status', ''));
 
         $query = LeaveRequest::with([
-            'doctor',
+            'doctor' => fn ($dq) => $dq->withSum(['leaveRequests as used_leave_days' => fn ($lq) => $lq->where('status', 'disetujui')], 'duration_days'),
             'poliReplacementDoctor',
             'igdVisiteReplacementDoctor',
             'attachments',

@@ -12,6 +12,7 @@ enum PermissionName: string
     case LeaveCreate = 'leave:create';
     case LeaveDelete = 'leave:delete';
     case LeaveApprove = 'leave:approve';
+    case LeaveReportView = 'leave:report';
 
     case WorkflowView = 'workflow:view';
     case WorkflowCreate = 'workflow:create';
@@ -53,7 +54,8 @@ enum PermissionName: string
             self::LeaveView,
             self::LeaveCreate,
             self::LeaveDelete,
-            self::LeaveApprove => 'leave',
+            self::LeaveApprove,
+            self::LeaveReportView => 'leave',
             self::WorkflowView,
             self::WorkflowCreate,
             self::WorkflowEdit,
@@ -92,6 +94,7 @@ enum PermissionName: string
             self::LeaveCreate => 'Mengajukan permohonan cuti dokter',
             self::LeaveDelete => 'Menghapus pengajuan cuti berstatus pending',
             self::LeaveApprove => 'Menyetujui atau menolak pengajuan cuti sesuai langkah workflow aktif',
+            self::LeaveReportView => 'Melihat halaman laporan cuti dokter per periode',
             self::WorkflowView => 'Melihat daftar dan detail workflow approval cuti',
             self::WorkflowCreate => 'Membuat template workflow approval baru',
             self::WorkflowEdit => 'Mengubah langkah dan pengaturan default workflow approval',

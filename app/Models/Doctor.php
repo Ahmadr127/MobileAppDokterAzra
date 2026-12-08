@@ -43,4 +43,11 @@ class Doctor extends Model
     {
         return $this->hasMany(LeaveRequest::class);
     }
+
+    public function usedLeaveDays(): int
+    {
+        return (int) $this->leaveRequests()
+            ->where('status', 'disetujui')
+            ->sum('duration_days');
+    }
 }

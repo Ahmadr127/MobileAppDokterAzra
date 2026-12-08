@@ -192,11 +192,8 @@ class LeaveWorkflowService
                 return $locked->fresh(['approvals.role', 'approvals.actor']);
             }
 
-            // Langkah terakhir disetujui -> final & potong kuota dokter
+            // Langkah terakhir disetujui -> final
             $doctor = Doctor::where('id', $locked->doctor_id)->lockForUpdate()->firstOrFail();
-            $oldQuota = $doctor->annual_leave_quota;
-            $newQuota = max(0, $doctor->annual_leave_quota - $locked->duration_days);
-            $doctor->update(['annual_leave_quota' => $newQuota]);
 
             $locked->update([
                 'status' => 'disetujui',
@@ -210,10 +207,9 @@ class LeaveWorkflowService
                 'action' => 'LEAVE_APPROVED_FINAL',
                 'target_type' => 'LeaveRequest',
                 'target_id' => $locked->id,
-                'old_values' => array_merge($oldValues, ['quota' => $oldQuota]),
+                'old_values' => $oldValues,
                 'new_values' => array_merge($locked->fresh()->toArray(), [
                     'approved_step' => $activeStep->step_name,
-                    'new_quota' => $newQuota,
                 ]),
             ]);
 
@@ -222,7 +218,7 @@ class LeaveWorkflowService
                     'user_id' => $doctor->user_id,
                     'category' => 'cuti',
                     'title' => 'Pengajuan Cuti Disetujui Lengkap!',
-                    'body' => "Pengajuan cuti ({$locked->duration_days} hari) disetujui final oleh {$activeStep->step_name}. Sisa kuota cuti Anda: {$newQuota} hari.",
+                    'body' => "Pengajuan cuti ({$locked->duration_days} hari) disetujui final oleh {$activeStep->step_name}.",
                     'is_read' => false,
                 ]);
             }

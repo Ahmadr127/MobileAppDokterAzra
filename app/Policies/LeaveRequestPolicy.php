@@ -54,6 +54,12 @@ class LeaveRequestPolicy
             && $leave->status === 'pending';
     }
 
+    public function cancel(User $user, LeaveRequest $leave): bool
+    {
+        return $user->doctor?->id === $leave->doctor_id
+            && $leave->canBeCancelledByDoctor();
+    }
+
     public function downloadAttachment(User $user, LeaveRequest $leave): bool
     {
         if ($user->hasPermission(PermissionName::LeaveView)) {

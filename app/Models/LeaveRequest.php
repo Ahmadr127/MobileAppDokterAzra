@@ -103,4 +103,19 @@ class LeaveRequest extends Model
     {
         return $query;
     }
+
+    public function canBeCancelledByDoctor(): bool
+    {
+        if ($this->status !== 'pending') {
+            return false;
+        }
+
+        if ($this->relationLoaded('approvals')) {
+            return !$this->approvals->contains('status', LeaveRequestApproval::STATUS_APPROVED);
+        }
+
+        return !$this->approvals()
+            ->where('status', LeaveRequestApproval::STATUS_APPROVED)
+            ->exists();
+    }
 }

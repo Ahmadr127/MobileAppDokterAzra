@@ -258,9 +258,10 @@ class WorkflowManagementTest extends TestCase
         $this->assertEquals(10, $this->doctor->fresh()->annual_leave_quota);
         $this->assertEquals(3, $leave->fresh()->current_step_order);
 
-        // Step 3: Direktur approve final -> kuota berkurang dari 10 ke 8
+        // Step 3: Direktur approve final -> jumlah cuti terpakai bertambah
+        $usedBefore = $this->doctor->usedLeaveDays();
         $this->actingAs($this->direkturUser)->post("/dashboard/cuti/{$leave->id}/approve")->assertRedirect();
-        $this->assertEquals(8, $this->doctor->fresh()->annual_leave_quota);
+        $this->assertEquals($usedBefore + $leave->duration_days, $this->doctor->fresh()->usedLeaveDays());
         $this->assertEquals('disetujui', $leave->fresh()->status);
 
         // Surat cuti menampilkan 3 persetujuan dinamis
@@ -303,11 +304,12 @@ class WorkflowManagementTest extends TestCase
 
         $leaveReject = LeaveRequest::where('doctor_id', $this->doctor->id)->latest('id')->firstOrFail();
 
+        $usedBeforeReject = $this->doctor->fresh()->usedLeaveDays();
         $this->actingAs($smfUser)->post("/dashboard/cuti/{$leaveReject->id}/reject", [
             'reviewer_note' => 'Jadwal jaga SMF padat.',
         ])->assertRedirect();
 
-        $this->assertEquals(8, $this->doctor->fresh()->annual_leave_quota);
+        $this->assertEquals($usedBeforeReject, $this->doctor->fresh()->usedLeaveDays());
         $this->assertDatabaseHas('leave_request_approvals', [
             'leave_request_id' => $leaveReject->id,
             'step_order' => 1,

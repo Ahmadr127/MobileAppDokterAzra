@@ -9,7 +9,7 @@
         <div class="flex items-center justify-between gap-3">
             <h2 class="text-base sm:text-lg font-bold text-slate-800">Riwayat Cuti</h2>
             <span class="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-azra-mint border border-azra-pine/20 text-azra-pine text-xs font-bold tabular-nums">
-                <span>Sisa Kuota: {{ $quota ?? ($doctor->annual_leave_quota ?? 0) }} Hari</span>
+                <span>Cuti Terpakai: {{ $usedLeaveDays ?? 0 }} Hari</span>
             </span>
         </div>
 
@@ -51,26 +51,29 @@
             </div>
 
             @php
-                $approvedSteps = $item->approvals->where('status', 'approved');
-                $rejectedStep = $item->approvals->firstWhere('status', 'rejected');
-                $activeStep = $item->activeApprovalStep();
+                $visibleSteps = $item->approvals->where('status', '!=', 'skipped');
             @endphp
 
-            @if($item->status == 'pending' && $activeStep)
-            <div class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg {{ $approvedSteps->isNotEmpty() ? 'bg-emerald-50 border-emerald-200/80 text-emerald-700' : 'bg-amber-50 border-amber-200/80 text-amber-700' }} border text-[11px] font-semibold">
-                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                <span>
-                    @if($approvedSteps->isNotEmpty())
-                        Disetujui {{ $approvedSteps->pluck('role_name')->implode(', ') }} · Menunggu {{ $activeStep->role_name }}
+            @if($visibleSteps->isNotEmpty())
+            <div class="flex flex-wrap gap-1.5">
+                @foreach($visibleSteps as $step)
+                    @if($step->status === 'approved')
+                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-[11px] font-semibold">
+                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            <span>{{ $step->role_name }}: Sudah Disetujui</span>
+                        </span>
+                    @elseif($step->status === 'rejected')
+                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200/80 text-rose-700 text-[11px] font-semibold">
+                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                            <span>{{ $step->role_name }}: Ditolak</span>
+                        </span>
                     @else
-                        Menunggu persetujuan {{ $activeStep->role_name }}
+                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200/80 text-amber-700 text-[11px] font-semibold">
+                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            <span>{{ $step->role_name }}: Belum Disetujui</span>
+                        </span>
                     @endif
-                </span>
-            </div>
-            @elseif($item->status == 'ditolak')
-            <div class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200/80 text-[11px] font-semibold text-rose-700">
-                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                <span>Ditolak oleh {{ $rejectedStep?->role_name ?? 'Peninjau' }}</span>
+                @endforeach
             </div>
             @endif
 
@@ -96,6 +99,24 @@
                 <span>{{ $item->reviewer_note }}</span>
             </div>
             @endif
+
+            @can('cancel', $item)
+            <div class="pt-1">
+                <form action="{{ route('leaves.cancel', $item->id) }}" method="POST"
+                    data-confirm="Apakah Anda yakin ingin membatalkan pengajuan cuti tanggal {{ $item->start_date->translatedFormat('d M Y') }}?"
+                    data-confirm-title="Batalkan Pengajuan Cuti"
+                    data-confirm-btn="Ya, Batalkan"
+                    data-confirm-cancel="Tidak"
+                    data-confirm-type="danger">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="w-full py-2 px-3 rounded-xl bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 font-bold text-xs inline-flex items-center justify-center space-x-1.5 cursor-pointer transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                        <span>Batalkan Pengajuan</span>
+                    </button>
+                </form>
+            </div>
+            @endcan
 
             @can('printLetter', $item)
             <div class="pt-1">
