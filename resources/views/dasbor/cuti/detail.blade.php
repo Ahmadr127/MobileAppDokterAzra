@@ -175,6 +175,29 @@
                     @endif
                 </div>
                 <div class="divide-y divide-slate-100 border border-slate-200/80 rounded-xl overflow-hidden">
+                    @if($leave->status === 'dibatalkan')
+                        <div class="px-4 py-3 flex items-start justify-between gap-3 bg-white">
+                            <div class="flex items-start gap-3 min-w-0">
+                                <span class="w-7 h-7 rounded-full bg-slate-100 text-slate-600 inline-flex items-center justify-center shrink-0 mt-0.5">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                                </span>
+                                <div class="min-w-0">
+                                    <div class="text-xs font-bold text-slate-900">
+                                        Pengajuan Dibatalkan oleh Dokter
+                                    </div>
+                                    <div class="text-[11px] text-slate-500 mt-0.5">
+                                        Oleh <span class="font-semibold text-slate-700">{{ $doctorName }}</span>
+                                        @if($leave->reviewed_at || $leave->updated_at)
+                                            · {{ ($leave->reviewed_at ?? $leave->updated_at)->translatedFormat('d M Y H:i') }} WIB
+                                        @endif
+                                    </div>
+                                </div>
+                            </div>
+                            <span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">
+                                Dibatalkan
+                            </span>
+                        </div>
+                    @endif
                     @foreach($leave->approvals as $step)
                         @continue($step->status === 'skipped')
                         @php
