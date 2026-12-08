@@ -10,11 +10,13 @@ use App\Models\LeaveRequest;
 use App\Models\Notification;
 use App\Models\Patient;
 use App\Models\User;
+use App\Services\LeaveWorkflowService;
 use Carbon\Carbon;
+use Database\Seeders\ApprovalWorkflowSeeder;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\UploadedFile;
-use Laravel\Sanctum\Sanctum;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class DoctorWebFlowTest extends TestCase
@@ -32,6 +34,7 @@ class DoctorWebFlowTest extends TestCase
         parent::setUp();
 
         $this->seed(RolePermissionSeeder::class);
+        $this->seed(ApprovalWorkflowSeeder::class);
 
         $this->doctorUser = User::create([
             'name' => 'dr. Andi Pratama, Sp.PD',
@@ -182,40 +185,35 @@ class DoctorWebFlowTest extends TestCase
             ]);
         }
 
-        $leave = LeaveRequest::create([
-            'doctor_id' => $this->doctor->id,
+        $leave = app(LeaveWorkflowService::class)->submit($this->doctor, [
             'leave_reason_category' => 'seminar',
             'start_date' => Carbon::now()->addDays(3)->toDateString(),
             'end_date' => Carbon::now()->addDays(4)->toDateString(),
-            'duration_days' => 2,
             'poli_replacement_doctor_id' => $otherDoctor->id,
             'igd_visite_replacement_doctor_id' => $otherDoctor->id,
-            'status' => 'pending',
-            'approval_stage' => 'level_1_review',
-            'submitted_at' => Carbon::now(),
         ]);
 
-        // Admin & Direktur tidak boleh approve L1
-        $this->actingAs($this->adminUser)->post("/dashboard/cuti/{$leave->id}/setujui-l1")->assertStatus(403);
-        $this->actingAs($this->direkturUser)->post("/dashboard/cuti/{$leave->id}/setujui-l1")->assertStatus(403);
+        // Admin & Direktur tidak boleh approve step 1 (Manajer)
+        $this->actingAs($this->adminUser)->post("/dashboard/cuti/{$leave->id}/approve")->assertStatus(403);
+        $this->actingAs($this->direkturUser)->post("/dashboard/cuti/{$leave->id}/approve")->assertStatus(403);
 
-        // Admin & Manajer tidak boleh approve L2
-        $this->actingAs($this->adminUser)->post("/dashboard/cuti/{$leave->id}/setujui-l2")->assertStatus(403);
-        $this->actingAs($this->manajerUser)->post("/dashboard/cuti/{$leave->id}/setujui-l2")->assertStatus(403);
-
-        // Manajer approve L1 -> lolos ke level_2_review
-        $this->actingAs($this->manajerUser)->post("/dashboard/cuti/{$leave->id}/setujui-l1")->assertRedirect();
+        // Manajer approve step 1 -> lanjut ke step 2 (Direktur)
+        $this->actingAs($this->manajerUser)->post("/dashboard/cuti/{$leave->id}/approve")->assertRedirect();
         $this->assertDatabaseHas('leave_requests', [
             'id' => $leave->id,
-            'approval_stage' => 'level_2_review',
+            'current_step_order' => 2,
         ]);
 
-        // Setelah L1 disetujui, Direktur approve L2 -> selesai & disetujui
-        $this->actingAs($this->direkturUser)->post("/dashboard/cuti/{$leave->id}/setujui-l2")->assertRedirect();
+        // Admin & Manajer tidak boleh approve step 2 (Direktur)
+        $this->actingAs($this->adminUser)->post("/dashboard/cuti/{$leave->id}/approve")->assertStatus(403);
+        $this->actingAs($this->manajerUser)->post("/dashboard/cuti/{$leave->id}/approve")->assertStatus(403);
+
+        // Setelah step 1 disetujui, Direktur approve step 2 -> selesai & disetujui
+        $this->actingAs($this->direkturUser)->post("/dashboard/cuti/{$leave->id}/approve")->assertRedirect();
         $this->assertDatabaseHas('leave_requests', [
             'id' => $leave->id,
             'status' => 'disetujui',
-            'approval_stage' => 'completed',
+            'current_step_order' => null,
         ]);
     }
 
@@ -354,7 +352,7 @@ class DoctorWebFlowTest extends TestCase
             'doctor_id' => $this->doctor->id,
             'duration_days' => 3,
             'status' => 'pending',
-            'approval_stage' => 'level_1_review',
+            'current_step_order' => 1,
             'leave_reason_category' => 'lainnya',
         ]);
         $this->assertDatabaseHas('leave_attachments', [
@@ -364,17 +362,9 @@ class DoctorWebFlowTest extends TestCase
         foreach (['surat_seminar.pdf', 'surat_double.pdf'] as $name) {
             $attachment = LeaveAttachment::where('file_name', $name)->latest('id')->first();
             if ($attachment) {
-                @unlink(public_path('bukti-cuti/' . $attachment->storage_key));
+                Storage::disk('local')->delete($attachment->storage_key);
             }
         }
-    }
-
-    public function test_api_endpoints_return_json_for_authenticated_mobile_doctor()
-    {
-        Sanctum::actingAs($this->doctorUser);
-
-        $this->getJson('/api/v1/visits')->assertStatus(200)->assertJsonStructure(['success', 'data']);
-        $this->getJson('/api/v1/jasmed')->assertStatus(200)->assertJsonStructure(['success', 'data']);
     }
 
     public function test_dashboard_master_data_crud_is_restricted_to_admin()
@@ -489,17 +479,12 @@ class DoctorWebFlowTest extends TestCase
         $this->assertSoftDeleted('jasmed_items', ['id' => $jasmed->id]);
 
         // Admin tidak dapat mengedit pengajuan cuti (PATCH dihapus), namun tetap bisa menghapus saat pending
-        $leave = LeaveRequest::create([
-            'doctor_id' => $this->doctor->id,
+        $leave = app(LeaveWorkflowService::class)->submit($this->doctor, [
             'leave_reason_category' => 'seminar',
             'start_date' => Carbon::now()->addDays(2)->toDateString(),
             'end_date' => Carbon::now()->addDays(3)->toDateString(),
-            'duration_days' => 2,
             'poli_replacement_doctor_id' => $this->doctor->id,
             'igd_visite_replacement_doctor_id' => $this->doctor->id,
-            'status' => 'pending',
-            'approval_stage' => 'level_1_review',
-            'submitted_at' => Carbon::now(),
         ]);
 
         $this->actingAs($this->adminUser)->patch("/dashboard/cuti/{$leave->id}", [

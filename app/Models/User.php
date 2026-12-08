@@ -16,6 +16,9 @@ class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable;
 
+    /** @var list<int>|null */
+    protected ?array $cachedRoleIds = null;
+
     /** @var list<string>|null */
     protected ?array $cachedRoleNames = null;
 
@@ -68,9 +71,22 @@ class User extends Authenticatable
 
     public function flushRbacCache(): void
     {
+        $this->cachedRoleIds = null;
         $this->cachedRoleNames = null;
         $this->cachedPermissionNames = null;
         $this->unsetRelation('roles');
+    }
+
+    /**
+     * @return list<int>
+     */
+    public function roleIds(): array
+    {
+        if ($this->cachedRoleIds === null) {
+            $this->cachedRoleIds = array_map('intval', $this->roles()->pluck('roles.id')->all());
+        }
+
+        return $this->cachedRoleIds;
     }
 
     /**
@@ -184,14 +200,14 @@ class User extends Authenticatable
         return $this->hasPermission(PermissionName::DashboardView);
     }
 
-    public function isApproverL1(): bool
+    public function canApproveLeaves(): bool
     {
-        return $this->hasPermission(PermissionName::LeaveApproveManager);
+        return $this->hasPermission(PermissionName::LeaveApprove);
     }
 
-    public function isApproverL2(): bool
+    public function canAccessWorkflows(): bool
     {
-        return $this->hasPermission(PermissionName::LeaveApproveDirector);
+        return $this->hasPermission(PermissionName::WorkflowView);
     }
 
     public function isKeuangan(): bool
@@ -214,11 +230,6 @@ class User extends Authenticatable
     {
         return $this->hasPermission(PermissionName::PatientView)
             || $this->hasPermission(PermissionName::VisitView);
-    }
-
-    public function canAccessDoctors(): bool
-    {
-        return $this->hasPermission(PermissionName::DoctorView);
     }
 
     public function defaultHomeRoute(): string

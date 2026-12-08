@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Dashboard;
 
 use App\Enums\PermissionName;
 use App\Http\Controllers\Controller;
+use App\Models\ApprovalWorkflow;
 use App\Models\Doctor;
 use App\Models\JasmedItem;
 use App\Models\LeaveRequest;
@@ -21,23 +22,30 @@ class DashboardHomeController extends Controller
     {
         $user = Auth::user();
 
-        $pendingL1Count = 0;
-        $pendingL2Count = 0;
+        $pendingLeaveCount = 0;
+        $actionableLeaveCount = 0;
         $approvedLeaveCount = 0;
         $rejectedLeaveCount = 0;
         $recentLeaves = collect();
 
         if ($user->hasPermission(PermissionName::LeaveView)) {
-            $pendingL1Count = LeaveRequest::where('status', 'pending')
-                ->where('approval_stage', 'level_1_review')
-                ->count();
-            $pendingL2Count = LeaveRequest::where('status', 'pending')
-                ->where('approval_stage', 'level_2_review')
-                ->count();
+            $pendingLeaveCount = LeaveRequest::where('status', 'pending')->count();
+
+            if ($user->canApproveLeaves()) {
+                $roleIds = $user->roleIds();
+                $actionableLeaveCount = LeaveRequest::where('status', 'pending')
+                    ->whereHas('approvals', function ($q) use ($roleIds) {
+                        $q->where('leave_request_approvals.status', 'pending')
+                            ->whereColumn('leave_request_approvals.step_order', 'leave_requests.current_step_order')
+                            ->whereIn('leave_request_approvals.role_id', $roleIds);
+                    })
+                    ->count();
+            }
+
             $approvedLeaveCount = LeaveRequest::where('status', 'disetujui')->count();
             $rejectedLeaveCount = LeaveRequest::where('status', 'ditolak')->count();
 
-            $recentLeaves = LeaveRequest::with(['doctor', 'level1Approver', 'level2Approver'])
+            $recentLeaves = LeaveRequest::with(['doctor', 'workflow', 'approvals.role', 'approvals.actor'])
                 ->visibleForDashboardUser($user)
                 ->orderByDesc('submitted_at')
                 ->limit(5)
@@ -45,13 +53,14 @@ class DashboardHomeController extends Controller
         }
 
         $stats = [
-            'pending_l1' => $pendingL1Count,
-            'pending_l2' => $pendingL2Count,
+            'pending_leaves' => $pendingLeaveCount,
+            'actionable_leaves' => $actionableLeaveCount,
             'approved_leaves' => $approvedLeaveCount,
             'rejected_leaves' => $rejectedLeaveCount,
             'total_users' => $user->hasPermission(PermissionName::UserView) ? User::count() : null,
             'total_roles' => $user->hasPermission(PermissionName::RoleView) ? Role::count() : null,
-            'total_doctors' => $user->hasPermission(PermissionName::DoctorView) ? Doctor::where('is_active', true)->count() : null,
+            'total_workflows' => $user->hasPermission(PermissionName::WorkflowView) ? ApprovalWorkflow::count() : null,
+            'total_doctors' => $user->hasPermission(PermissionName::UserView) ? Doctor::where('is_active', true)->count() : null,
             'total_patients' => $user->hasPermission(PermissionName::PatientView) ? Patient::count() : null,
             'visits_today' => $user->hasPermission(PermissionName::VisitView) ? PatientVisit::whereDate('scheduled_at', Carbon::today())->count() : null,
             'pending_jasmed' => $user->hasPermission(PermissionName::JasmedView) ? JasmedItem::where('status', 'menunggu')->count() : null,

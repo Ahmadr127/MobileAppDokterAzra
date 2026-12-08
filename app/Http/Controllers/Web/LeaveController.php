@@ -19,7 +19,7 @@ class LeaveController extends Controller
     public function index(Request $request)
     {
         $doctor = $request->user()->requireDoctor();
-        $query = LeaveRequest::with(['poliReplacementDoctor', 'igdVisiteReplacementDoctor'])
+        $query = LeaveRequest::with(['poliReplacementDoctor', 'igdVisiteReplacementDoctor', 'approvals.role', 'approvals.actor'])
             ->where('doctor_id', $doctor->id)
             ->orderByDesc('created_at');
 
@@ -53,7 +53,7 @@ class LeaveController extends Controller
             $request->file('attachment')
         );
 
-        return redirect()->route('leaves.index')->with('success', 'Pengajuan cuti berhasil dikirim ke Manajer (Tinjauan Tingkat 1).');
+        return redirect()->route('leaves.index')->with('success', 'Pengajuan cuti berhasil dikirim dan masuk antrean persetujuan.');
     }
 
     public function letter(int $id)
@@ -62,8 +62,9 @@ class LeaveController extends Controller
             'doctor',
             'poliReplacementDoctor',
             'igdVisiteReplacementDoctor',
-            'level1Approver',
-            'level2Approver',
+            'workflow',
+            'approvals.role',
+            'approvals.actor',
         ])->findOrFail($id);
 
         Gate::authorize('printLetter', $leave);

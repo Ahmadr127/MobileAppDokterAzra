@@ -35,6 +35,10 @@ class RolePermissionSeeder extends Seeder
                 PermissionName::DashboardView,
                 PermissionName::LeaveView,
                 PermissionName::LeaveDelete,
+                PermissionName::WorkflowView,
+                PermissionName::WorkflowCreate,
+                PermissionName::WorkflowEdit,
+                PermissionName::WorkflowDelete,
                 PermissionName::JasmedView,
                 PermissionName::JasmedCreate,
                 PermissionName::JasmedEdit,
@@ -49,10 +53,6 @@ class RolePermissionSeeder extends Seeder
                 PermissionName::VisitCreate,
                 PermissionName::VisitEdit,
                 PermissionName::VisitDelete,
-                PermissionName::DoctorView,
-                PermissionName::DoctorCreate,
-                PermissionName::DoctorEdit,
-                PermissionName::DoctorDelete,
                 PermissionName::UserView,
                 PermissionName::UserCreate,
                 PermissionName::UserEdit,
@@ -65,12 +65,12 @@ class RolePermissionSeeder extends Seeder
             UserRole::Manajer->value => [
                 PermissionName::DashboardView,
                 PermissionName::LeaveView,
-                PermissionName::LeaveApproveManager,
+                PermissionName::LeaveApprove,
             ],
             UserRole::Direktur->value => [
                 PermissionName::DashboardView,
                 PermissionName::LeaveView,
-                PermissionName::LeaveApproveDirector,
+                PermissionName::LeaveApprove,
             ],
         ];
 

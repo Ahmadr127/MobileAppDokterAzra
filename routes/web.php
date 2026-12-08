@@ -15,6 +15,7 @@ use App\Http\Controllers\Dashboard\JasmedManagementController;
 use App\Http\Controllers\Dashboard\PatientScheduleController;
 use App\Http\Controllers\Dashboard\RoleManagementController;
 use App\Http\Controllers\Dashboard\UserManagementController;
+use App\Http\Controllers\Dashboard\WorkflowManagementController;
 
 // Redirect root to splash screen
 Route::get('/', function () {
@@ -70,7 +71,7 @@ Route::prefix('dashboard')->name('dashboard.')->middleware(['web', 'auth', 'perm
     Route::patch('/notifikasi/{id}/baca', [DashboardNotificationController::class, 'markAsRead'])->name('notifications.read');
     Route::patch('/notifikasi/baca-semua', [DashboardNotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
 
-    // Persetujuan Cuti 2 Level (L1 Manajer, L2 Direktur) & Hapus Cuti Pending (Admin)
+    // Persetujuan Cuti Dinamis (Universal Approve/Reject) & Hapus Cuti Pending (Admin)
     Route::middleware('permission:leave:view')->group(function () {
         Route::get('/cuti', [LeaveApprovalController::class, 'index'])->name('leaves.index');
         Route::get('/cuti/{id}', [LeaveApprovalController::class, 'show'])->name('leaves.show');
@@ -82,15 +83,20 @@ Route::prefix('dashboard')->name('dashboard.')->middleware(['web', 'auth', 'perm
         ->middleware('permission:leave:delete')
         ->name('leaves.destroy');
 
-    Route::middleware('permission:leave:approve:manager')->group(function () {
-        Route::post('/cuti/{id}/setujui-l1', [LeaveApprovalController::class, 'approveL1'])->name('leaves.approve-l1');
-        Route::post('/cuti/{id}/tolak-l1', [LeaveApprovalController::class, 'rejectL1'])->name('leaves.reject-l1');
+    Route::middleware('permission:leave:approve')->group(function () {
+        Route::post('/cuti/{id}/approve', [LeaveApprovalController::class, 'approve'])->name('leaves.approve');
+        Route::post('/cuti/{id}/reject', [LeaveApprovalController::class, 'reject'])->name('leaves.reject');
     });
 
-    Route::middleware('permission:leave:approve:director')->group(function () {
-        Route::post('/cuti/{id}/setujui-l2', [LeaveApprovalController::class, 'approveL2'])->name('leaves.approve-l2');
-        Route::post('/cuti/{id}/tolak-l2', [LeaveApprovalController::class, 'rejectL2'])->name('leaves.reject-l2');
-    });
+    // Kelola Workflow Approval Dinamis (Granular: workflow:*)
+    Route::get('/workflows', [WorkflowManagementController::class, 'index'])->middleware('permission:workflow:view')->name('workflows.index');
+    Route::get('/workflows/create', [WorkflowManagementController::class, 'create'])->middleware('permission:workflow:create')->name('workflows.create');
+    Route::post('/workflows', [WorkflowManagementController::class, 'store'])->middleware('permission:workflow:create')->name('workflows.store');
+    Route::get('/workflows/{id}', [WorkflowManagementController::class, 'show'])->middleware('permission:workflow:view')->name('workflows.show');
+    Route::get('/workflows/{id}/edit', [WorkflowManagementController::class, 'edit'])->middleware('permission:workflow:edit')->name('workflows.edit');
+    Route::patch('/workflows/{id}', [WorkflowManagementController::class, 'update'])->middleware('permission:workflow:edit')->name('workflows.update');
+    Route::patch('/workflows/{id}/default', [WorkflowManagementController::class, 'setDefault'])->middleware('permission:workflow:edit')->name('workflows.set-default');
+    Route::delete('/workflows/{id}', [WorkflowManagementController::class, 'destroy'])->middleware('permission:workflow:delete')->name('workflows.destroy');
 
     // Manajemen Real Bill Jasmed (Granular: jasmed:*)
     Route::get('/jasmed', [JasmedManagementController::class, 'index'])->middleware('permission:jasmed:view')->name('jasmed.index');

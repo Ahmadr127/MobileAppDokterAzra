@@ -11,8 +11,12 @@ enum PermissionName: string
     case LeaveView = 'leave:view';
     case LeaveCreate = 'leave:create';
     case LeaveDelete = 'leave:delete';
-    case LeaveApproveManager = 'leave:approve:manager';
-    case LeaveApproveDirector = 'leave:approve:director';
+    case LeaveApprove = 'leave:approve';
+
+    case WorkflowView = 'workflow:view';
+    case WorkflowCreate = 'workflow:create';
+    case WorkflowEdit = 'workflow:edit';
+    case WorkflowDelete = 'workflow:delete';
 
     case JasmedView = 'jasmed:view';
     case JasmedCreate = 'jasmed:create';
@@ -30,11 +34,6 @@ enum PermissionName: string
     case VisitCreate = 'visit:create';
     case VisitEdit = 'visit:edit';
     case VisitDelete = 'visit:delete';
-
-    case DoctorView = 'doctor:view';
-    case DoctorCreate = 'doctor:create';
-    case DoctorEdit = 'doctor:edit';
-    case DoctorDelete = 'doctor:delete';
 
     case UserView = 'user:view';
     case UserCreate = 'user:create';
@@ -54,8 +53,11 @@ enum PermissionName: string
             self::LeaveView,
             self::LeaveCreate,
             self::LeaveDelete,
-            self::LeaveApproveManager,
-            self::LeaveApproveDirector => 'leave',
+            self::LeaveApprove => 'leave',
+            self::WorkflowView,
+            self::WorkflowCreate,
+            self::WorkflowEdit,
+            self::WorkflowDelete => 'workflow',
             self::JasmedView,
             self::JasmedCreate,
             self::JasmedEdit,
@@ -70,10 +72,6 @@ enum PermissionName: string
             self::VisitCreate,
             self::VisitEdit,
             self::VisitDelete => 'visit',
-            self::DoctorView,
-            self::DoctorCreate,
-            self::DoctorEdit,
-            self::DoctorDelete => 'doctor',
             self::UserView,
             self::UserCreate,
             self::UserEdit,
@@ -88,13 +86,16 @@ enum PermissionName: string
     public function description(): string
     {
         return match ($this) {
-            self::PortalDoctor => 'Akses Portal Dokter (Web & Mobile API v1)',
+            self::PortalDoctor => 'Akses Portal Dokter (Mobile View Web)',
             self::DashboardView => 'Akses Dashboard Utama (/dashboard)',
             self::LeaveView => 'Melihat daftar, detail, lampiran, dan cetak surat cuti di Dashboard',
             self::LeaveCreate => 'Mengajukan permohonan cuti dokter',
             self::LeaveDelete => 'Menghapus pengajuan cuti berstatus pending',
-            self::LeaveApproveManager => 'Menyetujui atau menolak pengajuan cuti Tingkat 1 (Manajer)',
-            self::LeaveApproveDirector => 'Menyetujui atau menolak pengajuan cuti Tingkat 2 Final (Direktur)',
+            self::LeaveApprove => 'Menyetujui atau menolak pengajuan cuti sesuai langkah workflow aktif',
+            self::WorkflowView => 'Melihat daftar dan detail workflow approval cuti',
+            self::WorkflowCreate => 'Membuat template workflow approval baru',
+            self::WorkflowEdit => 'Mengubah langkah dan pengaturan default workflow approval',
+            self::WorkflowDelete => 'Menghapus template workflow approval non-default',
             self::JasmedView => 'Melihat daftar Real Bill Jasmed',
             self::JasmedCreate => 'Menambah data Real Bill Jasmed',
             self::JasmedEdit => 'Mengubah data Real Bill Jasmed',
@@ -109,11 +110,7 @@ enum PermissionName: string
             self::VisitCreate => 'Menambah jadwal visite pasien',
             self::VisitEdit => 'Mengubah jadwal visite pasien',
             self::VisitDelete => 'Menghapus jadwal visite pasien',
-            self::DoctorView => 'Melihat data klinis dan profil dokter',
-            self::DoctorCreate => 'Menambah data klinis dan profil dokter',
-            self::DoctorEdit => 'Mengubah data klinis dan profil dokter',
-            self::DoctorDelete => 'Menghapus data klinis dan profil dokter',
-            self::UserView => 'Melihat daftar akun user',
+            self::UserView => 'Melihat daftar akun user dan profil dokter',
             self::UserCreate => 'Membuat akun user baru',
             self::UserEdit => 'Mengubah akun user dan penetapan role',
             self::UserDelete => 'Menghapus akun user',

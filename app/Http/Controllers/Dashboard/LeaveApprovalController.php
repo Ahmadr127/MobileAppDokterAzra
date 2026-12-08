@@ -7,11 +7,13 @@ use App\Http\Requests\RejectLeaveRequest;
 use App\Models\AuditLog;
 use App\Models\Doctor;
 use App\Models\LeaveRequest;
+use App\Models\LeaveRequestApproval;
 use App\Services\LeaveWorkflowService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 
 class LeaveApprovalController extends Controller
 {
@@ -30,8 +32,9 @@ class LeaveApprovalController extends Controller
             'poliReplacementDoctor',
             'igdVisiteReplacementDoctor',
             'attachments',
-            'level1Approver',
-            'level2Approver',
+            'workflow',
+            'approvals.role',
+            'approvals.actor',
             'rejector',
         ])
             ->visibleForDashboardUser($user)
@@ -51,15 +54,23 @@ class LeaveApprovalController extends Controller
 
         $leaves = $query->paginate(15)->withQueryString();
 
-        $pendingL1Count = LeaveRequest::where('status', 'pending')->where('approval_stage', 'level_1_review')->count();
-        $pendingL2Count = LeaveRequest::where('status', 'pending')->where('approval_stage', 'level_2_review')->count();
+        $pendingCount = LeaveRequest::where('status', 'pending')->count();
+        $actionableCount = $user?->canApproveLeaves()
+            ? LeaveRequest::where('status', 'pending')
+                ->whereHas('approvals', function ($q) use ($user) {
+                    $q->whereColumn('leave_request_approvals.step_order', 'leave_requests.current_step_order')
+                        ->where('leave_request_approvals.status', LeaveRequestApproval::STATUS_PENDING)
+                        ->whereIn('leave_request_approvals.role_id', $user->roleIds());
+                })
+                ->count()
+            : 0;
         $approvedCount = LeaveRequest::where('status', 'disetujui')->count();
         $rejectedCount = LeaveRequest::where('status', 'ditolak')->count();
 
         return view('dasbor.cuti.index', compact(
             'leaves',
-            'pendingL1Count',
-            'pendingL2Count',
+            'pendingCount',
+            'actionableCount',
             'approvedCount',
             'rejectedCount',
             'search',
@@ -74,8 +85,9 @@ class LeaveApprovalController extends Controller
             'poliReplacementDoctor',
             'igdVisiteReplacementDoctor',
             'attachments',
-            'level1Approver',
-            'level2Approver',
+            'workflow',
+            'approvals.role',
+            'approvals.actor',
             'rejector',
         ])->findOrFail($id);
 
@@ -84,69 +96,63 @@ class LeaveApprovalController extends Controller
         return view('dasbor.cuti.detail', compact('leave'));
     }
 
-    public function approveL1($id)
+    public function approve(int $id)
     {
-        $leave = LeaveRequest::findOrFail($id);
-        Gate::authorize('approveL1', $leave);
+        $leave = LeaveRequest::with('approvals')->findOrFail($id);
+        Gate::authorize('approve', $leave);
 
-        $this->leaveWorkflow->approveL1($leave, Auth::user());
+        $updated = $this->leaveWorkflow->approve($leave, Auth::user());
 
-        return back()->with('success', 'Pengajuan cuti berhasil disetujui di Tingkat 1 (Manajer) dan diteruskan ke Direktur (Tingkat 2).');
+        $message = $updated->status === 'disetujui'
+            ? 'Pengajuan cuti disetujui final. Kuota cuti tahunan dokter terpotong otomatis.'
+            : 'Pengajuan cuti berhasil disetujui dan diteruskan ke tahap persetujuan berikutnya.';
+
+        return back()->with('success', $message);
     }
 
-    public function rejectL1(RejectLeaveRequest $request, $id)
+    public function reject(RejectLeaveRequest $request, int $id)
     {
-        $leave = LeaveRequest::findOrFail($id);
-        Gate::authorize('rejectL1', $leave);
+        $leave = LeaveRequest::with('approvals')->findOrFail($id);
+        Gate::authorize('reject', $leave);
 
-        $this->leaveWorkflow->rejectL1($leave, Auth::user(), $request->validated('reviewer_note'));
+        $this->leaveWorkflow->reject($leave, Auth::user(), $request->validated('reviewer_note'));
 
-        return back()->with('success', 'Pengajuan cuti ditolak pada Tingkat 1 (Manajer) dengan catatan tersimpan.');
+        return back()->with('success', 'Pengajuan cuti ditolak dengan catatan tersimpan.');
     }
 
-    public function approveL2($id)
-    {
-        $leave = LeaveRequest::findOrFail($id);
-        Gate::authorize('approveL2', $leave);
-
-        $this->leaveWorkflow->approveL2($leave, Auth::user());
-
-        return back()->with('success', 'Pengajuan cuti disetujui final oleh Direktur. Kuota cuti tahunan dokter terpotong otomatis.');
-    }
-
-    public function rejectL2(RejectLeaveRequest $request, $id)
-    {
-        $leave = LeaveRequest::findOrFail($id);
-        Gate::authorize('rejectL2', $leave);
-
-        $this->leaveWorkflow->rejectL2($leave, Auth::user(), $request->validated('reviewer_note'));
-
-        return back()->with('success', 'Pengajuan cuti ditolak pada Tingkat 2 (Direktur).');
-    }
-
-    public function downloadAttachment($leaveId)
+    public function downloadAttachment(int $leaveId)
     {
         $leave = LeaveRequest::findOrFail($leaveId);
         Gate::authorize('downloadAttachment', $leave);
 
         $attachment = $leave->attachments()->firstOrFail();
 
-        $path = public_path('bukti-cuti/' . $attachment->storage_key);
-        if (!file_exists($path)) {
-            $legacyPath = base_path('../../storage/bukti-cuti/' . $attachment->storage_key);
-            if (file_exists($legacyPath)) {
-                $path = $legacyPath;
-            }
-        }
-        if (!file_exists($path)) {
-            return response("Berkas Lampiran Cuti #{$leaveId}: {$attachment->file_name}\nUkuran: {$attachment->file_size_bytes} bytes\nTelah terverifikasi oleh sistem penyimpanan bersama DokterAzra.", 200, [
-                'Content-Type' => 'text/plain',
+        if (Storage::disk('local')->exists($attachment->storage_key)) {
+            $absolutePath = Storage::disk('local')->path($attachment->storage_key);
+
+            return response()->file($absolutePath, [
+                'Content-Type' => $attachment->mime_type,
                 'Content-Disposition' => "inline; filename=\"{$attachment->file_name}\"",
             ]);
         }
 
-        return response()->file($path, [
-            'Content-Type' => $attachment->mime_type,
+        // Legacy fallback untuk berkas lama sebelum migrasi ke disk privat
+        $legacyPaths = [
+            storage_path('app/private/bukti-cuti/' . $attachment->storage_key),
+            public_path('bukti-cuti/' . $attachment->storage_key),
+        ];
+
+        foreach ($legacyPaths as $path) {
+            if (file_exists($path)) {
+                return response()->file($path, [
+                    'Content-Type' => $attachment->mime_type,
+                    'Content-Disposition' => "inline; filename=\"{$attachment->file_name}\"",
+                ]);
+            }
+        }
+
+        return response("Berkas Lampiran Cuti #{$leaveId}: {$attachment->file_name}\nUkuran: {$attachment->file_size_bytes} bytes\nTelah terverifikasi oleh sistem penyimpanan DokterAzra.", 200, [
+            'Content-Type' => 'text/plain',
             'Content-Disposition' => "inline; filename=\"{$attachment->file_name}\"",
         ]);
     }
@@ -157,8 +163,9 @@ class LeaveApprovalController extends Controller
             'doctor',
             'poliReplacementDoctor',
             'igdVisiteReplacementDoctor',
-            'level1Approver',
-            'level2Approver',
+            'workflow',
+            'approvals.role',
+            'approvals.actor',
         ])->findOrFail($id);
 
         Gate::authorize('printLetter', $leave);
@@ -166,7 +173,7 @@ class LeaveApprovalController extends Controller
         return view('dokter.cuti.surat', compact('leave'));
     }
 
-    public function destroy($id)
+    public function destroy(int $id)
     {
         $leave = LeaveRequest::with('attachments')->findOrFail($id);
         Gate::authorize('delete', $leave);
@@ -175,12 +182,13 @@ class LeaveApprovalController extends Controller
 
         DB::transaction(function () use ($leave) {
             foreach ($leave->attachments as $att) {
-                $path = public_path('bukti-cuti/' . $att->storage_key);
-                if (!file_exists($path)) {
-                    $path = base_path('../../storage/bukti-cuti/' . $att->storage_key);
-                }
-                if (file_exists($path)) {
-                    @unlink($path);
+                if (Storage::disk('local')->exists($att->storage_key)) {
+                    Storage::disk('local')->delete($att->storage_key);
+                } else {
+                    $legacyPublic = public_path('bukti-cuti/' . $att->storage_key);
+                    if (file_exists($legacyPublic)) {
+                        @unlink($legacyPublic);
+                    }
                 }
                 $att->delete();
             }
