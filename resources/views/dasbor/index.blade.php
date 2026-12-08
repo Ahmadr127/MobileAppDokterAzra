@@ -140,10 +140,6 @@
                             </form>
                             <button type="button" onclick="openDashboardRejectModal('{{ $item->id }}')" class="w-full py-2 px-3 border border-rose-300 text-rose-600 hover:bg-rose-50 font-bold rounded-xl text-xs cursor-pointer transition">Tolak</button>
                         </div>
-                    @elseif($canApproveLeaves && $item->status === 'pending' && $activeStep && !($hideDirekturStep && strtolower($activeStep->role?->name ?? $activeStep->role_name) === 'direktur'))
-                        <div class="py-1.5 px-2.5 rounded-lg bg-amber-50 border border-amber-200/80 text-amber-700 text-[10px] font-semibold text-center">
-                            Menunggu persetujuan {{ $activeStep->role_name }}
-                        </div>
                     @endcan
                 </div>
                 @empty
@@ -207,10 +203,6 @@
                                         <button type="button" onclick="openDashboardRejectModal('{{ $item->id }}')" class="px-2.5 py-1.5 rounded-lg bg-white border border-rose-300 text-rose-600 hover:bg-rose-50 font-bold text-[11px] cursor-pointer transition">
                                             Tolak
                                         </button>
-                                    @elseif($canApproveLeaves && $item->status === 'pending' && $activeStep && !($hideDirekturStep && strtolower($activeStep->role?->name ?? $activeStep->role_name) === 'direktur'))
-                                        <span class="px-2 py-1 rounded-lg bg-amber-50 border border-amber-200/80 text-amber-700 text-[10px] font-semibold">
-                                            Menunggu {{ $activeStep->role_name }}
-                                        </span>
                                     @endcan
                                     <a href="{{ route('dashboard.leaves.show', $item->id) }}" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-azra-mint text-azra-pine font-bold text-[11px] transition">
                                         Detail
