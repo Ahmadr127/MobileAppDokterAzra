@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers\Web;
 
+use App\Enums\PermissionName;
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use App\Enums\UserRole;
-use App\Models\User;
 
 class AuthController extends Controller
 {
@@ -35,9 +35,12 @@ class AuthController extends Controller
         $user = User::where('username', $username)->first();
 
         if ($user && Auth::attempt(['id' => $user->id, 'password' => $request->password], true)) {
-            if (!$user->hasAnyRole(UserRole::cases())) {
+            $canDoctor = $user->hasPermission(PermissionName::PortalDoctor);
+            $canDashboard = $user->hasPermission(PermissionName::DashboardView);
+
+            if (!$canDoctor && !$canDashboard) {
                 Auth::logout();
-                return back()->withErrors(['username' => 'Peran akun tidak dikenali untuk portal ini.'])->withInput();
+                return back()->withErrors(['username' => 'Akun Anda belum memiliki izin akses portal dokter atau dashboard.'])->withInput();
             }
 
             $request->session()->regenerate();
