@@ -69,6 +69,13 @@
         .scrollbar-none::-webkit-scrollbar {
             display: none;
         }
+        @media print {
+            @page { size: A4; margin: 12mm; }
+            body { background: #fff !important; }
+            #azraSidebar, #azraSidebarBackdrop, #azraMainScroll > header { display: none !important; }
+            .h-screen, #azraMainScroll { height: auto !important; overflow: visible !important; display: block !important; }
+            #azraMainScroll > main { padding: 0 !important; }
+        }
     </style>
 </head>
 <body class="bg-slate-100 font-sans antialiased text-slate-800">

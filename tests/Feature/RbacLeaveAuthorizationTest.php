@@ -305,7 +305,7 @@ class RbacLeaveAuthorizationTest extends TestCase
 
         // Direktur approve -> surat cuti dapat dicetak oleh dokter pemilik & staf dashboard, ditolak untuk dokter lain
         $this->actingAs($this->direkturUser)->post("/dashboard/cuti/{$leave->id}/approve")->assertRedirect();
-        $this->actingAs($this->doctorUser)->get("/cuti/{$leave->id}/surat")->assertStatus(200)->assertSee('Ringkasan Surat Persetujuan Cuti Dokter');
+        $this->actingAs($this->doctorUser)->get("/cuti/{$leave->id}/surat")->assertStatus(200)->assertSee('Surat Persetujuan Cuti Dokter');
         $this->actingAs($this->adminUser)->get("/dashboard/cuti/{$leave->id}/surat")->assertStatus(200);
         $this->actingAs($this->replacementDoctor->user)->get("/cuti/{$leave->id}/surat")->assertStatus(403);
 

@@ -5,6 +5,37 @@
 
 @section('content')
 <div class="space-y-4 sm:space-y-6">
+    <!-- Kop & Judul Khusus Cetak PDF -->
+    <div class="hidden print:block border-b-2 border-slate-800 pb-3 mb-4">
+        <div class="flex items-start justify-between gap-4">
+            <div class="flex items-center gap-3">
+                @if(file_exists(public_path('images/logo.png')))
+                    <img src="{{ asset('images/logo.png') }}" alt="Logo RS Azra" class="w-11 h-11 object-contain">
+                @endif
+                <div>
+                    <div class="text-sm font-extrabold tracking-wide text-slate-900 uppercase">Rumah Sakit Azra Bogor</div>
+                    <div class="text-[11px] text-slate-600">Jl. Raya Pajajaran No. 219, Bogor · Telp. (0251) 8318456</div>
+                </div>
+            </div>
+            <div class="text-right text-[10px] text-slate-600">
+                <div class="font-bold text-slate-800 uppercase">Laporan Resmi Cuti Dokter</div>
+                <div>Dicetak: {{ now()->translatedFormat('d M Y, H:i') }} WIB</div>
+            </div>
+        </div>
+        <div class="mt-3 pt-2 border-t border-slate-300 flex items-center justify-between text-xs">
+            <span class="font-bold text-slate-900 uppercase">Laporan Cuti Dokter Per Periode</span>
+            <span class="text-slate-700">
+                Periode: <strong>{{ $periodLabel }}</strong>
+                @if($statusFilter)
+                    · Status: <strong>{{ $statusFilter === 'pending' ? 'Proses' : ucfirst($statusFilter) }}</strong>
+                @endif
+                @if($search)
+                    · Filter Nama: <strong>"{{ $search }}"</strong>
+                @endif
+            </span>
+        </div>
+    </div>
+
     <!-- Filter Periode & Pencarian -->
     <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm print:hidden">
         <form action="{{ route('dashboard.leave-reports.index') }}" method="GET" class="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
@@ -52,39 +83,39 @@
     </div>
 
     <!-- Kartu Ringkasan Periode -->
-    <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+    <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4 print:gap-2">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm print:shadow-none print:rounded-lg print:p-3 print:border-slate-300">
             <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Pengajuan</span>
-            <div class="text-xl sm:text-2xl font-extrabold text-azra-pine mt-1 tabular-nums">{{ $totalRequests }}</div>
-            <p class="text-[11px] text-slate-400 mt-0.5">Periode: {{ $periodLabel }}</p>
+            <div class="text-xl sm:text-2xl font-extrabold text-azra-pine print:text-slate-900 mt-1 tabular-nums">{{ $totalRequests }}</div>
+            <p class="text-[11px] text-slate-400 mt-0.5 print:hidden">Periode: {{ $periodLabel }}</p>
         </div>
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm print:shadow-none print:rounded-lg print:p-3 print:border-slate-300">
             <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider">Disetujui</span>
-            <div class="text-xl sm:text-2xl font-extrabold text-emerald-600 mt-1 tabular-nums">{{ $approvedRequests }}</div>
-            <p class="text-[11px] text-slate-400 mt-0.5">Pengajuan selesai disetujui</p>
+            <div class="text-xl sm:text-2xl font-extrabold text-emerald-600 print:text-slate-900 mt-1 tabular-nums">{{ $approvedRequests }}</div>
+            <p class="text-[11px] text-slate-400 mt-0.5 print:hidden">Pengajuan selesai disetujui</p>
         </div>
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm print:shadow-none print:rounded-lg print:p-3 print:border-slate-300">
             <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Hari Terpakai</span>
-            <div class="text-xl sm:text-2xl font-extrabold text-sky-600 mt-1 tabular-nums">{{ $totalApprovedDays }} Hari</div>
-            <p class="text-[11px] text-slate-400 mt-0.5">Akumulasi cuti disetujui</p>
+            <div class="text-xl sm:text-2xl font-extrabold text-sky-600 print:text-slate-900 mt-1 tabular-nums">{{ $totalApprovedDays }} Hari</div>
+            <p class="text-[11px] text-slate-400 mt-0.5 print:hidden">Akumulasi cuti disetujui</p>
         </div>
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm print:shadow-none print:rounded-lg print:p-3 print:border-slate-300">
             <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider">Proses / Ditolak</span>
-            <div class="text-xl sm:text-2xl font-extrabold text-amber-600 mt-1 tabular-nums">{{ $pendingRequests }} / {{ $rejectedRequests }}</div>
-            <p class="text-[11px] text-slate-400 mt-0.5">Menunggu / Tidak disetujui</p>
+            <div class="text-xl sm:text-2xl font-extrabold text-amber-600 print:text-slate-900 mt-1 tabular-nums">{{ $pendingRequests }} / {{ $rejectedRequests }}</div>
+            <p class="text-[11px] text-slate-400 mt-0.5 print:hidden">Menunggu / Tidak disetujui</p>
         </div>
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm print:shadow-none print:rounded-lg print:p-3 print:border-slate-300">
             <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider">Cuti Dibatalkan</span>
-            <div class="text-xl sm:text-2xl font-extrabold text-slate-600 mt-1 tabular-nums">{{ $cancelledRequests }}</div>
-            <p class="text-[11px] text-slate-400 mt-0.5">Dibatalkan oleh dokter</p>
+            <div class="text-xl sm:text-2xl font-extrabold text-slate-600 print:text-slate-900 mt-1 tabular-nums">{{ $cancelledRequests }}</div>
+            <p class="text-[11px] text-slate-400 mt-0.5 print:hidden">Dibatalkan oleh dokter</p>
         </div>
     </div>
 
     <!-- Rekapitulasi Per Dokter -->
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="p-4 sm:p-5 border-b border-slate-200 bg-slate-50/50">
-            <h3 class="font-bold text-sm text-slate-800">Rekapitulasi Cuti Per Dokter ({{ $periodLabel }})</h3>
-            <p class="text-[11px] text-slate-500 mt-0.5">Jumlah pengajuan dan akumulasi hari cuti disetujui per dokter.</p>
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden print:shadow-none print:rounded-lg print:border-slate-300">
+        <div class="p-4 sm:p-5 border-b border-slate-200 bg-slate-50/50 print:p-3 print:bg-slate-100 print:border-slate-300">
+            <h3 class="font-bold text-sm text-slate-800 print:text-xs print:uppercase">Rekapitulasi Cuti Per Dokter ({{ $periodLabel }})</h3>
+            <p class="text-[11px] text-slate-500 mt-0.5 print:hidden">Jumlah pengajuan dan akumulasi hari cuti disetujui per dokter.</p>
         </div>
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
@@ -122,9 +153,9 @@
     </div>
 
     <!-- Rincian Pengajuan Cuti -->
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="p-4 sm:p-5 border-b border-slate-200 bg-slate-50/50">
-            <h3 class="font-bold text-sm text-slate-800">Rincian Pengajuan Cuti ({{ $periodLabel }})</h3>
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden print:shadow-none print:rounded-lg print:border-slate-300">
+        <div class="p-4 sm:p-5 border-b border-slate-200 bg-slate-50/50 print:p-3 print:bg-slate-100 print:border-slate-300">
+            <h3 class="font-bold text-sm text-slate-800 print:text-xs print:uppercase">Rincian Pengajuan Cuti ({{ $periodLabel }})</h3>
         </div>
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
@@ -173,6 +204,12 @@
                 </tbody>
             </table>
         </div>
+    </div>
+
+    <!-- Catatan Kaki Cetak -->
+    <div class="hidden print:flex items-center justify-between text-[10px] text-slate-500 pt-2 border-t border-slate-300">
+        <span>Dokumen internal RS Azra Bogor — dihasilkan dari Sistem Portal DokterAzra.</span>
+        <span>Dicetak oleh: {{ Auth::user()?->name ?? '-' }}</span>
     </div>
 </div>
 @endsection
