@@ -50,15 +50,27 @@
                 </span>
             </div>
 
-            @if($item->status == 'pending' && $item->level_1_approved_at)
-            <div class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200/80 text-[11px] font-semibold text-emerald-700">
+            @php
+                $approvedSteps = $item->approvals->where('status', 'approved');
+                $rejectedStep = $item->approvals->firstWhere('status', 'rejected');
+                $activeStep = $item->activeApprovalStep();
+            @endphp
+
+            @if($item->status == 'pending' && $activeStep)
+            <div class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg {{ $approvedSteps->isNotEmpty() ? 'bg-emerald-50 border-emerald-200/80 text-emerald-700' : 'bg-amber-50 border-amber-200/80 text-amber-700' }} border text-[11px] font-semibold">
                 <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                <span>Sudah disetujui oleh Manajer · Menunggu persetujuan Direktur</span>
+                <span>
+                    @if($approvedSteps->isNotEmpty())
+                        Disetujui {{ $approvedSteps->pluck('role_name')->implode(', ') }} · Menunggu {{ $activeStep->role_name }}
+                    @else
+                        Menunggu persetujuan {{ $activeStep->role_name }}
+                    @endif
+                </span>
             </div>
             @elseif($item->status == 'ditolak')
             <div class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200/80 text-[11px] font-semibold text-rose-700">
                 <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                <span>{{ $item->level_1_approved_at ? 'Ditolak oleh Direktur' : 'Ditolak oleh Manajer' }}</span>
+                <span>Ditolak oleh {{ $rejectedStep?->role_name ?? 'Peninjau' }}</span>
             </div>
             @endif
 

@@ -5,10 +5,7 @@
 
 @section('content')
 @php
-    $canApproveL1 = Auth::user()?->isApproverL1() ?? false;
-    $canApproveL2 = Auth::user()?->isApproverL2() ?? false;
-    $showL1Card = $canApproveL1 || !$canApproveL2;
-    $showL2Card = $canApproveL2 || !$canApproveL1;
+    $canApproveLeaves = Auth::user()?->canApproveLeaves() ?? false;
 @endphp
 <div class="space-y-4 sm:space-y-6">
     <!-- Sticky Stat Metrics (Dapat ditutup agar tidak memakan banyak layar) -->
@@ -16,12 +13,10 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
             <div class="flex flex-wrap items-center gap-2 text-xs">
                 <div id="leaveStatsInlineSummary" class="hidden flex flex-wrap items-center gap-1.5 text-[11px]">
-                    @if($showL1Card)
-                    <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">Proses (L1): {{ $pendingL1Count }}</span>
+                    @if($canApproveLeaves)
+                    <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">Giliran Anda: {{ $actionableCount }}</span>
                     @endif
-                    @if($showL2Card)
-                    <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">Proses (L2): {{ $pendingL2Count }}</span>
-                    @endif
+                    <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">Proses: {{ $pendingCount }}</span>
                     <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">Disetujui: {{ $approvedCount }}</span>
                     <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold">Ditolak: {{ $rejectedCount }}</span>
                 </div>
@@ -33,25 +28,23 @@
             </button>
         </div>
 
-        <div id="leaveStatsCards" class="grid {{ $showL1Card && $showL2Card ? 'grid-cols-2 lg:grid-cols-4' : 'grid-cols-1 sm:grid-cols-3' }} gap-2.5 sm:gap-4">
-            @if($showL1Card)
+        <div id="leaveStatsCards" class="grid {{ $canApproveLeaves ? 'grid-cols-2 lg:grid-cols-4' : 'grid-cols-1 sm:grid-cols-3' }} gap-2.5 sm:gap-4">
+            @if($canApproveLeaves)
             <div class="bg-white p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-200 shadow-sm flex sm:block items-center justify-between">
                 <div>
-                    <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider block truncate">Antrean Manajer (L1)</span>
-                    <p class="hidden sm:block text-[11px] text-slate-400 mt-0.5 truncate">Verifikasi administratif & bukti</p>
+                    <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider block truncate">Giliran Persetujuan Anda</span>
+                    <p class="hidden sm:block text-[11px] text-slate-400 mt-0.5 truncate">Menunggu keputusan tahap Anda</p>
                 </div>
-                <div class="text-xl sm:text-2xl font-extrabold text-amber-600 sm:mt-1">{{ $pendingL1Count }}</div>
+                <div class="text-xl sm:text-2xl font-extrabold text-amber-600 sm:mt-1">{{ $actionableCount }}</div>
             </div>
             @endif
-            @if($showL2Card)
             <div class="bg-white p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-200 shadow-sm flex sm:block items-center justify-between">
                 <div>
-                    <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider block truncate">Antrean Direktur (L2)</span>
-                    <p class="hidden sm:block text-[11px] text-slate-400 mt-0.5 truncate">Persetujuan final & potong kuota</p>
+                    <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider block truncate">Cuti Diproses</span>
+                    <p class="hidden sm:block text-[11px] text-slate-400 mt-0.5 truncate">Sedang berjalan di workflow</p>
                 </div>
-                <div class="text-xl sm:text-2xl font-extrabold text-amber-600 sm:mt-1">{{ $pendingL2Count }}</div>
+                <div class="text-xl sm:text-2xl font-extrabold text-amber-600 sm:mt-1">{{ $pendingCount }}</div>
             </div>
-            @endif
             <div class="bg-white p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-200 shadow-sm flex sm:block items-center justify-between">
                 <div>
                     <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider block truncate">Cuti Disetujui</span>
@@ -133,23 +126,18 @@
                         <div class="text-[11px] text-slate-500">{{ $item->doctor->specialty }} • Sisa: {{ $item->doctor->annual_leave_quota }} Hari</div>
                     </div>
                     <div class="flex flex-col items-end gap-1 shrink-0">
-                        @if($item->level_1_approved_at)
-                            <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded-md font-bold text-[10px] whitespace-nowrap">Manajer: Disetujui</span>
-                        @elseif($item->status === 'ditolak')
-                            <span class="px-2 py-0.5 bg-rose-100 text-rose-800 rounded-md font-bold text-[10px] whitespace-nowrap">Manajer: Ditolak</span>
-                        @else
-                            <span class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded-md font-bold text-[10px] whitespace-nowrap">Manajer: Proses</span>
-                        @endif
-
-                        @if($item->level_2_approved_at)
-                            <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded-md font-bold text-[10px] whitespace-nowrap">Direktur: Disetujui</span>
-                        @elseif($item->status === 'ditolak' && $item->level_1_approved_at)
-                            <span class="px-2 py-0.5 bg-rose-100 text-rose-800 rounded-md font-bold text-[10px] whitespace-nowrap">Direktur: Ditolak</span>
-                        @elseif($item->status === 'pending' && $item->approval_stage === 'level_2_review')
-                            <span class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded-md font-bold text-[10px] whitespace-nowrap">Direktur: Proses</span>
-                        @else
-                            <span class="px-2 py-0.5 bg-slate-100 text-slate-500 rounded-md font-bold text-[10px] whitespace-nowrap">Direktur: -</span>
-                        @endif
+                        @foreach($item->approvals as $step)
+                            @continue($step->status === 'skipped')
+                            @if($step->status === 'approved')
+                                <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded-md font-bold text-[10px] whitespace-nowrap">{{ $step->role_name }}: Disetujui</span>
+                            @elseif($step->status === 'rejected')
+                                <span class="px-2 py-0.5 bg-rose-100 text-rose-800 rounded-md font-bold text-[10px] whitespace-nowrap">{{ $step->role_name }}: Ditolak</span>
+                            @elseif($item->status === 'pending' && $step->step_order === $item->current_step_order)
+                                <span class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded-md font-bold text-[10px] whitespace-nowrap">{{ $step->role_name }}: Proses</span>
+                            @else
+                                <span class="px-2 py-0.5 bg-slate-100 text-slate-500 rounded-md font-bold text-[10px] whitespace-nowrap">{{ $step->role_name }}: -</span>
+                            @endif
+                        @endforeach
                     </div>
                 </div>
 
@@ -190,13 +178,14 @@
                 @endif
 
                 <!-- Tombol Aksi Cepat (Tanpa Gulir Kanan-Kiri) -->
+                @php $activeStep = $item->activeApprovalStep(); @endphp
                 <div class="space-y-2 pt-1">
-                    @can('approveL1', $item)
+                    @can('approve', $item)
                         <div class="grid grid-cols-2 gap-2">
-                            <form action="{{ route('dashboard.leaves.approve-l1', $item->id) }}" method="POST"
-                                data-confirm="Apakah Anda yakin ingin menyetujui (Tingkat 1 Manajer) pengajuan cuti untuk {{ $item->doctor->full_name ?? 'dokter ini' }}?"
-                                data-confirm-title="Konfirmasi Persetujuan Manajer (L1)"
-                                data-confirm-btn="Ya, Setujui L1"
+                            <form action="{{ route('dashboard.leaves.approve', $item->id) }}" method="POST"
+                                data-confirm="Apakah Anda yakin ingin menyetujui pengajuan cuti untuk {{ $item->doctor->full_name ?? 'dokter ini' }}?"
+                                data-confirm-title="Konfirmasi Persetujuan ({{ $activeStep?->role_name ?? 'Tahap Aktif' }})"
+                                data-confirm-btn="Ya, Setuju"
                                 data-confirm-cancel="Tidak">
                                 @csrf
                                 <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs shadow-xs cursor-pointer inline-flex items-center justify-center space-x-1.5 transition">
@@ -204,34 +193,14 @@
                                     <span>Setuju</span>
                                 </button>
                             </form>
-                            <button type="button" onclick="openRejectModal('{{ $item->id }}', '1')" class="w-full border border-rose-400 text-rose-600 hover:bg-rose-50 font-bold py-2.5 px-3 rounded-xl text-xs cursor-pointer inline-flex items-center justify-center space-x-1.5">
+                            <button type="button" onclick="openRejectModal('{{ $item->id }}')" class="w-full border border-rose-400 text-rose-600 hover:bg-rose-50 font-bold py-2.5 px-3 rounded-xl text-xs cursor-pointer inline-flex items-center justify-center space-x-1.5">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                                 <span>Tolak</span>
                             </button>
                         </div>
-                    @endcan
-
-                    @can('approveL2', $item)
-                        <div class="grid grid-cols-2 gap-2">
-                            <form action="{{ route('dashboard.leaves.approve-l2', $item->id) }}" method="POST"
-                                data-confirm="Apakah Anda yakin ingin menyetujui FINAL (Tingkat 2 Direktur) pengajuan cuti untuk {{ $item->doctor->full_name ?? 'dokter ini' }}?"
-                                data-confirm-title="Konfirmasi Persetujuan Final (L2)"
-                                data-confirm-btn="Ya, Setujui Final"
-                                data-confirm-cancel="Tidak">
-                                @csrf
-                                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs shadow-xs cursor-pointer inline-flex items-center justify-center space-x-1.5 transition">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                                    <span>Setuju</span>
-                                </button>
-                            </form>
-                            <button type="button" onclick="openRejectModal('{{ $item->id }}', '2')" class="w-full border border-rose-400 text-rose-600 hover:bg-rose-50 font-bold py-2.5 px-3 rounded-xl text-xs cursor-pointer inline-flex items-center justify-center space-x-1.5">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                                <span>Tolak</span>
-                            </button>
-                        </div>
-                    @elseif(Auth::user()?->isApproverL2() && !Auth::user()?->isApproverL1() && $item->status === 'pending' && $item->approval_stage === 'level_1_review')
+                    @elseif($canApproveLeaves && $item->status === 'pending' && $activeStep)
                         <div class="w-full py-2 px-3 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-700 text-[11px] font-semibold text-center">
-                            Menunggu persetujuan Manajer terlebih dahulu
+                            Menunggu persetujuan {{ $activeStep->role_name }} terlebih dahulu
                         </div>
                     @endcan
 
@@ -314,23 +283,18 @@
                         </td>
                         <td class="py-3.5 px-4">
                             <div class="flex flex-col items-start gap-1">
-                                @if($item->level_1_approved_at)
-                                    <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded font-bold text-[10px] whitespace-nowrap">Manajer: Disetujui</span>
-                                @elseif($item->status === 'ditolak')
-                                    <span class="px-2 py-0.5 bg-rose-100 text-rose-800 rounded font-bold text-[10px] whitespace-nowrap">Manajer: Ditolak</span>
-                                @else
-                                    <span class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded font-bold text-[10px] whitespace-nowrap">Manajer: Proses</span>
-                                @endif
-
-                                @if($item->level_2_approved_at)
-                                    <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded font-bold text-[10px] whitespace-nowrap">Direktur: Disetujui</span>
-                                @elseif($item->status === 'ditolak' && $item->level_1_approved_at)
-                                    <span class="px-2 py-0.5 bg-rose-100 text-rose-800 rounded font-bold text-[10px] whitespace-nowrap">Direktur: Ditolak</span>
-                                @elseif($item->status === 'pending' && $item->approval_stage === 'level_2_review')
-                                    <span class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded font-bold text-[10px] whitespace-nowrap">Direktur: Proses</span>
-                                @else
-                                    <span class="px-2 py-0.5 bg-slate-100 text-slate-500 rounded font-bold text-[10px] whitespace-nowrap">Direktur: -</span>
-                                @endif
+                                @foreach($item->approvals as $step)
+                                    @continue($step->status === 'skipped')
+                                    @if($step->status === 'approved')
+                                        <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded font-bold text-[10px] whitespace-nowrap">{{ $step->role_name }}: Disetujui</span>
+                                    @elseif($step->status === 'rejected')
+                                        <span class="px-2 py-0.5 bg-rose-100 text-rose-800 rounded font-bold text-[10px] whitespace-nowrap">{{ $step->role_name }}: Ditolak</span>
+                                    @elseif($item->status === 'pending' && $step->step_order === $item->current_step_order)
+                                        <span class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded font-bold text-[10px] whitespace-nowrap">{{ $step->role_name }}: Proses</span>
+                                    @else
+                                        <span class="px-2 py-0.5 bg-slate-100 text-slate-500 rounded font-bold text-[10px] whitespace-nowrap">{{ $step->role_name }}: -</span>
+                                    @endif
+                                @endforeach
                             </div>
                             @if($item->status === 'ditolak' && $item->reviewer_note)
                                 <div class="text-[10px] text-rose-500 mt-1 truncate max-w-[160px] italic">"{{ $item->reviewer_note }}"</div>
@@ -338,15 +302,14 @@
                         </td>
                         <td class="py-3.5 px-4 text-center whitespace-nowrap">
                             @php
-                                $canDecideL1 = Auth::user()?->can('approveL1', $item) ?? false;
-                                $canDecideL2 = Auth::user()?->can('approveL2', $item) ?? false;
-                                $hasDecisionAction = $canDecideL1 || $canDecideL2;
+                                $activeStep = $item->activeApprovalStep();
+                                $canDecide = Auth::user()?->can('approve', $item) ?? false;
                             @endphp
                             <div class="inline-flex items-center justify-center gap-1.5 flex-nowrap">
-                                @if($canDecideL1)
-                                    <form action="{{ route('dashboard.leaves.approve-l1', $item->id) }}" method="POST"
+                                @if($canDecide)
+                                    <form action="{{ route('dashboard.leaves.approve', $item->id) }}" method="POST"
                                         data-confirm="Apakah Anda yakin ingin menyetujui pengajuan cuti untuk {{ $item->doctor->full_name ?? 'dokter ini' }}?"
-                                        data-confirm-title="Konfirmasi Persetujuan Manajer"
+                                        data-confirm-title="Konfirmasi Persetujuan ({{ $activeStep?->role_name ?? 'Tahap Aktif' }})"
                                         data-confirm-btn="Ya, Setuju"
                                         data-confirm-cancel="Tidak">
                                         @csrf
@@ -355,35 +318,17 @@
                                             <span>Setuju</span>
                                         </button>
                                     </form>
-                                    <button type="button" onclick="openRejectModal('{{ $item->id }}', '1')" class="h-8 px-2.5 bg-white border border-rose-300 text-rose-600 hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 font-semibold rounded-lg text-[11px] cursor-pointer inline-flex items-center gap-1 transition">
+                                    <button type="button" onclick="openRejectModal('{{ $item->id }}')" class="h-8 px-2.5 bg-white border border-rose-300 text-rose-600 hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 font-semibold rounded-lg text-[11px] cursor-pointer inline-flex items-center gap-1 transition">
                                         <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12"></path></svg>
                                         <span>Tolak</span>
                                     </button>
-                                @endif
-
-                                @if($canDecideL2)
-                                    <form action="{{ route('dashboard.leaves.approve-l2', $item->id) }}" method="POST"
-                                        data-confirm="Apakah Anda yakin ingin menyetujui final pengajuan cuti untuk {{ $item->doctor->full_name ?? 'dokter ini' }}?"
-                                        data-confirm-title="Konfirmasi Persetujuan Direktur"
-                                        data-confirm-btn="Ya, Setuju"
-                                        data-confirm-cancel="Tidak">
-                                        @csrf
-                                        <button type="submit" class="h-8 px-2.5 bg-emerald-600 hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 text-white font-semibold rounded-lg text-[11px] shadow-2xs cursor-pointer inline-flex items-center gap-1 transition">
-                                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7"></path></svg>
-                                            <span>Setuju</span>
-                                        </button>
-                                    </form>
-                                    <button type="button" onclick="openRejectModal('{{ $item->id }}', '2')" class="h-8 px-2.5 bg-white border border-rose-300 text-rose-600 hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 font-semibold rounded-lg text-[11px] cursor-pointer inline-flex items-center gap-1 transition">
-                                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                                        <span>Tolak</span>
-                                    </button>
-                                @elseif(Auth::user()?->isApproverL2() && !Auth::user()?->isApproverL1() && $item->status === 'pending' && $item->approval_stage === 'level_1_review')
+                                @elseif($canApproveLeaves && $item->status === 'pending' && $activeStep)
                                     <span class="px-2 py-1 rounded-lg bg-amber-50 border border-amber-200/80 text-amber-700 text-[10px] font-semibold whitespace-nowrap">
-                                        Menunggu Manajer
+                                        Menunggu {{ $activeStep->role_name }}
                                     </span>
                                 @endif
 
-                                @if($hasDecisionAction)
+                                @if($canDecide)
                                     <span class="h-5 w-px bg-slate-200 mx-0.5" aria-hidden="true"></span>
                                 @endif
 
@@ -498,9 +443,9 @@
         applyLeaveStatsState(isCollapsed);
     });
 
-    function openRejectModal(leaveId, level) {
+    function openRejectModal(leaveId) {
         const form = document.getElementById('rejectForm');
-        form.action = `/dashboard/cuti/${leaveId}/tolak-l${level}`;
+        form.action = `/dashboard/cuti/${leaveId}/reject`;
         document.getElementById('rejectModal').classList.remove('hidden');
     }
     function closeRejectModal() {

@@ -67,22 +67,23 @@
                 </div>
             </div>
 
-            <!-- Blok Persetujuan 2 Tingkat -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-                <div class="p-4 rounded-xl border border-slate-200 space-y-1 text-xs">
-                    <div class="text-[10px] font-bold uppercase text-slate-400">Persetujuan Tingkat 1 (Manajer)</div>
-                    <div class="font-bold text-slate-800">{{ $leave->level1Approver->name ?? 'Manajer RS Azra' }}</div>
-                    <div class="text-[11px] text-emerald-700 font-semibold">
-                        Disetujui pada {{ $leave->level_1_approved_at?->format('d M Y H:i') ?? '-' }}
+            <!-- Blok Persetujuan Dinamis (N-Tahap) -->
+            @php
+                $approvedSteps = $leave->approvals->where('status', 'approved')->values();
+            @endphp
+            <div class="grid grid-cols-1 {{ $approvedSteps->count() > 1 ? 'sm:grid-cols-2' : '' }} gap-4 pt-2">
+                @foreach($approvedSteps as $step)
+                    @php $isFinalStep = $loop->last; @endphp
+                    <div class="p-4 rounded-xl border {{ $isFinalStep ? 'border-emerald-200 bg-emerald-50/40' : 'border-slate-200' }} space-y-1 text-xs">
+                        <div class="text-[10px] font-bold uppercase {{ $isFinalStep ? 'text-emerald-700' : 'text-slate-400' }}">
+                            {{ $isFinalStep ? 'Persetujuan Final' : 'Persetujuan' }} Tahap {{ $step->step_order }} ({{ $step->role_name }})
+                        </div>
+                        <div class="font-bold text-slate-800">{{ $step->actor?->name ?? $step->role_name . ' RS Azra' }}</div>
+                        <div class="text-[11px] text-emerald-700 font-semibold">
+                            Disetujui pada {{ $step->acted_at?->format('d M Y H:i') ?? '-' }}
+                        </div>
                     </div>
-                </div>
-                <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50/40 space-y-1 text-xs">
-                    <div class="text-[10px] font-bold uppercase text-emerald-700">Persetujuan Final Tingkat 2 (Direktur)</div>
-                    <div class="font-bold text-slate-800">{{ $leave->level2Approver->name ?? 'Direktur RS Azra' }}</div>
-                    <div class="text-[11px] text-emerald-700 font-semibold">
-                        Disetujui pada {{ $leave->level_2_approved_at?->format('d M Y H:i') ?? '-' }}
-                    </div>
-                </div>
+                @endforeach
             </div>
 
             <div class="text-[11px] text-slate-400 text-center pt-4 border-t border-slate-100">

@@ -5,11 +5,15 @@ namespace Tests\Feature;
 use App\Enums\UserRole;
 use App\Models\Doctor;
 use App\Models\LeaveRequest;
+use App\Models\LeaveRequestApproval;
 use App\Models\User;
+use App\Services\LeaveWorkflowService;
 use Carbon\Carbon;
+use Database\Seeders\ApprovalWorkflowSeeder;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class RbacLeaveAuthorizationTest extends TestCase
@@ -28,6 +32,7 @@ class RbacLeaveAuthorizationTest extends TestCase
         parent::setUp();
 
         $this->seed(RolePermissionSeeder::class);
+        $this->seed(ApprovalWorkflowSeeder::class);
 
         $this->doctorUser = User::create([
             'name' => 'dr. Uji Cuti',
@@ -88,47 +93,51 @@ class RbacLeaveAuthorizationTest extends TestCase
         $this->direkturUser->assignRole(UserRole::Direktur);
     }
 
-    public function test_full_two_level_approval_deducts_quota_and_locks_final_leave(): void
+    protected function submitPendingLeave(int $startOffsetDays = 4, int $endOffsetDays = 5, string $reason = 'seminar'): LeaveRequest
     {
-        $leave = LeaveRequest::create([
-            'doctor_id' => $this->doctor->id,
-            'leave_reason_category' => 'seminar',
-            'start_date' => Carbon::now()->addDays(4)->toDateString(),
-            'end_date' => Carbon::now()->addDays(5)->toDateString(),
-            'duration_days' => 2,
+        return app(LeaveWorkflowService::class)->submit($this->doctor, [
+            'start_date' => Carbon::now()->addDays($startOffsetDays)->toDateString(),
+            'end_date' => Carbon::now()->addDays($endOffsetDays)->toDateString(),
+            'leave_reason_category' => $reason,
             'poli_replacement_doctor_id' => $this->replacementDoctor->id,
             'igd_visite_replacement_doctor_id' => $this->replacementDoctor->id,
-            'status' => 'pending',
-            'approval_stage' => 'level_1_review',
-            'submitted_at' => Carbon::now(),
         ]);
+    }
+
+    public function test_full_two_level_approval_deducts_quota_and_locks_final_leave(): void
+    {
+        $leave = $this->submitPendingLeave(4, 5, 'seminar');
 
         // Manajer & Direktur tidak boleh menghapus pengajuan cuti
         $this->actingAs($this->manajerUser)->delete("/dashboard/cuti/{$leave->id}")->assertStatus(403);
         $this->actingAs($this->direkturUser)->delete("/dashboard/cuti/{$leave->id}")->assertStatus(403);
 
-        // Step 1: Manajer approve L1
-        $this->actingAs($this->manajerUser)->post("/dashboard/cuti/{$leave->id}/setujui-l1")->assertRedirect();
+        // Direktur tidak boleh melompati tahap 1 (Manajer)
+        $this->actingAs($this->direkturUser)->post("/dashboard/cuti/{$leave->id}/approve")->assertStatus(403);
+
+        // Step 1: Manajer approve
+        $this->actingAs($this->manajerUser)->post("/dashboard/cuti/{$leave->id}/approve")->assertRedirect();
         $this->assertEquals(5, $this->doctor->fresh()->annual_leave_quota);
         $this->assertNull($leave->fresh()->reviewer_note);
+        $this->assertEquals(2, $leave->fresh()->current_step_order);
 
-        // Setelah Manajer setuju L1, pengajuan cuti TIDAK boleh hilang dari tabel Manajer (badge Manajer: Disetujui & Direktur: Menunggu)
+        // Setelah Manajer setuju, pengajuan cuti TIDAK boleh hilang dari tabel Manajer (badge Manajer: Disetujui & Direktur: Proses)
         $this->actingAs($this->manajerUser)->get('/dashboard/cuti')
             ->assertStatus(200)
             ->assertSee($this->doctor->full_name)
             ->assertSee('Manajer: Disetujui')
             ->assertSee('Direktur: Proses');
 
-        // Manajer tidak bisa approve L1 dua kali
-        $this->actingAs($this->manajerUser)->post("/dashboard/cuti/{$leave->id}/setujui-l1")->assertStatus(403);
+        // Manajer tidak bisa approve dua kali
+        $this->actingAs($this->manajerUser)->post("/dashboard/cuti/{$leave->id}/approve")->assertStatus(403);
 
-        // Step 2: Direktur approve L2 final -> kuota berkurang dari 5 ke 3, reviewer_note tetap null
-        $this->actingAs($this->direkturUser)->post("/dashboard/cuti/{$leave->id}/setujui-l2")->assertRedirect();
+        // Step 2: Direktur approve final -> kuota berkurang dari 5 ke 3, reviewer_note tetap null
+        $this->actingAs($this->direkturUser)->post("/dashboard/cuti/{$leave->id}/approve")->assertRedirect();
         $this->assertEquals(3, $this->doctor->fresh()->annual_leave_quota);
         $this->assertDatabaseHas('leave_requests', [
             'id' => $leave->id,
             'status' => 'disetujui',
-            'approval_stage' => 'completed',
+            'current_step_order' => null,
             'reviewer_note' => null,
         ]);
 
@@ -154,52 +163,41 @@ class RbacLeaveAuthorizationTest extends TestCase
 
     public function test_rejection_at_l1_and_l2_does_not_deduct_quota(): void
     {
-        $leaveL1 = LeaveRequest::create([
-            'doctor_id' => $this->doctor->id,
-            'leave_reason_category' => 'liburan',
-            'start_date' => Carbon::now()->addDays(6)->toDateString(),
-            'end_date' => Carbon::now()->addDays(7)->toDateString(),
-            'duration_days' => 2,
-            'poli_replacement_doctor_id' => $this->replacementDoctor->id,
-            'igd_visite_replacement_doctor_id' => $this->replacementDoctor->id,
-            'status' => 'pending',
-            'approval_stage' => 'level_1_review',
-            'submitted_at' => Carbon::now(),
-        ]);
+        $leaveL1 = $this->submitPendingLeave(6, 7, 'liburan');
 
-        $this->actingAs($this->manajerUser)->post("/dashboard/cuti/{$leaveL1->id}/tolak-l1", [
+        $this->actingAs($this->manajerUser)->post("/dashboard/cuti/{$leaveL1->id}/reject", [
             'reviewer_note' => 'Jadwal poli belum ada pengganti aktif.',
         ])->assertRedirect();
 
         $this->assertDatabaseHas('leave_requests', [
             'id' => $leaveL1->id,
             'status' => 'ditolak',
-            'approval_stage' => 'completed',
+            'current_step_order' => null,
             'rejected_by' => $this->manajerUser->id,
+        ]);
+        $this->assertDatabaseHas('leave_request_approvals', [
+            'leave_request_id' => $leaveL1->id,
+            'step_order' => 1,
+            'status' => LeaveRequestApproval::STATUS_REJECTED,
+        ]);
+        $this->assertDatabaseHas('leave_request_approvals', [
+            'leave_request_id' => $leaveL1->id,
+            'step_order' => 2,
+            'status' => LeaveRequestApproval::STATUS_SKIPPED,
         ]);
         $this->assertEquals(5, $this->doctor->fresh()->annual_leave_quota);
 
-        $leaveL2 = LeaveRequest::create([
-            'doctor_id' => $this->doctor->id,
-            'leave_reason_category' => 'liburan',
-            'start_date' => Carbon::now()->addDays(8)->toDateString(),
-            'end_date' => Carbon::now()->addDays(9)->toDateString(),
-            'duration_days' => 2,
-            'poli_replacement_doctor_id' => $this->replacementDoctor->id,
-            'igd_visite_replacement_doctor_id' => $this->replacementDoctor->id,
-            'status' => 'pending',
-            'approval_stage' => 'level_2_review',
-            'submitted_at' => Carbon::now(),
-        ]);
+        $leaveL2 = $this->submitPendingLeave(8, 9, 'liburan');
+        $this->actingAs($this->manajerUser)->post("/dashboard/cuti/{$leaveL2->id}/approve")->assertRedirect();
 
-        $this->actingAs($this->direkturUser)->post("/dashboard/cuti/{$leaveL2->id}/tolak-l2", [
+        $this->actingAs($this->direkturUser)->post("/dashboard/cuti/{$leaveL2->id}/reject", [
             'reviewer_note' => 'Kebutuhan pelayanan rawat inap tinggi pada periode tersebut.',
         ])->assertRedirect();
 
         $this->assertDatabaseHas('leave_requests', [
             'id' => $leaveL2->id,
             'status' => 'ditolak',
-            'approval_stage' => 'completed',
+            'current_step_order' => null,
             'rejected_by' => $this->direkturUser->id,
         ]);
         $this->assertEquals(5, $this->doctor->fresh()->annual_leave_quota);
@@ -249,30 +247,30 @@ class RbacLeaveAuthorizationTest extends TestCase
         $this->assertDatabaseHas('notifications', [
             'user_id' => $this->manajerUser->id,
             'category' => 'cuti',
-            'title' => 'Pengajuan Cuti Baru (Tingkat 1)',
+            'title' => 'Pengajuan Cuti Baru (Manajer)',
         ]);
 
         // Belum disetujui -> cetak surat ditolak 403
         $this->actingAs($this->doctorUser)->get("/cuti/{$leave->id}/surat")->assertStatus(403);
-        $this->actingAs($this->manajerUser)->get('/dashboard/notifikasi')->assertStatus(200)->assertSee('Pengajuan Cuti Baru (Tingkat 1)');
+        $this->actingAs($this->manajerUser)->get('/dashboard/notifikasi')->assertStatus(200)->assertSee('Pengajuan Cuti Baru (Manajer)');
 
-        // Manajer approve L1 -> Direktur menerima notifikasi
-        $this->actingAs($this->manajerUser)->post("/dashboard/cuti/{$leave->id}/setujui-l1")->assertRedirect();
+        // Manajer approve -> Direktur menerima notifikasi
+        $this->actingAs($this->manajerUser)->post("/dashboard/cuti/{$leave->id}/approve")->assertRedirect();
         $this->assertDatabaseHas('notifications', [
             'user_id' => $this->direkturUser->id,
             'category' => 'cuti',
-            'title' => 'Pengajuan Cuti Menunggu Persetujuan Final (L2)',
+            'title' => 'Pengajuan Cuti Menunggu Persetujuan (Direktur)',
         ]);
 
-        // Direktur approve L2 -> surat cuti dapat dicetak oleh dokter pemilik & staf dashboard, ditolak untuk dokter lain
-        $this->actingAs($this->direkturUser)->post("/dashboard/cuti/{$leave->id}/setujui-l2")->assertRedirect();
+        // Direktur approve -> surat cuti dapat dicetak oleh dokter pemilik & staf dashboard, ditolak untuk dokter lain
+        $this->actingAs($this->direkturUser)->post("/dashboard/cuti/{$leave->id}/approve")->assertRedirect();
         $this->actingAs($this->doctorUser)->get("/cuti/{$leave->id}/surat")->assertStatus(200)->assertSee('Ringkasan Surat Persetujuan Cuti Dokter');
         $this->actingAs($this->adminUser)->get("/dashboard/cuti/{$leave->id}/surat")->assertStatus(200);
         $this->actingAs($this->replacementDoctor->user)->get("/cuti/{$leave->id}/surat")->assertStatus(403);
 
         $att = $leave->attachments()->first();
         if ($att) {
-            @unlink(public_path('bukti-cuti/' . $att->storage_key));
+            Storage::disk('local')->delete($att->storage_key);
         }
     }
 }

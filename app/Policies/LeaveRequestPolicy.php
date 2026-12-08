@@ -29,28 +29,23 @@ class LeaveRequestPolicy
             && $user->doctor()->exists();
     }
 
-    public function approveL1(User $user, LeaveRequest $leave): bool
+    public function approve(User $user, LeaveRequest $leave): bool
     {
-        return $user->hasPermission(PermissionName::LeaveApproveManager)
-            && $leave->status === 'pending'
-            && $leave->approval_stage === 'level_1_review';
+        if (!$user->hasPermission(PermissionName::LeaveApprove) || $leave->status !== 'pending') {
+            return false;
+        }
+
+        $activeStep = $leave->activeApprovalStep();
+        if (!$activeStep) {
+            return false;
+        }
+
+        return in_array((int) $activeStep->role_id, $user->roleIds(), true);
     }
 
-    public function rejectL1(User $user, LeaveRequest $leave): bool
+    public function reject(User $user, LeaveRequest $leave): bool
     {
-        return $this->approveL1($user, $leave);
-    }
-
-    public function approveL2(User $user, LeaveRequest $leave): bool
-    {
-        return $user->hasPermission(PermissionName::LeaveApproveDirector)
-            && $leave->status === 'pending'
-            && $leave->approval_stage === 'level_2_review';
-    }
-
-    public function rejectL2(User $user, LeaveRequest $leave): bool
-    {
-        return $this->approveL2($user, $leave);
+        return $this->approve($user, $leave);
     }
 
     public function delete(User $user, LeaveRequest $leave): bool

@@ -21,12 +21,9 @@ class LeaveRequest extends Model
         'duration_days',
         'poli_replacement_doctor_id',
         'igd_visite_replacement_doctor_id',
+        'workflow_id',
         'status',
-        'approval_stage',
-        'level_1_approved_by',
-        'level_1_approved_at',
-        'level_2_approved_by',
-        'level_2_approved_at',
+        'current_step_order',
         'rejected_by',
         'reviewer_note',
         'submitted_at',
@@ -37,8 +34,7 @@ class LeaveRequest extends Model
         'start_date' => 'date',
         'end_date' => 'date',
         'duration_days' => 'integer',
-        'level_1_approved_at' => 'datetime',
-        'level_2_approved_at' => 'datetime',
+        'current_step_order' => 'integer',
         'submitted_at' => 'datetime',
         'reviewed_at' => 'datetime',
     ];
@@ -58,14 +54,34 @@ class LeaveRequest extends Model
         return $this->belongsTo(Doctor::class, 'igd_visite_replacement_doctor_id');
     }
 
-    public function level1Approver()
+    public function workflow()
     {
-        return $this->belongsTo(User::class, 'level_1_approved_by');
+        return $this->belongsTo(ApprovalWorkflow::class, 'workflow_id');
     }
 
-    public function level2Approver()
+    public function approvals()
     {
-        return $this->belongsTo(User::class, 'level_2_approved_by');
+        return $this->hasMany(LeaveRequestApproval::class, 'leave_request_id')
+            ->orderBy('step_order');
+    }
+
+    public function activeApprovalStep(): ?LeaveRequestApproval
+    {
+        if ($this->status !== 'pending' || $this->current_step_order === null) {
+            return null;
+        }
+
+        if ($this->relationLoaded('approvals')) {
+            return $this->approvals->first(
+                fn (LeaveRequestApproval $step) => $step->step_order === $this->current_step_order
+                    && $step->status === LeaveRequestApproval::STATUS_PENDING
+            );
+        }
+
+        return $this->approvals()
+            ->where('step_order', $this->current_step_order)
+            ->where('status', LeaveRequestApproval::STATUS_PENDING)
+            ->first();
     }
 
     public function rejector()
@@ -80,8 +96,8 @@ class LeaveRequest extends Model
 
     /**
      * Scope daftar cuti yang tampil di Dashboard sesuai peran user.
-     * Admin, Manajer (L1), dan Direktur (L2) dapat melihat seluruh pengajuan cuti
-     * (hak persetujuan tetap dibatasi sesuai stage oleh LeaveRequestPolicy).
+     * Semua staf dengan izin leave:view dapat melihat daftar cuti;
+     * hak eksekusi Setuju/Tolak dibatasi oleh LeaveRequestPolicy sesuai step aktif.
      */
     public function scopeVisibleForDashboardUser(Builder $query, ?User $user): Builder
     {
