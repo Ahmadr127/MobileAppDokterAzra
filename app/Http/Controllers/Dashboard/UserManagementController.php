@@ -272,14 +272,10 @@ class UserManagementController extends Controller
 
     public function destroy(int $id)
     {
-        $user = User::with('roles')->findOrFail($id);
+        $user = User::with(['roles', 'doctor'])->findOrFail($id);
 
         if ($user->id === Auth::id()) {
             return back()->withErrors(['user' => 'Anda tidak dapat menghapus akun Anda sendiri.']);
-        }
-
-        if (AuditLog::where('actor_user_id', $user->id)->exists()) {
-            return back()->withErrors(['user' => "Akun \"{$user->name}\" memiliki riwayat Audit Log sehingga tidak dapat dihapus permanen."]);
         }
 
         $oldValues = [
@@ -287,11 +283,17 @@ class UserManagementController extends Controller
             'username' => $user->username,
             'email' => $user->email,
             'roles' => $user->roles->pluck('name')->all(),
+            'doctor_id' => $user->doctor?->id,
         ];
 
         DB::transaction(function () use ($user, $oldValues) {
             $userId = $user->id;
-            $user->roles()->detach();
+
+            if ($user->doctor) {
+                $user->doctor->update(['is_active' => false]);
+                $user->doctor->delete();
+            }
+
             $user->delete();
 
             AuditLog::create([

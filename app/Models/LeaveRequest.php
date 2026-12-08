@@ -41,17 +41,17 @@ class LeaveRequest extends Model
 
     public function doctor()
     {
-        return $this->belongsTo(Doctor::class);
+        return $this->belongsTo(Doctor::class)->withTrashed();
     }
 
     public function poliReplacementDoctor()
     {
-        return $this->belongsTo(Doctor::class, 'poli_replacement_doctor_id');
+        return $this->belongsTo(Doctor::class, 'poli_replacement_doctor_id')->withTrashed();
     }
 
     public function igdVisiteReplacementDoctor()
     {
-        return $this->belongsTo(Doctor::class, 'igd_visite_replacement_doctor_id');
+        return $this->belongsTo(Doctor::class, 'igd_visite_replacement_doctor_id')->withTrashed();
     }
 
     public function workflow()
