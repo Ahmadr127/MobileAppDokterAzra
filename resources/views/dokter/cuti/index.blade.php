@@ -80,7 +80,7 @@
             </div>
             @endif
 
-            <div class="text-xs text-slate-700">
+            <div class="text-xs text-slate-700 break-words [overflow-wrap:anywhere]">
                 <span class="text-slate-500">Alasan:</span>
                 <span class="font-semibold text-slate-800">{{ $item->custom_leave_reason ?? ucfirst($item->leave_reason_category) }}</span>
             </div>
@@ -97,9 +97,9 @@
             </div>
 
             @if($item->reviewer_note)
-            <div class="p-3 bg-amber-50/60 border border-amber-200/60 rounded-xl text-xs text-slate-700">
+            <div class="p-3 bg-amber-50/60 border border-amber-200/60 rounded-xl text-xs text-slate-700 min-w-0">
                 <span class="font-semibold text-amber-800 block mb-0.5">Catatan Peninjau</span>
-                <span>{{ $item->reviewer_note }}</span>
+                <p class="break-words [overflow-wrap:anywhere] leading-relaxed">{{ $item->reviewer_note }}</p>
             </div>
             @endif
 

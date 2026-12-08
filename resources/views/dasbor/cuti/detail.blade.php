@@ -239,7 +239,7 @@
                                         @endif
                                     </div>
                                     @if($step->note)
-                                        <p class="text-[11px] text-rose-600 italic mt-1">"{{ $step->note }}"</p>
+                                        <p class="text-[11px] text-rose-600 italic mt-1 break-words [overflow-wrap:anywhere]">"{{ $step->note }}"</p>
                                     @endif
                                 </div>
                             </div>
