@@ -287,9 +287,15 @@
                 class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs">
         </div>
         <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Nama / Label Pasien</label>
-            <input type="text" name="patient_label" value="{{ old('patient_label') }}" required placeholder="Contoh: Tn. Budi (Shofa 201)"
-                class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs">
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Pasien</label>
+            <select name="patient_id" id="createJasmedPatientId" required class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs">
+                <option value="" disabled {{ old('patient_id') ? '' : 'selected' }}>-</option>
+                @forelse($patients as $patient)
+                    <option value="{{ $patient->id }}" {{ old('patient_id') == $patient->id ? 'selected' : '' }}>{{ $patient->full_name }}{{ $patient->location_label ? ' (' . $patient->location_label . ')' : '' }}</option>
+                @empty
+                    <option value="" disabled>Belum ada data pasien</option>
+                @endforelse
+            </select>
         </div>
         <div class="grid grid-cols-2 gap-3">
             <div>
@@ -367,11 +373,13 @@
     document.addEventListener('DOMContentLoaded', () => initDashboardSummary('azra_jasmed_stats_collapsed'));
     function openCreateJasmedModal() {
         const doctorSelect = document.getElementById('createJasmedDoctorId');
+        const patientSelect = document.getElementById('createJasmedPatientId');
         const dateInput = document.getElementById('createJasmedDate');
         const now = new Date();
         const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
         if (doctorSelect) doctorSelect.value = '';
+        if (patientSelect) patientSelect.value = '';
         if (dateInput) {
             dateInput.min = today;
             dateInput.value = '';

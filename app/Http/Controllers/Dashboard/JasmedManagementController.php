@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use App\Models\JasmedItem;
 use App\Models\Doctor;
+use App\Models\Patient;
 use App\Models\AuditLog;
 use App\Models\Notification;
 use Carbon\Carbon;
@@ -25,6 +26,7 @@ class JasmedManagementController extends Controller
 
         $items = $query->get();
         $doctors = Doctor::where('is_active', true)->orderBy('full_name')->get();
+        $patients = Patient::orderBy('full_name')->get();
 
         $allItems = JasmedItem::all();
         $pendingAmount = $allItems->where('status', 'pending')->sum('amount');
@@ -34,6 +36,7 @@ class JasmedManagementController extends Controller
         return view('dasbor.jasmed.index', compact(
             'items',
             'doctors',
+            'patients',
             'pendingAmount',
             'verifiedAmount',
             'disbursedAmount'
@@ -49,17 +52,22 @@ class JasmedManagementController extends Controller
         $request->validate([
             'doctor_id' => 'required|exists:doctors,id',
             'service_type' => 'required|string|max:150',
-            'patient_label' => 'required|string|max:150',
+            'patient_id' => 'required|exists:patients,id',
             'amount' => 'required|numeric|min:1000',
             'service_date' => 'required|date|after_or_equal:today',
         ]);
+
+        $patient = Patient::findOrFail($request->patient_id);
+        $patientLabel = $patient->location_label
+            ? "{$patient->full_name} ({$patient->location_label})"
+            : $patient->full_name;
 
         $serviceDate = Carbon::parse($request->service_date);
 
         $item = JasmedItem::create([
             'doctor_id' => $request->doctor_id,
             'service_type' => $request->service_type,
-            'patient_label' => $request->patient_label,
+            'patient_label' => $patientLabel,
             'amount' => $request->amount,
             'status' => 'pending',
             'service_date' => $serviceDate,
