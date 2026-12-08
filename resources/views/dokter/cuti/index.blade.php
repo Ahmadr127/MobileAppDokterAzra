@@ -27,6 +27,9 @@
             <a href="{{ route('leaves.index', ['status' => 'ditolak']) }}" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition {{ request('status') == 'ditolak' ? 'bg-azra-pine text-white shadow-xs' : 'bg-white text-slate-600 border border-slate-200 hover:bg-azra-mint/50' }}">
                 Ditolak
             </a>
+            <a href="{{ route('leaves.index', ['status' => 'dibatalkan']) }}" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition {{ request('status') == 'dibatalkan' ? 'bg-azra-pine text-white shadow-xs' : 'bg-white text-slate-600 border border-slate-200 hover:bg-azra-mint/50' }}">
+                Dibatalkan
+            </a>
         </div>
     </div>
 
@@ -45,8 +48,8 @@
                     </div>
                 </div>
                 <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full shrink-0
-                    {{ $item->status == 'disetujui' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : ($item->status == 'ditolak' ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-amber-50 text-amber-700 border border-amber-200') }}">
-                    {{ $item->status == 'disetujui' ? 'Disetujui' : ($item->status == 'ditolak' ? 'Ditolak' : 'Proses') }}
+                    {{ $item->status == 'disetujui' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : ($item->status == 'ditolak' ? 'bg-rose-50 text-rose-700 border border-rose-200' : ($item->status == 'dibatalkan' ? 'bg-slate-100 text-slate-600 border border-slate-200' : 'bg-amber-50 text-amber-700 border border-amber-200')) }}">
+                    {{ $item->status == 'disetujui' ? 'Disetujui' : ($item->status == 'ditolak' ? 'Ditolak' : ($item->status == 'dibatalkan' ? 'Dibatalkan' : 'Proses')) }}
                 </span>
             </div>
 

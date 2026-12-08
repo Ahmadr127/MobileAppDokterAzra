@@ -48,7 +48,7 @@ class LeaveApprovalController extends Controller
             $query->whereIn('doctor_id', $doctorIds);
         }
 
-        if (in_array($statusFilter, ['pending', 'disetujui', 'ditolak'], true)) {
+        if (in_array($statusFilter, ['pending', 'disetujui', 'ditolak', 'dibatalkan'], true)) {
             $query->where('status', $statusFilter);
         }
 

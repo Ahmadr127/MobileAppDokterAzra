@@ -87,6 +87,10 @@
                         class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap {{ ($statusFilter ?? '') === 'ditolak' ? 'bg-azra-dark text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50' }}">
                         Ditolak
                     </a>
+                    <a href="{{ route('dashboard.leaves.index', array_filter(['status' => 'dibatalkan', 'search' => $search ?? null])) }}"
+                        class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap {{ ($statusFilter ?? '') === 'dibatalkan' ? 'bg-azra-dark text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50' }}">
+                        Dibatalkan
+                    </a>
                 </div>
             </div>
 
@@ -129,19 +133,23 @@
                         <div class="text-[11px] text-slate-500">{{ $item->doctor->specialty }} • Cuti Terpakai: {{ (int) ($item->doctor->used_leave_days ?? 0) }} Hari</div>
                     </div>
                     <div class="flex flex-col items-end gap-1 shrink-0">
-                        @foreach($item->approvals as $step)
-                            @continue($step->status === 'skipped')
-                            @continue($hideDirekturStep && strtolower($step->role?->name ?? $step->role_name) === 'direktur')
-                            @if($step->status === 'approved')
-                                <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded-md font-bold text-[10px] whitespace-nowrap">{{ $step->role_name }}: Disetujui</span>
-                            @elseif($step->status === 'rejected')
-                                <span class="px-2 py-0.5 bg-rose-100 text-rose-800 rounded-md font-bold text-[10px] whitespace-nowrap">{{ $step->role_name }}: Ditolak</span>
-                            @elseif($item->status === 'pending' && $step->step_order === $item->current_step_order && $step->step_order === 1)
-                                <span class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded-md font-bold text-[10px] whitespace-nowrap">{{ $step->role_name }}: Proses</span>
-                            @elseif($step->step_order === 1 || $item->status === 'pending')
-                                <span class="px-2 py-0.5 bg-slate-100 text-slate-500 rounded-md font-bold text-[10px] whitespace-nowrap">{{ $step->role_name }}: -</span>
-                            @endif
-                        @endforeach
+                        @if($item->status === 'dibatalkan')
+                            <span class="px-2 py-0.5 bg-slate-200 text-slate-700 rounded-md font-bold text-[10px] whitespace-nowrap">Dibatalkan</span>
+                        @else
+                            @foreach($item->approvals as $step)
+                                @continue($step->status === 'skipped')
+                                @continue($hideDirekturStep && strtolower($step->role?->name ?? $step->role_name) === 'direktur')
+                                @if($step->status === 'approved')
+                                    <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded-md font-bold text-[10px] whitespace-nowrap">{{ $step->role_name }}: Disetujui</span>
+                                @elseif($step->status === 'rejected')
+                                    <span class="px-2 py-0.5 bg-rose-100 text-rose-800 rounded-md font-bold text-[10px] whitespace-nowrap">{{ $step->role_name }}: Ditolak</span>
+                                @elseif($item->status === 'pending' && $step->step_order === $item->current_step_order && $step->step_order === 1)
+                                    <span class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded-md font-bold text-[10px] whitespace-nowrap">{{ $step->role_name }}: Proses</span>
+                                @elseif($step->step_order === 1 || $item->status === 'pending')
+                                    <span class="px-2 py-0.5 bg-slate-100 text-slate-500 rounded-md font-bold text-[10px] whitespace-nowrap">{{ $step->role_name }}: -</span>
+                                @endif
+                            @endforeach
+                        @endif
                     </div>
                 </div>
 
@@ -283,19 +291,23 @@
                         </td>
                         <td class="py-3.5 px-4">
                             <div class="flex flex-col items-start gap-1">
-                                @foreach($item->approvals as $step)
-                                    @continue($step->status === 'skipped')
-                                    @continue($hideDirekturStep && strtolower($step->role?->name ?? $step->role_name) === 'direktur')
-                                    @if($step->status === 'approved')
-                                        <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded font-bold text-[10px] whitespace-nowrap">{{ $step->role_name }}: Disetujui</span>
-                                    @elseif($step->status === 'rejected')
-                                        <span class="px-2 py-0.5 bg-rose-100 text-rose-800 rounded font-bold text-[10px] whitespace-nowrap">{{ $step->role_name }}: Ditolak</span>
-                                    @elseif($item->status === 'pending' && $step->step_order === $item->current_step_order && $step->step_order === 1)
-                                        <span class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded font-bold text-[10px] whitespace-nowrap">{{ $step->role_name }}: Proses</span>
-                                    @else
-                                        <span class="px-2 py-0.5 bg-slate-100 text-slate-500 rounded font-bold text-[10px] whitespace-nowrap">{{ $step->role_name }}: -</span>
-                                    @endif
-                                @endforeach
+                                @if($item->status === 'dibatalkan')
+                                    <span class="px-2 py-0.5 bg-slate-200 text-slate-700 rounded font-bold text-[10px] whitespace-nowrap">Dibatalkan</span>
+                                @else
+                                    @foreach($item->approvals as $step)
+                                        @continue($step->status === 'skipped')
+                                        @continue($hideDirekturStep && strtolower($step->role?->name ?? $step->role_name) === 'direktur')
+                                        @if($step->status === 'approved')
+                                            <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded font-bold text-[10px] whitespace-nowrap">{{ $step->role_name }}: Disetujui</span>
+                                        @elseif($step->status === 'rejected')
+                                            <span class="px-2 py-0.5 bg-rose-100 text-rose-800 rounded font-bold text-[10px] whitespace-nowrap">{{ $step->role_name }}: Ditolak</span>
+                                        @elseif($item->status === 'pending' && $step->step_order === $item->current_step_order && $step->step_order === 1)
+                                            <span class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded font-bold text-[10px] whitespace-nowrap">{{ $step->role_name }}: Proses</span>
+                                        @else
+                                            <span class="px-2 py-0.5 bg-slate-100 text-slate-500 rounded font-bold text-[10px] whitespace-nowrap">{{ $step->role_name }}: -</span>
+                                        @endif
+                                    @endforeach
+                                @endif
                             </div>
                             @if($item->status === 'ditolak' && $item->reviewer_note)
                                 <div class="text-[10px] text-rose-500 mt-1 truncate max-w-[160px] italic">"{{ $item->reviewer_note }}"</div>

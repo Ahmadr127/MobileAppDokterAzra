@@ -37,7 +37,7 @@ class LeaveReportController extends Controller
                 ->whereDate('end_date', '>=', $monthStart);
         }
 
-        if (in_array($statusFilter, ['pending', 'disetujui', 'ditolak'], true)) {
+        if (in_array($statusFilter, ['pending', 'disetujui', 'ditolak', 'dibatalkan'], true)) {
             $query->where('status', $statusFilter);
         }
 

@@ -29,6 +29,7 @@
                         <option value="disetujui" {{ $statusFilter === 'disetujui' ? 'selected' : '' }}>Disetujui</option>
                         <option value="pending" {{ $statusFilter === 'pending' ? 'selected' : '' }}>Proses</option>
                         <option value="ditolak" {{ $statusFilter === 'ditolak' ? 'selected' : '' }}>Ditolak</option>
+                        <option value="dibatalkan" {{ $statusFilter === 'dibatalkan' ? 'selected' : '' }}>Dibatalkan</option>
                     </select>
                 </div>
                 <div>
@@ -154,7 +155,7 @@
                         </td>
                         <td class="py-3 px-4">
                             <span class="px-2 py-0.5 rounded-full font-bold text-[10px] uppercase
-                                {{ $item->status === 'disetujui' ? 'bg-emerald-100 text-emerald-800' : ($item->status === 'ditolak' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800') }}">
+                                {{ $item->status === 'disetujui' ? 'bg-emerald-100 text-emerald-800' : ($item->status === 'ditolak' ? 'bg-rose-100 text-rose-800' : ($item->status === 'dibatalkan' ? 'bg-slate-200 text-slate-700' : 'bg-amber-100 text-amber-800')) }}">
                                 {{ $item->status === 'pending' ? 'Proses' : ucfirst($item->status) }}
                             </span>
                         </td>

@@ -7,11 +7,12 @@ use App\Http\Requests\StoreLeaveRequest;
 use App\Models\AuditLog;
 use App\Models\Doctor;
 use App\Models\LeaveRequest;
+use App\Models\LeaveRequestApproval;
 use App\Services\LeaveWorkflowService;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
 
 class LeaveController extends Controller
 {
@@ -98,25 +99,30 @@ class LeaveController extends Controller
 
     public function cancel(Request $request, int $id)
     {
-        $leave = LeaveRequest::with(['approvals', 'attachments'])->findOrFail($id);
+        $leave = LeaveRequest::with('approvals')->findOrFail($id);
         Gate::authorize('cancel', $leave);
 
         DB::transaction(function () use ($leave, $request) {
-            foreach ($leave->attachments as $attachment) {
-                if ($attachment->storage_key) {
-                    Storage::disk('local')->delete($attachment->storage_key);
-                }
-            }
+            $oldValues = $leave->toArray();
+
+            $leave->update([
+                'status' => 'dibatalkan',
+                'current_step_order' => null,
+                'reviewed_at' => Carbon::now(),
+            ]);
+
+            $leave->approvals()
+                ->where('status', LeaveRequestApproval::STATUS_PENDING)
+                ->update(['status' => LeaveRequestApproval::STATUS_SKIPPED]);
 
             AuditLog::create([
                 'actor_user_id' => $request->user()->id,
                 'action' => 'LEAVE_CANCELLED_BY_DOCTOR',
                 'target_type' => 'LeaveRequest',
                 'target_id' => $leave->id,
-                'old_values' => $leave->toArray(),
+                'old_values' => $oldValues,
+                'new_values' => $leave->fresh()->toArray(),
             ]);
-
-            $leave->delete();
         });
 
         return redirect()->route('leaves.index')->with('success', 'Pengajuan cuti berhasil dibatalkan.');

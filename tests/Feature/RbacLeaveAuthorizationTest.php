@@ -219,11 +219,17 @@ class RbacLeaveAuthorizationTest extends TestCase
 
         $cancelableLeave = LeaveRequest::where('doctor_id', $this->doctor->id)->latest('id')->firstOrFail();
 
-        // Sebelum diapprove Manajer, dokter dapat membatalkan cutinya
+        // Sebelum diapprove Manajer, dokter dapat membatalkan cutinya (tersimpan dengan status dibatalkan)
         $this->actingAs($this->doctorUser)
             ->delete("/cuti/{$cancelableLeave->id}/batal")
             ->assertRedirect('/cuti');
-        $this->assertSoftDeleted('leave_requests', ['id' => $cancelableLeave->id]);
+        $this->assertDatabaseHas('leave_requests', [
+            'id' => $cancelableLeave->id,
+            'status' => 'dibatalkan',
+            'deleted_at' => null,
+        ]);
+        $this->actingAs($this->doctorUser)->get('/cuti')->assertSee('Dibatalkan');
+        $this->actingAs($this->manajerUser)->get('/dashboard/cuti')->assertSee('Dibatalkan');
 
         // Ajukan ulang, lalu Manajer approve -> dokter TIDAK dapat membatalkan lagi
         $lockedLeave = $this->submitPendingLeave(12, 13, 'seminar');
