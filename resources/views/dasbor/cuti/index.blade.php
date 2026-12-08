@@ -6,6 +6,9 @@
 @section('content')
 @php
     $canApproveLeaves = Auth::user()?->canApproveLeaves() ?? false;
+    $hideDirekturStep = (Auth::user()?->isManajer() ?? false)
+        && !(Auth::user()?->isAdmin() ?? false)
+        && !(Auth::user()?->isDirektur() ?? false);
 @endphp
 <div class="space-y-4 sm:space-y-6">
     <!-- Sticky Stat Metrics (Dapat ditutup agar tidak memakan banyak layar) -->
@@ -128,6 +131,7 @@
                     <div class="flex flex-col items-end gap-1 shrink-0">
                         @foreach($item->approvals as $step)
                             @continue($step->status === 'skipped')
+                            @continue($hideDirekturStep && strtolower($step->role?->name ?? $step->role_name) === 'direktur')
                             @if($step->status === 'approved')
                                 <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded-md font-bold text-[10px] whitespace-nowrap">{{ $step->role_name }}: Disetujui</span>
                             @elseif($step->status === 'rejected')
@@ -281,6 +285,7 @@
                             <div class="flex flex-col items-start gap-1">
                                 @foreach($item->approvals as $step)
                                     @continue($step->status === 'skipped')
+                                    @continue($hideDirekturStep && strtolower($step->role?->name ?? $step->role_name) === 'direktur')
                                     @if($step->status === 'approved')
                                         <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded font-bold text-[10px] whitespace-nowrap">{{ $step->role_name }}: Disetujui</span>
                                     @elseif($step->status === 'rejected')
