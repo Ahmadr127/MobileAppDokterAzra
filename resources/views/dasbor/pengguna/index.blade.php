@@ -8,6 +8,15 @@
     $canCreateUser = Auth::user()?->hasPermission(\App\Enums\PermissionName::UserCreate) ?? false;
     $canEditUser = Auth::user()?->hasPermission(\App\Enums\PermissionName::UserEdit) ?? false;
     $canDeleteUser = Auth::user()?->hasPermission(\App\Enums\PermissionName::UserDelete) ?? false;
+    $roleOrder = ['admin' => 1, 'direktur' => 2, 'manajer' => 3, 'doctor' => 4, 'dokter' => 4];
+    $shortRoleLabels = [
+        'admin' => 'Admin',
+        'direktur' => 'Direktur',
+        'manajer' => 'Manajer',
+        'doctor' => 'Dokter',
+        'dokter' => 'Dokter',
+    ];
+    $orderedRoles = $roles->sortBy(fn ($r) => $roleOrder[$r->name] ?? (100 + $r->id));
 @endphp
 
 <div class="space-y-4 sm:space-y-6">
@@ -16,8 +25,8 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
             <div class="flex flex-wrap items-center gap-2 text-xs">
                 <div id="dashboardSummaryInline" class="hidden flex flex-wrap items-center gap-1.5 text-[11px]">
-                    @foreach($roles as $role)
-                        <span class="px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-700 font-bold">{{ $role->display_name }}: {{ $role->users_count }}</span>
+                    @foreach($orderedRoles as $role)
+                        <span class="px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-700 font-bold">{{ $shortRoleLabels[$role->name] ?? $role->display_name }}: {{ $role->users_count }}</span>
                     @endforeach
                 </div>
             </div>
@@ -28,10 +37,10 @@
             </button>
         </div>
         <div id="dashboardSummaryCards" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3.5">
-            @foreach($roles as $role)
+            @foreach($orderedRoles as $role)
             <div class="bg-white p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-200 shadow-sm flex sm:block items-center justify-between">
                 <div class="min-w-0">
-                    <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider block truncate">{{ $role->display_name }}</span>
+                    <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider block truncate">{{ $shortRoleLabels[$role->name] ?? $role->display_name }}</span>
                     <p class="text-[10px] text-slate-400 sm:hidden font-mono truncate">{{ $role->name }}</p>
                 </div>
                 <div class="text-xl sm:text-2xl font-extrabold text-slate-800 sm:mt-1 tabular-nums">{{ $role->users_count }}</div>
@@ -49,22 +58,12 @@
                     <h3 class="font-bold text-sm text-slate-800">Daftar Akun User Terdaftar</h3>
                     <p class="text-[11px] text-slate-500 mt-0.5">Kelola akun pengguna dan penetapan role RS Azra.</p>
                 </div>
-                @php
-                    $roleOrder = ['dokter' => 1, 'manajer' => 2, 'direktur' => 3, 'admin' => 4];
-                    $shortRoleLabels = [
-                        'dokter' => 'Dokter',
-                        'manajer' => 'Manajer',
-                        'direktur' => 'Direktur',
-                        'admin' => 'Admin',
-                    ];
-                    $filterRoles = $roles->sortBy(fn ($r) => $roleOrder[$r->name] ?? (100 + $r->id));
-                @endphp
                 <div class="flex flex-wrap gap-1.5">
                     <a href="{{ route('dashboard.users.index', array_filter(['search' => $search ?? null])) }}"
                         class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap {{ empty($roleFilter) ? 'bg-azra-dark text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50' }}">
                         Semua
                     </a>
-                    @foreach($filterRoles as $role)
+                    @foreach($orderedRoles as $role)
                         <a href="{{ route('dashboard.users.index', array_filter(['role' => $role->name, 'search' => $search ?? null])) }}"
                             class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap {{ ($roleFilter ?? '') === $role->name ? 'bg-azra-dark text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50' }}">
                             {{ $shortRoleLabels[$role->name] ?? $role->display_name }}
