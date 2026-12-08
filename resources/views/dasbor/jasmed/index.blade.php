@@ -266,7 +266,7 @@
 @if($canCreate)
 <!-- Modal Tambah Tagihan Jasmed Baru -->
 <x-forms.modal id="createJasmedModal" title="Tambah Tagihan Jasa Medis Baru" subtitle="Catat rincian jasa medis baru untuk dokter terkait." max-width="max-w-md">
-    <form action="{{ route('dashboard.jasmed.store') }}" method="POST" class="space-y-3.5"
+    <form action="{{ route('dashboard.jasmed.store') }}" method="POST" autocomplete="off" class="space-y-3.5"
         data-confirm="Apakah Anda yakin ingin menambahkan tagihan jasa medis ini?"
         data-confirm-title="Konfirmasi Tambah Jasmed"
         data-confirm-btn="Ya, Tambahkan"
@@ -274,9 +274,10 @@
         @csrf
         <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Dokter</label>
-            <select name="doctor_id" required class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs">
+            <select name="doctor_id" id="createJasmedDoctorId" required class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs">
+                <option value="" disabled {{ old('doctor_id') ? '' : 'selected' }}>-</option>
                 @foreach($doctors as $doc)
-                    <option value="{{ $doc->id }}">{{ $doc->full_name }}</option>
+                    <option value="{{ $doc->id }}" {{ old('doctor_id') == $doc->id ? 'selected' : '' }}>{{ $doc->full_name }}</option>
                 @endforeach
             </select>
         </div>
@@ -298,7 +299,7 @@
             </div>
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Layanan</label>
-                <input type="date" name="service_date" value="{{ old('service_date', date('Y-m-d')) }}" required
+                <input type="date" name="service_date" id="createJasmedDate" value="{{ old('service_date') }}" min="{{ date('Y-m-d') }}" required
                     class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs">
             </div>
         </div>
@@ -365,6 +366,17 @@
 <script>
     document.addEventListener('DOMContentLoaded', () => initDashboardSummary('azra_jasmed_stats_collapsed'));
     function openCreateJasmedModal() {
+        const doctorSelect = document.getElementById('createJasmedDoctorId');
+        const dateInput = document.getElementById('createJasmedDate');
+        const now = new Date();
+        const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+
+        if (doctorSelect) doctorSelect.value = '';
+        if (dateInput) {
+            dateInput.min = today;
+            dateInput.value = '';
+        }
+
         document.getElementById('createJasmedModal')?.classList.remove('hidden');
     }
     function closeCreateJasmedModal() {

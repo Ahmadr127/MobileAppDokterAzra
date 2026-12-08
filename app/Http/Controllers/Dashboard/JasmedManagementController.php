@@ -51,7 +51,7 @@ class JasmedManagementController extends Controller
             'service_type' => 'required|string|max:150',
             'patient_label' => 'required|string|max:150',
             'amount' => 'required|numeric|min:1000',
-            'service_date' => 'required|date',
+            'service_date' => 'required|date|after_or_equal:today',
         ]);
 
         $serviceDate = Carbon::parse($request->service_date);
