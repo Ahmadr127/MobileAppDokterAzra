@@ -82,7 +82,7 @@
             @foreach($permissionsByGroup as $group => $perms)
             <div class="border border-slate-200 rounded-xl overflow-hidden">
                 <div class="px-3.5 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-azra-pine">{{ strtoupper($group) }}</span>
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-azra-pine">{{ strtoupper(str_replace('_', ' ', $group)) }}</span>
                     <button type="button" onclick="toggleGroupPermissions('{{ $group }}')"
                         class="text-[10px] font-bold text-slate-500 hover:text-azra-pine cursor-pointer transition">
                         Toggle Grup
