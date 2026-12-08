@@ -49,15 +49,25 @@
                     <h3 class="font-bold text-sm text-slate-800">Daftar Akun User Terdaftar</h3>
                     <p class="text-[11px] text-slate-500 mt-0.5">Kelola akun pengguna dan penetapan role RS Azra.</p>
                 </div>
+                @php
+                    $roleOrder = ['dokter' => 1, 'manajer' => 2, 'direktur' => 3, 'admin' => 4];
+                    $shortRoleLabels = [
+                        'dokter' => 'Dokter',
+                        'manajer' => 'Manajer',
+                        'direktur' => 'Direktur',
+                        'admin' => 'Admin',
+                    ];
+                    $filterRoles = $roles->sortBy(fn ($r) => $roleOrder[$r->name] ?? (100 + $r->id));
+                @endphp
                 <div class="flex flex-wrap gap-1.5">
                     <a href="{{ route('dashboard.users.index', array_filter(['search' => $search ?? null])) }}"
                         class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap {{ empty($roleFilter) ? 'bg-azra-dark text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50' }}">
                         Semua
                     </a>
-                    @foreach($roles as $role)
+                    @foreach($filterRoles as $role)
                         <a href="{{ route('dashboard.users.index', array_filter(['role' => $role->name, 'search' => $search ?? null])) }}"
                             class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap {{ ($roleFilter ?? '') === $role->name ? 'bg-azra-dark text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50' }}">
-                            {{ $role->display_name }}
+                            {{ $shortRoleLabels[$role->name] ?? $role->display_name }}
                         </a>
                     @endforeach
                 </div>
