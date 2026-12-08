@@ -316,7 +316,7 @@ class DoctorWebFlowTest extends TestCase
 
         // Endpoint lazy-loading pencarian dokter pengganti
         $searchRes = $this->actingAs($this->doctorUser)
-            ->getJson('/cuti/dokter-pengganti?q=' . urlencode('Citra'));
+            ->getJson('/cuti/dokter-pengganti?q=' . urlencode($otherDoctor->full_name));
         $searchRes->assertOk()
             ->assertJsonFragment(['id' => $otherDoctor->id, 'full_name' => $otherDoctor->full_name]);
 

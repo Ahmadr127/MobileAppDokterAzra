@@ -21,8 +21,11 @@ class UserManagementController extends Controller
         $roleFilter = trim((string) $request->query('role', ''));
         $search = mb_substr(trim((string) $request->query('search', '')), 0, 80);
 
-        $usersQuery = User::with('roles')->orderBy('id');
-        if ($roleFilter !== '') {
+        $usersQuery = $roleFilter === 'trashed'
+            ? User::onlyTrashed()->with(['roles', 'doctor' => fn ($q) => $q->withTrashed()])->orderByDesc('deleted_at')
+            : User::with('roles')->orderBy('id');
+
+        if ($roleFilter !== '' && $roleFilter !== 'trashed') {
             $usersQuery->whereHas('roles', fn ($q) => $q->where('name', $roleFilter));
         }
 
@@ -53,6 +56,7 @@ class UserManagementController extends Controller
         $roles = Role::withCount('users')->orderBy('id')->get();
         $totalUsers = User::count();
         $totalDoctors = User::whereHas('doctor')->count();
+        $trashedCount = User::onlyTrashed()->count();
 
         return view('dasbor.pengguna.index', compact(
             'users',
@@ -60,7 +64,8 @@ class UserManagementController extends Controller
             'roleFilter',
             'search',
             'totalUsers',
-            'totalDoctors'
+            'totalDoctors',
+            'trashedCount'
         ));
     }
 
@@ -306,5 +311,35 @@ class UserManagementController extends Controller
         });
 
         return back()->with('success', "Akun user \"{$user->name}\" berhasil dihapus.");
+    }
+
+    public function restore(int $id)
+    {
+        $user = User::onlyTrashed()
+            ->with(['roles', 'doctor' => fn ($q) => $q->withTrashed()])
+            ->findOrFail($id);
+
+        DB::transaction(function () use ($user) {
+            $user->restore();
+
+            if ($user->doctor) {
+                $user->doctor->restore();
+                $user->doctor->update(['is_active' => true]);
+            }
+
+            AuditLog::create([
+                'actor_user_id' => Auth::id(),
+                'action' => 'USER_RESTORED',
+                'target_type' => 'User',
+                'target_id' => $user->id,
+                'new_values' => [
+                    'name' => $user->name,
+                    'username' => $user->username,
+                    'doctor_id' => $user->doctor?->id,
+                ],
+            ]);
+        });
+
+        return back()->with('success', "Akun user \"{$user->name}\" berhasil dipulihkan.");
     }
 }

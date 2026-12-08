@@ -142,5 +142,6 @@ Route::prefix('dashboard')->name('dashboard.')->middleware(['web', 'auth', 'perm
     Route::post('/users', [UserManagementController::class, 'store'])->middleware('permission:user:create')->name('users.store');
     Route::get('/users/{id}/edit', [UserManagementController::class, 'edit'])->middleware('permission:user:edit')->name('users.edit');
     Route::patch('/users/{id}', [UserManagementController::class, 'update'])->middleware('permission:user:edit')->name('users.update');
+    Route::patch('/users/{id}/restore', [UserManagementController::class, 'restore'])->middleware('permission:user:edit')->name('users.restore');
     Route::delete('/users/{id}', [UserManagementController::class, 'destroy'])->middleware('permission:user:delete')->name('users.destroy');
 });

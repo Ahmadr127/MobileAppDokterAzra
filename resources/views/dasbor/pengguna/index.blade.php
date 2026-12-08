@@ -69,6 +69,10 @@
                             {{ $shortRoleLabels[$role->name] ?? $role->display_name }}
                         </a>
                     @endforeach
+                    <a href="{{ route('dashboard.users.index', array_filter(['role' => 'trashed', 'search' => $search ?? null])) }}"
+                        class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap {{ ($roleFilter ?? '') === 'trashed' ? 'bg-rose-600 text-white' : 'bg-white border border-rose-200 text-rose-600 hover:bg-rose-50' }}">
+                        Terhapus ({{ $trashedCount ?? 0 }})
+                    </a>
                 </div>
             </div>
             <div class="flex items-center gap-2.5 shrink-0">
@@ -110,7 +114,21 @@
                         <span class="text-[11px] italic text-slate-400">Tanpa role</span>
                     @endforelse
                 </div>
-                @if($canEditUser || ($canDeleteUser && $u->id !== Auth::id()))
+                @if($u->trashed() && $canEditUser)
+                <div class="flex items-center gap-2 pt-1">
+                    <form action="{{ route('dashboard.users.restore', $u->id) }}" method="POST" class="flex-1"
+                        data-confirm="Pulihkan akun user {{ $u->name }}?"
+                        data-confirm-title="Konfirmasi Pulihkan User"
+                        data-confirm-btn="Ya, Pulihkan"
+                        data-confirm-cancel="Tidak">
+                        @csrf
+                        @method('PATCH')
+                        <button type="submit" class="w-full py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs cursor-pointer transition">
+                            Pulihkan Akun
+                        </button>
+                    </form>
+                </div>
+                @elseif($canEditUser || ($canDeleteUser && $u->id !== Auth::id()))
                 <div class="flex items-center gap-2 pt-1">
                     @if($canEditUser)
                     <a href="{{ route('dashboard.users.edit', $u->id) }}"
@@ -178,6 +196,23 @@
                         @if($canEditUser || $canDeleteUser)
                         <td class="py-3.5 px-4 text-center whitespace-nowrap">
                             <div class="inline-flex items-center justify-center gap-1.5 flex-nowrap">
+                                @if($u->trashed())
+                                    @if($canEditUser)
+                                    <form action="{{ route('dashboard.users.restore', $u->id) }}" method="POST"
+                                        data-confirm="Pulihkan akun user {{ $u->name }}?"
+                                        data-confirm-title="Konfirmasi Pulihkan User"
+                                        data-confirm-btn="Ya, Pulihkan"
+                                        data-confirm-cancel="Tidak">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button type="submit"
+                                            class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer transition">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                                            <span>Pulihkan</span>
+                                        </button>
+                                    </form>
+                                    @endif
+                                @else
                                 @if($canEditUser)
                                 <a href="{{ route('dashboard.users.edit', $u->id) }}"
                                     title="Ubah Akun User"
@@ -202,6 +237,7 @@
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                                     </button>
                                 </form>
+                                @endif
                                 @endif
                             </div>
                         </td>
