@@ -34,7 +34,22 @@ class UserManagementController extends Controller
             });
         }
 
-        $users = $usersQuery->get();
+        $rolePriority = [
+            UserRole::Admin->value => 1,
+            UserRole::Direktur->value => 2,
+            UserRole::Manajer->value => 3,
+            UserRole::Doctor->value => 4,
+        ];
+
+        $users = $usersQuery->get()
+            ->sortBy(function (User $user) use ($rolePriority) {
+                $minPriority = $user->roles
+                    ->map(fn (Role $r) => $rolePriority[$r->name] ?? 50)
+                    ->min() ?? 99;
+
+                return [$minPriority, $user->id];
+            })
+            ->values();
         $roles = Role::withCount('users')->orderBy('id')->get();
         $totalUsers = User::count();
         $totalDoctors = User::whereHas('doctor')->count();
