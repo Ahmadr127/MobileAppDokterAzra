@@ -448,10 +448,18 @@ class DoctorWebFlowTest extends TestCase
         $this->assertDatabaseMissing('patients', ['id' => $patient->id]);
 
         // Admin bisa kelola Jasmed (CRUD)
+        $jasmedPatient = Patient::create([
+            'medical_record_no' => 'RM-JASMED-001',
+            'full_name' => 'Tn. Budi Santoso',
+            'age_years' => 45,
+            'care_type' => 'Rawat Inap',
+            'location_label' => 'Ruang Shofa 201',
+        ]);
+
         $this->actingAs($this->adminUser)->post('/dashboard/jasmed', [
             'doctor_id' => $this->doctor->id,
             'service_type' => 'Visite Rawat Inap',
-            'patient_label' => 'Tn. Budi Santoso',
+            'patient_id' => $jasmedPatient->id,
             'amount' => 250000,
             'service_date' => date('Y-m-d'),
         ])->assertRedirect();
