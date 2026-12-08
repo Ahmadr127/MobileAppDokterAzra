@@ -106,7 +106,7 @@
                 </div>
                 <div class="flex flex-wrap gap-1.5">
                     @forelse($u->roles as $r)
-                        <span class="px-2 py-0.5 rounded-md bg-azra-mint/70 text-azra-pine text-[10px] font-bold">{{ $r->display_name }}</span>
+                        <span class="px-2 py-0.5 rounded-md bg-azra-mint/70 text-azra-pine text-[10px] font-bold">{{ $shortRoleLabels[$r->name] ?? $r->display_name }}</span>
                     @empty
                         <span class="text-[11px] italic text-slate-400">Tanpa role</span>
                     @endforelse
@@ -170,7 +170,7 @@
                         <td class="py-3.5 px-4">
                             <div class="flex flex-wrap gap-1">
                                 @forelse($u->roles as $r)
-                                    <span class="px-2 py-0.5 rounded-md bg-azra-mint/70 text-azra-pine text-[10px] font-bold">{{ $r->display_name }}</span>
+                                    <span class="px-2 py-0.5 rounded-md bg-azra-mint/70 text-azra-pine text-[10px] font-bold">{{ $shortRoleLabels[$r->name] ?? $r->display_name }}</span>
                                 @empty
                                     <span class="text-[11px] italic text-slate-400">Tanpa role</span>
                                 @endforelse
