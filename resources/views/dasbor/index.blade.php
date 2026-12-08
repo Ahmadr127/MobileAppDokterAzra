@@ -19,17 +19,38 @@
 
 <div class="space-y-5">
     <!-- Baris KPI Ringkas (Langsung Data, Tanpa Banner Sambutan) -->
-    @if($canViewLeaves)
+    @if($canViewLeaves || $hasOperationalStats)
     <div class="space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
             <div id="dashboardSummaryInline" class="hidden flex flex-wrap items-center gap-1.5 text-[11px]">
-                @if($canApproveLeaves)
-                <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">Giliran Anda: {{ $stats['actionable_leaves'] }}</span>
+                @if($canViewLeaves)
+                    @if($canApproveLeaves)
+                    <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">Giliran Anda: {{ $stats['actionable_leaves'] }}</span>
+                    @endif
+                    <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">Diproses: {{ $stats['pending_leaves'] }}</span>
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">Disetujui: {{ $stats['approved_leaves'] }}</span>
+                    <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold">Ditolak: {{ $stats['rejected_leaves'] }}</span>
+                    <span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 font-bold">Dibatalkan: {{ $stats['cancelled_leaves'] }}</span>
                 @endif
-                <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">Diproses: {{ $stats['pending_leaves'] }}</span>
-                <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">Disetujui: {{ $stats['approved_leaves'] }}</span>
-                <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold">Ditolak: {{ $stats['rejected_leaves'] }}</span>
-                <span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 font-bold">Dibatalkan: {{ $stats['cancelled_leaves'] }}</span>
+                @if($canViewUsers)
+                    <span class="px-2 py-0.5 rounded-full bg-azra-mint text-azra-pine font-bold">User: {{ $stats['total_users'] }}</span>
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">Dokter: {{ $stats['total_doctors'] }}</span>
+                @endif
+                @if($canViewRoles)
+                    <span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 font-bold">Role: {{ $stats['total_roles'] }}</span>
+                @endif
+                @if($canViewWorkflows)
+                    <span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 font-bold">Workflow: {{ $stats['total_workflows'] }}</span>
+                @endif
+                @if($canViewJasmed)
+                    <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">Jasmed Proses: {{ $stats['pending_jasmed'] }}</span>
+                @endif
+                @if($canViewPatients)
+                    <span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 font-bold">Pasien: {{ $stats['total_patients'] }}</span>
+                @endif
+                @if($canViewVisits)
+                    <span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 font-bold">Visite Hari Ini: {{ $stats['visits_today'] }}</span>
+                @endif
             </div>
             <button type="button" onclick="toggleDashboardSummary('azra_home_stats_collapsed')"
                 class="ml-auto inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-azra-pine hover:border-azra-pine/40 text-[11px] font-bold shadow-2xs cursor-pointer transition">
@@ -38,7 +59,9 @@
             </button>
         </div>
 
-        <div id="dashboardSummaryCards" class="grid {{ $canApproveLeaves ? 'grid-cols-2 lg:grid-cols-5' : 'grid-cols-2 lg:grid-cols-4' }} gap-3">
+        <div id="dashboardSummaryCards" class="space-y-3">
+        @if($canViewLeaves)
+        <div class="grid {{ $canApproveLeaves ? 'grid-cols-2 lg:grid-cols-5' : 'grid-cols-2 lg:grid-cols-4' }} gap-3">
         @if($canApproveLeaves)
         <a href="{{ route('dashboard.leaves.index', ['status' => 'pending']) }}" class="group bg-white rounded-xl border border-slate-200 hover:border-azra-pine/40 p-4 transition">
             <div class="flex items-center justify-between gap-2">
@@ -96,14 +119,107 @@
             </div>
         </a>
         </div>
+        @endif
+
+        @if($hasOperationalStats)
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+            @if($canViewUsers)
+            <a href="{{ route('dashboard.users.index') }}" class="group bg-white rounded-xl border border-slate-200 hover:border-azra-pine/40 p-4 transition">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-semibold text-slate-500">Akun User</span>
+                    <span class="w-2 h-2 rounded-full bg-azra-pine shrink-0"></span>
+                </div>
+                <div class="mt-2 flex items-baseline justify-between">
+                    <span class="text-2xl font-extrabold text-slate-900 tabular-nums">{{ $stats['total_users'] }}</span>
+                    <span class="text-[11px] font-semibold text-azra-pine bg-azra-mint px-2 py-0.5 rounded-md">Terdaftar</span>
+                </div>
+            </a>
+
+            <a href="{{ route('dashboard.users.index', ['role' => 'doctor']) }}" class="group bg-white rounded-xl border border-slate-200 hover:border-azra-pine/40 p-4 transition">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-semibold text-slate-500">Dokter Aktif</span>
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+                </div>
+                <div class="mt-2 flex items-baseline justify-between">
+                    <span class="text-2xl font-extrabold text-slate-900 tabular-nums">{{ $stats['total_doctors'] }}</span>
+                    <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">Aktif</span>
+                </div>
+            </a>
+            @endif
+
+            @if($canViewRoles)
+            <a href="{{ route('dashboard.roles.index') }}" class="group bg-white rounded-xl border border-slate-200 hover:border-azra-pine/40 p-4 transition">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-semibold text-slate-500">Role RBAC</span>
+                    <span class="w-2 h-2 rounded-full bg-slate-500 shrink-0"></span>
+                </div>
+                <div class="mt-2 flex items-baseline justify-between">
+                    <span class="text-2xl font-extrabold text-slate-900 tabular-nums">{{ $stats['total_roles'] }}</span>
+                    <span class="text-[11px] font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md">Role</span>
+                </div>
+            </a>
+            @endif
+
+            @if($canViewWorkflows)
+            <a href="{{ route('dashboard.workflows.index') }}" class="group bg-white rounded-xl border border-slate-200 hover:border-azra-pine/40 p-4 transition">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-semibold text-slate-500">Workflow Approval</span>
+                    <span class="w-2 h-2 rounded-full bg-indigo-500 shrink-0"></span>
+                </div>
+                <div class="mt-2 flex items-baseline justify-between">
+                    <span class="text-2xl font-extrabold text-slate-900 tabular-nums">{{ $stats['total_workflows'] }}</span>
+                    <span class="text-[11px] font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md">Alur</span>
+                </div>
+            </a>
+            @endif
+
+            @if($canViewJasmed)
+            <a href="{{ route('dashboard.jasmed.index', ['status' => 'pending']) }}" class="group bg-white rounded-xl border border-slate-200 hover:border-azra-pine/40 p-4 transition">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-semibold text-slate-500">Jasmed Proses</span>
+                    <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
+                </div>
+                <div class="mt-2 flex items-baseline justify-between">
+                    <span class="text-2xl font-extrabold {{ $stats['pending_jasmed'] > 0 ? 'text-amber-600' : 'text-slate-900' }} tabular-nums">{{ $stats['pending_jasmed'] }}</span>
+                    <span class="text-[11px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md">Verifikasi</span>
+                </div>
+            </a>
+            @endif
+
+            @if($canViewPatients)
+            <a href="{{ route('dashboard.patients.master.index') }}" class="group bg-white rounded-xl border border-slate-200 hover:border-azra-pine/40 p-4 transition">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-semibold text-slate-500">Master Pasien</span>
+                    <span class="w-2 h-2 rounded-full bg-sky-500 shrink-0"></span>
+                </div>
+                <div class="mt-2 flex items-baseline justify-between">
+                    <span class="text-2xl font-extrabold text-slate-900 tabular-nums">{{ $stats['total_patients'] }}</span>
+                    <span class="text-[11px] font-semibold text-sky-700 bg-sky-50 px-2 py-0.5 rounded-md">Pasien</span>
+                </div>
+            </a>
+            @endif
+
+            @if($canViewVisits)
+            <a href="{{ route('dashboard.patients.index') }}" class="group bg-white rounded-xl border border-slate-200 hover:border-azra-pine/40 p-4 transition">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-semibold text-slate-500">Jadwal Visite Hari Ini</span>
+                    <span class="w-2 h-2 rounded-full bg-teal-500 shrink-0"></span>
+                </div>
+                <div class="mt-2 flex items-baseline justify-between">
+                    <span class="text-2xl font-extrabold text-slate-900 tabular-nums">{{ $stats['visits_today'] }}</span>
+                    <span class="text-[11px] font-semibold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-md">Hari Ini</span>
+                </div>
+            </a>
+            @endif
+        </div>
+        @endif
+        </div>
     </div>
     @endif
 
-    <!-- Workspace Utama 2 Kolom -->
-    <div class="grid grid-cols-1 {{ $canViewLeaves && $hasOperationalStats ? 'xl:grid-cols-3' : '' }} gap-5 items-start">
-        <!-- Kolom Kiri: Pengajuan Cuti Terbaru -->
-        @if($canViewLeaves)
-        <div class="{{ $hasOperationalStats ? 'xl:col-span-2' : '' }} bg-white rounded-xl border border-slate-200 overflow-hidden">
+    <!-- Pengajuan Cuti Terbaru (Full Width) -->
+    @if($canViewLeaves)
+        <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
             <div class="px-4 py-3.5 border-b border-slate-200 flex items-center justify-between gap-2">
                 <div class="flex items-center space-x-2">
                     <h2 class="text-sm font-bold text-slate-800">Pengajuan Cuti Terbaru</h2>
@@ -240,87 +356,6 @@
             </div>
         </div>
         @endif
-
-        <!-- Kolom Kanan: Ringkasan Modul Operasional & Akses -->
-        @if($hasOperationalStats)
-        <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
-            <div class="px-4 py-3.5 border-b border-slate-200">
-                <h2 class="text-sm font-bold text-slate-800">Data Operasional & Akses</h2>
-            </div>
-            <div class="divide-y divide-slate-100 text-xs">
-                @if($canViewUsers)
-                <a href="{{ route('dashboard.users.index') }}" class="px-4 py-3 flex items-center justify-between hover:bg-slate-50 transition">
-                    <div>
-                        <div class="font-semibold text-slate-800">Akun User</div>
-                        <div class="text-[11px] text-slate-400">Dokter, Admin, Manajer, Direktur</div>
-                    </div>
-                    <span class="text-base font-extrabold text-slate-900 tabular-nums">{{ $stats['total_users'] }}</span>
-                </a>
-                @endif
-
-                @if($canViewRoles)
-                <a href="{{ route('dashboard.roles.index') }}" class="px-4 py-3 flex items-center justify-between hover:bg-slate-50 transition">
-                    <div>
-                        <div class="font-semibold text-slate-800">Role RBAC</div>
-                        <div class="text-[11px] text-slate-400">Role sistem & kustom</div>
-                    </div>
-                    <span class="text-base font-extrabold text-slate-900 tabular-nums">{{ $stats['total_roles'] }}</span>
-                </a>
-                @endif
-
-                @if($canViewWorkflows)
-                <a href="{{ route('dashboard.workflows.index') }}" class="px-4 py-3 flex items-center justify-between hover:bg-slate-50 transition">
-                    <div>
-                        <div class="font-semibold text-slate-800">Workflow Approval</div>
-                        <div class="text-[11px] text-slate-400">Alur persetujuan dinamis</div>
-                    </div>
-                    <span class="text-base font-extrabold text-slate-900 tabular-nums">{{ $stats['total_workflows'] }}</span>
-                </a>
-                @endif
-
-                @if($canViewUsers)
-                <a href="{{ route('dashboard.users.index') }}" class="px-4 py-3 flex items-center justify-between hover:bg-slate-50 transition">
-                    <div>
-                        <div class="font-semibold text-slate-800">Dokter Aktif</div>
-                        <div class="text-[11px] text-slate-400">Profil klinis & pengganti</div>
-                    </div>
-                    <span class="text-base font-extrabold text-slate-900 tabular-nums">{{ $stats['total_doctors'] }}</span>
-                </a>
-                @endif
-
-                @if($canViewJasmed)
-                <a href="{{ route('dashboard.jasmed.index') }}" class="px-4 py-3 flex items-center justify-between hover:bg-slate-50 transition">
-                    <div>
-                        <div class="font-semibold text-slate-800">Jasmed Menunggu</div>
-                        <div class="text-[11px] text-slate-400">Perlu verifikasi & pencairan</div>
-                    </div>
-                    <span class="text-base font-extrabold {{ $stats['pending_jasmed'] > 0 ? 'text-amber-600' : 'text-slate-900' }} tabular-nums">{{ $stats['pending_jasmed'] }}</span>
-                </a>
-                @endif
-
-                @if($canViewPatients)
-                <a href="{{ route('dashboard.patients.master.index') }}" class="px-4 py-3 flex items-center justify-between hover:bg-slate-50 transition">
-                    <div>
-                        <div class="font-semibold text-slate-800">Master Pasien</div>
-                        <div class="text-[11px] text-slate-400">Pasien terdaftar RS Azra</div>
-                    </div>
-                    <span class="text-base font-extrabold text-slate-900 tabular-nums">{{ $stats['total_patients'] }}</span>
-                </a>
-                @endif
-
-                @if($canViewVisits)
-                <a href="{{ route('dashboard.patients.index') }}" class="px-4 py-3 flex items-center justify-between hover:bg-slate-50 transition">
-                    <div>
-                        <div class="font-semibold text-slate-800">Jadwal Visite Hari Ini</div>
-                        <div class="text-[11px] text-slate-400">Poli, Rawat Inap & IGD</div>
-                    </div>
-                    <span class="text-base font-extrabold text-slate-900 tabular-nums">{{ $stats['visits_today'] }}</span>
-                </a>
-                @endif
-            </div>
-        </div>
-        @endif
-    </div>
 </div>
 
 <!-- Modal Penolakan Cuti dari Dashboard -->

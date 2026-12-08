@@ -66,7 +66,7 @@ class DashboardHomeController extends Controller
             'total_doctors' => $user->hasPermission(PermissionName::UserView) ? Doctor::where('is_active', true)->count() : null,
             'total_patients' => $user->hasPermission(PermissionName::PatientView) ? Patient::count() : null,
             'visits_today' => $user->hasPermission(PermissionName::VisitView) ? PatientVisit::whereDate('scheduled_at', Carbon::today())->count() : null,
-            'pending_jasmed' => $user->hasPermission(PermissionName::JasmedView) ? JasmedItem::where('status', 'menunggu')->count() : null,
+            'pending_jasmed' => $user->hasPermission(PermissionName::JasmedView) ? JasmedItem::where('status', 'pending')->count() : null,
             'unread_notifications' => Notification::where('user_id', $user->id)->where('is_read', false)->count(),
         ];
 
