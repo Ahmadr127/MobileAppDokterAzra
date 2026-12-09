@@ -21,7 +21,7 @@
         @endif
     </div>
 
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm divide-y divide-slate-100 overflow-hidden">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm divide-y divide-slate-100 overflow-hidden max-h-[70vh] overflow-y-auto">
         @forelse($notifications as $item)
         <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 {{ !$item->is_read ? 'bg-azra-mint/30' : '' }}">
             <div class="space-y-1 min-w-0">

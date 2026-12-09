@@ -86,7 +86,7 @@
             </div>
         </div>
 
-        <div id="visitsListContainer" class="transition-opacity duration-150">
+        <div id="visitsListContainer" class="transition-opacity duration-150 max-h-[65vh] overflow-y-auto">
         <!-- Mobile / Tablet Card View -->
         <div class="lg:hidden divide-y divide-slate-100">
             @forelse($visits as $visit)

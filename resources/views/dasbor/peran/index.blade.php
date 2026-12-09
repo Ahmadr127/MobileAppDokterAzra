@@ -62,6 +62,7 @@
             @endif
         </div>
 
+        <div class="max-h-[65vh] overflow-y-auto">
         <!-- Mobile / Tablet Card View -->
         <div class="lg:hidden divide-y divide-slate-100">
             @foreach($roles as $role)
@@ -189,6 +190,7 @@
                     @endforeach
                 </tbody>
             </table>
+        </div>
         </div>
     </div>
 </div>

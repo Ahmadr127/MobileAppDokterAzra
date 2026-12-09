@@ -28,6 +28,7 @@
             @endif
         </div>
 
+        <div class="max-h-[65vh] overflow-y-auto">
         <!-- Mobile Card View -->
         <div class="lg:hidden divide-y divide-slate-100">
             @forelse($workflows as $wf)
@@ -159,6 +160,7 @@
                     @endforelse
                 </tbody>
             </table>
+        </div>
         </div>
     </div>
 </div>

@@ -81,7 +81,7 @@
             </div>
         </div>
 
-        <div id="patientsMasterListContainer" class="transition-opacity duration-150">
+        <div id="patientsMasterListContainer" class="transition-opacity duration-150 max-h-[65vh] overflow-y-auto">
         <!-- Mobile / Tablet Card View -->
         <div class="lg:hidden divide-y divide-slate-100">
             @forelse($patients as $patient)

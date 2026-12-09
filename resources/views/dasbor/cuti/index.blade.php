@@ -128,7 +128,7 @@
             </form>
         </div>
 
-        <div id="leavesListContainer" class="transition-opacity duration-150">
+        <div id="leavesListContainer" class="transition-opacity duration-150 max-h-[65vh] overflow-y-auto">
 
         <!-- Tampilan Kartu Ringkas untuk Mobile & Tablet (Tanpa Gulir Horizontal) -->
         <div class="lg:hidden divide-y divide-slate-100">
