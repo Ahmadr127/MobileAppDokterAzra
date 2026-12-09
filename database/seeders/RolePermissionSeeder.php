@@ -58,6 +58,7 @@ class RolePermissionSeeder extends Seeder
                 PermissionName::UserCreate,
                 PermissionName::UserEdit,
                 PermissionName::UserDelete,
+                PermissionName::UserRestore,
                 PermissionName::RoleView,
                 PermissionName::RoleCreate,
                 PermissionName::RoleEdit,

@@ -40,6 +40,7 @@ enum PermissionName: string
     case UserCreate = 'user:create';
     case UserEdit = 'user:edit';
     case UserDelete = 'user:delete';
+    case UserRestore = 'user:restore';
 
     case RoleView = 'role:view';
     case RoleCreate = 'role:create';
@@ -77,7 +78,8 @@ enum PermissionName: string
             self::UserView,
             self::UserCreate,
             self::UserEdit,
-            self::UserDelete => 'user',
+            self::UserDelete,
+            self::UserRestore => 'user',
             self::RoleView,
             self::RoleCreate,
             self::RoleEdit,
@@ -117,6 +119,7 @@ enum PermissionName: string
             self::UserCreate => 'Membuat akun user baru',
             self::UserEdit => 'Mengubah akun user dan penetapan role',
             self::UserDelete => 'Menghapus akun user',
+            self::UserRestore => 'Memulihkan akun user yang sudah dihapus (soft delete)',
             self::RoleView => 'Melihat daftar role dan permission',
             self::RoleCreate => 'Membuat role baru',
             self::RoleEdit => 'Mengubah role dan penetapan permission',

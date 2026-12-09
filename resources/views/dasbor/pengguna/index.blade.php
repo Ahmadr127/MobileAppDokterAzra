@@ -8,6 +8,7 @@
     $canCreateUser = Auth::user()?->hasPermission(\App\Enums\PermissionName::UserCreate) ?? false;
     $canEditUser = Auth::user()?->hasPermission(\App\Enums\PermissionName::UserEdit) ?? false;
     $canDeleteUser = Auth::user()?->hasPermission(\App\Enums\PermissionName::UserDelete) ?? false;
+    $canRestoreUser = Auth::user()?->hasPermission(\App\Enums\PermissionName::UserRestore) ?? false;
     $roleOrder = ['admin' => 1, 'direktur' => 2, 'manajer' => 3, 'doctor' => 4, 'dokter' => 4];
     $shortRoleLabels = [
         'admin' => 'Admin',
@@ -114,7 +115,7 @@
                         <span class="text-[11px] italic text-slate-400">Tanpa role</span>
                     @endforelse
                 </div>
-                @if($u->trashed() && $canEditUser)
+                @if($u->trashed() && $canRestoreUser)
                 <div class="flex items-center gap-2 pt-1">
                     <form action="{{ route('dashboard.users.restore', $u->id) }}" method="POST" class="flex-1"
                         data-confirm="Pulihkan akun user {{ $u->name }}?"
@@ -166,7 +167,7 @@
                         <th class="py-3.5 px-4">Nama & Email</th>
                         <th class="py-3.5 px-4">Username</th>
                         <th class="py-3.5 px-4">Role Aktif</th>
-                        @if($canEditUser || $canDeleteUser)
+                        @if($canEditUser || $canDeleteUser || $canRestoreUser)
                         <th class="py-3.5 px-4 text-center whitespace-nowrap">Aksi</th>
                         @endif
                     </tr>
@@ -193,11 +194,11 @@
                                 @endforelse
                             </div>
                         </td>
-                        @if($canEditUser || $canDeleteUser)
+                        @if($canEditUser || $canDeleteUser || $canRestoreUser)
                         <td class="py-3.5 px-4 text-center whitespace-nowrap">
                             <div class="inline-flex items-center justify-center gap-1.5 flex-nowrap">
                                 @if($u->trashed())
-                                    @if($canEditUser)
+                                    @if($canRestoreUser)
                                     <form action="{{ route('dashboard.users.restore', $u->id) }}" method="POST"
                                         data-confirm="Pulihkan akun user {{ $u->name }}?"
                                         data-confirm-title="Konfirmasi Pulihkan User"
@@ -245,7 +246,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="{{ ($canEditUser || $canDeleteUser) ? 4 : 3 }}" class="py-10 text-center text-slate-400">
+                        <td colspan="{{ ($canEditUser || $canDeleteUser || $canRestoreUser) ? 4 : 3 }}" class="py-10 text-center text-slate-400">
                             Belum ada akun user untuk filter role ini.
                         </td>
                     </tr>
