@@ -106,5 +106,6 @@
             }
         }
     </script>
+    <x-scripts.prevent-double-submit />
 </body>
 </html>

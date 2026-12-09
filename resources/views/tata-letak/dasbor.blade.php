@@ -418,23 +418,27 @@
                 applySidebarState(true);
             }
 
-            document.querySelectorAll('form[data-confirm]').forEach(form => {
-                form.addEventListener('submit', function(e) {
-                    if (this.dataset.confirmed === 'true') return;
-                    e.preventDefault();
+            document.addEventListener('submit', function(e) {
+                const form = e.target;
+                if (!form || !form.hasAttribute || !form.hasAttribute('data-confirm')) return;
+                if (form.dataset.confirmed === 'true') return;
+                if (form.checkValidity && !form.checkValidity()) {
+                    form.reportValidity();
+                    return;
+                }
+                e.preventDefault();
 
-                    const targetForm = this;
-                    openAzraConfirm({
-                        title: targetForm.dataset.confirmTitle || 'Konfirmasi',
-                        message: targetForm.dataset.confirm,
-                        yesText: targetForm.dataset.confirmBtn || 'Ya',
-                        cancelText: targetForm.dataset.confirmCancel || 'Tidak',
-                        isDanger: targetForm.dataset.confirmDanger === 'true',
-                        onConfirm: () => {
-                            targetForm.dataset.confirmed = 'true';
-                            targetForm.submit();
-                        }
-                    });
+                openAzraConfirm({
+                    title: form.dataset.confirmTitle || 'Konfirmasi',
+                    message: form.dataset.confirm,
+                    yesText: form.dataset.confirmBtn || 'Ya',
+                    cancelText: form.dataset.confirmCancel || 'Tidak',
+                    isDanger: form.dataset.confirmDanger === 'true',
+                    onConfirm: () => {
+                        form.dataset.confirmed = 'true';
+                        if (window.lockSubmittingForm && !window.lockSubmittingForm(form)) return;
+                        form.submit();
+                    }
                 });
             });
         });
@@ -780,6 +784,7 @@
             syncValidity();
         }
     </script>
+    <x-scripts.prevent-double-submit />
     @stack('scripts')
 </body>
 </html>

@@ -277,11 +277,13 @@
                     type: form.getAttribute('data-confirm-type') || 'pine',
                     onConfirm: () => {
                         form.dataset.confirmed = 'true';
+                        if (window.lockSubmittingForm && !window.lockSubmittingForm(form)) return;
                         form.submit();
                     }
                 });
             }
         });
     </script>
+    <x-scripts.prevent-double-submit />
 </body>
 </html>
