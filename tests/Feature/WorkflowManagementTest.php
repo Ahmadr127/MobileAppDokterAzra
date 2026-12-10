@@ -112,7 +112,8 @@ class WorkflowManagementTest extends TestCase
 
         $this->actingAs($this->adminUser)->get('/dashboard/workflows')
             ->assertStatus(200)
-            ->assertSee('Persetujuan Cuti Dokter Standar');
+            ->assertSee('Persetujuan Cuti Ketua KSM')
+            ->assertSee('Persetujuan Cuti Anggota KSM');
 
         $this->actingAs($this->adminUser)->get('/dashboard/workflows/create')
             ->assertStatus(200)
@@ -167,8 +168,8 @@ class WorkflowManagementTest extends TestCase
         $this->actingAs($this->adminUser)->delete("/dashboard/workflows/{$workflow->id}")
             ->assertSessionHasErrors('workflow');
 
-        // Kembalikan default ke workflow standar lalu hapus workflow uji
-        $stdWorkflow = ApprovalWorkflow::where('name', 'Persetujuan Cuti Dokter Standar')->firstOrFail();
+        // Kembalikan default ke workflow standar (Ketua KSM) lalu hapus workflow uji
+        $stdWorkflow = ApprovalWorkflow::where('name', 'Persetujuan Cuti Ketua KSM')->firstOrFail();
         $this->actingAs($this->adminUser)->patch("/dashboard/workflows/{$stdWorkflow->id}/default")->assertRedirect();
 
         $this->actingAs($this->adminUser)->delete("/dashboard/workflows/{$workflow->id}")->assertRedirect();

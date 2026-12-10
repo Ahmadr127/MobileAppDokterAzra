@@ -81,19 +81,37 @@ class LeaveWorkflowService
 
         $stepsToCreate = [];
         if ($hasChairInKsm) {
-            $stepsToCreate[] = [
-                'workflow_step_id' => null,
-                'step_order' => 1,
-                'step_name' => 'Ketua KSM',
-                'role_id' => $ketuaKsmRole->id,
-            ];
-            foreach ($workflow->steps as $index => $step) {
+            $ksmWorkflow = ApprovalWorkflow::with('steps')
+                ->where('is_active', true)
+                ->whereHas('steps', fn ($q) => $q->where('role_id', $ketuaKsmRole->id))
+                ->orderBy('id')
+                ->first();
+
+            if ($ksmWorkflow && $ksmWorkflow->steps->isNotEmpty()) {
+                $workflow = $ksmWorkflow;
+                foreach ($workflow->steps as $index => $step) {
+                    $stepsToCreate[] = [
+                        'workflow_step_id' => $step->id,
+                        'step_order' => $index + 1,
+                        'step_name' => $step->name,
+                        'role_id' => $step->role_id,
+                    ];
+                }
+            } else {
                 $stepsToCreate[] = [
-                    'workflow_step_id' => $step->id,
-                    'step_order' => $index + 2,
-                    'step_name' => $step->name,
-                    'role_id' => $step->role_id,
+                    'workflow_step_id' => null,
+                    'step_order' => 1,
+                    'step_name' => 'Ketua KSM',
+                    'role_id' => $ketuaKsmRole->id,
                 ];
+                foreach ($workflow->steps as $index => $step) {
+                    $stepsToCreate[] = [
+                        'workflow_step_id' => $step->id,
+                        'step_order' => $index + 2,
+                        'step_name' => $step->name,
+                        'role_id' => $step->role_id,
+                    ];
+                }
             }
         } else {
             foreach ($workflow->steps as $index => $step) {
