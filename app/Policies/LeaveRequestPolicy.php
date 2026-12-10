@@ -3,6 +3,7 @@
 namespace App\Policies;
 
 use App\Enums\PermissionName;
+use App\Enums\UserRole;
 use App\Models\LeaveRequest;
 use App\Models\User;
 
@@ -31,12 +32,24 @@ class LeaveRequestPolicy
 
     public function approve(User $user, LeaveRequest $leave): bool
     {
-        if (!$user->hasPermission(PermissionName::LeaveApprove) || $leave->status !== 'pending') {
+        if ($leave->status !== 'pending') {
             return false;
         }
 
         $activeStep = $leave->activeApprovalStep();
         if (!$activeStep) {
+            return false;
+        }
+
+        if ($activeStep->role?->name === UserRole::KetuaKsm->value) {
+            return $user->hasPermission(PermissionName::LeaveApproveKsm)
+                && $user->doctor !== null
+                && $user->doctor->is_ksm_chair
+                && !empty($user->doctor->ksm_name)
+                && $user->doctor->ksm_name === $leave->doctor?->ksm_name;
+        }
+
+        if (!$user->hasPermission(PermissionName::LeaveApprove)) {
             return false;
         }
 

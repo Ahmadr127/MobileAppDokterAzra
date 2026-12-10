@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers\Web;
 
+use App\Enums\PermissionName;
+use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Auth;
-use App\Models\Doctor;
-use App\Models\PatientVisit;
 use App\Models\LeaveRequest;
-use Carbon\Carbon;
+use App\Models\LeaveRequestApproval;
+use Illuminate\Support\Facades\Auth;
 
 class HomeController extends Controller
 {
@@ -16,30 +16,41 @@ class HomeController extends Controller
         $user = Auth::user();
         $doctor = $user->requireDoctor();
 
-        $today = Carbon::today();
-        $visits = PatientVisit::with('patient')
-            ->where('doctor_id', $doctor->id)
-            ->whereDate('visit_date', $today)
-            ->orderBy('scheduled_at')
-            ->get();
-
-        $totalInap = $visits->filter(fn($v) => str_contains($v->patient->care_type, 'Rawat Inap'))->count();
-        $belumVisit = $visits->where('visit_status', 'belum_visit')->count();
-        $poli = $visits->filter(fn($v) => str_contains($v->patient->care_type, 'Poli'))->count();
-
-        $upcomingVisit = $visits->firstWhere('visit_status', 'belum_visit') ?? $visits->first();
         $pendingLeaveCount = LeaveRequest::where('doctor_id', $doctor->id)
             ->whereIn('status', ['pending', 'approved_l1'])
             ->count();
 
+        $canApproveKsm = $user->hasPermission(PermissionName::LeaveApproveKsm)
+            && $doctor->is_ksm_chair
+            && !empty($doctor->ksm_name);
+
+        $ksmPendingLeaves = collect();
+        if ($canApproveKsm) {
+            $ksmPendingLeaves = LeaveRequest::with([
+                'doctor',
+                'poliReplacementDoctor',
+                'igdReplacementDoctor',
+                'visiteReplacementDoctor',
+                'igdVisiteReplacementDoctor',
+                'approvals.role',
+            ])
+                ->where('status', 'pending')
+                ->where('doctor_id', '!=', $doctor->id)
+                ->whereHas('doctor', fn ($dq) => $dq->where('ksm_name', $doctor->ksm_name))
+                ->whereHas('approvals', function ($aq) {
+                    $aq->whereColumn('leave_request_approvals.step_order', 'leave_requests.current_step_order')
+                        ->where('leave_request_approvals.status', LeaveRequestApproval::STATUS_PENDING)
+                        ->whereHas('role', fn ($rq) => $rq->where('name', UserRole::KetuaKsm->value));
+                })
+                ->orderByDesc('submitted_at')
+                ->get();
+        }
+
         return view('dokter.beranda', compact(
             'doctor',
-            'visits',
-            'totalInap',
-            'belumVisit',
-            'poli',
-            'upcomingVisit',
-            'pendingLeaveCount'
+            'pendingLeaveCount',
+            'canApproveKsm',
+            'ksmPendingLeaves'
         ));
     }
 }

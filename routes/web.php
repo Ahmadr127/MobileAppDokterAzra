@@ -53,6 +53,10 @@ Route::middleware(['web', 'auth', 'permission:portal:doctor'])->group(function (
         Route::post('/cuti', [LeaveController::class, 'store'])->name('leaves.store');
         Route::delete('/cuti/{id}/batal', [LeaveController::class, 'cancel'])->name('leaves.cancel');
     });
+    Route::middleware('permission:leave:approve_ksm')->group(function () {
+        Route::post('/cuti/{id}/ksm-approve', [LeaveController::class, 'approveByKsm'])->name('leaves.ksm-approve');
+        Route::post('/cuti/{id}/ksm-reject', [LeaveController::class, 'rejectByKsm'])->name('leaves.ksm-reject');
+    });
 
     // Notifikasi
     Route::get('/notifikasi', [NotificationController::class, 'index'])->name('notifications.index');

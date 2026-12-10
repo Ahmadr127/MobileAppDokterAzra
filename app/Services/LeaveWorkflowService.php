@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\PermissionName;
+use App\Enums\UserRole;
 use App\Models\ApprovalWorkflow;
 use App\Models\AuditLog;
 use App\Models\Doctor;
@@ -10,6 +11,7 @@ use App\Models\LeaveAttachment;
 use App\Models\LeaveRequest;
 use App\Models\LeaveRequestApproval;
 use App\Models\Notification;
+use App\Models\Role;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\UploadedFile;
@@ -66,9 +68,47 @@ class LeaveWorkflowService
         $endDate = Carbon::parse($validated['end_date']);
         $durationDays = (int) $startDate->diffInDays($endDate, true) + 1;
         $workflow = $this->resolveWorkflowForDuration($durationDays);
-        $firstStep = $workflow->steps->first();
 
-        return DB::transaction(function () use ($doctor, $validated, $startDate, $endDate, $durationDays, $attachment, $workflow, $firstStep) {
+        $ketuaKsmRole = Role::where('name', UserRole::KetuaKsm->value)->first();
+        $hasChairInKsm = !$doctor->is_ksm_chair
+            && !empty($doctor->ksm_name)
+            && $ketuaKsmRole !== null
+            && Doctor::query()
+                ->where('ksm_name', $doctor->ksm_name)
+                ->where('is_ksm_chair', true)
+                ->where('is_active', true)
+                ->exists();
+
+        $stepsToCreate = [];
+        if ($hasChairInKsm) {
+            $stepsToCreate[] = [
+                'workflow_step_id' => null,
+                'step_order' => 1,
+                'step_name' => 'Ketua KSM',
+                'role_id' => $ketuaKsmRole->id,
+            ];
+            foreach ($workflow->steps as $index => $step) {
+                $stepsToCreate[] = [
+                    'workflow_step_id' => $step->id,
+                    'step_order' => $index + 2,
+                    'step_name' => $step->name,
+                    'role_id' => $step->role_id,
+                ];
+            }
+        } else {
+            foreach ($workflow->steps as $index => $step) {
+                $stepsToCreate[] = [
+                    'workflow_step_id' => $step->id,
+                    'step_order' => $index + 1,
+                    'step_name' => $step->name,
+                    'role_id' => $step->role_id,
+                ];
+            }
+        }
+
+        $firstStep = $stepsToCreate[0];
+
+        return DB::transaction(function () use ($doctor, $validated, $startDate, $endDate, $durationDays, $attachment, $workflow, $stepsToCreate, $firstStep, $hasChairInKsm) {
             $leave = LeaveRequest::create([
                 'doctor_id' => $doctor->id,
                 'leave_reason_category' => $validated['leave_reason_category'],
@@ -82,17 +122,17 @@ class LeaveWorkflowService
                 'igd_visite_replacement_doctor_id' => $validated['igd_visite_replacement_doctor_id'] ?? null,
                 'workflow_id' => $workflow->id,
                 'status' => 'pending',
-                'current_step_order' => $firstStep->step_order,
+                'current_step_order' => $firstStep['step_order'],
                 'submitted_at' => Carbon::now(),
             ]);
 
-            foreach ($workflow->steps as $step) {
+            foreach ($stepsToCreate as $stepData) {
                 LeaveRequestApproval::create([
                     'leave_request_id' => $leave->id,
-                    'workflow_step_id' => $step->id,
-                    'step_order' => $step->step_order,
-                    'step_name' => $step->name,
-                    'role_id' => $step->role_id,
+                    'workflow_step_id' => $stepData['workflow_step_id'],
+                    'step_order' => $stepData['step_order'],
+                    'step_name' => $stepData['step_name'],
+                    'role_id' => $stepData['role_id'],
                     'status' => LeaveRequestApproval::STATUS_PENDING,
                 ]);
             }
@@ -113,12 +153,31 @@ class LeaveWorkflowService
                 ]);
             }
 
-            $this->notifyUsersForRole(
-                $firstStep->role_id,
-                'cuti',
-                "Pengajuan Cuti Baru ({$firstStep->name})",
-                "{$doctor->full_name} mengajukan cuti {$durationDays} hari ({$startDate->format('d M Y')} - {$endDate->format('d M Y')}). Menunggu persetujuan {$firstStep->name}."
-            );
+            if ($hasChairInKsm) {
+                $chairUsers = Doctor::query()
+                    ->where('ksm_name', $doctor->ksm_name)
+                    ->where('is_ksm_chair', true)
+                    ->where('is_active', true)
+                    ->whereNotNull('user_id')
+                    ->pluck('user_id');
+
+                foreach ($chairUsers as $chairUserId) {
+                    Notification::create([
+                        'user_id' => $chairUserId,
+                        'category' => 'cuti',
+                        'title' => 'Pengajuan Cuti Anggota KSM',
+                        'body' => "{$doctor->full_name} ({$doctor->ksm_name}) mengajukan cuti {$durationDays} hari ({$startDate->format('d M Y')} - {$endDate->format('d M Y')}). Menunggu persetujuan Ketua KSM.",
+                        'is_read' => false,
+                    ]);
+                }
+            } else {
+                $this->notifyUsersForRole(
+                    $firstStep['role_id'],
+                    'cuti',
+                    "Pengajuan Cuti Baru ({$firstStep['step_name']})",
+                    "{$doctor->full_name} mengajukan cuti {$durationDays} hari ({$startDate->format('d M Y')} - {$endDate->format('d M Y')}). Menunggu persetujuan {$firstStep['step_name']}."
+                );
+            }
 
             return $leave->load([
                 'poliReplacementDoctor',

@@ -5,66 +5,83 @@
 
 @section('content')
 <div class="space-y-6">
-    <!-- HERO CARD: Jadwal Visite Terdekat -->
-    @if($upcomingVisit)
-    <div class="bg-gradient-to-br from-azra-dark to-azra-pine text-white rounded-2xl p-5 sm:p-6 shadow-md relative overflow-hidden">
-        <div class="flex items-center justify-between gap-2 mb-3">
-            <span class="inline-flex items-center space-x-1.5 bg-white/15 text-emerald-100 text-xs font-semibold px-3 py-1 rounded-full">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                <span>{{ $upcomingVisit->scheduled_at->format('H:i') }} WIB</span>
-            </span>
-            <span class="bg-white/20 text-white text-xs font-semibold px-3 py-1 rounded-full">
-                {{ $upcomingVisit->patient->care_type }}
-            </span>
-        </div>
-
-        <p class="text-xs font-medium text-emerald-200">Jadwal Visite Terdekat</p>
-        <h2 class="text-xl sm:text-2xl font-extrabold mt-0.5 tracking-tight">{{ $upcomingVisit->patient->full_name }}</h2>
-        <p class="text-xs sm:text-sm text-emerald-100/90 mt-1">
-            {{ $upcomingVisit->patient->location_label }} • {{ $upcomingVisit->patient->medical_record_no }}
-        </p>
-
-        <div class="mt-4 pt-4 border-t border-white/15 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <p class="text-xs text-emerald-100 line-clamp-1">{{ $upcomingVisit->patient->clinical_note }}</p>
-            <a href="{{ route('patients.index') }}" class="bg-white text-azra-dark font-bold text-xs px-4 py-2.5 rounded-xl shadow-sm hover:bg-emerald-50 transition inline-flex items-center justify-center space-x-1.5 shrink-0">
-                <span>Lihat Pasien</span>
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
-            </a>
-        </div>
-    </div>
-    @else
-    <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs flex items-center justify-between gap-4">
-        <div>
-            <p class="text-xs font-semibold text-azra-pine">Jadwal Hari Ini</p>
-            <h2 class="text-base font-bold text-slate-800 mt-0.5">Tidak ada jadwal visite aktif</h2>
-            <p class="text-xs text-slate-500 mt-1">Anda tetap dapat memantau daftar pasien atau mengajukan cuti.</p>
-        </div>
-        <a href="{{ route('patients.index') }}" class="px-3.5 py-2 bg-azra-mint text-azra-pine font-bold text-xs rounded-xl hover:bg-azra-pine hover:text-white transition shrink-0">
-            Cek Pasien
-        </a>
-    </div>
-    @endif
-
-    <!-- RINGKASAN HARI INI -->
+    @if($canApproveKsm)
+    <!-- APPROVAL CUTI ANGGOTA KSM (Khusus Ketua KSM) -->
     <section>
         <div class="flex items-center justify-between mb-3">
-            <h3 class="text-sm font-bold text-slate-800">Ringkasan Hari Ini</h3>
+            <div>
+                <h3 class="text-sm font-bold text-slate-800">Approval Cuti Anggota {{ $doctor->ksm_name }}</h3>
+                <p class="text-[11px] text-slate-500">Persetujuan tahap pertama sebelum diteruskan ke Manajer dan Direktur.</p>
+            </div>
+            <span class="bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-0.5 rounded-full tabular-nums shrink-0">
+                {{ $ksmPendingLeaves->count() }} Menunggu
+            </span>
         </div>
-        <div class="grid grid-cols-3 gap-3 text-center">
-            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs">
-                <div class="text-2xl font-extrabold text-azra-pine">{{ $totalInap }}</div>
-                <div class="text-xs font-medium text-slate-500 mt-1">Rawat Inap</div>
+
+        <div class="space-y-3">
+            @forelse($ksmPendingLeaves as $leave)
+            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs space-y-3">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0">
+                        <div class="font-bold text-sm text-slate-800 truncate">{{ $leave->doctor->full_name }}</div>
+                        <div class="text-xs text-slate-500 mt-0.5">
+                            {{ $leave->start_date->translatedFormat('d M') }} – {{ $leave->end_date->translatedFormat('d M Y') }}
+                            <span class="mx-1 text-slate-300">&bull;</span>
+                            <span class="font-semibold text-azra-pine">{{ $leave->duration_days }} Hari</span>
+                        </div>
+                    </div>
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 shrink-0">
+                        Menunggu Ketua KSM
+                    </span>
+                </div>
+
+                <div class="text-xs text-slate-600">
+                    <span class="text-slate-400">Alasan:</span>
+                    <span class="font-semibold text-slate-800">{{ $leave->custom_leave_reason ?? ucfirst($leave->leave_reason_category) }}</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 p-2.5 bg-slate-50 rounded-xl border border-slate-200/70 text-[11px]">
+                    <div>
+                        <span class="text-slate-400 block">Pengganti Poli</span>
+                        <span class="font-semibold text-slate-700">{{ $leave->poliReplacementDoctor->full_name ?? '-' }}</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block">Pengganti IGD</span>
+                        <span class="font-semibold text-slate-700">{{ $leave->effectiveIgdReplacementDoctor()?->full_name ?? '-' }}</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block">Pengganti Visite</span>
+                        <span class="font-semibold text-slate-700">{{ $leave->effectiveVisiteReplacementDoctor()?->full_name ?? '-' }}</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <form action="{{ route('leaves.ksm-approve', $leave->id) }}" method="POST"
+                        data-confirm="Setujui pengajuan cuti {{ $leave->doctor->full_name }}?"
+                        data-confirm-title="Setujui Cuti Anggota KSM"
+                        data-confirm-btn="Ya, Setujui"
+                        data-confirm-cancel="Batal">
+                        @csrf
+                        <button type="submit" class="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs cursor-pointer inline-flex items-center justify-center gap-1.5 transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            <span>Setuju</span>
+                        </button>
+                    </form>
+                    <button type="button" onclick="openKsmRejectModal('{{ $leave->id }}', '{{ addslashes($leave->doctor->full_name) }}')"
+                        class="w-full py-2 px-3 rounded-xl bg-white border border-rose-300 text-rose-600 hover:bg-rose-50 font-bold text-xs cursor-pointer inline-flex items-center justify-center gap-1.5 transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                        <span>Tolak</span>
+                    </button>
+                </div>
             </div>
-            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs">
-                <div class="text-2xl font-extrabold text-amber-600">{{ $belumVisit }}</div>
-                <div class="text-xs font-medium text-slate-500 mt-1">Belum Visite</div>
+            @empty
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 text-center text-xs text-slate-400">
+                Tidak ada pengajuan cuti anggota {{ $doctor->ksm_name }} yang menunggu persetujuan.
             </div>
-            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs">
-                <div class="text-2xl font-extrabold text-slate-800">{{ $poli }}</div>
-                <div class="text-xs font-medium text-slate-500 mt-1">Poliklinik</div>
-            </div>
+            @endforelse
         </div>
     </section>
+    @endif
 
     <!-- AKSI CEPAT: AJUKAN CUTI -->
     <section>
@@ -84,7 +101,7 @@
                 <div class="flex-1 min-w-0">
                     <h4 class="font-bold text-sm sm:text-base text-slate-800">Ajukan Cuti Praktik Dokter</h4>
                     <p class="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed">
-                        Butuh izin atau cuti? Pilih tanggal, tentukan dokter pengganti, dan unggah berkas pendukung dengan cepat.
+                        Butuh izin atau cuti? Pilih tanggal, kategori alasan, dan tentukan dokter pengganti satu KSM dengan cepat.
                     </p>
                     <div class="mt-4 flex flex-wrap items-center gap-2.5">
                         <a href="{{ route('leaves.create') }}" class="bg-azra-pine hover:bg-azra-dark text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-xs transition inline-flex items-center space-x-1.5">
@@ -100,4 +117,43 @@
         </div>
     </section>
 </div>
+
+@if($canApproveKsm)
+<!-- Modal Penolakan KSM -->
+<div id="ksmRejectModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm hidden">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 space-y-4">
+        <div>
+            <h3 class="text-sm font-bold text-slate-800">Tolak Pengajuan Cuti</h3>
+            <p id="ksmRejectSubtitle" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <form id="ksmRejectForm" method="POST" class="space-y-3">
+            @csrf
+            <div>
+                <label for="ksmRejectNote" class="block text-xs font-bold text-slate-700 mb-1">Alasan Penolakan <span class="text-rose-500">*</span></label>
+                <textarea id="ksmRejectNote" name="reviewer_note" rows="3" required minlength="5" maxlength="500"
+                    placeholder="Tuliskan alasan penolakan (minimal 5 karakter)..."
+                    class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500"></textarea>
+            </div>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeKsmRejectModal()" class="px-3.5 py-2 border border-slate-200 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer">Batal</button>
+                <button type="submit" class="px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold cursor-pointer">Kirim Penolakan</button>
+            </div>
+        </form>
+    </div>
+</div>
+<script>
+    function openKsmRejectModal(id, doctorName) {
+        const form = document.getElementById('ksmRejectForm');
+        const subtitle = document.getElementById('ksmRejectSubtitle');
+        const note = document.getElementById('ksmRejectNote');
+        if (form) form.action = `/cuti/${id}/ksm-reject`;
+        if (subtitle) subtitle.textContent = `Pengajuan cuti atas nama ${doctorName}`;
+        if (note) note.value = '';
+        document.getElementById('ksmRejectModal')?.classList.remove('hidden');
+    }
+    function closeKsmRejectModal() {
+        document.getElementById('ksmRejectModal')?.classList.add('hidden');
+    }
+</script>
+@endif
 @endsection

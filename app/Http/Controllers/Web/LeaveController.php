@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\RejectLeaveRequest;
 use App\Http\Requests\StoreLeaveRequest;
 use App\Models\AuditLog;
 use App\Models\Doctor;
@@ -12,6 +13,7 @@ use App\Services\LeaveWorkflowService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
@@ -102,6 +104,7 @@ class LeaveController extends Controller
         $query = Doctor::query()
             ->where('is_active', true)
             ->where('id', '!=', $doctor->id)
+            ->when(!empty($doctor->ksm_name), fn ($q) => $q->where('ksm_name', $doctor->ksm_name))
             ->orderBy('full_name');
 
         if ($search !== '') {
@@ -192,5 +195,25 @@ class LeaveController extends Controller
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => "inline; filename=\"surat-cuti-{$leave->id}.pdf\"",
         ]);
+    }
+
+    public function approveByKsm(int $id)
+    {
+        $leave = LeaveRequest::with(['doctor', 'approvals.role'])->findOrFail($id);
+        Gate::authorize('approve', $leave);
+
+        $this->leaveWorkflow->approve($leave, Auth::user());
+
+        return redirect()->route('home')->with('success', 'Pengajuan cuti anggota KSM disetujui dan diteruskan ke tahap berikutnya.');
+    }
+
+    public function rejectByKsm(RejectLeaveRequest $request, int $id)
+    {
+        $leave = LeaveRequest::with(['doctor', 'approvals.role'])->findOrFail($id);
+        Gate::authorize('reject', $leave);
+
+        $this->leaveWorkflow->reject($leave, Auth::user(), $request->validated()['reviewer_note']);
+
+        return redirect()->route('home')->with('success', 'Pengajuan cuti anggota KSM telah ditolak.');
     }
 }

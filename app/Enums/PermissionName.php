@@ -12,6 +12,7 @@ enum PermissionName: string
     case LeaveCreate = 'leave:create';
     case LeaveDelete = 'leave:delete';
     case LeaveApprove = 'leave:approve';
+    case LeaveApproveKsm = 'leave:approve_ksm';
     case LeaveReportView = 'leave:report';
 
     case WorkflowView = 'workflow:view';
@@ -56,6 +57,7 @@ enum PermissionName: string
             self::LeaveCreate,
             self::LeaveDelete,
             self::LeaveApprove => 'leave',
+            self::LeaveApproveKsm => 'ksm',
             self::LeaveReportView => 'laporan_cuti',
             self::WorkflowView,
             self::WorkflowCreate,
@@ -96,6 +98,7 @@ enum PermissionName: string
             self::LeaveCreate => 'Mengajukan permohonan cuti dokter',
             self::LeaveDelete => 'Menghapus data pengajuan cuti dokter',
             self::LeaveApprove => 'Menyetujui atau menolak pengajuan cuti sesuai langkah workflow aktif',
+            self::LeaveApproveKsm => 'Menyetujui atau menolak pengajuan cuti dokter anggota KSM (khusus Ketua KSM)',
             self::LeaveReportView => 'Akses halaman Laporan Cuti Dokter per periode',
             self::WorkflowView => 'Melihat daftar dan detail workflow approval cuti',
             self::WorkflowCreate => 'Membuat template workflow approval baru',

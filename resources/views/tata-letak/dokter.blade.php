@@ -59,6 +59,7 @@
 </head>
 <body class="bg-slate-100 text-slate-800 antialiased font-sans">
     @php
+        $currentDoctor = $doctor ?? Auth::user()?->doctor;
         $unreadNotifCount = Auth::check()
             ? \App\Models\Notification::where('user_id', Auth::id())->where('is_read', false)->count()
             : 0;
@@ -74,6 +75,14 @@
                 <div class="min-w-0">
                     <p class="text-[11px] font-medium text-slate-500">Selamat Bertugas,</p>
                     <h1 class="text-sm sm:text-base font-bold text-azra-dark truncate">@yield('header_title', $currentDoctor?->full_name ?? Auth::user()?->name ?? 'Dokter RS Azra')</h1>
+                    @if($currentDoctor?->ksm_name)
+                        <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
+                            <span class="text-[11px] font-semibold text-azra-pine truncate">{{ $currentDoctor->ksm_name }}</span>
+                            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-azra-mint text-azra-pine border border-azra-pine/15 shrink-0">
+                                {{ $currentDoctor->is_ksm_chair ? 'Ketua KSM' : 'Anggota KSM' }}
+                            </span>
+                        </div>
+                    @endif
                 </div>
             </div>
             <div class="flex items-center space-x-1.5 shrink-0">

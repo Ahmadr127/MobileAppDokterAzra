@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Enums\PermissionName;
+use App\Models\Doctor;
 use App\Models\LeaveRequest;
 use Carbon\Carbon;
 use Illuminate\Foundation\Http\FormRequest;
@@ -61,6 +62,23 @@ class StoreLeaveRequest extends FormRequest
                         'Dokter pengganti tidak boleh diri sendiri.'
                     );
                     break;
+                }
+            }
+
+            if (!empty($doctor->ksm_name) && !empty($replacementIds)) {
+                $hasDifferentKsm = Doctor::query()
+                    ->whereIn('id', array_map('intval', $replacementIds))
+                    ->where(function ($q) use ($doctor) {
+                        $q->whereNull('ksm_name')
+                            ->orWhere('ksm_name', '!=', $doctor->ksm_name);
+                    })
+                    ->exists();
+
+                if ($hasDifferentKsm) {
+                    $validator->errors()->add(
+                        'poli_replacement_doctor_id',
+                        "Dokter pengganti harus berasal dari {$doctor->ksm_name}."
+                    );
                 }
             }
 
