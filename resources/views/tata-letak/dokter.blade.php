@@ -55,6 +55,7 @@
             display: none;
         }
     </style>
+    <x-styles.micro-animations />
 </head>
 <body class="bg-slate-100 text-slate-800 antialiased font-sans">
     @php
@@ -103,7 +104,7 @@
         @endif
 
         <!-- Main Content -->
-        <main class="flex-1 p-4 sm:p-6">
+        <main class="flex-1 p-4 sm:p-6 azra-page-enter">
             @yield('content')
         </main>
 
