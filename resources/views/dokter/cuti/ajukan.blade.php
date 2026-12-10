@@ -4,7 +4,7 @@
 @section('hide_nav', true)
 
 @section('content')
-@php($minLeaveDate = \Carbon\Carbon::tomorrow()->format('Y-m-d'))
+@php($minLeaveDate = \Carbon\Carbon::today()->format('Y-m-d'))
 <div class="min-h-[calc(100dvh-3.5rem)] flex flex-col gap-3.5">
     <!-- Header Ringkas -->
     <div class="flex items-center justify-between gap-2">
@@ -14,11 +14,34 @@
             </a>
             <h2 class="text-base sm:text-lg font-bold text-slate-800 truncate">Formulir Pengajuan Cuti</h2>
         </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-azra-mint text-azra-pine border border-azra-pine/20 tabular-nums">
-                Cuti Terpakai: {{ $usedLeaveDays ?? 0 }} Hari
-            </span>
-            <span id="leaveDurationBadge" class="hidden text-xs font-bold px-2.5 py-1 rounded-full bg-azra-pine text-white"></span>
+    </div>
+
+    <!-- Kartu Informasi Akun Dokter -->
+    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs space-y-3">
+        <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-full bg-azra-mint text-azra-pine flex items-center justify-center font-bold text-sm shrink-0">
+                {{ mb_strtoupper(mb_substr(preg_replace('/^(drg?\.?\s+)/i', '', $doctor->full_name), 0, 1)) ?: 'D' }}
+            </div>
+            <div class="min-w-0 flex-1">
+                <div class="text-sm font-bold text-slate-800 truncate">{{ $doctor->full_name }}</div>
+                <div class="text-[11px] text-slate-500 truncate">
+                    {{ $doctor->specialty ?? 'Dokter RS Azra' }}
+                    @if(auth()->user()?->username)
+                        <span class="mx-1 text-slate-300">&bull;</span>
+                        <span class="font-mono text-slate-400">{{ auth()->user()->username }}</span>
+                    @endif
+                </div>
+            </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 pt-2.5 border-t border-slate-100">
+            <div class="bg-azra-mint/50 border border-azra-pine/15 rounded-xl px-3 py-2">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-azra-pine/80">Cuti Terpakai</div>
+                <div class="text-sm font-extrabold text-azra-pine tabular-nums mt-0.5">{{ $usedLeaveDays ?? 0 }} Hari</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Durasi Cuti</div>
+                <div id="leaveDurationBadge" class="text-sm font-extrabold text-slate-800 tabular-nums mt-0.5">-</div>
+            </div>
         </div>
     </div>
 
@@ -28,33 +51,54 @@
         </div>
     @endif
 
-    <form action="{{ route('leaves.store') }}" method="POST" enctype="multipart/form-data" class="flex-1 flex flex-col justify-between gap-4"
-        data-confirm="Apakah Anda yakin data cuti dan dokter pengganti sudah benar?"
+    <form action="{{ route('leaves.store') }}" method="POST" class="flex-1 flex flex-col justify-between gap-4"
+        data-confirm="Apakah Anda yakin data pengajuan cuti sudah benar?"
         data-confirm-title="Konfirmasi Pengajuan Cuti"
         data-confirm-btn="Ya, Kirim"
         data-confirm-cancel="Periksa Lagi">
         @csrf
 
-        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-2xs space-y-3.5">
-            <!-- 1. Tanggal Cuti (H+1 Realtime) -->
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-2xs space-y-4">
+            <!-- 1 & 2. Tanggal Mulai & Tanggal Selesai (Berurutan, mulai Hari H) -->
             <div class="grid grid-cols-2 gap-2.5">
                 <div>
-                    <label for="start_date" class="block text-xs font-bold text-slate-700 mb-1">Tanggal Mulai <span class="text-rose-500">*</span></label>
+                    <label for="start_date" class="block text-xs font-bold text-slate-700 mb-1">
+                        1. Tanggal Mulai <span class="text-rose-500">*</span>
+                    </label>
                     <input type="date" name="start_date" id="start_date" required min="{{ $minLeaveDate }}" value="{{ old('start_date') }}"
                         class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-azra-pine focus:border-azra-pine">
                 </div>
-                <div>
-                    <label for="end_date" class="block text-xs font-bold text-slate-700 mb-1">Tanggal Selesai <span class="text-rose-500">*</span></label>
+                <div id="end_date_wrapper">
+                    <label for="end_date" class="block text-xs font-bold text-slate-700 mb-1">
+                        2. Tanggal Selesai <span class="text-rose-500">*</span>
+                    </label>
                     <input type="date" name="end_date" id="end_date" required min="{{ $minLeaveDate }}" value="{{ old('end_date') }}"
-                        class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-azra-pine focus:border-azra-pine">
+                        class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-azra-pine focus:border-azra-pine disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed">
                 </div>
             </div>
 
-            <!-- 2. Kategori Alasan -->
-            <div>
-                <label for="leave_category" class="block text-xs font-bold text-slate-700 mb-1">Kategori Alasan <span class="text-rose-500">*</span></label>
+            <div id="dateOverlapWarning" class="hidden p-2.5 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-[11px] font-semibold"></div>
+
+            @if(!empty($blockedLeaveRanges) && count($blockedLeaveRanges) > 0)
+                <div class="p-2.5 bg-amber-50/70 border border-amber-200/80 rounded-xl text-[11px] text-amber-800 space-y-1">
+                    <div class="font-bold">Tanggal cuti yang sudah diajukan (tidak dapat dipilih ulang):</div>
+                    <div class="flex flex-wrap gap-1.5">
+                        @foreach($blockedLeaveRanges as $range)
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-white border border-amber-200 text-[10px] font-semibold text-amber-900">
+                                {{ $range['label'] }} ({{ $range['status'] }})
+                            </span>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
+
+            <!-- 3. Kategori Alasan -->
+            <div id="category_section">
+                <label for="leave_category" class="block text-xs font-bold text-slate-700 mb-1">
+                    3. Kategori Alasan <span class="text-rose-500">*</span>
+                </label>
                 <select name="leave_reason_category" id="leave_category" required
-                    class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-azra-pine focus:border-azra-pine">
+                    class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-azra-pine focus:border-azra-pine disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed">
                     <option value="">-</option>
                     <option value="seminar" {{ old('leave_reason_category') == 'seminar' ? 'selected' : '' }}>Seminar</option>
                     <option value="ibadah" {{ old('leave_reason_category') == 'ibadah' ? 'selected' : '' }}>Ibadah</option>
@@ -71,65 +115,38 @@
                 <label for="custom_reason_input" class="block text-xs font-bold text-slate-700 mb-1">Alasan Lainnya <span class="text-rose-500">*</span></label>
                 <input type="text" name="custom_leave_reason" id="custom_reason_input" value="{{ old('custom_leave_reason') }}"
                     placeholder="Tuliskan alasan cuti..."
-                    class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-azra-pine focus:border-azra-pine">
+                    class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-azra-pine focus:border-azra-pine disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed">
             </div>
 
-            <!-- 3. Dokter Pengganti (Boleh sama untuk Poli & IGD/Visite) -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <x-dokter.doctor-picker
-                    id="poli_replacement_select"
-                    name="poli_replacement_doctor_id"
-                    label="Pengganti Poli"
-                    :selected-doctor="$oldPoliDoctor ?? null"
-                    :old-value="old('poli_replacement_doctor_id')" />
+            <!-- 4. Dokter Pengganti (3 Pilihan Terpisah & Tidak Mandatory) -->
+            <div id="replacement_section" class="space-y-3 pt-1 border-t border-slate-100">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-slate-700">4. Dokter Pengganti <span class="text-[11px] font-normal text-slate-400">(Opsional)</span></span>
+                </div>
+                <div class="grid grid-cols-1 gap-2.5">
+                    <x-dokter.doctor-picker
+                        id="poli_replacement_select"
+                        name="poli_replacement_doctor_id"
+                        label="Pengganti Dokter Poli"
+                        :required="false"
+                        :selected-doctor="$oldPoliDoctor ?? null"
+                        :old-value="old('poli_replacement_doctor_id')" />
 
-                <x-dokter.doctor-picker
-                    id="igd_replacement_select"
-                    name="igd_visite_replacement_doctor_id"
-                    label="Pengganti IGD & Visite"
-                    :selected-doctor="$oldIgdDoctor ?? null"
-                    :old-value="old('igd_visite_replacement_doctor_id')" />
-            </div>
+                    <x-dokter.doctor-picker
+                        id="igd_replacement_select"
+                        name="igd_replacement_doctor_id"
+                        label="Pengganti Dokter IGD"
+                        :required="false"
+                        :selected-doctor="$oldIgdDoctor ?? null"
+                        :old-value="old('igd_replacement_doctor_id')" />
 
-            <!-- 4. Unggah Berkas Bukti (Dengan tombol Ganti & Hapus) -->
-            <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Berkas Bukti / Surat <span class="text-rose-500">*</span></label>
-                <div class="border border-dashed border-azra-pine/40 rounded-xl px-3.5 py-2.5 bg-azra-mint/15 transition">
-                    <input type="file" name="attachment" id="attachment_input" accept=".pdf,.jpg,.jpeg,.png" required
-                        class="hidden"
-                        onchange="handleFileSelect(this)">
-
-                    <div id="upload_prompt" onclick="document.getElementById('attachment_input').click()" class="flex items-center justify-between gap-2 cursor-pointer">
-                        <div class="flex items-center space-x-2.5 min-w-0">
-                            <span class="w-8 h-8 rounded-lg bg-azra-mint text-azra-pine flex items-center justify-center shrink-0">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
-                                </svg>
-                            </span>
-                            <span class="text-xs font-semibold text-slate-700 truncate">Pilih berkas (PDF/JPG/PNG, maks 5 MB)</span>
-                        </div>
-                        <span class="text-[11px] font-bold text-azra-pine shrink-0">Unggah</span>
-                    </div>
-
-                    <div id="file_selected_info" class="hidden flex items-center justify-between gap-2 text-left">
-                        <div class="flex items-center space-x-2 min-w-0">
-                            <svg class="w-4 h-4 text-azra-pine shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                            </svg>
-                            <div class="min-w-0">
-                                <span id="file_name_display" class="text-xs font-semibold text-slate-700 truncate block"></span>
-                                <span id="file_size_display" class="text-[10px] text-slate-500 block"></span>
-                            </div>
-                        </div>
-                        <div class="flex items-center space-x-1.5 shrink-0">
-                            <button type="button" onclick="replaceAttachmentFile()" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-azra-pine hover:bg-azra-mint/50 text-[11px] font-bold cursor-pointer transition">
-                                Ganti
-                            </button>
-                            <button type="button" onclick="removeAttachmentFile()" class="px-2.5 py-1 rounded-lg bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 text-[11px] font-bold cursor-pointer transition">
-                                Hapus
-                            </button>
-                        </div>
-                    </div>
+                    <x-dokter.doctor-picker
+                        id="visite_replacement_select"
+                        name="visite_replacement_doctor_id"
+                        label="Pengganti Dokter Visite"
+                        :required="false"
+                        :selected-doctor="$oldVisiteDoctor ?? null"
+                        :old-value="old('visite_replacement_doctor_id')" />
                 </div>
             </div>
         </div>
@@ -143,9 +160,40 @@
 </div>
 
 <script>
+    const startDateInput = document.getElementById('start_date');
+    const endDateInput = document.getElementById('end_date');
     const categorySelect = document.getElementById('leave_category');
     const customReasonWrapper = document.getElementById('custom_reason_wrapper');
     const customReasonInput = document.getElementById('custom_reason_input');
+    const replacementSection = document.getElementById('replacement_section');
+    const durationBadge = document.getElementById('leaveDurationBadge');
+    const dateOverlapWarning = document.getElementById('dateOverlapWarning');
+    const submitLeaveBtn = document.getElementById('submitLeaveBtn');
+
+    const realtimeMinDate = "{{ $minLeaveDate }}";
+    const blockedLeaveRanges = @json($blockedLeaveRanges ?? []);
+    const pickerIds = ['poli_replacement_select', 'igd_replacement_select', 'visite_replacement_select'];
+
+    function findOverlapForSingleDate(dateStr) {
+        if (!dateStr) return null;
+        return blockedLeaveRanges.find((r) => dateStr >= r.start && dateStr <= r.end) || null;
+    }
+
+    function findOverlapForRange(startStr, endStr) {
+        if (!startStr || !endStr) return null;
+        return blockedLeaveRanges.find((r) => r.start <= endStr && r.end >= startStr) || null;
+    }
+
+    function showOverlapWarning(message) {
+        if (!dateOverlapWarning) return;
+        if (message) {
+            dateOverlapWarning.textContent = message;
+            dateOverlapWarning.classList.remove('hidden');
+        } else {
+            dateOverlapWarning.textContent = '';
+            dateOverlapWarning.classList.add('hidden');
+        }
+    }
 
     function toggleCustomReason() {
         if (categorySelect.value === 'lainnya') {
@@ -157,108 +205,133 @@
         }
     }
 
-    categorySelect.addEventListener('change', toggleCustomReason);
-    toggleCustomReason();
-
-    // Tanggal cuti dimulai dari H+1 realtime & hitung durasi otomatis
-    const startDateInput = document.getElementById('start_date');
-    const endDateInput = document.getElementById('end_date');
-    const durationBadge = document.getElementById('leaveDurationBadge');
-    const realtimeMinDate = "{{ $minLeaveDate }}";
-
     function updateDurationBadge() {
         if (!durationBadge || !startDateInput || !endDateInput) return;
         if (startDateInput.value && endDateInput.value && endDateInput.value >= startDateInput.value) {
             const start = new Date(startDateInput.value + 'T00:00:00');
             const end = new Date(endDateInput.value + 'T00:00:00');
             const diffDays = Math.round((end - start) / (1000 * 60 * 60 * 24)) + 1;
-            durationBadge.textContent = `Durasi: ${diffDays} Hari`;
-            durationBadge.classList.remove('hidden');
+            durationBadge.textContent = `${diffDays} Hari`;
         } else {
-            durationBadge.classList.add('hidden');
+            durationBadge.textContent = '-';
         }
     }
 
-    if (startDateInput && endDateInput) {
-        startDateInput.addEventListener('change', () => {
-            const minEnd = startDateInput.value && startDateInput.value > realtimeMinDate
-                ? startDateInput.value
-                : realtimeMinDate;
-            endDateInput.min = minEnd;
-            if (endDateInput.value && endDateInput.value < minEnd) {
-                endDateInput.value = minEnd;
-            }
-            updateDurationBadge();
+    function setPickersDisabled(disabled) {
+        if (replacementSection) {
+            replacementSection.classList.toggle('opacity-50', disabled);
+        }
+        pickerIds.forEach((id) => {
+            const searchEl = document.getElementById(`${id}_search`);
+            const toggleEl = document.getElementById(`${id}_toggle`);
+            const clearEl = document.getElementById(`${id}_clear`);
+            const panelEl = document.getElementById(`${id}_panel`);
+            if (searchEl) searchEl.disabled = disabled;
+            if (toggleEl) toggleEl.disabled = disabled;
+            if (clearEl) clearEl.disabled = disabled;
+            if (disabled && panelEl) panelEl.classList.add('hidden');
         });
-        endDateInput.addEventListener('change', updateDurationBadge);
+    }
+
+    function syncSequentialFlow() {
+        const startVal = startDateInput?.value.trim() || '';
+        const hasValidStart = startVal !== '' && startVal >= realtimeMinDate && !findOverlapForSingleDate(startVal);
+
+        // Step 2: Tanggal Selesai aktif hanya jika Tanggal Mulai valid
+        if (endDateInput) {
+            endDateInput.disabled = !hasValidStart;
+            if (!hasValidStart) {
+                endDateInput.value = '';
+                endDateInput.min = realtimeMinDate;
+            } else {
+                endDateInput.min = startVal;
+                if (endDateInput.value && endDateInput.value < startVal) {
+                    endDateInput.value = '';
+                }
+            }
+        }
+
+        const endVal = endDateInput?.value.trim() || '';
+        const hasValidDates = hasValidStart
+            && endVal !== ''
+            && endVal >= startVal
+            && !findOverlapForRange(startVal, endVal);
+
+        // Step 3: Kategori Alasan aktif hanya jika Tanggal Mulai & Selesai valid
+        if (categorySelect) {
+            categorySelect.disabled = !hasValidDates;
+            if (!hasValidDates) {
+                categorySelect.value = '';
+            }
+        }
+        if (customReasonInput) {
+            customReasonInput.disabled = !hasValidDates;
+        }
+        toggleCustomReason();
+
+        const hasCategory = hasValidDates && categorySelect && categorySelect.value.trim() !== '';
+        const hasCustomReason = categorySelect?.value !== 'lainnya' || (customReasonInput && customReasonInput.value.trim().length >= 3);
+        const hasValidReason = hasCategory && hasCustomReason;
+
+        // Step 4: Pengganti Dokter (opsional) aktif hanya jika Langkah 1-3 sudah terisi
+        setPickersDisabled(!hasValidReason);
+
         updateDurationBadge();
-    }
 
-    const poliSelect = document.getElementById('poli_replacement_select');
-    const igdSelect = document.getElementById('igd_replacement_select');
-    const attachmentInput = document.getElementById('attachment_input');
-    const submitLeaveBtn = document.getElementById('submitLeaveBtn');
-
-    function handleFileSelect(input) {
-        const prompt = document.getElementById('upload_prompt');
-        const info = document.getElementById('file_selected_info');
-        const nameDisplay = document.getElementById('file_name_display');
-        const sizeDisplay = document.getElementById('file_size_display');
-
-        if (input.files && input.files[0]) {
-            const file = input.files[0];
-            nameDisplay.textContent = file.name;
-            sizeDisplay.textContent = (file.size / (1024 * 1024)).toFixed(2) + ' MB';
-            prompt.classList.add('hidden');
-            info.classList.remove('hidden');
-        } else {
-            prompt.classList.remove('hidden');
-            info.classList.add('hidden');
-        }
-        validateLeaveFormReady();
-    }
-
-    function replaceAttachmentFile() {
-        if (attachmentInput) {
-            attachmentInput.click();
+        // Tombol Submit aktif jika Langkah 1-3 sudah valid (pengganti dokter tidak wajib)
+        if (submitLeaveBtn) {
+            if (hasValidReason) {
+                submitLeaveBtn.disabled = false;
+                submitLeaveBtn.className = 'w-full bg-azra-pine hover:bg-azra-dark text-white font-bold py-3.5 rounded-xl transition shadow-md shadow-azra-pine/20 flex items-center justify-center space-x-2 cursor-pointer text-sm mt-auto';
+            } else {
+                submitLeaveBtn.disabled = true;
+                submitLeaveBtn.className = 'w-full bg-slate-300 text-slate-500 cursor-not-allowed font-bold py-3.5 rounded-xl transition flex items-center justify-center space-x-2 text-sm mt-auto';
+            }
         }
     }
 
-    function removeAttachmentFile() {
-        if (attachmentInput) {
-            attachmentInput.value = '';
-            handleFileSelect(attachmentInput);
-        }
+    if (startDateInput) {
+        startDateInput.addEventListener('change', () => {
+            const val = startDateInput.value.trim();
+            if (val) {
+                const overlap = findOverlapForSingleDate(val);
+                if (overlap) {
+                    showOverlapWarning(`Tanggal ${val} sudah diajukan pada cuti (${overlap.label}). Silakan pilih tanggal lain.`);
+                    startDateInput.value = '';
+                } else {
+                    showOverlapWarning('');
+                }
+            } else {
+                showOverlapWarning('');
+            }
+            syncSequentialFlow();
+        });
     }
 
-    function validateLeaveFormReady() {
-        if (!submitLeaveBtn) return;
-
-        const hasStart = startDateInput && startDateInput.value.trim() !== '';
-        const hasEnd = endDateInput && endDateInput.value.trim() !== '';
-        const hasCategory = categorySelect && categorySelect.value.trim() !== '';
-        const hasCustomReason = categorySelect.value !== 'lainnya' || (customReasonInput && customReasonInput.value.trim().length > 0);
-        const hasPoli = poliSelect && poliSelect.value.trim() !== '';
-        const hasIgd = igdSelect && igdSelect.value.trim() !== '';
-        const hasFile = attachmentInput && attachmentInput.files && attachmentInput.files.length > 0;
-
-        const isReady = hasStart && hasEnd && hasCategory && hasCustomReason && hasPoli && hasIgd && hasFile;
-
-        if (isReady) {
-            submitLeaveBtn.disabled = false;
-            submitLeaveBtn.className = 'w-full bg-azra-pine hover:bg-azra-dark text-white font-bold py-3.5 rounded-xl transition shadow-md shadow-azra-pine/20 flex items-center justify-center space-x-2 cursor-pointer text-sm mt-auto';
-        } else {
-            submitLeaveBtn.disabled = true;
-            submitLeaveBtn.className = 'w-full bg-slate-300 text-slate-500 cursor-not-allowed font-bold py-3.5 rounded-xl transition flex items-center justify-center space-x-2 text-sm mt-auto';
-        }
+    if (endDateInput) {
+        endDateInput.addEventListener('change', () => {
+            const startVal = startDateInput?.value.trim() || '';
+            const endVal = endDateInput.value.trim();
+            if (startVal && endVal) {
+                const overlap = findOverlapForRange(startVal, endVal);
+                if (overlap) {
+                    showOverlapWarning(`Rentang tanggal bertabrakan dengan pengajuan cuti (${overlap.label}). Silakan pilih tanggal lain.`);
+                    endDateInput.value = '';
+                } else {
+                    showOverlapWarning('');
+                }
+            }
+            syncSequentialFlow();
+        });
     }
 
-    [startDateInput, endDateInput, categorySelect, customReasonInput, poliSelect, igdSelect, attachmentInput].forEach(el => {
-        if (el) {
-            el.addEventListener('change', validateLeaveFormReady);
-            el.addEventListener('input', validateLeaveFormReady);
-        }
-    });
+    if (categorySelect) {
+        categorySelect.addEventListener('change', syncSequentialFlow);
+    }
+    if (customReasonInput) {
+        customReasonInput.addEventListener('input', syncSequentialFlow);
+        customReasonInput.addEventListener('change', syncSequentialFlow);
+    }
 
     const replacementDoctorsUrl = "{{ route('leaves.replacement-doctors') }}";
 
@@ -296,6 +369,7 @@
         }
 
         function openPanel() {
+            if (searchInput.disabled) return;
             document.querySelectorAll('[data-doctor-picker]').forEach((el) => {
                 if (el !== wrapper) {
                     const otherId = el.getAttribute('data-doctor-picker');
@@ -399,6 +473,7 @@
 
         if (toggleBtn) {
             toggleBtn.addEventListener('click', () => {
+                if (searchInput.disabled) return;
                 if (panel.classList.contains('hidden')) {
                     openPanel();
                     searchInput.focus();
@@ -411,6 +486,7 @@
         if (clearBtn) {
             clearBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
+                if (searchInput.disabled) return;
                 setSelected(null);
                 currentQuery = '';
                 fetchDoctors('', 1, false);
@@ -420,6 +496,7 @@
         }
 
         searchInput.addEventListener('input', () => {
+            if (searchInput.disabled) return;
             const val = searchInput.value.trim();
             if (hiddenInput.value && val !== selectedName) {
                 hiddenInput.value = '';
@@ -455,9 +532,7 @@
         });
     }
 
-    initDoctorPicker('poli_replacement_select');
-    initDoctorPicker('igd_replacement_select');
-
-    validateLeaveFormReady();
+    pickerIds.forEach(initDoctorPicker);
+    syncSequentialFlow();
 </script>
 @endsection

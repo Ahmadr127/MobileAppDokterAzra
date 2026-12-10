@@ -76,8 +76,10 @@ class LeaveWorkflowService
                 'start_date' => $startDate->toDateString(),
                 'end_date' => $endDate->toDateString(),
                 'duration_days' => $durationDays,
-                'poli_replacement_doctor_id' => $validated['poli_replacement_doctor_id'],
-                'igd_visite_replacement_doctor_id' => $validated['igd_visite_replacement_doctor_id'],
+                'poli_replacement_doctor_id' => $validated['poli_replacement_doctor_id'] ?? null,
+                'igd_replacement_doctor_id' => $validated['igd_replacement_doctor_id'] ?? null,
+                'visite_replacement_doctor_id' => $validated['visite_replacement_doctor_id'] ?? null,
+                'igd_visite_replacement_doctor_id' => $validated['igd_visite_replacement_doctor_id'] ?? null,
                 'workflow_id' => $workflow->id,
                 'status' => 'pending',
                 'current_step_order' => $firstStep->step_order,
@@ -118,7 +120,14 @@ class LeaveWorkflowService
                 "{$doctor->full_name} mengajukan cuti {$durationDays} hari ({$startDate->format('d M Y')} - {$endDate->format('d M Y')}). Menunggu persetujuan {$firstStep->name}."
             );
 
-            return $leave->load(['poliReplacementDoctor', 'igdVisiteReplacementDoctor', 'attachments', 'approvals.role']);
+            return $leave->load([
+                'poliReplacementDoctor',
+                'igdReplacementDoctor',
+                'visiteReplacementDoctor',
+                'igdVisiteReplacementDoctor',
+                'attachments',
+                'approvals.role',
+            ]);
         });
     }
 
@@ -229,6 +238,28 @@ class LeaveWorkflowService
                     'category' => 'cuti',
                     'title' => 'Tugas Pengganti Praktik Poli',
                     'body' => "Anda ditugaskan menggantikan praktik poli {$doctor->full_name} pada {$locked->start_date->format('d M')} - {$locked->end_date->format('d M Y')}.",
+                    'is_read' => false,
+                ]);
+            }
+
+            $igdDoc = $locked->effectiveIgdReplacementDoctor();
+            if ($igdDoc?->user_id) {
+                Notification::create([
+                    'user_id' => $igdDoc->user_id,
+                    'category' => 'cuti',
+                    'title' => 'Tugas Pengganti Jaga IGD',
+                    'body' => "Anda ditugaskan menggantikan jaga IGD {$doctor->full_name} pada {$locked->start_date->format('d M')} - {$locked->end_date->format('d M Y')}.",
+                    'is_read' => false,
+                ]);
+            }
+
+            $visiteDoc = $locked->effectiveVisiteReplacementDoctor();
+            if ($visiteDoc?->user_id) {
+                Notification::create([
+                    'user_id' => $visiteDoc->user_id,
+                    'category' => 'cuti',
+                    'title' => 'Tugas Pengganti Visite Pasien',
+                    'body' => "Anda ditugaskan menggantikan visite pasien {$doctor->full_name} pada {$locked->start_date->format('d M')} - {$locked->end_date->format('d M Y')}.",
                     'is_read' => false,
                 ]);
             }

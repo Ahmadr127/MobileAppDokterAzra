@@ -31,6 +31,8 @@ class LeaveApprovalController extends Controller
         $query = LeaveRequest::with([
             'doctor' => fn ($dq) => $dq->withSum(['leaveRequests as used_leave_days' => fn ($lq) => $lq->where('status', 'disetujui')], 'duration_days'),
             'poliReplacementDoctor',
+            'igdReplacementDoctor',
+            'visiteReplacementDoctor',
             'igdVisiteReplacementDoctor',
             'attachments',
             'workflow',
@@ -86,6 +88,8 @@ class LeaveApprovalController extends Controller
         $leave = LeaveRequest::with([
             'doctor',
             'poliReplacementDoctor',
+            'igdReplacementDoctor',
+            'visiteReplacementDoctor',
             'igdVisiteReplacementDoctor',
             'attachments',
             'workflow',
@@ -165,6 +169,8 @@ class LeaveApprovalController extends Controller
         $leave = LeaveRequest::with([
             'doctor',
             'poliReplacementDoctor',
+            'igdReplacementDoctor',
+            'visiteReplacementDoctor',
             'igdVisiteReplacementDoctor',
             'workflow',
             'approvals.role',

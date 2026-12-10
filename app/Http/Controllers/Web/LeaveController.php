@@ -24,7 +24,14 @@ class LeaveController extends Controller
     public function index(Request $request)
     {
         $doctor = $request->user()->requireDoctor();
-        $query = LeaveRequest::with(['poliReplacementDoctor', 'igdVisiteReplacementDoctor', 'approvals.role', 'approvals.actor'])
+        $query = LeaveRequest::with([
+            'poliReplacementDoctor',
+            'igdReplacementDoctor',
+            'visiteReplacementDoctor',
+            'igdVisiteReplacementDoctor',
+            'approvals.role',
+            'approvals.actor',
+        ])
             ->where('doctor_id', $doctor->id)
             ->orderByDesc('created_at');
 
@@ -53,11 +60,37 @@ class LeaveController extends Controller
         $oldPoliDoctor = old('poli_replacement_doctor_id')
             ? Doctor::where('is_active', true)->where('id', '!=', $doctor->id)->find((int) old('poli_replacement_doctor_id'), ['id', 'full_name', 'specialty'])
             : null;
-        $oldIgdDoctor = old('igd_visite_replacement_doctor_id')
-            ? Doctor::where('is_active', true)->where('id', '!=', $doctor->id)->find((int) old('igd_visite_replacement_doctor_id'), ['id', 'full_name', 'specialty'])
+        $oldIgdDoctor = old('igd_replacement_doctor_id')
+            ? Doctor::where('is_active', true)->where('id', '!=', $doctor->id)->find((int) old('igd_replacement_doctor_id'), ['id', 'full_name', 'specialty'])
+            : null;
+        $oldVisiteDoctor = old('visite_replacement_doctor_id')
+            ? Doctor::where('is_active', true)->where('id', '!=', $doctor->id)->find((int) old('visite_replacement_doctor_id'), ['id', 'full_name', 'specialty'])
             : null;
 
-        return view('dokter.cuti.ajukan', compact('doctor', 'usedLeaveDays', 'oldPoliDoctor', 'oldIgdDoctor'));
+        $blockedLeaveRanges = LeaveRequest::query()
+            ->where('doctor_id', $doctor->id)
+            ->whereIn('status', ['pending', 'disetujui'])
+            ->whereDate('end_date', '>=', Carbon::today()->toDateString())
+            ->orderBy('start_date')
+            ->get(['start_date', 'end_date', 'status'])
+            ->map(fn (LeaveRequest $l) => [
+                'start' => $l->start_date->toDateString(),
+                'end' => $l->end_date->toDateString(),
+                'label' => $l->start_date->format('d M Y') === $l->end_date->format('d M Y')
+                    ? $l->start_date->format('d M Y')
+                    : $l->start_date->format('d M Y') . ' - ' . $l->end_date->format('d M Y'),
+                'status' => $l->status === 'disetujui' ? 'Disetujui' : 'Proses',
+            ])
+            ->values();
+
+        return view('dokter.cuti.ajukan', compact(
+            'doctor',
+            'usedLeaveDays',
+            'oldPoliDoctor',
+            'oldIgdDoctor',
+            'oldVisiteDoctor',
+            'blockedLeaveRanges'
+        ));
     }
 
     public function searchReplacementDoctors(Request $request)
@@ -142,6 +175,8 @@ class LeaveController extends Controller
         $leave = LeaveRequest::with([
             'doctor',
             'poliReplacementDoctor',
+            'igdReplacementDoctor',
+            'visiteReplacementDoctor',
             'igdVisiteReplacementDoctor',
             'workflow',
             'approvals.role',

@@ -4,6 +4,7 @@
     'label',
     'selectedDoctor' => null,
     'oldValue' => null,
+    'required' => true,
 ])
 
 @php
@@ -13,9 +14,9 @@
 
 <div class="relative" data-doctor-picker="{{ $id }}">
     <label for="{{ $id }}_search" class="block text-xs font-bold text-slate-700 mb-1">
-        {{ $label }} <span class="text-rose-500">*</span>
+        {{ $label }} @if($required)<span class="text-rose-500">*</span>@endif
     </label>
-    <input type="hidden" name="{{ $name }}" id="{{ $id }}" value="{{ $value }}" required>
+    <input type="hidden" name="{{ $name }}" id="{{ $id }}" value="{{ $value }}" @if($required) required @endif>
 
     <div class="relative">
         <svg class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">

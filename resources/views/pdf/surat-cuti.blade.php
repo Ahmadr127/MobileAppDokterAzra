@@ -86,8 +86,12 @@
             <td>{{ $leave->poliReplacementDoctor->full_name ?? '-' }}</td>
         </tr>
         <tr>
-            <th>Dokter Pengganti IGD &amp; Visite</th>
-            <td>{{ $leave->igdVisiteReplacementDoctor->full_name ?? '-' }}</td>
+            <th>Dokter Pengganti IGD</th>
+            <td>{{ $leave->effectiveIgdReplacementDoctor()?->full_name ?? '-' }}</td>
+        </tr>
+        <tr>
+            <th>Dokter Pengganti Visite</th>
+            <td>{{ $leave->effectiveVisiteReplacementDoctor()?->full_name ?? '-' }}</td>
         </tr>
     </table>
 

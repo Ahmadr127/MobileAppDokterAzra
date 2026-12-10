@@ -48,6 +48,8 @@ class LeaveReportController extends Controller
         $query = LeaveRequest::with([
             'doctor',
             'poliReplacementDoctor',
+            'igdReplacementDoctor',
+            'visiteReplacementDoctor',
             'igdVisiteReplacementDoctor',
             'approvals',
         ])->orderByDesc('start_date')->orderByDesc('submitted_at');

@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Enums\PermissionName;
+use App\Models\LeaveRequest;
 use Carbon\Carbon;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
@@ -22,13 +23,15 @@ class StoreLeaveRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'start_date' => 'required|date|after:today',
+            'start_date' => 'required|date|after_or_equal:today',
             'end_date' => 'required|date|after_or_equal:start_date',
             'leave_reason_category' => 'required|in:ibadah,liburan,seminar,keluarga,sakit,pendidikan,lainnya',
             'custom_leave_reason' => 'required_if:leave_reason_category,lainnya|nullable|string|min:3|max:500',
-            'poli_replacement_doctor_id' => 'required|exists:doctors,id',
-            'igd_visite_replacement_doctor_id' => 'required|exists:doctors,id',
-            'attachment' => 'required|file|mimes:pdf,jpg,jpeg,png|max:5120',
+            'poli_replacement_doctor_id' => 'nullable|exists:doctors,id',
+            'igd_replacement_doctor_id' => 'nullable|exists:doctors,id',
+            'visite_replacement_doctor_id' => 'nullable|exists:doctors,id',
+            'igd_visite_replacement_doctor_id' => 'nullable|exists:doctors,id',
+            'attachment' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
         ];
     }
 
@@ -44,13 +47,38 @@ class StoreLeaveRequest extends FormRequest
                 return;
             }
 
-            if (
-                (int) $this->input('poli_replacement_doctor_id') === $doctor->id
-                || (int) $this->input('igd_visite_replacement_doctor_id') === $doctor->id
-            ) {
+            $replacementIds = array_filter([
+                $this->input('poli_replacement_doctor_id'),
+                $this->input('igd_replacement_doctor_id'),
+                $this->input('visite_replacement_doctor_id'),
+                $this->input('igd_visite_replacement_doctor_id'),
+            ], fn ($v) => $v !== null && $v !== '');
+
+            foreach ($replacementIds as $repId) {
+                if ((int) $repId === $doctor->id) {
+                    $validator->errors()->add(
+                        'poli_replacement_doctor_id',
+                        'Dokter pengganti tidak boleh diri sendiri.'
+                    );
+                    break;
+                }
+            }
+
+            $startDate = Carbon::parse($this->input('start_date'))->toDateString();
+            $endDate = Carbon::parse($this->input('end_date'))->toDateString();
+
+            $overlapping = LeaveRequest::query()
+                ->where('doctor_id', $doctor->id)
+                ->whereIn('status', ['pending', 'disetujui'])
+                ->whereDate('start_date', '<=', $endDate)
+                ->whereDate('end_date', '>=', $startDate)
+                ->orderBy('start_date')
+                ->first();
+
+            if ($overlapping) {
                 $validator->errors()->add(
-                    'poli_replacement_doctor_id',
-                    'Dokter pengganti tidak boleh diri sendiri.'
+                    'start_date',
+                    "Tanggal cuti bertabrakan dengan pengajuan cuti yang sudah ada ({$overlapping->start_date->format('d M Y')} - {$overlapping->end_date->format('d M Y')})."
                 );
             }
         });

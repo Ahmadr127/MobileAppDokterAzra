@@ -151,7 +151,8 @@
                 </td>
                 <td>
                     Poli: {{ $item->poliReplacementDoctor->full_name ?? '-' }}<br>
-                    IGD: {{ $item->igdVisiteReplacementDoctor->full_name ?? '-' }}
+                    IGD: {{ $item->effectiveIgdReplacementDoctor()?->full_name ?? '-' }}<br>
+                    Visite: {{ $item->effectiveVisiteReplacementDoctor()?->full_name ?? '-' }}
                 </td>
                 <td>
                     <strong>{{ $item->status === 'pending' ? 'Proses' : ucfirst($item->status) }}</strong>

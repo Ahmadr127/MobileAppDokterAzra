@@ -20,6 +20,8 @@ class LeaveRequest extends Model
         'end_date',
         'duration_days',
         'poli_replacement_doctor_id',
+        'igd_replacement_doctor_id',
+        'visite_replacement_doctor_id',
         'igd_visite_replacement_doctor_id',
         'workflow_id',
         'status',
@@ -49,9 +51,37 @@ class LeaveRequest extends Model
         return $this->belongsTo(Doctor::class, 'poli_replacement_doctor_id')->withTrashed();
     }
 
+    public function igdReplacementDoctor()
+    {
+        return $this->belongsTo(Doctor::class, 'igd_replacement_doctor_id')->withTrashed();
+    }
+
+    public function visiteReplacementDoctor()
+    {
+        return $this->belongsTo(Doctor::class, 'visite_replacement_doctor_id')->withTrashed();
+    }
+
     public function igdVisiteReplacementDoctor()
     {
         return $this->belongsTo(Doctor::class, 'igd_visite_replacement_doctor_id')->withTrashed();
+    }
+
+    public function effectiveIgdReplacementDoctor(): ?Doctor
+    {
+        if ($this->igdReplacementDoctor) {
+            return $this->igdReplacementDoctor;
+        }
+
+        return $this->visite_replacement_doctor_id ? null : $this->igdVisiteReplacementDoctor;
+    }
+
+    public function effectiveVisiteReplacementDoctor(): ?Doctor
+    {
+        if ($this->visiteReplacementDoctor) {
+            return $this->visiteReplacementDoctor;
+        }
+
+        return $this->igd_replacement_doctor_id ? null : $this->igdVisiteReplacementDoctor;
     }
 
     public function workflow()

@@ -181,7 +181,8 @@
                     <div>
                         <span class="text-[11px] text-slate-400 block">Dokter Pengganti</span>
                         <div class="text-[11px] text-slate-700"><span class="font-semibold">Poli:</span> {{ $item->poliReplacementDoctor->full_name ?? '-' }}</div>
-                        <div class="text-[11px] text-slate-700"><span class="font-semibold">IGD:</span> {{ $item->igdVisiteReplacementDoctor->full_name ?? '-' }}</div>
+                        <div class="text-[11px] text-slate-700"><span class="font-semibold">IGD:</span> {{ $item->effectiveIgdReplacementDoctor()?->full_name ?? '-' }}</div>
+                        <div class="text-[11px] text-slate-700"><span class="font-semibold">Visite:</span> {{ $item->effectiveVisiteReplacementDoctor()?->full_name ?? '-' }}</div>
                     </div>
                     <div>
                         <span class="text-[11px] text-slate-400 block">Bukti Lampiran</span>
@@ -288,7 +289,8 @@
                         </td>
                         <td class="py-3.5 px-4">
                             <div class="text-[11px]"><span class="font-bold text-slate-600">Poli:</span> {{ $item->poliReplacementDoctor->full_name ?? '-' }}</div>
-                            <div class="text-[11px]"><span class="font-bold text-slate-600">IGD:</span> {{ $item->igdVisiteReplacementDoctor->full_name ?? '-' }}</div>
+                            <div class="text-[11px]"><span class="font-bold text-slate-600">IGD:</span> {{ $item->effectiveIgdReplacementDoctor()?->full_name ?? '-' }}</div>
+                            <div class="text-[11px]"><span class="font-bold text-slate-600">Visite:</span> {{ $item->effectiveVisiteReplacementDoctor()?->full_name ?? '-' }}</div>
                         </td>
                         <td class="py-3.5 px-4">
                             @if($item->attachments->count() > 0)

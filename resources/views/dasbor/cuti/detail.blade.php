@@ -125,6 +125,10 @@
                     </dd>
                 </div>
 
+                @php
+                    $igdRep = $leave->effectiveIgdReplacementDoctor();
+                    $visiteRep = $leave->effectiveVisiteReplacementDoctor();
+                @endphp
                 <div class="px-5 sm:px-6 py-4 grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4">
                     <dt class="text-xs font-semibold text-slate-500">Dokter Pengganti Poli</dt>
                     <dd class="sm:col-span-2">
@@ -136,11 +140,21 @@
                 </div>
 
                 <div class="px-5 sm:px-6 py-4 grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4">
-                    <dt class="text-xs font-semibold text-slate-500">Dokter Pengganti IGD & Visite</dt>
+                    <dt class="text-xs font-semibold text-slate-500">Dokter Pengganti IGD</dt>
                     <dd class="sm:col-span-2">
-                        <div class="font-semibold text-slate-900">{{ $leave->igdVisiteReplacementDoctor->full_name ?? '-' }}</div>
-                        @if($leave->igdVisiteReplacementDoctor?->specialty)
-                            <div class="text-xs text-slate-500">{{ $leave->igdVisiteReplacementDoctor->specialty }}</div>
+                        <div class="font-semibold text-slate-900">{{ $igdRep->full_name ?? '-' }}</div>
+                        @if($igdRep?->specialty)
+                            <div class="text-xs text-slate-500">{{ $igdRep->specialty }}</div>
+                        @endif
+                    </dd>
+                </div>
+
+                <div class="px-5 sm:px-6 py-4 grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4">
+                    <dt class="text-xs font-semibold text-slate-500">Dokter Pengganti Visite</dt>
+                    <dd class="sm:col-span-2">
+                        <div class="font-semibold text-slate-900">{{ $visiteRep->full_name ?? '-' }}</div>
+                        @if($visiteRep?->specialty)
+                            <div class="text-xs text-slate-500">{{ $visiteRep->specialty }}</div>
                         @endif
                     </dd>
                 </div>

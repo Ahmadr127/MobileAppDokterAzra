@@ -85,14 +85,18 @@
                 <span class="font-semibold text-slate-800">{{ $item->custom_leave_reason ?? ucfirst($item->leave_reason_category) }}</span>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 p-3 bg-slate-50 rounded-xl border border-slate-200/70 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 p-3 bg-slate-50 rounded-xl border border-slate-200/70 text-xs">
                 <div>
                     <span class="text-slate-400 block text-[11px]">Pengganti Poli</span>
                     <span class="font-semibold text-slate-700">{{ $item->poliReplacementDoctor->full_name ?? '-' }}</span>
                 </div>
                 <div>
-                    <span class="text-slate-400 block text-[11px]">Pengganti IGD & Visite</span>
-                    <span class="font-semibold text-slate-700">{{ $item->igdVisiteReplacementDoctor->full_name ?? '-' }}</span>
+                    <span class="text-slate-400 block text-[11px]">Pengganti IGD</span>
+                    <span class="font-semibold text-slate-700">{{ $item->effectiveIgdReplacementDoctor()?->full_name ?? '-' }}</span>
+                </div>
+                <div>
+                    <span class="text-slate-400 block text-[11px]">Pengganti Visite</span>
+                    <span class="font-semibold text-slate-700">{{ $item->effectiveVisiteReplacementDoctor()?->full_name ?? '-' }}</span>
                 </div>
             </div>
 

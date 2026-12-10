@@ -307,12 +307,17 @@ class DoctorWebFlowTest extends TestCase
         $form = $this->actingAs($this->doctorUser)->get('/cuti/ajukan');
         $form->assertStatus(200);
         $form->assertSee('Formulir Pengajuan Cuti');
+        $form->assertSee($this->doctor->full_name);
+        $form->assertSee('Cuti Terpakai');
+        $form->assertSee('Durasi Cuti');
         $form->assertSee('name="poli_replacement_doctor_id"', false);
-        $form->assertSee('name="igd_visite_replacement_doctor_id"', false);
+        $form->assertSee('name="igd_replacement_doctor_id"', false);
+        $form->assertSee('name="visite_replacement_doctor_id"', false);
+        $form->assertDontSee('Berkas Bukti / Surat');
         $form->assertDontSee('Sisa:');
         $form->assertDontSee('Selamat Bertugas,');
         $form->assertDontSee('Beranda');
-        $form->assertSee('min="' . date('Y-m-d', strtotime('+1 day')) . '"', false);
+        $form->assertSee('min="' . date('Y-m-d') . '"', false);
 
         // Endpoint lazy-loading pencarian dokter pengganti
         $searchRes = $this->actingAs($this->doctorUser)
@@ -320,25 +325,30 @@ class DoctorWebFlowTest extends TestCase
         $searchRes->assertOk()
             ->assertJsonFragment(['id' => $otherDoctor->id, 'full_name' => $otherDoctor->full_name]);
 
-        $fakePdf = UploadedFile::fake()->create('surat_seminar.pdf', 120, 'application/pdf');
-
-        // Tanggal cuti harus dimulai dari H+1 (hari ini ditolak)
+        // Tanggal cuti dapat diajukan mulai Hari H (hari ini) dan tanpa dokter pengganti maupun berkas lampiran
         $this->actingAs($this->doctorUser)->post('/cuti', [
             'start_date' => date('Y-m-d'),
             'end_date' => date('Y-m-d', strtotime('+1 day')),
             'leave_reason_category' => 'seminar',
-            'poli_replacement_doctor_id' => $otherDoctor->id,
-            'igd_visite_replacement_doctor_id' => $otherDoctor2->id,
-            'attachment' => $fakePdf,
+        ])->assertRedirect(route('leaves.index'));
+
+        // Tanggal yang sudah diajukan tidak boleh dipilih ulang (overlap ditolak)
+        $this->actingAs($this->doctorUser)->post('/cuti', [
+            'start_date' => date('Y-m-d', strtotime('+1 day')),
+            'end_date' => date('Y-m-d', strtotime('+2 days')),
+            'leave_reason_category' => 'seminar',
         ])->assertSessionHasErrors('start_date');
 
-        // Dokter pengganti boleh sama untuk Poli dan IGD & Visite
+        $fakePdf = UploadedFile::fake()->create('surat_seminar.pdf', 120, 'application/pdf');
+
+        // Dokter pengganti boleh sama untuk Poli, IGD, dan Visite
         $this->actingAs($this->doctorUser)->post('/cuti', [
             'start_date' => date('Y-m-d', strtotime('+2 days')),
             'end_date' => date('Y-m-d', strtotime('+3 days')),
             'leave_reason_category' => 'seminar',
             'poli_replacement_doctor_id' => $otherDoctor->id,
-            'igd_visite_replacement_doctor_id' => $otherDoctor->id,
+            'igd_replacement_doctor_id' => $otherDoctor->id,
+            'visite_replacement_doctor_id' => $otherDoctor2->id,
             'attachment' => UploadedFile::fake()->create('surat_double.pdf', 100, 'application/pdf'),
         ])->assertRedirect(route('leaves.index'));
 
@@ -348,7 +358,8 @@ class DoctorWebFlowTest extends TestCase
             'leave_reason_category' => 'lainnya',
             'custom_leave_reason' => 'Simposium Kardiologi Nasional',
             'poli_replacement_doctor_id' => $otherDoctor->id,
-            'igd_visite_replacement_doctor_id' => $otherDoctor2->id,
+            'igd_replacement_doctor_id' => $otherDoctor2->id,
+            'visite_replacement_doctor_id' => $otherDoctor->id,
             'attachment' => $fakePdf,
         ]);
 
@@ -359,6 +370,9 @@ class DoctorWebFlowTest extends TestCase
             'status' => 'pending',
             'current_step_order' => 1,
             'leave_reason_category' => 'lainnya',
+            'poli_replacement_doctor_id' => $otherDoctor->id,
+            'igd_replacement_doctor_id' => $otherDoctor2->id,
+            'visite_replacement_doctor_id' => $otherDoctor->id,
         ]);
         $this->assertDatabaseHas('leave_attachments', [
             'file_name' => 'surat_seminar.pdf',
