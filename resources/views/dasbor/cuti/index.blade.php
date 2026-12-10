@@ -184,17 +184,6 @@
                         <div class="text-[11px] text-slate-700"><span class="font-semibold">IGD:</span> {{ $item->effectiveIgdReplacementDoctor()?->full_name ?? '-' }}</div>
                         <div class="text-[11px] text-slate-700"><span class="font-semibold">Visite:</span> {{ $item->effectiveVisiteReplacementDoctor()?->full_name ?? '-' }}</div>
                     </div>
-                    <div>
-                        <span class="text-[11px] text-slate-400 block">Bukti Lampiran</span>
-                        @if($item->attachments->count() > 0)
-                            <a href="{{ route('dashboard.leaves.attachment', $item->id) }}" target="_blank" class="text-azra-pine hover:underline font-bold inline-flex items-center space-x-1 mt-0.5">
-                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path></svg>
-                                <span class="truncate max-w-[180px]">{{ $item->attachments->first()->file_name }}</span>
-                            </a>
-                        @else
-                            <span class="text-slate-400 italic text-[11px]">Tidak ada berkas</span>
-                        @endif
-                    </div>
                 </div>
 
                 @if($item->status === 'ditolak' && $item->reviewer_note)
@@ -267,7 +256,6 @@
                         <th class="py-3.5 px-4">Rentang & Durasi</th>
                         <th class="py-3.5 px-4">Alasan Cuti</th>
                         <th class="py-3.5 px-4">Dokter Pengganti</th>
-                        <th class="py-3.5 px-4">Bukti Lampiran</th>
                         <th class="py-3.5 px-4">Tahap / Status</th>
                         <th class="py-3.5 px-4 text-center whitespace-nowrap">Aksi</th>
                     </tr>
@@ -291,16 +279,6 @@
                             <div class="text-[11px]"><span class="font-bold text-slate-600">Poli:</span> {{ $item->poliReplacementDoctor->full_name ?? '-' }}</div>
                             <div class="text-[11px]"><span class="font-bold text-slate-600">IGD:</span> {{ $item->effectiveIgdReplacementDoctor()?->full_name ?? '-' }}</div>
                             <div class="text-[11px]"><span class="font-bold text-slate-600">Visite:</span> {{ $item->effectiveVisiteReplacementDoctor()?->full_name ?? '-' }}</div>
-                        </td>
-                        <td class="py-3.5 px-4">
-                            @if($item->attachments->count() > 0)
-                                <a href="{{ route('dashboard.leaves.attachment', $item->id) }}" target="_blank" class="text-azra-pine hover:underline font-bold flex items-center space-x-1">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path></svg>
-                                    <span>Unduh ({{ $item->attachments->first()->file_name }})</span>
-                                </a>
-                            @else
-                                <span class="text-slate-400 italic">Tidak ada berkas</span>
-                            @endif
                         </td>
                         <td class="py-3.5 px-4">
                             <div class="flex flex-col items-start gap-1">
@@ -383,7 +361,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="7" class="py-8 text-center text-slate-400 text-xs">Tidak ada data cuti dalam antrean.</td>
+                        <td colspan="6" class="py-8 text-center text-slate-400 text-xs">Tidak ada data cuti dalam antrean.</td>
                     </tr>
                     @endforelse
                 </tbody>

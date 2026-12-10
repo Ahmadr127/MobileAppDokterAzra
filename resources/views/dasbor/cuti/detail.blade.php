@@ -159,25 +159,6 @@
                     </dd>
                 </div>
 
-                <div class="px-5 sm:px-6 py-4 grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4">
-                    <dt class="text-xs font-semibold text-slate-500">Berkas Bukti / Lampiran</dt>
-                    <dd class="sm:col-span-2">
-                        @if($leave->attachments->count() > 0)
-                            <div class="space-y-1.5">
-                                @foreach($leave->attachments as $att)
-                                <a href="{{ route('dashboard.leaves.attachment', $leave->id) }}" target="_blank"
-                                    class="inline-flex items-center gap-2 text-xs font-bold text-azra-pine hover:underline">
-                                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path></svg>
-                                    <span class="truncate">{{ $att->file_name }}</span>
-                                    <span class="text-[11px] font-semibold text-slate-400">↗</span>
-                                </a>
-                                @endforeach
-                            </div>
-                        @else
-                            <span class="text-xs text-slate-400 italic">Tidak ada berkas lampiran</span>
-                        @endif
-                    </dd>
-                </div>
             </dl>
 
             <!-- Riwayat Tahapan Persetujuan Dinamis -->
