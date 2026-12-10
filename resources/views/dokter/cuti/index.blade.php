@@ -3,7 +3,7 @@
 @section('title', 'Riwayat Pengajuan Cuti')
 
 @section('content')
-<div class="space-y-4">
+<div class="space-y-4 pb-20">
     <!-- Sticky Header: Judul, Tombol Ajukan Cuti & Filter Chips -->
     <div class="sticky top-[calc(4rem+1px)] z-10 bg-azra-surface/95 backdrop-blur-sm -mx-4 sm:-mx-6 px-4 sm:px-6 pt-1 pb-3 space-y-3 border-b border-slate-200/70">
         <div class="flex items-center justify-between gap-3">

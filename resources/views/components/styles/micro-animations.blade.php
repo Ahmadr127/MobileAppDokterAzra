@@ -2,17 +2,14 @@
     @keyframes azraFadeSlideIn {
         from {
             opacity: 0;
-            transform: translateY(6px);
         }
         to {
             opacity: 1;
-            transform: translateY(0);
         }
     }
 
     .azra-page-enter {
-        animation: azraFadeSlideIn 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
-        will-change: opacity, transform;
+        animation: azraFadeSlideIn 180ms ease-out;
     }
 
     main button:not(:disabled):active,
