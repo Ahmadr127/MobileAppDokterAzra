@@ -197,6 +197,38 @@ class LeaveWorkflowService
                 );
             }
 
+            $replacementRolesByDoctorId = [];
+            if (!empty($leave->poli_replacement_doctor_id)) {
+                $replacementRolesByDoctorId[(int) $leave->poli_replacement_doctor_id][] = 'Poli';
+            }
+            if (!empty($leave->igd_replacement_doctor_id)) {
+                $replacementRolesByDoctorId[(int) $leave->igd_replacement_doctor_id][] = 'IGD';
+            }
+            if (!empty($leave->visite_replacement_doctor_id)) {
+                $replacementRolesByDoctorId[(int) $leave->visite_replacement_doctor_id][] = 'Visite';
+            }
+            if (!empty($leave->igd_visite_replacement_doctor_id) && empty($leave->igd_replacement_doctor_id) && empty($leave->visite_replacement_doctor_id)) {
+                $replacementRolesByDoctorId[(int) $leave->igd_visite_replacement_doctor_id][] = 'IGD & Visite';
+            }
+
+            if (!empty($replacementRolesByDoctorId)) {
+                $replacementDoctors = Doctor::query()
+                    ->whereIn('id', array_keys($replacementRolesByDoctorId))
+                    ->whereNotNull('user_id')
+                    ->get(['id', 'user_id']);
+
+                foreach ($replacementDoctors as $repDoc) {
+                    $rolesLabel = implode(', ', $replacementRolesByDoctorId[$repDoc->id]);
+                    Notification::create([
+                        'user_id' => $repDoc->user_id,
+                        'category' => 'cuti',
+                        'title' => 'Penunjukan Dokter Pengganti Cuti',
+                        'body' => "{$doctor->full_name} mengajukan cuti pada {$startDate->format('d M')} - {$endDate->format('d M Y')} ({$durationDays} hari) dan menunjuk Anda sebagai pengganti {$rolesLabel}.",
+                        'is_read' => false,
+                    ]);
+                }
+            }
+
             return $leave->load([
                 'poliReplacementDoctor',
                 'igdReplacementDoctor',

@@ -5,6 +5,69 @@
 
 @section('content')
 <div class="space-y-6">
+    @if(isset($replacementAssignments) && $replacementAssignments->isNotEmpty())
+    <!-- NOTIFIKASI PENUNJUKAN DOKTER PENGGANTI CUTI -->
+    <section>
+        <div class="flex items-center justify-between mb-3">
+            <div>
+                <h3 class="text-sm font-bold text-slate-800">Pemberitahuan Dokter Pengganti Cuti</h3>
+                <p class="text-[11px] text-slate-500">Anda ditunjuk sebagai dokter pengganti pada pengajuan cuti berikut.</p>
+            </div>
+            <span class="bg-azra-mint text-azra-pine border border-azra-pine/20 text-xs font-bold px-2.5 py-0.5 rounded-full tabular-nums shrink-0">
+                {{ $replacementAssignments->count() }} Jadwal
+            </span>
+        </div>
+
+        <div class="space-y-2.5">
+            @foreach($replacementAssignments as $assignment)
+            @php
+                $assignedRoles = [];
+                if ((int) $assignment->poli_replacement_doctor_id === $doctor->id) {
+                    $assignedRoles[] = 'Pengganti Poli';
+                }
+                if ((int) $assignment->igd_replacement_doctor_id === $doctor->id) {
+                    $assignedRoles[] = 'Pengganti IGD';
+                }
+                if ((int) $assignment->visite_replacement_doctor_id === $doctor->id) {
+                    $assignedRoles[] = 'Pengganti Visite';
+                }
+                if (
+                    (int) $assignment->igd_visite_replacement_doctor_id === $doctor->id
+                    && empty($assignment->igd_replacement_doctor_id)
+                    && empty($assignment->visite_replacement_doctor_id)
+                ) {
+                    $assignedRoles[] = 'Pengganti IGD & Visite';
+                }
+            @endphp
+            <div class="bg-white p-4 rounded-2xl border border-azra-pine/25 border-l-4 border-l-azra-pine shadow-2xs space-y-2">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0">
+                        <div class="font-bold text-sm text-slate-800 truncate">{{ $assignment->doctor->full_name ?? 'Dokter RS Azra' }}</div>
+                        <div class="text-xs text-slate-500 mt-0.5">
+                            {{ $assignment->start_date->translatedFormat('d M') }} – {{ $assignment->end_date->translatedFormat('d M Y') }}
+                            <span class="mx-1 text-slate-300">&bull;</span>
+                            <span class="font-semibold text-azra-pine">{{ $assignment->duration_days }} Hari</span>
+                        </div>
+                    </div>
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold shrink-0 {{ $assignment->status === 'disetujui' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' }}">
+                        {{ $assignment->status === 'disetujui' ? 'Disetujui' : 'Menunggu Persetujuan' }}
+                    </span>
+                </div>
+                @if(!empty($assignedRoles))
+                <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                    @foreach($assignedRoles as $roleLabel)
+                        <span class="px-2 py-0.5 rounded-md bg-azra-mint text-azra-pine text-[11px] font-bold border border-azra-pine/15">
+                            {{ $roleLabel }}
+                        </span>
+                    @endforeach
+                </div>
+                @endif
+            </div>
+            @endforeach
+        </div>
+    </section>
+    @endif
+
     @if($canApproveKsm)
     <!-- APPROVAL CUTI ANGGOTA KSM (Khusus Ketua KSM) -->
     <section>

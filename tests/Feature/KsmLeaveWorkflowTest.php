@@ -190,6 +190,18 @@ class KsmLeaveWorkflowTest extends TestCase
         $this->assertCount(3, $leave->approvals);
         $this->assertEquals('Ketua KSM', $leave->approvals[0]->step_name);
 
+        // Dokter pengganti menerima notifikasi & melihat pemberitahuan di Beranda
+        $this->assertDatabaseHas('notifications', [
+            'user_id' => $this->sameKsmDoctor->user_id,
+            'category' => 'cuti',
+            'title' => 'Penunjukan Dokter Pengganti Cuti',
+        ]);
+        $this->actingAs($this->sameKsmDoctor->user)->get('/beranda')
+            ->assertOk()
+            ->assertSee('Pemberitahuan Dokter Pengganti Cuti')
+            ->assertSee($this->memberDoctor->full_name)
+            ->assertSee('Pengganti Poli');
+
         // Kartu riwayat cuti anggota menampilkan status Ketua KSM
         $this->actingAs($this->memberUser)->get('/cuti')
             ->assertOk()

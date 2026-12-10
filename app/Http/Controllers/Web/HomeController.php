@@ -7,6 +7,7 @@ use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\LeaveRequest;
 use App\Models\LeaveRequestApproval;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 
 class HomeController extends Controller
@@ -46,11 +47,24 @@ class HomeController extends Controller
                 ->get();
         }
 
+        $replacementAssignments = LeaveRequest::with('doctor')
+            ->whereIn('status', ['pending', 'disetujui'])
+            ->whereDate('end_date', '>=', Carbon::today()->toDateString())
+            ->where(function ($q) use ($doctor) {
+                $q->where('poli_replacement_doctor_id', $doctor->id)
+                    ->orWhere('igd_replacement_doctor_id', $doctor->id)
+                    ->orWhere('visite_replacement_doctor_id', $doctor->id)
+                    ->orWhere('igd_visite_replacement_doctor_id', $doctor->id);
+            })
+            ->orderBy('start_date')
+            ->get();
+
         return view('dokter.beranda', compact(
             'doctor',
             'pendingLeaveCount',
             'canApproveKsm',
-            'ksmPendingLeaves'
+            'ksmPendingLeaves',
+            'replacementAssignments'
         ));
     }
 }
