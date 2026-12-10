@@ -58,9 +58,9 @@
 </head>
 <body class="bg-slate-100 text-slate-800 antialiased font-sans">
     @php
-        $hasUnreadNotif = Auth::check()
-            ? \App\Models\Notification::where('user_id', Auth::id())->where('is_read', false)->exists()
-            : false;
+        $unreadNotifCount = Auth::check()
+            ? \App\Models\Notification::where('user_id', Auth::id())->where('is_read', false)->count()
+            : 0;
     @endphp
     <div class="max-w-2xl mx-auto min-h-screen bg-azra-surface sm:border-x sm:border-slate-200/80 relative {{ View::hasSection('hide_nav') ? 'pb-6' : 'pb-24' }} flex flex-col">
         @if(!View::hasSection('hide_nav'))
@@ -76,10 +76,12 @@
                 </div>
             </div>
             <div class="flex items-center space-x-1.5 shrink-0">
-                <a href="{{ route('notifications.index') }}" class="p-2.5 text-slate-600 hover:text-azra-pine rounded-xl hover:bg-azra-mint/60 relative transition" title="Notifikasi">
+                <a href="{{ route('notifications.index') }}" class="p-2.5 text-slate-600 hover:text-azra-pine rounded-xl hover:bg-azra-mint/60 relative transition" title="Notifikasi" aria-label="Notifikasi{{ $unreadNotifCount > 0 ? ' (' . $unreadNotifCount . ' belum dibaca)' : '' }}">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
-                    @if($hasUnreadNotif)
-                        <span class="absolute top-2 right-2 w-2 h-2 bg-rose-500 rounded-full ring-2 ring-white"></span>
+                    @if($unreadNotifCount > 0)
+                        <span class="absolute top-1 right-1 min-w-[1.125rem] h-[1.125rem] px-1 bg-rose-500 text-white text-[10px] font-bold leading-none rounded-full ring-2 ring-white flex items-center justify-center tabular-nums">
+                            {{ $unreadNotifCount > 99 ? '99+' : $unreadNotifCount }}
+                        </span>
                     @endif
                 </a>
             </div>
