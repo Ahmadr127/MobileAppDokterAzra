@@ -3,7 +3,7 @@
 @section('title', 'Riwayat Pengajuan Cuti')
 
 @section('content')
-<div class="space-y-4 pb-20">
+<div class="space-y-4 pb-24">
     <!-- Sticky Header: Judul, Tombol Ajukan Cuti & Filter Chips -->
     <div class="sticky top-[calc(4rem+1px)] z-10 bg-azra-surface/95 backdrop-blur-sm -mx-4 sm:-mx-6 px-4 sm:px-6 pt-1 pb-3 space-y-3 border-b border-slate-200/70">
         <div class="flex items-center justify-between gap-3">
@@ -142,7 +142,7 @@
     </div>
 
     <!-- Tombol Ajukan Cuti Baru di Bawah (di atas navbar bawah) -->
-    <div class="fixed bottom-[72px] left-1/2 -translate-x-1/2 max-w-2xl w-full px-4 sm:px-6 z-20 pointer-events-none">
+    <div class="fixed bottom-[4.75rem] left-1/2 -translate-x-1/2 max-w-2xl w-full px-4 sm:px-6 z-20 pointer-events-none">
         <a href="{{ route('leaves.create') }}" class="pointer-events-auto w-full bg-azra-pine hover:bg-azra-dark text-white font-bold py-3.5 rounded-xl flex items-center justify-center space-x-2 shadow-lg shadow-azra-pine/25 transition active:scale-[0.99] text-sm">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path></svg>
             <span>Ajukan Cuti Baru</span>
