@@ -150,7 +150,7 @@ class AdminUserRoleManagementTest extends TestCase
 
         // Update role admin dengan permissions kosong tetap mempertahankan permission inti RBAC
         $this->actingAs($this->adminUser)->patch("/dashboard/roles/{$adminRole->id}", [
-            'display_name' => 'Admin Operasional',
+            'display_name' => 'Admin',
             'description' => 'Updated',
             'permissions' => [],
         ])->assertRedirect();
