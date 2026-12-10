@@ -60,13 +60,13 @@
                     </button>
                     <div id="start_date_panel" class="hidden absolute left-0 z-40 mt-1.5 w-68 bg-white border border-slate-200 rounded-2xl shadow-xl p-3"></div>
                 </div>
-                <div id="end_date_wrapper" class="relative" data-date-picker="end_date">
+                <div id="end_date_wrapper" class="relative opacity-50 transition-opacity" data-date-picker="end_date">
                     <label for="end_date_display" class="block text-xs font-bold text-slate-700 mb-1">
                         2. Tanggal Selesai <span class="text-rose-500">*</span>
                     </label>
                     <input type="hidden" name="end_date" id="end_date" min="{{ $minLeaveDate }}" value="{{ old('end_date') }}" required>
                     <button type="button" id="end_date_display" disabled
-                        class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-left flex items-center justify-between gap-2 text-slate-400 hover:border-azra-pine/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-azra-pine focus:border-azra-pine disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed transition cursor-pointer">
+                        class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-left flex items-center justify-between gap-2 text-slate-400 hover:border-azra-pine/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-azra-pine focus:border-azra-pine disabled:bg-slate-200 disabled:border-slate-300 disabled:text-slate-400 disabled:hover:border-slate-300 disabled:cursor-not-allowed transition cursor-pointer">
                         <span id="end_date_text" class="truncate">dd/mm/yyyy</span>
                         <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                     </button>
@@ -75,12 +75,12 @@
             </div>
 
             <!-- 3. Kategori Alasan -->
-            <div id="category_section">
+            <div id="category_section" class="opacity-50 transition-opacity">
                 <label for="leave_category" class="block text-xs font-bold text-slate-700 mb-1">
                     3. Kategori Alasan <span class="text-rose-500">*</span>
                 </label>
-                <select name="leave_reason_category" id="leave_category" required
-                    class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-azra-pine focus:border-azra-pine disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed">
+                <select name="leave_reason_category" id="leave_category" required disabled
+                    class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-azra-pine focus:border-azra-pine disabled:bg-slate-200 disabled:border-slate-300 disabled:text-slate-400 disabled:cursor-not-allowed transition">
                     <option value="">-</option>
                     <option value="seminar" {{ old('leave_reason_category') == 'seminar' ? 'selected' : '' }}>Seminar</option>
                     <option value="ibadah" {{ old('leave_reason_category') == 'ibadah' ? 'selected' : '' }}>Ibadah</option>
@@ -375,7 +375,14 @@
             const toggleEl = document.getElementById(`${id}_toggle`);
             const clearEl = document.getElementById(`${id}_clear`);
             const panelEl = document.getElementById(`${id}_panel`);
-            if (searchEl) searchEl.disabled = disabled;
+            if (searchEl) {
+                searchEl.disabled = disabled;
+                searchEl.classList.toggle('bg-slate-200', disabled);
+                searchEl.classList.toggle('border-slate-300', disabled);
+                searchEl.classList.toggle('cursor-not-allowed', disabled);
+                searchEl.classList.toggle('bg-slate-50', !disabled);
+                searchEl.classList.toggle('border-slate-200', !disabled);
+            }
             if (toggleEl) toggleEl.disabled = disabled;
             if (clearEl) clearEl.disabled = disabled;
             if (disabled && panelEl) panelEl.classList.add('hidden');
@@ -383,11 +390,16 @@
     }
 
     function syncSequentialFlow() {
+        const endDateWrapper = document.getElementById('end_date_wrapper');
+        const categorySection = document.getElementById('category_section');
         const startVal = startDateInput?.value.trim() || '';
         const hasValidStart = startVal !== '' && startVal >= realtimeMinDate && !isDateBlocked(startVal);
         syncDateButtonText(startDateInput, startDateDisplay, startDateText);
 
         // Step 2: Tanggal Selesai aktif hanya jika Tanggal Mulai valid
+        if (endDateWrapper) {
+            endDateWrapper.classList.toggle('opacity-50', !hasValidStart);
+        }
         if (endDateInput && endDateDisplay) {
             endDateDisplay.disabled = !hasValidStart;
             if (!hasValidStart) {
@@ -410,6 +422,9 @@
             && !findOverlapForRange(startVal, endVal);
 
         // Step 3: Kategori Alasan aktif hanya jika Tanggal Mulai & Selesai valid
+        if (categorySection) {
+            categorySection.classList.toggle('opacity-50', !hasValidDates);
+        }
         if (categorySelect) {
             categorySelect.disabled = !hasValidDates;
             if (!hasValidDates) {
