@@ -79,7 +79,7 @@ class KsmLeaveWorkflowTest extends TestCase
             'email' => 'chrisma@test.local',
             'password' => Hash::make('password123'),
         ]);
-        $this->chairUser->syncRoles([UserRole::Doctor, UserRole::KetuaKsm]);
+        $this->chairUser->syncRoles([UserRole::KetuaKsm]);
         $this->chairDoctor = Doctor::create([
             'user_id' => $this->chairUser->id,
             'doctor_code' => 'KSM-AN-01',
@@ -133,7 +133,7 @@ class KsmLeaveWorkflowTest extends TestCase
             'email' => 'kevin@test.local',
             'password' => Hash::make('password123'),
         ]);
-        $this->otherChairUser->syncRoles([UserRole::Doctor, UserRole::KetuaKsm]);
+        $this->otherChairUser->syncRoles([UserRole::KetuaKsm]);
         $this->otherKsmDoctor = Doctor::create([
             'user_id' => $this->otherChairUser->id,
             'doctor_code' => 'KSM-PD-01',

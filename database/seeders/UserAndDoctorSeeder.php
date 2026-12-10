@@ -99,15 +99,10 @@ class UserAndDoctorSeeder extends Seeder
                 ]);
             }
 
-            if ($doctorRole) {
-                $doctorRole->users()->syncWithoutDetaching([$user->id]);
-            }
-            if ($ketuaKsmRole) {
-                if ($data['is_ksm_chair']) {
-                    $ketuaKsmRole->users()->syncWithoutDetaching([$user->id]);
-                } else {
-                    $ketuaKsmRole->users()->detach($user->id);
-                }
+            if ($data['is_ksm_chair'] && $ketuaKsmRole) {
+                $user->roles()->sync([$ketuaKsmRole->id]);
+            } elseif ($doctorRole) {
+                $user->roles()->sync([$doctorRole->id]);
             }
 
             $doctor = Doctor::withTrashed()->where('user_id', $user->id)->first()

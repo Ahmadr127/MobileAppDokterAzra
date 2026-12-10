@@ -41,7 +41,8 @@ class UserManagementController extends Controller
             UserRole::Admin->value => 1,
             UserRole::Direktur->value => 2,
             UserRole::Manajer->value => 3,
-            UserRole::Doctor->value => 4,
+            UserRole::KetuaKsm->value => 4,
+            UserRole::Doctor->value => 5,
         ];
 
         $users = $usersQuery->get()
@@ -118,9 +119,9 @@ class UserManagementController extends Controller
 
     public function store(Request $request)
     {
-        $doctorRoleId = Role::where('name', UserRole::Doctor->value)->value('id');
+        $doctorRoleIds = Role::whereIn('name', [UserRole::Doctor->value, UserRole::KetuaKsm->value])->pluck('id')->all();
         $selectedRoleIds = array_map('intval', (array) $request->input('roles', []));
-        $hasDoctorRole = $doctorRoleId && in_array((int) $doctorRoleId, $selectedRoleIds, true);
+        $hasDoctorRole = !empty(array_intersect($doctorRoleIds, $selectedRoleIds));
 
         $rules = [
             'name' => 'required|string|max:150',
@@ -181,10 +182,10 @@ class UserManagementController extends Controller
     public function update(Request $request, int $id)
     {
         $user = User::with(['roles', 'doctor'])->findOrFail($id);
-        $doctorRoleId = Role::where('name', UserRole::Doctor->value)->value('id');
+        $doctorRoleIds = Role::whereIn('name', [UserRole::Doctor->value, UserRole::KetuaKsm->value])->pluck('id')->all();
         $adminRoleId = Role::where('name', UserRole::Admin->value)->value('id');
         $selectedRoleIds = array_map('intval', (array) $request->input('roles', []));
-        $hasDoctorRole = $doctorRoleId && in_array((int) $doctorRoleId, $selectedRoleIds, true);
+        $hasDoctorRole = !empty(array_intersect($doctorRoleIds, $selectedRoleIds));
 
         // Proteksi anti-lockout: admin tidak boleh mencabut role admin dari dirinya sendiri
         if ($user->id === Auth::id() && $adminRoleId && !in_array((int) $adminRoleId, $selectedRoleIds, true)) {

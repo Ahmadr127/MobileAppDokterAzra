@@ -178,7 +178,7 @@ class User extends Authenticatable
 
     public function isDoctor(): bool
     {
-        return $this->hasRole(UserRole::Doctor);
+        return $this->hasRole(UserRole::Doctor) || $this->hasRole(UserRole::KetuaKsm);
     }
 
     public function isAdmin(): bool

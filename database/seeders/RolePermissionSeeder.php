@@ -32,6 +32,8 @@ class RolePermissionSeeder extends Seeder
                 PermissionName::LeaveCreate,
             ],
             UserRole::KetuaKsm->value => [
+                PermissionName::PortalDoctor,
+                PermissionName::LeaveCreate,
                 PermissionName::LeaveApproveKsm,
             ],
             UserRole::Admin->value => [
