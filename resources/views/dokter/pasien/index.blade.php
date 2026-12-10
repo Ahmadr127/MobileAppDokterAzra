@@ -37,13 +37,13 @@
         <!-- Filter Tabs -->
         <div class="flex space-x-2 overflow-x-auto pb-0.5 scrollbar-none">
             <a href="{{ route('patients.index', request('search') ? ['search' => request('search')] : []) }}" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition {{ !request('status') ? 'bg-azra-pine text-white shadow-xs' : 'bg-white text-slate-600 border border-slate-200 hover:bg-azra-mint/50' }}">
-                Semua Pasien
+                Semua Pasien ({{ $filterCounts['all'] ?? 0 }})
             </a>
             <a href="{{ route('patients.index', array_filter(['status' => 'belum_visit', 'search' => request('search')])) }}" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition {{ request('status') == 'belum_visit' ? 'bg-azra-pine text-white shadow-xs' : 'bg-white text-slate-600 border border-slate-200 hover:bg-azra-mint/50' }}">
-                Belum Visite
+                Belum Visite ({{ $filterCounts['belum_visit'] ?? 0 }})
             </a>
             <a href="{{ route('patients.index', array_filter(['status' => 'sudah_visit', 'search' => request('search')])) }}" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition {{ request('status') == 'sudah_visit' ? 'bg-azra-pine text-white shadow-xs' : 'bg-white text-slate-600 border border-slate-200 hover:bg-azra-mint/50' }}">
-                Sudah Visite
+                Sudah Visite ({{ $filterCounts['sudah_visit'] ?? 0 }})
             </a>
         </div>
     </div>

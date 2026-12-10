@@ -42,6 +42,12 @@ class JasmedManagementController extends Controller
         $pendingAmount = $allItems->where('status', 'pending')->sum('amount');
         $verifiedAmount = $allItems->where('status', 'terverifikasi')->sum('amount');
         $disbursedAmount = $allItems->where('status', 'cair')->sum('amount');
+        $filterCounts = [
+            'all' => $allItems->count(),
+            'pending' => $allItems->where('status', 'pending')->count(),
+            'terverifikasi' => $allItems->where('status', 'terverifikasi')->count(),
+            'cair' => $allItems->where('status', 'cair')->count(),
+        ];
 
         return view('dasbor.jasmed.index', compact(
             'items',
@@ -50,7 +56,8 @@ class JasmedManagementController extends Controller
             'search',
             'pendingAmount',
             'verifiedAmount',
-            'disbursedAmount'
+            'disbursedAmount',
+            'filterCounts'
         ));
     }
 

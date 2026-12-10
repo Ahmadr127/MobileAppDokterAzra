@@ -16,19 +16,19 @@
         <!-- Filter Chips -->
         <div class="flex space-x-2 overflow-x-auto pb-0.5 scrollbar-none">
             <a href="{{ route('leaves.index') }}" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition {{ !request('status') ? 'bg-azra-pine text-white shadow-xs' : 'bg-white text-slate-600 border border-slate-200 hover:bg-azra-mint/50' }}">
-                Semua
+                Semua ({{ $filterCounts['all'] ?? 0 }})
             </a>
             <a href="{{ route('leaves.index', ['status' => 'pending']) }}" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition {{ request('status') == 'pending' ? 'bg-azra-pine text-white shadow-xs' : 'bg-white text-slate-600 border border-slate-200 hover:bg-azra-mint/50' }}">
-                Proses
+                Proses ({{ $filterCounts['pending'] ?? 0 }})
             </a>
             <a href="{{ route('leaves.index', ['status' => 'disetujui']) }}" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition {{ request('status') == 'disetujui' ? 'bg-azra-pine text-white shadow-xs' : 'bg-white text-slate-600 border border-slate-200 hover:bg-azra-mint/50' }}">
-                Disetujui
+                Disetujui ({{ $filterCounts['disetujui'] ?? 0 }})
             </a>
             <a href="{{ route('leaves.index', ['status' => 'ditolak']) }}" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition {{ request('status') == 'ditolak' ? 'bg-azra-pine text-white shadow-xs' : 'bg-white text-slate-600 border border-slate-200 hover:bg-azra-mint/50' }}">
-                Ditolak
+                Ditolak ({{ $filterCounts['ditolak'] ?? 0 }})
             </a>
             <a href="{{ route('leaves.index', ['status' => 'dibatalkan']) }}" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition {{ request('status') == 'dibatalkan' ? 'bg-azra-pine text-white shadow-xs' : 'bg-white text-slate-600 border border-slate-200 hover:bg-azra-mint/50' }}">
-                Dibatalkan
+                Dibatalkan ({{ $filterCounts['dibatalkan'] ?? 0 }})
             </a>
         </div>
     </div>

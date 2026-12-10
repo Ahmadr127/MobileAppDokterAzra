@@ -63,9 +63,9 @@
             <div class="flex flex-wrap items-center gap-3">
                 <h3 class="font-bold text-sm text-slate-800">Daftar Jadwal Visite Pasien</h3>
                 <div class="flex space-x-1.5 overflow-x-auto">
-                    <a href="{{ route('dashboard.patients.index', array_filter(['search' => $search ?? null])) }}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap {{ !request('status') ? 'bg-azra-dark text-white' : 'bg-white border border-slate-200 text-slate-600' }}">Semua</a>
-                    <a href="{{ route('dashboard.patients.index', array_filter(['status' => 'belum_visit', 'search' => $search ?? null])) }}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap {{ request('status') == 'belum_visit' ? 'bg-azra-dark text-white' : 'bg-white border border-slate-200 text-slate-600' }}">Belum Visite</a>
-                    <a href="{{ route('dashboard.patients.index', array_filter(['status' => 'sudah_visit', 'search' => $search ?? null])) }}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap {{ request('status') == 'sudah_visit' ? 'bg-azra-dark text-white' : 'bg-white border border-slate-200 text-slate-600' }}">Sudah Visite</a>
+                    <a href="{{ route('dashboard.patients.index', array_filter(['search' => $search ?? null])) }}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap {{ !request('status') ? 'bg-azra-dark text-white' : 'bg-white border border-slate-200 text-slate-600' }}">Semua ({{ $totalCount ?? 0 }})</a>
+                    <a href="{{ route('dashboard.patients.index', array_filter(['status' => 'belum_visit', 'search' => $search ?? null])) }}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap {{ request('status') == 'belum_visit' ? 'bg-azra-dark text-white' : 'bg-white border border-slate-200 text-slate-600' }}">Belum Visite ({{ $pendingVisitCount ?? 0 }})</a>
+                    <a href="{{ route('dashboard.patients.index', array_filter(['status' => 'sudah_visit', 'search' => $search ?? null])) }}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap {{ request('status') == 'sudah_visit' ? 'bg-azra-dark text-white' : 'bg-white border border-slate-200 text-slate-600' }}">Sudah Visite ({{ $completedVisitCount ?? 0 }})</a>
                 </div>
             </div>
             <div class="flex flex-wrap items-center gap-2.5">

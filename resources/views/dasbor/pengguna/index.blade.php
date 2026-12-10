@@ -62,12 +62,12 @@
                 <div class="flex flex-wrap gap-1.5">
                     <a href="{{ route('dashboard.users.index', array_filter(['search' => $search ?? null])) }}"
                         class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap {{ empty($roleFilter) ? 'bg-azra-dark text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50' }}">
-                        Semua
+                        Semua ({{ $totalUsers ?? 0 }})
                     </a>
                     @foreach($orderedRoles as $role)
                         <a href="{{ route('dashboard.users.index', array_filter(['role' => $role->name, 'search' => $search ?? null])) }}"
                             class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap {{ ($roleFilter ?? '') === $role->name ? 'bg-azra-dark text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50' }}">
-                            {{ $shortRoleLabels[$role->name] ?? $role->display_name }}
+                            {{ $shortRoleLabels[$role->name] ?? $role->display_name }} ({{ $role->users_count }})
                         </a>
                     @endforeach
                     <a href="{{ route('dashboard.users.index', array_filter(['role' => 'trashed', 'search' => $search ?? null])) }}"

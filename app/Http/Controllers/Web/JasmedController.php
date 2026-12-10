@@ -29,6 +29,12 @@ class JasmedController extends Controller
         $totalKlaim = $allItems->sum('amount');
         $totalPending = $allItems->where('status', 'pending')->sum('amount');
         $totalCair = $allItems->where('status', 'cair')->sum('amount');
+        $filterCounts = [
+            'all' => $allItems->count(),
+            'pending' => $allItems->where('status', 'pending')->count(),
+            'terverifikasi' => $allItems->where('status', 'terverifikasi')->count(),
+            'cair' => $allItems->where('status', 'cair')->count(),
+        ];
 
         $hideAmount = session('hide_jasmed', false);
 
@@ -37,6 +43,7 @@ class JasmedController extends Controller
             'totalKlaim',
             'totalPending',
             'totalCair',
+            'filterCounts',
             'hideAmount'
         ));
     }

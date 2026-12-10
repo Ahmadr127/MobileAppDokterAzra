@@ -34,8 +34,16 @@ class LeaveController extends Controller
 
         $leaves = $query->get();
         $usedLeaveDays = $doctor->usedLeaveDays();
+        $allDoctorLeaves = LeaveRequest::where('doctor_id', $doctor->id)->get(['status']);
+        $filterCounts = [
+            'all' => $allDoctorLeaves->count(),
+            'pending' => $allDoctorLeaves->where('status', 'pending')->count(),
+            'disetujui' => $allDoctorLeaves->where('status', 'disetujui')->count(),
+            'ditolak' => $allDoctorLeaves->where('status', 'ditolak')->count(),
+            'dibatalkan' => $allDoctorLeaves->where('status', 'dibatalkan')->count(),
+        ];
 
-        return view('dokter.cuti.index', compact('leaves', 'usedLeaveDays', 'doctor'));
+        return view('dokter.cuti.index', compact('leaves', 'usedLeaveDays', 'doctor', 'filterCounts'));
     }
 
     public function create(Request $request)

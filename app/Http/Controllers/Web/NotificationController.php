@@ -22,8 +22,15 @@ class NotificationController extends Controller
         }
 
         $notifications = $query->get();
+        $allDoctorNotifs = Notification::where('user_id', $user->id)->get(['category']);
+        $filterCounts = [
+            'all' => $allDoctorNotifs->count(),
+            'visit' => $allDoctorNotifs->where('category', 'visit')->count(),
+            'jasmed' => $allDoctorNotifs->where('category', 'jasmed')->count(),
+            'cuti' => $allDoctorNotifs->where('category', 'cuti')->count(),
+        ];
 
-        return view('dokter.notifikasi.index', compact('notifications'));
+        return view('dokter.notifikasi.index', compact('notifications', 'filterCounts'));
     }
 
     public function markAsRead($id)

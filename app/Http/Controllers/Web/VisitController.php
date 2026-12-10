@@ -38,7 +38,14 @@ class VisitController extends Controller
         }
 
         $visits = $query->paginate(15)->withQueryString();
-        return view('dokter.pasien.index', compact('visits', 'doctor'));
+        $allDoctorVisits = PatientVisit::where('doctor_id', $doctor->id)->get(['visit_status']);
+        $filterCounts = [
+            'all' => $allDoctorVisits->count(),
+            'belum_visit' => $allDoctorVisits->where('visit_status', 'belum_visit')->count(),
+            'sudah_visit' => $allDoctorVisits->where('visit_status', 'sudah_visit')->count(),
+        ];
+
+        return view('dokter.pasien.index', compact('visits', 'doctor', 'filterCounts'));
     }
 
     public function complete($visitId)

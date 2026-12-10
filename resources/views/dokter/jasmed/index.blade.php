@@ -36,16 +36,16 @@
         <!-- Filter Status Chips -->
         <div class="flex space-x-2 overflow-x-auto pb-0.5 scrollbar-none">
             <a href="{{ route('jasmed.index') }}" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition {{ !request('status') ? 'bg-azra-pine text-white shadow-xs' : 'bg-white text-slate-600 border border-slate-200 hover:bg-azra-mint/50' }}">
-                Semua
+                Semua ({{ $filterCounts['all'] ?? 0 }})
             </a>
             <a href="{{ route('jasmed.index', ['status' => 'pending']) }}" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition {{ request('status') == 'pending' ? 'bg-azra-pine text-white shadow-xs' : 'bg-white text-slate-600 border border-slate-200 hover:bg-azra-mint/50' }}">
-                Proses
+                Proses ({{ $filterCounts['pending'] ?? 0 }})
             </a>
             <a href="{{ route('jasmed.index', ['status' => 'terverifikasi']) }}" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition {{ request('status') == 'terverifikasi' ? 'bg-azra-pine text-white shadow-xs' : 'bg-white text-slate-600 border border-slate-200 hover:bg-azra-mint/50' }}">
-                Verifikasi
+                Verifikasi ({{ $filterCounts['terverifikasi'] ?? 0 }})
             </a>
             <a href="{{ route('jasmed.index', ['status' => 'cair']) }}" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition {{ request('status') == 'cair' ? 'bg-azra-pine text-white shadow-xs' : 'bg-white text-slate-600 border border-slate-200 hover:bg-azra-mint/50' }}">
-                Cair
+                Cair ({{ $filterCounts['cair'] ?? 0 }})
             </a>
         </div>
     </div>

@@ -78,26 +78,29 @@
         <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 bg-slate-50/50">
             <div class="flex flex-wrap items-center gap-3">
                 <h3 class="font-bold text-sm text-slate-800">Daftar Pengajuan Cuti Dokter</h3>
+                @php
+                    $totalLeavesFilterCount = ($pendingCount ?? 0) + ($approvedCount ?? 0) + ($rejectedCount ?? 0) + ($cancelledCount ?? 0);
+                @endphp
                 <div class="flex flex-wrap gap-1.5">
                     <a href="{{ route('dashboard.leaves.index', array_filter(['search' => $search ?? null])) }}"
                         class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap {{ empty($statusFilter) ? 'bg-azra-dark text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50' }}">
-                        Semua
+                        Semua ({{ $totalLeavesFilterCount }})
                     </a>
                     <a href="{{ route('dashboard.leaves.index', array_filter(['status' => 'pending', 'search' => $search ?? null])) }}"
                         class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap {{ ($statusFilter ?? '') === 'pending' ? 'bg-azra-dark text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50' }}">
-                        Proses
+                        Proses ({{ $pendingCount ?? 0 }})
                     </a>
                     <a href="{{ route('dashboard.leaves.index', array_filter(['status' => 'disetujui', 'search' => $search ?? null])) }}"
                         class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap {{ ($statusFilter ?? '') === 'disetujui' ? 'bg-azra-dark text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50' }}">
-                        Disetujui
+                        Disetujui ({{ $approvedCount ?? 0 }})
                     </a>
                     <a href="{{ route('dashboard.leaves.index', array_filter(['status' => 'ditolak', 'search' => $search ?? null])) }}"
                         class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap {{ ($statusFilter ?? '') === 'ditolak' ? 'bg-azra-dark text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50' }}">
-                        Ditolak
+                        Ditolak ({{ $rejectedCount ?? 0 }})
                     </a>
                     <a href="{{ route('dashboard.leaves.index', array_filter(['status' => 'dibatalkan', 'search' => $search ?? null])) }}"
                         class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap {{ ($statusFilter ?? '') === 'dibatalkan' ? 'bg-azra-dark text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50' }}">
-                        Dibatalkan
+                        Dibatalkan ({{ $cancelledCount ?? 0 }})
                     </a>
                 </div>
             </div>

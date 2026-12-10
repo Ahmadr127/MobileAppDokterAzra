@@ -29,19 +29,19 @@
         <div class="flex items-center space-x-2 overflow-x-auto pb-0.5 scrollbar-none text-xs">
             <a href="{{ route('notifications.index') }}"
                 class="px-3.5 py-1.5 rounded-full font-bold whitespace-nowrap transition {{ $currentCategory === '' ? 'bg-azra-pine text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
-                Semua
+                Semua ({{ $filterCounts['all'] ?? 0 }})
             </a>
             <a href="{{ route('notifications.index', ['category' => 'visit']) }}"
                 class="px-3.5 py-1.5 rounded-full font-bold whitespace-nowrap transition {{ $currentCategory === 'visit' ? 'bg-azra-pine text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
-                Visite
+                Visite ({{ $filterCounts['visit'] ?? 0 }})
             </a>
             <a href="{{ route('notifications.index', ['category' => 'jasmed']) }}"
                 class="px-3.5 py-1.5 rounded-full font-bold whitespace-nowrap transition {{ $currentCategory === 'jasmed' ? 'bg-azra-pine text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
-                Jasmed
+                Jasmed ({{ $filterCounts['jasmed'] ?? 0 }})
             </a>
             <a href="{{ route('notifications.index', ['category' => 'cuti']) }}"
                 class="px-3.5 py-1.5 rounded-full font-bold whitespace-nowrap transition {{ $currentCategory === 'cuti' ? 'bg-azra-pine text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
-                Cuti
+                Cuti ({{ $filterCounts['cuti'] ?? 0 }})
             </a>
         </div>
     </div>
