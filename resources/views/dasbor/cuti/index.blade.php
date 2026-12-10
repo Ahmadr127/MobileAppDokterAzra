@@ -141,7 +141,7 @@
                 <div class="flex items-start justify-between gap-2">
                     <div class="min-w-0">
                         <div class="font-bold text-sm text-slate-800 truncate">{{ $item->doctor->full_name }}</div>
-                        <div class="text-[11px] text-slate-500">{{ $item->doctor->specialty }} • Cuti Terpakai: {{ (int) ($item->doctor->used_leave_days ?? 0) }} Hari</div>
+                        <div class="text-[11px] text-slate-500">{{ $item->doctor->specialty }}</div>
                     </div>
                     <div class="flex flex-col items-end gap-1 shrink-0">
                         @if($item->status === 'dibatalkan')
@@ -265,7 +265,7 @@
                     <tr class="hover:bg-slate-50/80 transition">
                         <td class="py-3.5 px-4">
                             <div class="font-bold text-slate-800">{{ $item->doctor->full_name }}</div>
-                            <div class="text-[11px] text-slate-500">{{ $item->doctor->specialty }} • Cuti Terpakai: {{ (int) ($item->doctor->used_leave_days ?? 0) }} Hari</div>
+                            <div class="text-[11px] text-slate-500">{{ $item->doctor->specialty }}</div>
                         </td>
                         <td class="py-3.5 px-4">
                             <div class="font-semibold text-slate-800">{{ $item->start_date->translatedFormat('d M') }} - {{ $item->end_date->translatedFormat('d M Y') }}</div>

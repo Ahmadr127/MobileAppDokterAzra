@@ -75,7 +75,6 @@
                     <h2 class="text-base sm:text-lg font-extrabold text-slate-900 truncate">{{ $doctorName }}</h2>
                     <p class="text-xs text-slate-500 mt-0.5">
                         {{ $leave->doctor->specialty ?? '-' }}
-                        · Cuti Terpakai: <span class="font-bold text-azra-pine tabular-nums">{{ $leave->doctor?->usedLeaveDays() ?? 0 }} hari</span>
                     </p>
                 </div>
 
