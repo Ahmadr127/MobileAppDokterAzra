@@ -94,7 +94,7 @@ enum PermissionName: string
             self::DashboardView => 'Akses Dashboard Utama (/dashboard)',
             self::LeaveView => 'Melihat daftar, detail, lampiran, dan cetak surat cuti di Dashboard',
             self::LeaveCreate => 'Mengajukan permohonan cuti dokter',
-            self::LeaveDelete => 'Menghapus pengajuan cuti berstatus pending',
+            self::LeaveDelete => 'Menghapus data pengajuan cuti dokter',
             self::LeaveApprove => 'Menyetujui atau menolak pengajuan cuti sesuai langkah workflow aktif',
             self::LeaveReportView => 'Akses halaman Laporan Cuti Dokter per periode',
             self::WorkflowView => 'Melihat daftar dan detail workflow approval cuti',

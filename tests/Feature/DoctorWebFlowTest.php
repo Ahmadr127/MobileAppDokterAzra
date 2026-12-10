@@ -498,5 +498,20 @@ class DoctorWebFlowTest extends TestCase
 
         $this->actingAs($this->adminUser)->delete("/dashboard/cuti/{$leave->id}")->assertRedirect();
         $this->assertSoftDeleted('leave_requests', ['id' => $leave->id]);
+
+        // Admin dengan permission leave:delete juga dapat menghapus cuti yang sudah disetujui, sedangkan Manajer/Direktur ditolak (403)
+        $approvedLeave = app(LeaveWorkflowService::class)->submit($this->doctor, [
+            'leave_reason_category' => 'seminar',
+            'start_date' => Carbon::now()->addDays(5)->toDateString(),
+            'end_date' => Carbon::now()->addDays(6)->toDateString(),
+            'poli_replacement_doctor_id' => $this->doctor->id,
+            'igd_visite_replacement_doctor_id' => $this->doctor->id,
+        ]);
+        $approvedLeave->update(['status' => 'disetujui']);
+
+        $this->actingAs($this->manajerUser)->delete("/dashboard/cuti/{$approvedLeave->id}")->assertStatus(403);
+        $this->actingAs($this->direkturUser)->delete("/dashboard/cuti/{$approvedLeave->id}")->assertStatus(403);
+        $this->actingAs($this->adminUser)->delete("/dashboard/cuti/{$approvedLeave->id}")->assertRedirect();
+        $this->assertSoftDeleted('leave_requests', ['id' => $approvedLeave->id]);
     }
 }

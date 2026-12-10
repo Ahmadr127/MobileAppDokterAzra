@@ -158,9 +158,12 @@ class RbacLeaveAuthorizationTest extends TestCase
                 ->assertSee($this->doctor->full_name);
         }
 
-        // Edit cuti sudah dihapus (405) & delete cuti final ditolak (403)
+        // Edit cuti sudah dihapus (405), delete oleh role tanpa leave:delete ditolak (403), sedangkan Admin dengan leave:delete bisa menghapus
         $this->actingAs($this->adminUser)->patch("/dashboard/cuti/{$leave->id}", [])->assertStatus(405);
-        $this->actingAs($this->adminUser)->delete("/dashboard/cuti/{$leave->id}")->assertStatus(403);
+        $this->actingAs($this->manajerUser)->delete("/dashboard/cuti/{$leave->id}")->assertStatus(403);
+        $this->actingAs($this->direkturUser)->delete("/dashboard/cuti/{$leave->id}")->assertStatus(403);
+        $this->actingAs($this->adminUser)->delete("/dashboard/cuti/{$leave->id}")->assertRedirect();
+        $this->assertSoftDeleted('leave_requests', ['id' => $leave->id]);
     }
 
     public function test_rejection_at_l1_and_l2_does_not_deduct_quota(): void

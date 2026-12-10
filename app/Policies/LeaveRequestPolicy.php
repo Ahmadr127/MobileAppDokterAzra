@@ -50,8 +50,7 @@ class LeaveRequestPolicy
 
     public function delete(User $user, LeaveRequest $leave): bool
     {
-        return $user->hasPermission(PermissionName::LeaveDelete)
-            && $leave->status === 'pending';
+        return $user->hasPermission(PermissionName::LeaveDelete);
     }
 
     public function cancel(User $user, LeaveRequest $leave): bool
