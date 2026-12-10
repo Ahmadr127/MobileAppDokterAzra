@@ -108,6 +108,8 @@ Route::prefix('dashboard')->name('dashboard.')->middleware(['web', 'auth', 'perm
 
     // Manajemen Real Bill Jasmed (Granular: jasmed:*)
     Route::get('/jasmed', [JasmedManagementController::class, 'index'])->middleware('permission:jasmed:view')->name('jasmed.index');
+    Route::get('/jasmed/cari-pasien', [JasmedManagementController::class, 'searchPatients'])->middleware('permission:jasmed:create')->name('jasmed.search-patients');
+    Route::get('/jasmed/cari-dokter', [JasmedManagementController::class, 'searchDoctors'])->middleware('permission:jasmed:create')->name('jasmed.search-doctors');
     Route::post('/jasmed', [JasmedManagementController::class, 'store'])->middleware('permission:jasmed:create')->name('jasmed.store');
     Route::patch('/jasmed/{id}', [JasmedManagementController::class, 'update'])->middleware('permission:jasmed:edit')->name('jasmed.update');
     Route::delete('/jasmed/{id}', [JasmedManagementController::class, 'destroy'])->middleware('permission:jasmed:delete')->name('jasmed.destroy');

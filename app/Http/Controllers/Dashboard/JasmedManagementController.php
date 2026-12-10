@@ -49,6 +49,13 @@ class JasmedManagementController extends Controller
             'cair' => $allItems->where('status', 'cair')->count(),
         ];
 
+        $oldJasmedDoctorLabel = old('doctor_id')
+            ? Doctor::query()->whereKey((int) old('doctor_id'))->value('full_name')
+            : '';
+        $oldJasmedPatientLabel = old('patient_id')
+            ? Patient::query()->whereKey((int) old('patient_id'))->value('full_name')
+            : '';
+
         return view('dasbor.jasmed.index', compact(
             'items',
             'doctors',
@@ -57,8 +64,66 @@ class JasmedManagementController extends Controller
             'pendingAmount',
             'verifiedAmount',
             'disbursedAmount',
-            'filterCounts'
+            'filterCounts',
+            'oldJasmedDoctorLabel',
+            'oldJasmedPatientLabel'
         ));
+    }
+
+    public function searchPatients(Request $request)
+    {
+        $search = mb_substr(trim((string) $request->query('q', '')), 0, 80);
+        $perPage = min(max((int) $request->query('per_page', 15), 5), 30);
+
+        $query = Patient::query()->orderBy('full_name');
+        if ($search !== '') {
+            $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], mb_strtolower($search));
+            $query->where(function ($q) use ($escaped) {
+                $q->whereRaw('LOWER(full_name) LIKE ?', ["%{$escaped}%"])
+                    ->orWhereRaw('LOWER(medical_record_no) LIKE ?', ["%{$escaped}%"]);
+            });
+        }
+
+        $paginator = $query->paginate($perPage, ['id', 'full_name', 'medical_record_no']);
+
+        return response()->json([
+            'data' => $paginator->getCollection()->map(fn (Patient $p) => [
+                'id' => $p->id,
+                'label' => $p->full_name,
+                'sublabel' => $p->medical_record_no,
+            ])->values(),
+            'current_page' => $paginator->currentPage(),
+            'last_page' => $paginator->lastPage(),
+            'has_more' => $paginator->hasMorePages(),
+        ]);
+    }
+
+    public function searchDoctors(Request $request)
+    {
+        $search = mb_substr(trim((string) $request->query('q', '')), 0, 80);
+        $perPage = min(max((int) $request->query('per_page', 15), 5), 30);
+
+        $query = Doctor::query()->where('is_active', true)->orderBy('full_name');
+        if ($search !== '') {
+            $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], mb_strtolower($search));
+            $query->where(function ($q) use ($escaped) {
+                $q->whereRaw('LOWER(full_name) LIKE ?', ["%{$escaped}%"])
+                    ->orWhereRaw('LOWER(specialty) LIKE ?', ["%{$escaped}%"]);
+            });
+        }
+
+        $paginator = $query->paginate($perPage, ['id', 'full_name', 'specialty']);
+
+        return response()->json([
+            'data' => $paginator->getCollection()->map(fn (Doctor $d) => [
+                'id' => $d->id,
+                'label' => $d->full_name,
+                'sublabel' => $d->specialty,
+            ])->values(),
+            'current_page' => $paginator->currentPage(),
+            'last_page' => $paginator->lastPage(),
+            'has_more' => $paginator->hasMorePages(),
+        ]);
     }
 
     public function store(Request $request)

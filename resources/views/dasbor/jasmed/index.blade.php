@@ -283,30 +283,30 @@
         data-confirm-btn="Ya, Tambahkan"
         data-confirm-cancel="Tidak">
         @csrf
-        <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Dokter</label>
-            <select name="doctor_id" id="createJasmedDoctorId" required class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs">
-                <option value="" disabled {{ old('doctor_id') ? '' : 'selected' }}>-</option>
-                @foreach($doctors as $doc)
-                    <option value="{{ $doc->id }}" {{ old('doctor_id') == $doc->id ? 'selected' : '' }}>{{ $doc->full_name }}</option>
-                @endforeach
-            </select>
-        </div>
+        <x-forms.lazy-combobox
+            id="createJasmedDoctorId"
+            name="doctor_id"
+            label="Dokter"
+            :endpoint="route('dashboard.jasmed.search-doctors')"
+            placeholder="Cari nama atau spesialisasi dokter..."
+            empty-text="Dokter tidak ditemukan."
+            :selected-label="$oldJasmedDoctorLabel ?? ''"
+            :old-value="old('doctor_id')" />
+
+        <x-forms.lazy-combobox
+            id="createJasmedPatientId"
+            name="patient_id"
+            label="Nama Pasien"
+            :endpoint="route('dashboard.jasmed.search-patients')"
+            placeholder="Cari nama atau no. RM pasien..."
+            empty-text="Pasien tidak ditemukan."
+            :selected-label="$oldJasmedPatientLabel ?? ''"
+            :old-value="old('patient_id')" />
+
         <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Tindakan / Layanan Medis</label>
             <input type="text" name="service_type" value="{{ old('service_type') }}" required placeholder="Contoh: Visite Rawat Inap"
                 class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs">
-        </div>
-        <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Pasien</label>
-            <select name="patient_id" id="createJasmedPatientId" required class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs">
-                <option value="" disabled {{ old('patient_id') ? '' : 'selected' }}>-</option>
-                @forelse($patients as $patient)
-                    <option value="{{ $patient->id }}" {{ old('patient_id') == $patient->id ? 'selected' : '' }}>{{ $patient->full_name }}{{ $patient->location_label ? ' (' . $patient->location_label . ')' : '' }}</option>
-                @empty
-                    <option value="" disabled>Belum ada data pasien</option>
-                @endforelse
-            </select>
         </div>
         <div class="grid grid-cols-2 gap-3">
             <div>
@@ -383,14 +383,12 @@
 <script>
     document.addEventListener('DOMContentLoaded', () => initDashboardSummary('azra_jasmed_stats_collapsed'));
     function openCreateJasmedModal() {
-        const doctorSelect = document.getElementById('createJasmedDoctorId');
-        const patientSelect = document.getElementById('createJasmedPatientId');
         const dateInput = document.getElementById('createJasmedDate');
         const now = new Date();
         const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
-        if (doctorSelect) doctorSelect.value = '';
-        if (patientSelect) patientSelect.value = '';
+        resetLazyCombobox('createJasmedDoctorId');
+        resetLazyCombobox('createJasmedPatientId');
         if (dateInput) {
             dateInput.min = today;
             dateInput.value = '';
