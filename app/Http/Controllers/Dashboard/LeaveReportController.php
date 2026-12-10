@@ -34,11 +34,12 @@ class LeaveReportController extends Controller
      */
     private function buildReportData(Request $request): array
     {
-        $rawPeriod = trim((string) $request->query('period', date('Y-m')));
+        $rawPeriod = trim((string) $request->query('period', 'all'));
         $isAllPeriods = $rawPeriod === 'all' || $rawPeriod === '';
 
         if (!$isAllPeriods && !preg_match('/^\d{4}-\d{2}$/', $rawPeriod)) {
-            $rawPeriod = date('Y-m');
+            $rawPeriod = 'all';
+            $isAllPeriods = true;
         }
 
         $period = $isAllPeriods ? 'all' : $rawPeriod;
@@ -51,8 +52,9 @@ class LeaveReportController extends Controller
             'igdReplacementDoctor',
             'visiteReplacementDoctor',
             'igdVisiteReplacementDoctor',
-            'approvals',
-        ])->orderByDesc('start_date')->orderByDesc('submitted_at');
+            'approvals.role',
+            'approvals.actor',
+        ])->orderByDesc('submitted_at');
 
         if ($period !== 'all') {
             $monthStart = Carbon::createFromFormat('Y-m', $period)->startOfMonth()->toDateString();
@@ -90,6 +92,7 @@ class LeaveReportController extends Controller
                 'approved_count' => $items->where('status', 'disetujui')->count(),
                 'pending_count' => $items->where('status', 'pending')->count(),
                 'rejected_count' => $items->where('status', 'ditolak')->count(),
+                'cancelled_count' => $items->where('status', 'dibatalkan')->count(),
                 'approved_days' => (int) $items->where('status', 'disetujui')->sum('duration_days'),
             ];
         })->sortByDesc('approved_days')->values();

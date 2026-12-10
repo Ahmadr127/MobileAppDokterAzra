@@ -128,6 +128,7 @@
                         <th class="py-3 px-4 text-center">Disetujui</th>
                         <th class="py-3 px-4 text-center">Proses</th>
                         <th class="py-3 px-4 text-center">Ditolak</th>
+                        <th class="py-3 px-4 text-center">Dibatalkan</th>
                         <th class="py-3 px-4 text-right">Total Hari Cuti Disetujui</th>
                     </tr>
                 </thead>
@@ -142,11 +143,12 @@
                         <td class="py-3 px-4 text-center text-emerald-700 font-bold tabular-nums">{{ $row['approved_count'] }}</td>
                         <td class="py-3 px-4 text-center text-amber-700 font-bold tabular-nums">{{ $row['pending_count'] }}</td>
                         <td class="py-3 px-4 text-center text-rose-700 font-bold tabular-nums">{{ $row['rejected_count'] }}</td>
+                        <td class="py-3 px-4 text-center text-slate-600 font-bold tabular-nums">{{ $row['cancelled_count'] ?? 0 }}</td>
                         <td class="py-3 px-4 text-right font-extrabold text-azra-pine tabular-nums">{{ $row['approved_days'] }} Hari</td>
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="6" class="py-8 text-center text-slate-400">Tidak ada data cuti pada periode ini.</td>
+                        <td colspan="7" class="py-8 text-center text-slate-400">Tidak ada data cuti pada periode ini.</td>
                     </tr>
                     @endforelse
                 </tbody>
@@ -189,7 +191,8 @@
                         </td>
                         <td class="py-3 px-4 text-[11px]">
                             <div><span class="font-bold text-slate-600">Poli:</span> {{ $item->poliReplacementDoctor->full_name ?? '-' }}</div>
-                            <div><span class="font-bold text-slate-600">IGD:</span> {{ $item->igdVisiteReplacementDoctor->full_name ?? '-' }}</div>
+                            <div><span class="font-bold text-slate-600">IGD:</span> {{ $item->effectiveIgdReplacementDoctor()?->full_name ?? '-' }}</div>
+                            <div><span class="font-bold text-slate-600">Visite:</span> {{ $item->effectiveVisiteReplacementDoctor()?->full_name ?? '-' }}</div>
                         </td>
                         <td class="py-3 px-4">
                             <span class="px-2 py-0.5 rounded-full font-bold text-[10px] uppercase
