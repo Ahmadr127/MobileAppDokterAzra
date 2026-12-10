@@ -15,7 +15,7 @@
                 data-confirm-cancel="Tidak">
                 @csrf
                 @method('PATCH')
-                <button type="submit" class="text-xs font-bold text-azra-pine hover:underline cursor-pointer flex items-center space-x-1">
+                <button type="submit" class="px-3 py-1.5 rounded-xl bg-azra-pine hover:bg-azra-dark text-white text-xs font-bold shadow-2xs cursor-pointer inline-flex items-center space-x-1.5 transition">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7m-14 4l4 4L19 11"></path></svg>
                     <span>Tandai Semua Dibaca</span>
                 </button>
@@ -68,7 +68,7 @@
                 <form action="{{ route('notifications.read', $item->id) }}" method="POST">
                     @csrf
                     @method('PATCH')
-                    <button type="submit" class="text-[11px] font-bold text-azra-pine hover:underline cursor-pointer inline-flex items-center space-x-1">
+                    <button type="submit" class="px-3 py-1.5 rounded-xl bg-white border border-azra-pine/30 text-azra-pine hover:bg-azra-mint/60 text-[11px] font-bold shadow-2xs cursor-pointer inline-flex items-center space-x-1 transition">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
                         <span>Tandai dibaca</span>
                     </button>
