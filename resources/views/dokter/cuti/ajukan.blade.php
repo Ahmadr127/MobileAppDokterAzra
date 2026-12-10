@@ -48,36 +48,31 @@
         <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-2xs space-y-4">
             <!-- 1 & 2. Tanggal Mulai & Tanggal Selesai (Berurutan, mulai Hari H) -->
             <div class="grid grid-cols-2 gap-2.5">
-                <div>
-                    <label for="start_date" class="block text-xs font-bold text-slate-700 mb-1">
+                <div class="relative" data-date-picker="start_date">
+                    <label for="start_date_display" class="block text-xs font-bold text-slate-700 mb-1">
                         1. Tanggal Mulai <span class="text-rose-500">*</span>
                     </label>
-                    <input type="date" name="start_date" id="start_date" required min="{{ $minLeaveDate }}" value="{{ old('start_date') }}"
-                        class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-azra-pine focus:border-azra-pine">
+                    <input type="hidden" name="start_date" id="start_date" min="{{ $minLeaveDate }}" value="{{ old('start_date') }}" required>
+                    <button type="button" id="start_date_display"
+                        class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-left flex items-center justify-between gap-2 text-slate-400 hover:border-azra-pine/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-azra-pine focus:border-azra-pine transition cursor-pointer">
+                        <span id="start_date_text" class="truncate">dd/mm/yyyy</span>
+                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                    </button>
+                    <div id="start_date_panel" class="hidden absolute left-0 z-40 mt-1.5 w-68 bg-white border border-slate-200 rounded-2xl shadow-xl p-3"></div>
                 </div>
-                <div id="end_date_wrapper">
-                    <label for="end_date" class="block text-xs font-bold text-slate-700 mb-1">
+                <div id="end_date_wrapper" class="relative" data-date-picker="end_date">
+                    <label for="end_date_display" class="block text-xs font-bold text-slate-700 mb-1">
                         2. Tanggal Selesai <span class="text-rose-500">*</span>
                     </label>
-                    <input type="date" name="end_date" id="end_date" required min="{{ $minLeaveDate }}" value="{{ old('end_date') }}"
-                        class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-azra-pine focus:border-azra-pine disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed">
+                    <input type="hidden" name="end_date" id="end_date" min="{{ $minLeaveDate }}" value="{{ old('end_date') }}" required>
+                    <button type="button" id="end_date_display" disabled
+                        class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-left flex items-center justify-between gap-2 text-slate-400 hover:border-azra-pine/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-azra-pine focus:border-azra-pine disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed transition cursor-pointer">
+                        <span id="end_date_text" class="truncate">dd/mm/yyyy</span>
+                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                    </button>
+                    <div id="end_date_panel" class="hidden absolute right-0 sm:left-0 z-40 mt-1.5 w-68 bg-white border border-slate-200 rounded-2xl shadow-xl p-3"></div>
                 </div>
             </div>
-
-            <div id="dateOverlapWarning" class="hidden p-2.5 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-[11px] font-semibold"></div>
-
-            @if(!empty($blockedLeaveRanges) && count($blockedLeaveRanges) > 0)
-                <div class="p-2.5 bg-amber-50/70 border border-amber-200/80 rounded-xl text-[11px] text-amber-800 space-y-1">
-                    <div class="font-bold">Tanggal cuti yang sudah diajukan (tidak dapat dipilih ulang):</div>
-                    <div class="flex flex-wrap gap-1.5">
-                        @foreach($blockedLeaveRanges as $range)
-                            <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-white border border-amber-200 text-[10px] font-semibold text-amber-900">
-                                {{ $range['label'] }} ({{ $range['status'] }})
-                            </span>
-                        @endforeach
-                    </div>
-                </div>
-            @endif
 
             <!-- 3. Kategori Alasan -->
             <div id="category_section">
@@ -148,22 +143,52 @@
 
 <script>
     const startDateInput = document.getElementById('start_date');
+    const startDateDisplay = document.getElementById('start_date_display');
+    const startDateText = document.getElementById('start_date_text');
+    const startDatePanel = document.getElementById('start_date_panel');
     const endDateInput = document.getElementById('end_date');
+    const endDateDisplay = document.getElementById('end_date_display');
+    const endDateText = document.getElementById('end_date_text');
+    const endDatePanel = document.getElementById('end_date_panel');
     const categorySelect = document.getElementById('leave_category');
     const customReasonWrapper = document.getElementById('custom_reason_wrapper');
     const customReasonInput = document.getElementById('custom_reason_input');
     const replacementSection = document.getElementById('replacement_section');
     const durationBadge = document.getElementById('leaveDurationBadge');
-    const dateOverlapWarning = document.getElementById('dateOverlapWarning');
     const submitLeaveBtn = document.getElementById('submitLeaveBtn');
 
     const realtimeMinDate = "{{ $minLeaveDate }}";
     const blockedLeaveRanges = @json($blockedLeaveRanges ?? []);
     const pickerIds = ['poli_replacement_select', 'igd_replacement_select', 'visite_replacement_select'];
+    const monthNamesId = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    const dayNamesId = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
 
-    function findOverlapForSingleDate(dateStr) {
-        if (!dateStr) return null;
-        return blockedLeaveRanges.find((r) => dateStr >= r.start && dateStr <= r.end) || null;
+    function toYmd(year, monthZeroBased, day) {
+        return `${year}-${String(monthZeroBased + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    }
+
+    function formatDisplayDate(ymd) {
+        if (!ymd) return 'dd/mm/yyyy';
+        const [y, m, d] = ymd.split('-');
+        return `${d}/${m}/${y}`;
+    }
+
+    function isDateBlocked(dateStr) {
+        return blockedLeaveRanges.some((r) => dateStr >= r.start && dateStr <= r.end);
+    }
+
+    function getMaxEndDateForStart(startStr) {
+        if (!startStr) return null;
+        let nextBlockedStart = null;
+        blockedLeaveRanges.forEach((r) => {
+            if (r.start > startStr && (!nextBlockedStart || r.start < nextBlockedStart)) {
+                nextBlockedStart = r.start;
+            }
+        });
+        if (!nextBlockedStart) return null;
+        const d = new Date(nextBlockedStart + 'T00:00:00');
+        d.setDate(d.getDate() - 1);
+        return toYmd(d.getFullYear(), d.getMonth(), d.getDate());
     }
 
     function findOverlapForRange(startStr, endStr) {
@@ -171,15 +196,152 @@
         return blockedLeaveRanges.find((r) => r.start <= endStr && r.end >= startStr) || null;
     }
 
-    function showOverlapWarning(message) {
-        if (!dateOverlapWarning) return;
-        if (message) {
-            dateOverlapWarning.textContent = message;
-            dateOverlapWarning.classList.remove('hidden');
-        } else {
-            dateOverlapWarning.textContent = '';
-            dateOverlapWarning.classList.add('hidden');
+    function syncDateButtonText(inputEl, displayEl, textEl) {
+        if (!inputEl || !displayEl || !textEl) return;
+        const val = inputEl.value.trim();
+        textEl.textContent = val ? formatDisplayDate(val) : 'dd/mm/yyyy';
+        displayEl.classList.toggle('text-slate-800', Boolean(val));
+        displayEl.classList.toggle('font-medium', Boolean(val));
+        displayEl.classList.toggle('text-slate-400', !val);
+    }
+
+    function initCalendarPicker(type) {
+        const inputEl = type === 'start' ? startDateInput : endDateInput;
+        const displayEl = type === 'start' ? startDateDisplay : endDateDisplay;
+        const textEl = type === 'start' ? startDateText : endDateText;
+        const panelEl = type === 'start' ? startDatePanel : endDatePanel;
+        const otherPanelEl = type === 'start' ? endDatePanel : startDatePanel;
+        if (!inputEl || !displayEl || !textEl || !panelEl) return;
+
+        const baseDate = new Date((inputEl.value || realtimeMinDate) + 'T00:00:00');
+        let viewYear = baseDate.getFullYear();
+        let viewMonth = baseDate.getMonth();
+
+        function closeCalendar() {
+            panelEl.classList.add('hidden');
         }
+
+        function renderCalendar() {
+            const minDate = type === 'start'
+                ? realtimeMinDate
+                : (startDateInput?.value.trim() || realtimeMinDate);
+            const maxDate = type === 'end'
+                ? getMaxEndDateForStart(startDateInput?.value.trim() || '')
+                : null;
+            const selectedVal = inputEl.value.trim();
+
+            const firstDayOfMonth = new Date(viewYear, viewMonth, 1).getDay();
+            const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+
+            const minParts = minDate.split('-').map(Number);
+            const isPrevDisabled = viewYear < minParts[0] || (viewYear === minParts[0] && viewMonth <= (minParts[1] - 1));
+
+            let html = `
+                <div class="flex items-center justify-between mb-2.5">
+                    <button type="button" data-cal-prev ${isPrevDisabled ? 'disabled' : ''}
+                        class="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                    </button>
+                    <span class="text-xs font-bold text-slate-800">${monthNamesId[viewMonth]} ${viewYear}</span>
+                    <button type="button" data-cal-next
+                        class="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100 cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                    </button>
+                </div>
+                <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-400 mb-1">
+                    ${dayNamesId.map((d) => `<div>${d}</div>`).join('')}
+                </div>
+                <div class="grid grid-cols-7 gap-1 text-center text-xs">
+            `;
+
+            for (let i = 0; i < firstDayOfMonth; i++) {
+                html += '<div></div>';
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const ymd = toYmd(viewYear, viewMonth, day);
+                const disabledByMin = ymd < minDate;
+                const disabledByMax = maxDate !== null && ymd > maxDate;
+                const disabledByLeave = isDateBlocked(ymd);
+                const isDisabled = disabledByMin || disabledByMax || disabledByLeave;
+                const isSelected = ymd === selectedVal;
+
+                let btnClass = 'h-8 w-full rounded-lg text-xs font-semibold transition flex items-center justify-center ';
+                if (isSelected) {
+                    btnClass += 'bg-azra-pine text-white shadow-2xs cursor-pointer';
+                } else if (disabledByLeave) {
+                    btnClass += 'bg-slate-100 text-slate-300 line-through cursor-not-allowed';
+                } else if (isDisabled) {
+                    btnClass += 'text-slate-300 cursor-not-allowed';
+                } else {
+                    btnClass += 'text-slate-700 hover:bg-azra-mint hover:text-azra-pine cursor-pointer';
+                }
+
+                html += `<button type="button" data-cal-date="${ymd}" ${isDisabled ? 'disabled' : ''} class="${btnClass}">${day}</button>`;
+            }
+
+            html += '</div>';
+            panelEl.innerHTML = html;
+
+            panelEl.querySelector('[data-cal-prev]')?.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (viewMonth === 0) {
+                    viewMonth = 11;
+                    viewYear -= 1;
+                } else {
+                    viewMonth -= 1;
+                }
+                renderCalendar();
+            });
+
+            panelEl.querySelector('[data-cal-next]')?.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (viewMonth === 11) {
+                    viewMonth = 0;
+                    viewYear += 1;
+                } else {
+                    viewMonth += 1;
+                }
+                renderCalendar();
+            });
+
+            panelEl.querySelectorAll('[data-cal-date]:not([disabled])').forEach((btn) => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    inputEl.value = btn.getAttribute('data-cal-date') || '';
+                    syncDateButtonText(inputEl, displayEl, textEl);
+                    closeCalendar();
+                    syncSequentialFlow();
+                });
+            });
+        }
+
+        displayEl.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (displayEl.disabled) return;
+            otherPanelEl?.classList.add('hidden');
+            const isHidden = panelEl.classList.contains('hidden');
+            if (isHidden) {
+                const refDateStr = inputEl.value || (type === 'end' ? startDateInput?.value : '') || realtimeMinDate;
+                const refDate = new Date(refDateStr + 'T00:00:00');
+                viewYear = refDate.getFullYear();
+                viewMonth = refDate.getMonth();
+                renderCalendar();
+                panelEl.classList.remove('hidden');
+            } else {
+                closeCalendar();
+            }
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!panelEl.contains(e.target) && !displayEl.contains(e.target)) {
+                closeCalendar();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeCalendar();
+        });
     }
 
     function toggleCustomReason() {
@@ -222,20 +384,23 @@
 
     function syncSequentialFlow() {
         const startVal = startDateInput?.value.trim() || '';
-        const hasValidStart = startVal !== '' && startVal >= realtimeMinDate && !findOverlapForSingleDate(startVal);
+        const hasValidStart = startVal !== '' && startVal >= realtimeMinDate && !isDateBlocked(startVal);
+        syncDateButtonText(startDateInput, startDateDisplay, startDateText);
 
         // Step 2: Tanggal Selesai aktif hanya jika Tanggal Mulai valid
-        if (endDateInput) {
-            endDateInput.disabled = !hasValidStart;
+        if (endDateInput && endDateDisplay) {
+            endDateDisplay.disabled = !hasValidStart;
             if (!hasValidStart) {
                 endDateInput.value = '';
                 endDateInput.min = realtimeMinDate;
+                endDatePanel?.classList.add('hidden');
             } else {
                 endDateInput.min = startVal;
-                if (endDateInput.value && endDateInput.value < startVal) {
+                if (endDateInput.value && (endDateInput.value < startVal || findOverlapForRange(startVal, endDateInput.value))) {
                     endDateInput.value = '';
                 }
             }
+            syncDateButtonText(endDateInput, endDateDisplay, endDateText);
         }
 
         const endVal = endDateInput?.value.trim() || '';
@@ -277,41 +442,6 @@
         }
     }
 
-    if (startDateInput) {
-        startDateInput.addEventListener('change', () => {
-            const val = startDateInput.value.trim();
-            if (val) {
-                const overlap = findOverlapForSingleDate(val);
-                if (overlap) {
-                    showOverlapWarning(`Tanggal ${val} sudah diajukan pada cuti (${overlap.label}). Silakan pilih tanggal lain.`);
-                    startDateInput.value = '';
-                } else {
-                    showOverlapWarning('');
-                }
-            } else {
-                showOverlapWarning('');
-            }
-            syncSequentialFlow();
-        });
-    }
-
-    if (endDateInput) {
-        endDateInput.addEventListener('change', () => {
-            const startVal = startDateInput?.value.trim() || '';
-            const endVal = endDateInput.value.trim();
-            if (startVal && endVal) {
-                const overlap = findOverlapForRange(startVal, endVal);
-                if (overlap) {
-                    showOverlapWarning(`Rentang tanggal bertabrakan dengan pengajuan cuti (${overlap.label}). Silakan pilih tanggal lain.`);
-                    endDateInput.value = '';
-                } else {
-                    showOverlapWarning('');
-                }
-            }
-            syncSequentialFlow();
-        });
-    }
-
     if (categorySelect) {
         categorySelect.addEventListener('change', syncSequentialFlow);
     }
@@ -319,6 +449,9 @@
         customReasonInput.addEventListener('input', syncSequentialFlow);
         customReasonInput.addEventListener('change', syncSequentialFlow);
     }
+
+    initCalendarPicker('start');
+    initCalendarPicker('end');
 
     const replacementDoctorsUrl = "{{ route('leaves.replacement-doctors') }}";
 
