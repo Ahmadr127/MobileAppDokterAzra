@@ -218,7 +218,7 @@
     @endif
 
     <!-- Pengajuan Cuti Terbaru (Full Width) -->
-    @if($canViewLeaves)
+    @if($canViewLeaves && !$user->isAdmin())
         <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
             <div class="px-4 py-3.5 border-b border-slate-200 flex items-center justify-between gap-2">
                 <div class="flex items-center space-x-2">
