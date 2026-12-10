@@ -17,31 +17,18 @@
     </div>
 
     <!-- Kartu Informasi Akun Dokter -->
-    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs space-y-3">
-        <div class="flex items-center gap-3 min-w-0">
-            <div class="w-10 h-10 rounded-full bg-azra-mint text-azra-pine flex items-center justify-center font-bold text-sm shrink-0">
-                {{ mb_strtoupper(mb_substr(preg_replace('/^(drg?\.?\s+)/i', '', $doctor->full_name), 0, 1)) ?: 'D' }}
-            </div>
-            <div class="min-w-0 flex-1">
-                <div class="text-sm font-bold text-slate-800 truncate">{{ $doctor->full_name }}</div>
-                <div class="text-[11px] text-slate-500 truncate">
-                    {{ $doctor->specialty ?? 'Dokter RS Azra' }}
-                    @if(auth()->user()?->username)
-                        <span class="mx-1 text-slate-300">&bull;</span>
-                        <span class="font-mono text-slate-400">{{ auth()->user()->username }}</span>
-                    @endif
-                </div>
-            </div>
+    <div class="bg-white px-3.5 py-2.5 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-wrap items-center justify-between gap-2">
+        <div class="min-w-0">
+            <div class="text-xs sm:text-sm font-bold text-slate-800 truncate">{{ $doctor->full_name }}</div>
+            <div class="text-[11px] text-slate-500 truncate">{{ $doctor->specialty ?? 'Dokter RS Azra' }}</div>
         </div>
-        <div class="grid grid-cols-2 gap-2.5 pt-2.5 border-t border-slate-100">
-            <div class="bg-azra-mint/50 border border-azra-pine/15 rounded-xl px-3 py-2">
-                <div class="text-[10px] font-bold uppercase tracking-wider text-azra-pine/80">Cuti Terpakai</div>
-                <div class="text-sm font-extrabold text-azra-pine tabular-nums mt-0.5">{{ $usedLeaveDays ?? 0 }} Hari</div>
-            </div>
-            <div class="bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2">
-                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Durasi Cuti</div>
-                <div id="leaveDurationBadge" class="text-sm font-extrabold text-slate-800 tabular-nums mt-0.5">-</div>
-            </div>
+        <div class="flex items-center gap-1.5 shrink-0 text-[11px] font-bold">
+            <span class="px-2.5 py-1 rounded-lg bg-azra-mint/60 text-azra-pine border border-azra-pine/15 tabular-nums">
+                Cuti Terpakai: {{ $usedLeaveDays ?? 0 }} Hari
+            </span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-50 text-slate-700 border border-slate-200/80 tabular-nums">
+                Durasi Cuti: <span id="leaveDurationBadge">-</span>
+            </span>
         </div>
     </div>
 
