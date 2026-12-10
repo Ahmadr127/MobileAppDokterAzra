@@ -110,12 +110,12 @@
                 @php
                     $navUser = Auth::user();
                     $hasLeaveSection = $navUser?->canAccessLeaves() || $navUser?->canAccessLeaveReport();
-                    $hasServiceSection = ($navUser?->hasPermission(\App\Enums\PermissionName::PatientView) ?? false)
-                        || ($navUser?->hasPermission(\App\Enums\PermissionName::VisitView) ?? false)
-                        || ($navUser?->canAccessJasmed() ?? false);
+                    $hasPatientSection = ($navUser?->hasPermission(\App\Enums\PermissionName::PatientView) ?? false)
+                        || ($navUser?->hasPermission(\App\Enums\PermissionName::VisitView) ?? false);
+                    $hasJasmedSection = $navUser?->canAccessJasmed() ?? false;
                     $hasAccessSection = ($navUser?->hasPermission(\App\Enums\PermissionName::UserView) ?? false)
-                        || ($navUser?->hasPermission(\App\Enums\PermissionName::RoleView) ?? false)
-                        || ($navUser?->hasPermission(\App\Enums\PermissionName::WorkflowView) ?? false);
+                        || ($navUser?->hasPermission(\App\Enums\PermissionName::RoleView) ?? false);
+                    $hasSettingSection = $navUser?->hasPermission(\App\Enums\PermissionName::WorkflowView) ?? false;
                 @endphp
                 <nav class="p-3 space-y-1 text-xs font-semibold">
                     <a href="{{ route('dashboard.home') }}" class="sidebar-nav-link group relative flex items-center space-x-3 px-3 py-2.5 rounded-xl transition-all duration-200 {{ request()->routeIs('dashboard.home') ? 'bg-azra-pine text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
@@ -153,9 +153,9 @@
                     @endif
                     @endif
 
-                    @if($hasServiceSection)
+                    @if($hasPatientSection)
                     <div class="sidebar-section-title px-3 pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-emerald-300/75">
-                        Pelayanan &amp; Jasa Medis
+                        Pelayanan Pasien
                     </div>
                     <div class="sidebar-section-divider hidden my-2 border-t border-white/10"></div>
 
@@ -178,8 +178,14 @@
                         </span>
                     </a>
                     @endif
+                    @endif
 
-                    @if($navUser?->canAccessJasmed())
+                    @if($hasJasmedSection)
+                    <div class="sidebar-section-title px-3 pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-emerald-300/75">
+                        Jasa Medis
+                    </div>
+                    <div class="sidebar-section-divider hidden my-2 border-t border-white/10"></div>
+
                     <a href="{{ route('dashboard.jasmed.index') }}" class="sidebar-nav-link group relative flex items-center space-x-3 px-3 py-2.5 rounded-xl transition-all duration-200 {{ request()->routeIs('dashboard.jasmed.*') ? 'bg-azra-pine text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
                         <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         <span class="sidebar-label truncate">Manajemen Jasmed</span>
@@ -188,11 +194,10 @@
                         </span>
                     </a>
                     @endif
-                    @endif
 
                     @if($hasAccessSection)
                     <div class="sidebar-section-title px-3 pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-emerald-300/75">
-                        Pengaturan &amp; Akses
+                        Manajemen Akses
                     </div>
                     <div class="sidebar-section-divider hidden my-2 border-t border-white/10"></div>
 
@@ -215,8 +220,14 @@
                         </span>
                     </a>
                     @endif
+                    @endif
 
-                    @if($navUser?->hasPermission(\App\Enums\PermissionName::WorkflowView))
+                    @if($hasSettingSection)
+                    <div class="sidebar-section-title px-3 pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-emerald-300/75">
+                        Pengaturan
+                    </div>
+                    <div class="sidebar-section-divider hidden my-2 border-t border-white/10"></div>
+
                     <a href="{{ route('dashboard.workflows.index') }}" class="sidebar-nav-link group relative flex items-center space-x-3 px-3 py-2.5 rounded-xl transition-all duration-200 {{ request()->routeIs('dashboard.workflows.*') ? 'bg-azra-pine text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
                         <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h10m-7 6h13"></path></svg>
                         <span class="sidebar-label truncate">Workflow Approval</span>
@@ -224,7 +235,6 @@
                             Workflow Approval
                         </span>
                     </a>
-                    @endif
                     @endif
                 </nav>
             </div>
