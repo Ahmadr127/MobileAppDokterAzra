@@ -38,24 +38,24 @@
 
     <!-- Filter Periode & Pencarian -->
     <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm print:hidden">
-        <form action="{{ route('dashboard.leave-reports.index') }}" method="GET" class="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
+        <form id="leaveReportFilterForm" action="{{ route('dashboard.leave-reports.index') }}" method="GET" class="flex flex-col xl:flex-row xl:items-end justify-between gap-3">
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 flex-1">
                 <div>
                     <label for="reportPeriodInput" class="block text-[11px] font-bold text-slate-600 mb-1">Periode Bulan</label>
                     <div class="flex items-center gap-1.5">
                         <input type="month" id="reportPeriodInput" name="period"
                             value="{{ $period !== 'all' ? $period : '' }}"
-                            class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-700 focus:bg-white focus:outline-none focus:border-azra-pine">
-                        <a href="{{ route('dashboard.leave-reports.index', array_filter(['period' => 'all', 'status' => $statusFilter ?: null, 'search' => $search ?: null])) }}"
-                            class="px-2.5 py-2 rounded-xl text-[11px] font-bold whitespace-nowrap border transition {{ $period === 'all' ? 'bg-azra-dark text-white border-azra-dark' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50' }}">
+                            class="w-full min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-700 focus:bg-white focus:outline-none focus:border-azra-pine transition">
+                        <button type="button" id="reportAllPeriodBtn"
+                            class="px-3 py-2 rounded-xl text-[11px] font-bold whitespace-nowrap border cursor-pointer transition {{ $period === 'all' ? 'bg-azra-dark text-white border-azra-dark' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50' }}">
                             Semua
-                        </a>
+                        </button>
                     </div>
                 </div>
                 <div>
                     <label for="reportStatusInput" class="block text-[11px] font-bold text-slate-600 mb-1">Status Pengajuan</label>
                     <select id="reportStatusInput" name="status"
-                        class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-700 focus:bg-white focus:outline-none focus:border-azra-pine">
+                        class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-700 focus:bg-white focus:outline-none focus:border-azra-pine transition cursor-pointer">
                         <option value="">Semua Status</option>
                         <option value="disetujui" {{ $statusFilter === 'disetujui' ? 'selected' : '' }}>Disetujui</option>
                         <option value="pending" {{ $statusFilter === 'pending' ? 'selected' : '' }}>Proses</option>
@@ -65,16 +65,25 @@
                 </div>
                 <div>
                     <label for="reportSearchInput" class="block text-[11px] font-bold text-slate-600 mb-1">Cari Nama Dokter</label>
-                    <input type="text" id="reportSearchInput" name="search" value="{{ $search }}" maxlength="80"
-                        placeholder="Ketik nama dokter (min. 2 huruf)..."
-                        class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-700 focus:bg-white focus:outline-none focus:border-azra-pine">
+                    <div class="relative">
+                        <svg class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                        <input type="text" id="reportSearchInput" name="search" value="{{ $search }}" maxlength="80" autocomplete="off"
+                            placeholder="Ketik nama dokter..."
+                            class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-8 pr-8 py-2 text-xs text-slate-700 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-azra-pine transition">
+                        <button type="button" id="reportSearchClearBtn" title="Hapus pencarian"
+                            class="{{ $search !== '' ? '' : 'hidden' }} absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 cursor-pointer">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                        </button>
+                    </div>
                 </div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
                 <button type="submit" class="px-4 py-2 bg-azra-pine hover:bg-azra-dark text-white font-bold rounded-xl text-xs shadow-2xs cursor-pointer transition">
                     Tampilkan
                 </button>
-                <a href="{{ route('dashboard.leave-reports.pdf', array_filter(['period' => $period, 'status' => $statusFilter ?: null, 'search' => $search ?: null])) }}"
+                <a id="leaveReportPdfBtn" href="{{ route('dashboard.leave-reports.pdf', array_filter(['period' => $period, 'status' => $statusFilter ?: null, 'search' => $search ?: null])) }}"
                     target="_blank" rel="noopener"
                     class="px-3.5 py-2 bg-white border border-slate-200 hover:border-azra-pine/40 text-slate-700 font-bold rounded-xl text-xs inline-flex items-center gap-1.5 transition">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
@@ -84,6 +93,7 @@
         </form>
     </div>
 
+    <div id="leaveReportResults" class="space-y-4 sm:space-y-6 transition-opacity duration-150">
     <!-- Kartu Ringkasan Periode -->
     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4 print:gap-2">
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm print:shadow-none print:rounded-lg print:p-3 print:border-slate-300">
@@ -221,5 +231,118 @@
         <span>Dokumen internal RS Azra Bogor — dihasilkan dari Sistem Portal DokterAzra.</span>
         <span>Dicetak oleh: {{ Auth::user()?->name ?? '-' }}</span>
     </div>
+    </div>
 </div>
+
+<script>
+    (function () {
+        const form = document.getElementById('leaveReportFilterForm');
+        const periodInput = document.getElementById('reportPeriodInput');
+        const allPeriodBtn = document.getElementById('reportAllPeriodBtn');
+        const statusInput = document.getElementById('reportStatusInput');
+        const searchInput = document.getElementById('reportSearchInput');
+        const clearBtn = document.getElementById('reportSearchClearBtn');
+        const pdfBtn = document.getElementById('leaveReportPdfBtn');
+        const resultsEl = document.getElementById('leaveReportResults');
+        if (!form || !resultsEl) return;
+
+        const baseReportUrl = "{{ route('dashboard.leave-reports.index') }}";
+        const basePdfUrl = "{{ route('dashboard.leave-reports.pdf') }}";
+        let debounceTimer = null;
+        let abortController = null;
+
+        function buildParams() {
+            const params = new URLSearchParams();
+            const periodVal = periodInput?.value.trim() || '';
+            const statusVal = statusInput?.value.trim() || '';
+            const searchVal = searchInput?.value.trim() || '';
+
+            params.set('period', periodVal || 'all');
+            if (statusVal) params.set('status', statusVal);
+            if (searchVal.length >= 2) params.set('search', searchVal);
+
+            return params;
+        }
+
+        function syncAllPeriodButton() {
+            if (!allPeriodBtn || !periodInput) return;
+            const isAll = periodInput.value.trim() === '';
+            allPeriodBtn.className = `px-3 py-2 rounded-xl text-[11px] font-bold whitespace-nowrap border cursor-pointer transition ${isAll ? 'bg-azra-dark text-white border-azra-dark' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'}`;
+        }
+
+        function syncClearButton() {
+            if (!clearBtn || !searchInput) return;
+            clearBtn.classList.toggle('hidden', searchInput.value.trim() === '');
+        }
+
+        async function fetchReport() {
+            const params = buildParams();
+            const targetUrl = `${baseReportUrl}?${params.toString()}`;
+            if (pdfBtn) {
+                pdfBtn.href = `${basePdfUrl}?${params.toString()}`;
+            }
+
+            if (abortController) abortController.abort();
+            abortController = new AbortController();
+            resultsEl.classList.add('opacity-50');
+
+            try {
+                const res = await fetch(targetUrl, {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    signal: abortController.signal,
+                });
+                const html = await res.text();
+                const doc = new DOMParser().parseFromString(html, 'text/html');
+                const nextResults = doc.getElementById('leaveReportResults');
+                if (nextResults) {
+                    resultsEl.innerHTML = nextResults.innerHTML;
+                    window.history.replaceState({}, '', targetUrl);
+                }
+            } catch (err) {
+                if (err.name !== 'AbortError') {
+                    form.submit();
+                }
+            } finally {
+                resultsEl.classList.remove('opacity-50');
+            }
+        }
+
+        periodInput?.addEventListener('change', () => {
+            syncAllPeriodButton();
+            fetchReport();
+        });
+
+        allPeriodBtn?.addEventListener('click', () => {
+            if (periodInput) periodInput.value = '';
+            syncAllPeriodButton();
+            fetchReport();
+        });
+
+        statusInput?.addEventListener('change', fetchReport);
+
+        searchInput?.addEventListener('input', () => {
+            syncClearButton();
+            const val = searchInput.value.trim();
+            clearTimeout(debounceTimer);
+            if (val.length === 1) return;
+            debounceTimer = setTimeout(fetchReport, 300);
+        });
+
+        clearBtn?.addEventListener('click', () => {
+            if (searchInput) {
+                searchInput.value = '';
+                searchInput.focus();
+            }
+            syncClearButton();
+            clearTimeout(debounceTimer);
+            fetchReport();
+        });
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            clearTimeout(debounceTimer);
+            fetchReport();
+        });
+    })();
+</script>
 @endsection
