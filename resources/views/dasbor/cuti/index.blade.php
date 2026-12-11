@@ -187,7 +187,9 @@
                 </div>
 
                 @if($item->status === 'ditolak' && $item->reviewer_note)
-                <div class="text-[11px] text-rose-600 italic px-1">Catatan penolakan: "{{ $item->reviewer_note }}"</div>
+                <div class="text-[11px] text-rose-600 italic px-1 break-words [overflow-wrap:anywhere]">Catatan penolakan: "{{ $item->reviewer_note }}"</div>
+                @elseif($item->status === 'dibatalkan' && $item->reviewer_note)
+                <div class="text-[11px] text-slate-600 italic px-1 break-words [overflow-wrap:anywhere]">Alasan pembatalan: "{{ $item->reviewer_note }}"</div>
                 @endif
 
                 <!-- Tombol Aksi Cepat (Tanpa Gulir Kanan-Kiri) -->
@@ -391,9 +393,13 @@
             data-confirm-danger="true">
             @csrf
             <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Catatan Penolakan (Wajib)</label>
-                <textarea name="reviewer_note" required rows="3" placeholder="Contoh: Jadwal berbenturan dengan akreditasi atau kuota dokter pengganti tidak mencukupi..."
+                <div class="flex items-center justify-between mb-1">
+                    <label class="block text-xs font-bold text-slate-700">Catatan Penolakan (Wajib)</label>
+                    <span class="text-[10px] font-semibold text-slate-400 tabular-nums"><span id="rejectNoteCount">0</span>/500</span>
+                </div>
+                <textarea id="rejectNoteInput" name="reviewer_note" required minlength="5" maxlength="500" rows="3" placeholder="Contoh: Jadwal berbenturan dengan akreditasi atau kuota dokter pengganti tidak mencukupi..."
                     class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs focus:ring-2 focus:ring-rose-500 focus:outline-none"></textarea>
+                <p class="text-[10px] text-slate-400 mt-1">Minimal 5 karakter, maksimal 500 karakter.</p>
             </div>
 
             <div class="flex justify-end space-x-2 pt-2">
@@ -445,9 +451,17 @@
 
     function openRejectModal(leaveId) {
         const form = document.getElementById('rejectForm');
+        const noteInput = document.getElementById('rejectNoteInput');
+        const noteCount = document.getElementById('rejectNoteCount');
         form.action = `/dashboard/cuti/${leaveId}/reject`;
+        if (noteInput) noteInput.value = '';
+        if (noteCount) noteCount.textContent = '0';
         document.getElementById('rejectModal').classList.remove('hidden');
     }
+    document.getElementById('rejectNoteInput')?.addEventListener('input', function () {
+        const noteCount = document.getElementById('rejectNoteCount');
+        if (noteCount) noteCount.textContent = String(this.value.length);
+    });
     function closeRejectModal() {
         document.getElementById('rejectModal').classList.add('hidden');
     }

@@ -147,12 +147,21 @@ class LeaveController extends Controller
         $leave = LeaveRequest::with('approvals')->findOrFail($id);
         Gate::authorize('cancel', $leave);
 
-        DB::transaction(function () use ($leave, $request) {
+        $validated = $request->validate([
+            'cancel_reason' => 'required|string|min:5|max:500',
+        ], [
+            'cancel_reason.required' => 'Alasan pembatalan cuti wajib diisi.',
+            'cancel_reason.min' => 'Alasan pembatalan cuti minimal 5 karakter.',
+            'cancel_reason.max' => 'Alasan pembatalan cuti maksimal 500 karakter.',
+        ]);
+
+        DB::transaction(function () use ($leave, $request, $validated) {
             $oldValues = $leave->toArray();
 
             $leave->update([
                 'status' => 'dibatalkan',
                 'current_step_order' => null,
+                'reviewer_note' => trim($validated['cancel_reason']),
                 'reviewed_at' => Carbon::now(),
             ]);
 

@@ -101,27 +101,22 @@
             </div>
 
             @if($item->reviewer_note)
-            <div class="p-3 bg-amber-50/60 border border-amber-200/60 rounded-xl text-xs text-slate-700 min-w-0">
-                <span class="font-semibold text-amber-800 block mb-0.5">Catatan Peninjau</span>
+            <div class="p-3 {{ $item->status === 'dibatalkan' ? 'bg-slate-100/80 border-slate-200' : 'bg-amber-50/60 border-amber-200/60' }} border rounded-xl text-xs text-slate-700 min-w-0">
+                <span class="font-semibold {{ $item->status === 'dibatalkan' ? 'text-slate-700' : 'text-amber-800' }} block mb-0.5">
+                    {{ $item->status === 'dibatalkan' ? 'Alasan Pembatalan' : 'Catatan Peninjau' }}
+                </span>
                 <p class="break-words [overflow-wrap:anywhere] leading-relaxed">{{ $item->reviewer_note }}</p>
             </div>
             @endif
 
             @can('cancel', $item)
             <div class="pt-1">
-                <form action="{{ route('leaves.cancel', $item->id) }}" method="POST"
-                    data-confirm="Apakah Anda yakin ingin membatalkan pengajuan cuti tanggal {{ $item->start_date->translatedFormat('d M Y') }}?"
-                    data-confirm-title="Batalkan Pengajuan Cuti"
-                    data-confirm-btn="Ya, Batalkan"
-                    data-confirm-cancel="Tidak"
-                    data-confirm-type="danger">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" class="w-full py-2 px-3 rounded-xl bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 font-bold text-xs inline-flex items-center justify-center space-x-1.5 cursor-pointer transition">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                        <span>Batalkan Pengajuan</span>
-                    </button>
-                </form>
+                <button type="button"
+                    onclick="openCancelLeaveModal('{{ $item->id }}', '{{ $item->start_date->translatedFormat('d M Y') }}')"
+                    class="w-full py-2 px-3 rounded-xl bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 font-bold text-xs inline-flex items-center justify-center space-x-1.5 cursor-pointer transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    <span>Batalkan Pengajuan</span>
+                </button>
             </div>
             @endcan
 
@@ -149,4 +144,62 @@
         </a>
     </div>
 </div>
+
+<!-- Modal Alasan Pembatalan Cuti -->
+<div id="cancelLeaveModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm hidden">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 space-y-4">
+        <div>
+            <h3 class="text-sm font-bold text-slate-800">Batalkan Pengajuan Cuti</h3>
+            <p id="cancelLeaveSubtitle" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <form id="cancelLeaveForm" method="POST" class="space-y-3">
+            @csrf
+            @method('DELETE')
+            <div>
+                <div class="flex items-center justify-between mb-1">
+                    <label for="cancelReasonInput" class="block text-xs font-bold text-slate-700">Alasan Pembatalan <span class="text-rose-500">*</span></label>
+                    <span class="text-[10px] font-semibold text-slate-400 tabular-nums"><span id="cancelReasonCount">0</span>/500</span>
+                </div>
+                <textarea id="cancelReasonInput" name="cancel_reason" rows="3" required minlength="5" maxlength="500"
+                    placeholder="Tuliskan alasan pembatalan cuti (minimal 5 karakter, maksimal 500 karakter)..."
+                    class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500"></textarea>
+                <p class="text-[10px] text-slate-400 mt-1">Minimal 5 karakter, maksimal 500 karakter.</p>
+            </div>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeCancelLeaveModal()" class="px-3.5 py-2 border border-slate-200 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer">Tutup</button>
+                <button type="submit" class="px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold cursor-pointer">Ya, Batalkan Cuti</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    const cancelReasonInput = document.getElementById('cancelReasonInput');
+    const cancelReasonCount = document.getElementById('cancelReasonCount');
+
+    function updateCancelReasonCounter() {
+        if (cancelReasonInput && cancelReasonCount) {
+            cancelReasonCount.textContent = String(cancelReasonInput.value.length);
+        }
+    }
+
+    function openCancelLeaveModal(leaveId, dateLabel) {
+        const form = document.getElementById('cancelLeaveForm');
+        const subtitle = document.getElementById('cancelLeaveSubtitle');
+        if (form) form.action = `/cuti/${leaveId}/batal`;
+        if (subtitle) subtitle.textContent = `Pengajuan cuti tanggal ${dateLabel}`;
+        if (cancelReasonInput) {
+            cancelReasonInput.value = '';
+            updateCancelReasonCounter();
+        }
+        document.getElementById('cancelLeaveModal')?.classList.remove('hidden');
+        setTimeout(() => cancelReasonInput?.focus(), 50);
+    }
+
+    function closeCancelLeaveModal() {
+        document.getElementById('cancelLeaveModal')?.classList.add('hidden');
+    }
+
+    cancelReasonInput?.addEventListener('input', updateCancelReasonCounter);
+</script>
 @endsection
