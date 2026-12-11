@@ -85,7 +85,7 @@
     </div>
 
     <!-- Kartu Ringkasan Periode -->
-    <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4 print:gap-2">
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4 print:gap-2">
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm print:shadow-none print:rounded-lg print:p-3 print:border-slate-300">
             <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Pengajuan</span>
             <div class="text-xl sm:text-2xl font-extrabold text-azra-pine print:text-slate-900 mt-1 tabular-nums">{{ $totalRequests }}</div>
@@ -102,9 +102,14 @@
             <p class="text-[11px] text-slate-400 mt-0.5 print:hidden">Akumulasi cuti disetujui</p>
         </div>
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm print:shadow-none print:rounded-lg print:p-3 print:border-slate-300">
-            <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider">Proses / Ditolak</span>
-            <div class="text-xl sm:text-2xl font-extrabold text-amber-600 print:text-slate-900 mt-1 tabular-nums">{{ $pendingRequests }} / {{ $rejectedRequests }}</div>
-            <p class="text-[11px] text-slate-400 mt-0.5 print:hidden">Menunggu / Tidak disetujui</p>
+            <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider">Diproses</span>
+            <div class="text-xl sm:text-2xl font-extrabold text-amber-600 print:text-slate-900 mt-1 tabular-nums">{{ $pendingRequests }}</div>
+            <p class="text-[11px] text-slate-400 mt-0.5 print:hidden">Menunggu persetujuan</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm print:shadow-none print:rounded-lg print:p-3 print:border-slate-300">
+            <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider">Ditolak</span>
+            <div class="text-xl sm:text-2xl font-extrabold text-rose-600 print:text-slate-900 mt-1 tabular-nums">{{ $rejectedRequests }}</div>
+            <p class="text-[11px] text-slate-400 mt-0.5 print:hidden">Tidak disetujui</p>
         </div>
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm print:shadow-none print:rounded-lg print:p-3 print:border-slate-300">
             <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider">Cuti Dibatalkan</span>
