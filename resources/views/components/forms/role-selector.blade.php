@@ -4,12 +4,14 @@
     'inputName' => 'roles[]',
     'onChangeCallback' => null,
     'id' => 'roleSelector',
+    'multiple' => true,
 ])
 
 <div id="{{ $id }}" class="relative"
     data-endpoint="{{ $endpoint }}"
     data-input-name="{{ $inputName }}"
-    data-on-change="{{ $onChangeCallback ?? '' }}">
+    data-on-change="{{ $onChangeCallback ?? '' }}"
+    data-multiple="{{ $multiple ? '1' : '0' }}">
 
     <!-- Hidden inputs container -->
     <div data-role-hidden-inputs></div>
@@ -56,6 +58,7 @@
         const endpoint = root.dataset.endpoint;
         const inputName = root.dataset.inputName;
         const onChangeName = root.dataset.onChange;
+        const isMultiple = root.dataset.multiple !== '0';
 
         const trigger = root.querySelector('[data-role-trigger]');
         const chipsEl = root.querySelector('[data-role-chips]');
@@ -164,6 +167,9 @@
                     if (selectedMap.has(id)) {
                         selectedMap.delete(id);
                     } else {
+                        if (!isMultiple) {
+                            selectedMap.clear();
+                        }
                         selectedMap.set(id, {
                             id,
                             name: String(role.name),
@@ -173,7 +179,11 @@
                     renderSelected();
                     renderList();
                     notifyChange();
-                    searchInput.focus();
+                    if (!isMultiple && selectedMap.size > 0 && typeof closePanel === 'function') {
+                        closePanel();
+                    } else {
+                        searchInput.focus();
+                    }
                 });
                 listEl.appendChild(row);
             });

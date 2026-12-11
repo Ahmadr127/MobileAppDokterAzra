@@ -128,7 +128,7 @@ class UserManagementController extends Controller
             'username' => 'required|string|max:50|unique:users,username',
             'email' => 'required|email|max:150|unique:users,email',
             'password' => 'required|string|min:6',
-            'roles' => 'required|array|min:1',
+            'roles' => 'required|array|size:1',
             'roles.*' => 'integer|exists:roles,id',
         ];
 
@@ -197,7 +197,7 @@ class UserManagementController extends Controller
             'username' => ['required', 'string', 'max:50', Rule::unique('users', 'username')->ignore($user->id)],
             'email' => ['required', 'email', 'max:150', Rule::unique('users', 'email')->ignore($user->id)],
             'password' => 'nullable|string|min:6',
-            'roles' => 'required|array|min:1',
+            'roles' => 'required|array|size:1',
             'roles.*' => 'integer|exists:roles,id',
         ];
 
