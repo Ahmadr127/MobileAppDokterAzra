@@ -14,26 +14,23 @@
         @method('PATCH')
 
         <!-- SKALA FONT APLIKASI -->
-        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-2xs space-y-3">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs space-y-2.5">
             <div class="flex justify-between items-center gap-2">
                 <label class="block text-sm font-bold text-slate-800">Skala Font Aplikasi</label>
-                <span class="text-xs text-azra-pine font-semibold">Berlaku di seluruh halaman</span>
+                <span class="text-[11px] text-slate-400 font-medium">Berlaku di seluruh halaman</span>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                <label class="border border-slate-200 rounded-xl p-3 text-center cursor-pointer has-[:checked]:bg-azra-pine has-[:checked]:text-white has-[:checked]:border-azra-pine transition hover:bg-slate-50">
+            <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl">
+                <label class="py-2 px-2 rounded-lg text-center cursor-pointer text-xs font-semibold text-slate-600 hover:text-slate-800 has-[:checked]:bg-azra-pine has-[:checked]:text-white has-[:checked]:font-bold has-[:checked]:shadow-xs transition">
                     <input type="radio" name="font_scale" value="normal" class="hidden" {{ ($settings->font_scale ?? 'normal') == 'normal' ? 'checked' : '' }}>
-                    <span class="text-xs sm:text-sm font-bold block">Normal</span>
-                    <span class="text-[11px] opacity-80 block mt-0.5">Standar 100%</span>
+                    <span>Normal</span>
                 </label>
-                <label class="border border-slate-200 rounded-xl p-3 text-center cursor-pointer has-[:checked]:bg-azra-pine has-[:checked]:text-white has-[:checked]:border-azra-pine transition hover:bg-slate-50">
+                <label class="py-2 px-2 rounded-lg text-center cursor-pointer text-xs font-semibold text-slate-600 hover:text-slate-800 has-[:checked]:bg-azra-pine has-[:checked]:text-white has-[:checked]:font-bold has-[:checked]:shadow-xs transition">
                     <input type="radio" name="font_scale" value="large" class="hidden" {{ ($settings->font_scale ?? '') == 'large' ? 'checked' : '' }}>
-                    <span class="text-xs sm:text-sm font-bold block">Besar</span>
-                    <span class="text-[11px] opacity-80 block mt-0.5">+15% Ukuran</span>
+                    <span>Besar</span>
                 </label>
-                <label class="border border-slate-200 rounded-xl p-3 text-center cursor-pointer has-[:checked]:bg-azra-pine has-[:checked]:text-white has-[:checked]:border-azra-pine transition hover:bg-slate-50">
+                <label class="py-2 px-2 rounded-lg text-center cursor-pointer text-xs font-semibold text-slate-600 hover:text-slate-800 has-[:checked]:bg-azra-pine has-[:checked]:text-white has-[:checked]:font-bold has-[:checked]:shadow-xs transition">
                     <input type="radio" name="font_scale" value="extra_large" class="hidden" {{ ($settings->font_scale ?? '') == 'extra_large' ? 'checked' : '' }}>
-                    <span class="text-xs sm:text-sm font-bold block">Sangat Besar</span>
-                    <span class="text-[11px] opacity-80 block mt-0.5">+30% Ukuran</span>
+                    <span>Sangat Besar</span>
                 </label>
             </div>
         </div>
