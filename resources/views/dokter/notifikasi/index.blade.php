@@ -26,7 +26,7 @@
         @php
             $currentCategory = request('category', '');
         @endphp
-        <div class="flex items-center space-x-2 overflow-x-auto pb-0.5 scrollbar-none text-xs">
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs">
             <a href="{{ route('notifications.index') }}"
                 class="px-3.5 py-1.5 rounded-full font-bold whitespace-nowrap transition {{ $currentCategory === '' ? 'bg-azra-pine text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
                 Semua ({{ $filterCounts['all'] ?? 0 }})

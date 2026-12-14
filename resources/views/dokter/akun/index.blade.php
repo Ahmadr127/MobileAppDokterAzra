@@ -19,7 +19,7 @@
                 <label class="block text-sm font-bold text-slate-800">Skala Font Aplikasi</label>
                 <span class="text-xs text-azra-pine font-semibold">Berlaku di seluruh halaman</span>
             </div>
-            <div class="grid grid-cols-3 gap-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 <label class="border border-slate-200 rounded-xl p-3 text-center cursor-pointer has-[:checked]:bg-azra-pine has-[:checked]:text-white has-[:checked]:border-azra-pine transition hover:bg-slate-50">
                     <input type="radio" name="font_scale" value="normal" class="hidden" {{ ($settings->font_scale ?? 'normal') == 'normal' ? 'checked' : '' }}>
                     <span class="text-xs sm:text-sm font-bold block">Normal</span>

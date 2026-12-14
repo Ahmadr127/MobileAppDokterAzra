@@ -35,7 +35,7 @@
         </form>
 
         <!-- Filter Tabs -->
-        <div class="flex space-x-2 overflow-x-auto pb-0.5 scrollbar-none">
+        <div class="flex flex-wrap gap-1.5 sm:gap-2">
             <a href="{{ route('patients.index', request('search') ? ['search' => request('search')] : []) }}" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition {{ !request('status') ? 'bg-azra-pine text-white shadow-xs' : 'bg-white text-slate-600 border border-slate-200 hover:bg-azra-mint/50' }}">
                 Semua Pasien ({{ $filterCounts['all'] ?? 0 }})
             </a>

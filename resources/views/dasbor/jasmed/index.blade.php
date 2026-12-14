@@ -65,7 +65,7 @@
         <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 bg-slate-50/50">
             <div class="flex flex-wrap items-center gap-3">
                 <h3 class="font-bold text-sm text-slate-800">Daftar Tagihan Jasa Medis</h3>
-                <div class="flex space-x-1.5 overflow-x-auto">
+                <div class="flex flex-wrap gap-1.5">
                     <a href="{{ route('dashboard.jasmed.index', array_filter(['search' => $search ?? null])) }}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap {{ !request('status') ? 'bg-azra-dark text-white' : 'bg-white border border-slate-200 text-slate-600' }}">Semua ({{ $filterCounts['all'] ?? 0 }})</a>
                     <a href="{{ route('dashboard.jasmed.index', array_filter(['status' => 'pending', 'search' => $search ?? null])) }}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap {{ request('status') == 'pending' ? 'bg-azra-dark text-white' : 'bg-white border border-slate-200 text-slate-600' }}">Proses ({{ $filterCounts['pending'] ?? 0 }})</a>
                     <a href="{{ route('dashboard.jasmed.index', array_filter(['status' => 'terverifikasi', 'search' => $search ?? null])) }}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap {{ request('status') == 'terverifikasi' ? 'bg-azra-dark text-white' : 'bg-white border border-slate-200 text-slate-600' }}">Verifikasi ({{ $filterCounts['terverifikasi'] ?? 0 }})</a>

@@ -47,7 +47,7 @@
 
         <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-2xs space-y-4">
             <!-- 1 & 2. Tanggal Mulai & Tanggal Selesai (Berurutan, mulai Hari H) -->
-            <div class="grid grid-cols-2 gap-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div class="relative" data-date-picker="start_date">
                     <label for="start_date_display" class="block text-xs font-bold text-slate-700 mb-1">
                         1. Tanggal Mulai <span class="text-rose-500">*</span>

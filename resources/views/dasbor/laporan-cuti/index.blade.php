@@ -134,7 +134,48 @@
             <h3 class="font-bold text-sm text-slate-800 print:text-xs print:uppercase">Rekapitulasi Cuti Per Dokter ({{ $periodLabel }})</h3>
             <p class="text-[11px] text-slate-500 mt-0.5 print:hidden">Jumlah pengajuan dan akumulasi hari cuti disetujui per dokter.</p>
         </div>
-        <div class="overflow-x-auto max-h-[55vh] overflow-y-auto print:max-h-none print:overflow-visible">
+        <!-- Mobile / Tablet Card View (Rekapitulasi) -->
+        <div class="lg:hidden print:hidden divide-y divide-slate-100 max-h-[55vh] overflow-y-auto">
+            @forelse($doctorSummaries as $row)
+            <div class="p-4 space-y-2.5">
+                <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="font-bold text-sm text-slate-800 truncate">{{ $row['doctor_name'] }}</div>
+                        <div class="text-[11px] text-slate-500 truncate">{{ $row['specialty'] }}</div>
+                    </div>
+                    <span class="px-2.5 py-0.5 rounded-full bg-azra-mint text-azra-pine text-[11px] font-extrabold tabular-nums shrink-0">
+                        {{ $row['approved_days'] }} Hari
+                    </span>
+                </div>
+                <div class="grid grid-cols-5 gap-1.5 text-center text-[10px]">
+                    <div class="bg-slate-50 rounded-lg py-1.5 px-1">
+                        <div class="text-slate-400 font-semibold">Total</div>
+                        <div class="font-bold text-slate-800 tabular-nums">{{ $row['total_requests'] }}</div>
+                    </div>
+                    <div class="bg-emerald-50 rounded-lg py-1.5 px-1">
+                        <div class="text-emerald-600 font-semibold">Setuju</div>
+                        <div class="font-bold text-emerald-700 tabular-nums">{{ $row['approved_count'] }}</div>
+                    </div>
+                    <div class="bg-amber-50 rounded-lg py-1.5 px-1">
+                        <div class="text-amber-600 font-semibold">Proses</div>
+                        <div class="font-bold text-amber-700 tabular-nums">{{ $row['pending_count'] }}</div>
+                    </div>
+                    <div class="bg-rose-50 rounded-lg py-1.5 px-1">
+                        <div class="text-rose-600 font-semibold">Tolak</div>
+                        <div class="font-bold text-rose-700 tabular-nums">{{ $row['rejected_count'] }}</div>
+                    </div>
+                    <div class="bg-slate-100 rounded-lg py-1.5 px-1">
+                        <div class="text-slate-500 font-semibold">Batal</div>
+                        <div class="font-bold text-slate-700 tabular-nums">{{ $row['cancelled_count'] ?? 0 }}</div>
+                    </div>
+                </div>
+            </div>
+            @empty
+            <div class="p-8 text-center text-xs text-slate-400">Tidak ada data cuti pada periode ini.</div>
+            @endforelse
+        </div>
+
+        <div class="hidden lg:block print:block overflow-x-auto max-h-[55vh] overflow-y-auto print:max-h-none print:overflow-visible">
             <table class="w-full text-left text-xs">
                 <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase tracking-wider text-[11px]">
                     <tr>
@@ -176,7 +217,43 @@
         <div class="p-4 sm:p-5 border-b border-slate-200 bg-slate-50/50 print:p-3 print:bg-slate-100 print:border-slate-300">
             <h3 class="font-bold text-sm text-slate-800 print:text-xs print:uppercase">Rincian Pengajuan Cuti ({{ $periodLabel }})</h3>
         </div>
-        <div class="overflow-x-auto max-h-[55vh] overflow-y-auto print:max-h-none print:overflow-visible">
+        <!-- Mobile / Tablet Card View (Rincian) -->
+        <div class="lg:hidden print:hidden divide-y divide-slate-100 max-h-[55vh] overflow-y-auto">
+            @forelse($leaves as $item)
+            <div class="p-4 space-y-2.5">
+                <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="font-bold text-sm text-slate-800 truncate">{{ $item->doctor->full_name ?? '-' }}</div>
+                        <div class="text-[11px] text-slate-500 truncate">{{ $item->doctor->specialty ?? '-' }}</div>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full font-bold text-[10px] uppercase shrink-0
+                        {{ $item->status === 'disetujui' ? 'bg-emerald-100 text-emerald-800' : ($item->status === 'ditolak' ? 'bg-rose-100 text-rose-800' : ($item->status === 'dibatalkan' ? 'bg-slate-200 text-slate-700' : 'bg-amber-100 text-amber-800')) }}">
+                        {{ $item->status === 'pending' ? 'Proses' : ucfirst($item->status) }}
+                    </span>
+                </div>
+                <div class="text-xs text-slate-700">
+                    <span class="font-semibold">{{ $item->start_date->translatedFormat('d M') }} – {{ $item->end_date->translatedFormat('d M Y') }}</span>
+                    <span class="mx-1 text-slate-300">&bull;</span>
+                    <span class="font-bold text-emerald-600">{{ $item->duration_days }} Hari</span>
+                </div>
+                <div class="text-xs">
+                    <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold text-[10px] uppercase">{{ $item->leave_reason_category }}</span>
+                    @if($item->custom_leave_reason)
+                        <p class="text-[11px] text-slate-600 mt-1">{{ $item->custom_leave_reason }}</p>
+                    @endif
+                </div>
+                <div class="p-2.5 bg-slate-50 rounded-xl border border-slate-200/70 text-[11px] space-y-0.5">
+                    <div><span class="font-bold text-slate-600">Poli:</span> {{ $item->poliReplacementDoctor->full_name ?? '-' }}</div>
+                    <div><span class="font-bold text-slate-600">IGD:</span> {{ $item->effectiveIgdReplacementDoctor()?->full_name ?? '-' }}</div>
+                    <div><span class="font-bold text-slate-600">Visite:</span> {{ $item->effectiveVisiteReplacementDoctor()?->full_name ?? '-' }}</div>
+                </div>
+            </div>
+            @empty
+            <div class="p-8 text-center text-xs text-slate-400">Tidak ada rincian pengajuan cuti pada periode ini.</div>
+            @endforelse
+        </div>
+
+        <div class="hidden lg:block print:block overflow-x-auto max-h-[55vh] overflow-y-auto print:max-h-none print:overflow-visible">
             <table class="w-full text-left text-xs">
                 <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase tracking-wider text-[11px]">
                     <tr>
