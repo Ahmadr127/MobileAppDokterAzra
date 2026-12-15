@@ -31,8 +31,21 @@ yarn-error.log
 # IDE & OS Files
 .idea/
 .vscode/
+*.iml
 *.swp
 *.swo
 *~
 .DS_Store
 Thumbs.db
+
+# Flutter & Android
+.dart_tool/
+.flutter-plugins-dependencies
+.metadata
+/build/
+/android/.gradle/
+/android/local.properties
+/android/app/build/
+/android/captures/
+/android/gradlew
+/android/gradlew.bat
