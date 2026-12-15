@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../core/network/api_client.dart';
 import '../../core/theme/azra_theme.dart';
@@ -15,9 +16,19 @@ class PasienTab extends StatefulWidget {
 class _PasienTabState extends State<PasienTab> {
   bool _loading = true;
   String _status = '';
+  String _search = '';
+  Timer? _debounce;
+  final _searchCtrl = TextEditingController();
   Map<String, dynamic> _counts = {};
   List<dynamic> _items = [];
   int? _updatingId;
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _searchCtrl.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -30,6 +41,7 @@ class _PasienTabState extends State<PasienTab> {
     try {
       final res = await widget.api.get('/doctor/visits', query: {
         if (_status.isNotEmpty) 'status': _status,
+        if (_search.length >= 2) 'search': _search,
       });
       if (!mounted) return;
       setState(() {
@@ -62,16 +74,50 @@ class _PasienTabState extends State<PasienTab> {
     return Column(
       children: [
         Container(
-          color: Colors.white,
+          color: AzraColors.surface,
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
           width: double.infinity,
-          child: Wrap(
-            spacing: 8,
-            runSpacing: 8,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _chip('Semua (${_counts['all'] ?? 0})', ''),
-              _chip('Belum Visite (${_counts['belum_visit'] ?? 0})', 'belum_visit'),
-              _chip('Sudah Visite (${_counts['sudah_visit'] ?? 0})', 'sudah_visit'),
+              const Text('Daftar Pasien Aktif', style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800, color: Color(0xFF1E293B))),
+              const SizedBox(height: 10),
+              TextField(
+                controller: _searchCtrl,
+                decoration: InputDecoration(
+                  prefixIcon: const Icon(Icons.search, size: 19),
+                  hintText: 'Cari nama pasien atau No. RM (min. 2 huruf)...',
+                  fillColor: Colors.white,
+                  isDense: true,
+                  suffixIcon: _search.isNotEmpty
+                      ? IconButton(
+                          icon: const Icon(Icons.close, size: 16),
+                          onPressed: () {
+                            _searchCtrl.clear();
+                            setState(() => _search = '');
+                            _load();
+                          },
+                        )
+                      : null,
+                ),
+                onChanged: (v) {
+                  _debounce?.cancel();
+                  _debounce = Timer(const Duration(milliseconds: 280), () {
+                    setState(() => _search = v.trim());
+                    _load();
+                  });
+                },
+              ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  _chip('Semua Pasien (${_counts['all'] ?? 0})', ''),
+                  _chip('Belum Visite (${_counts['belum_visit'] ?? 0})', 'belum_visit'),
+                  _chip('Sudah Visite (${_counts['sudah_visit'] ?? 0})', 'sudah_visit'),
+                ],
+              ),
             ],
           ),
         ),

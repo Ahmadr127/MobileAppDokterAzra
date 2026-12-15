@@ -65,7 +65,6 @@ class _AkunTabState extends State<AkunTab> {
 
   @override
   Widget build(BuildContext context) {
-    final doc = widget.user.doctor;
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -73,24 +72,13 @@ class _AkunTabState extends State<AkunTab> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(doc?.fullName ?? widget.user.name, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
-              const SizedBox(height: 4),
-              if (doc?.ksmName != null)
-                Text(
-                  '${doc!.ksmName} • ${doc.isKsmChair ? 'Ketua KSM' : 'Anggota KSM'}',
-                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AzraColors.pine),
-                ),
-              const SizedBox(height: 4),
-              Text('${widget.user.username} • ${widget.user.email}', style: const TextStyle(fontSize: 11, color: Color(0xFF64748B))),
-            ],
-          ),
-        ),
-        const SizedBox(height: 14),
-        AzraCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text('Skala Font Aplikasi', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: const [
+                  Text('Skala Font Aplikasi', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
+                  Text('Berlaku di seluruh halaman', style: TextStyle(fontSize: 11, color: Color(0xFF94A3B8), fontWeight: FontWeight.w500)),
+                ],
+              ),
               const SizedBox(height: 10),
               Container(
                 padding: const EdgeInsets.all(4),
@@ -106,26 +94,37 @@ class _AkunTabState extends State<AkunTab> {
                   ],
                 ),
               ),
-              const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                child: AzraLoadingButton(
-                  label: 'Simpan Preferensi',
-                  loading: _saving,
-                  icon: Icons.check,
-                  onPressed: _saveScale,
-                ),
-              ),
             ],
           ),
         ),
-        const SizedBox(height: 16),
-        AzraLoadingButton(
-          label: 'Keluar dari Akun',
-          loading: _loggingOut,
-          backgroundColor: const Color(0xFFE11D48),
-          icon: Icons.logout,
-          onPressed: _logout,
+        const SizedBox(height: 14),
+        SizedBox(
+          width: double.infinity,
+          child: AzraLoadingButton(
+            label: 'Simpan Perubahan Akun & Preferensi',
+            loading: _saving,
+            icon: Icons.check,
+            onPressed: _saveScale,
+          ),
+        ),
+        const SizedBox(height: 14),
+        SizedBox(
+          width: double.infinity,
+          child: OutlinedButton.icon(
+            onPressed: _loggingOut ? null : _logout,
+            icon: _loggingOut
+                ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFFE11D48)))
+                : const Icon(Icons.logout, size: 17, color: Color(0xFFE11D48)),
+            label: Text(
+              _loggingOut ? 'Memproses...' : 'Keluar dari Akun Dokter',
+              style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: Color(0xFFE11D48)),
+            ),
+            style: OutlinedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              side: const BorderSide(color: Color(0xFFFDA4AF)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            ),
+          ),
         ),
       ],
     );

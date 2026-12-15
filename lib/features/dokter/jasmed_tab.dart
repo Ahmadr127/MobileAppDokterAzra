@@ -57,33 +57,61 @@ class _JasmedTabState extends State<JasmedTab> {
     return Column(
       children: [
         Container(
-          color: Colors.white,
+          color: AzraColors.surface,
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
           width: double.infinity,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text('Total Jasa Medis', style: TextStyle(fontSize: 11, color: Color(0xFF64748B))),
-                      Text(
-                        _formatRp(_totals['all'] as num?),
-                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AzraColors.pine),
+              const Text('Rekapitulasi Jasa Medis', style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800, color: Color(0xFF1E293B))),
+              const SizedBox(height: 10),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [AzraColors.dark, AzraColors.pine],
+                  ),
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AzraColors.dark.withValues(alpha: 0.22),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Sudah Cair', style: TextStyle(fontSize: 12, color: const Color(0xFFD1FAE5).withValues(alpha: 0.85), fontWeight: FontWeight.w600)),
+                        const SizedBox(height: 4),
+                        Text(
+                          _formatRp((_totals['cair'] ?? _totals['all']) as num?),
+                          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Color(0xFF6EE7B7)),
+                        ),
+                      ],
+                    ),
+                    Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(12),
                       ),
-                    ],
-                  ),
-                  IconButton(
-                    icon: Icon(_masked ? Icons.visibility_off_outlined : Icons.visibility_outlined),
-                    onPressed: () => setState(() => _masked = !_masked),
-                    tooltip: 'Sensor nominal',
-                  ),
-                ],
+                      child: IconButton(
+                        icon: Icon(_masked ? Icons.visibility_off_outlined : Icons.visibility_outlined, color: const Color(0xFFD1FAE5), size: 20),
+                        onPressed: () => setState(() => _masked = !_masked),
+                        tooltip: _masked ? 'Tampilkan Nominal' : 'Samarkan Nominal',
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
