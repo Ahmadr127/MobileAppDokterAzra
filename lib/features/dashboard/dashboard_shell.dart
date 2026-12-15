@@ -307,8 +307,9 @@ class _DashboardShellState extends State<DashboardShell> {
             child: TextField(
               controller: _searchCtrl,
               decoration: const InputDecoration(
-                prefixIcon: Icon(Icons.search, size: 19),
+                prefixIcon: Icon(Icons.search, size: 18),
                 hintText: 'Cari nama (min. 2 huruf)...',
+                fillColor: Colors.white,
                 isDense: true,
               ),
               onChanged: (v) {
@@ -333,13 +334,18 @@ class _DashboardShellState extends State<DashboardShell> {
   Widget build(BuildContext context) {
     final u = widget.user;
     return Scaffold(
+      backgroundColor: const Color(0xFFF1F5F9),
       appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(_sectionTitle(), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
-            Text('${u.name} • ${u.primaryRoleDisplay}', style: const TextStyle(fontSize: 11, color: AzraColors.pine, fontWeight: FontWeight.w600)),
-          ],
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(1),
+          child: Divider(height: 1, color: Color(0xFFE2E8F0)),
+        ),
+        title: Text(
+          _sectionTitle(),
+          style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800, color: Color(0xFF1E293B)),
+          overflow: TextOverflow.ellipsis,
         ),
         actions: [
           IconButton(
@@ -424,6 +430,31 @@ class _DashboardShellState extends State<DashboardShell> {
                 ),
               ),
               const Divider(color: Colors.white24, height: 1),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
+                child: Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 16,
+                      backgroundColor: Colors.white.withValues(alpha: 0.16),
+                      child: Text(
+                        u.name.isNotEmpty ? u.name[0].toUpperCase() : 'U',
+                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(u.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700)),
+                          Text(u.primaryRoleDisplay, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFFA7F3D0), fontSize: 10.5, fontWeight: FontWeight.w600)),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
               ListTile(
                 leading: const Icon(Icons.logout, color: Color(0xFFFDA4AF)),
                 title: const Text('Keluar', style: TextStyle(color: Color(0xFFFDA4AF), fontWeight: FontWeight.w700)),
@@ -1508,14 +1539,42 @@ class _DashboardShellState extends State<DashboardShell> {
   }
 
   Widget _filterChip(String label, String val, dynamic count) {
-    return AzraFilterChip(
-      label: label,
-      count: count is num ? count.toInt() : null,
-      selected: _statusFilter == val,
-      onTap: () {
-        setState(() => _statusFilter = val);
-        _loadCurrentSection();
-      },
+    final active = _statusFilter == val;
+    final isTrashed = val == 'trashed';
+    final activeColor = isTrashed ? const Color(0xFFE11D48) : AzraColors.dark;
+    final displayText = count is num ? '$label (${count.toInt()})' : label;
+
+    return Padding(
+      padding: const EdgeInsets.only(right: 6),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(8),
+        onTap: () {
+          setState(() => _statusFilter = val);
+          _loadCurrentSection();
+        },
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          decoration: BoxDecoration(
+            color: active ? activeColor : Colors.white,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(
+              color: active
+                  ? activeColor
+                  : (isTrashed ? const Color(0xFFFECDD3) : const Color(0xFFE2E8F0)),
+            ),
+          ),
+          child: Text(
+            displayText,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: active
+                  ? Colors.white
+                  : (isTrashed ? const Color(0xFFE11D48) : const Color(0xFF475569)),
+            ),
+          ),
+        ),
+      ),
     );
   }
 
