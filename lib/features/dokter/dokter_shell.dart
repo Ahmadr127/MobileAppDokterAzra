@@ -166,17 +166,75 @@ class _DokterShellState extends State<DokterShell> {
         ],
       ),
       body: IndexedStack(index: _tabIndex, children: pages),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _tabIndex,
-        indicatorColor: AzraColors.mint,
-        onDestinationSelected: (i) => setState(() => _tabIndex = i),
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home, color: AzraColors.pine), label: 'Beranda'),
-          NavigationDestination(icon: Icon(Icons.people_outline), selectedIcon: Icon(Icons.people, color: AzraColors.pine), label: 'Pasien'),
-          NavigationDestination(icon: Icon(Icons.payments_outlined), selectedIcon: Icon(Icons.payments, color: AzraColors.pine), label: 'Jasmed'),
-          NavigationDestination(icon: Icon(Icons.event_note_outlined), selectedIcon: Icon(Icons.event_note, color: AzraColors.pine), label: 'Cuti'),
-          NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person, color: AzraColors.pine), label: 'Akun'),
-        ],
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.96),
+          border: const Border(top: BorderSide(color: Color(0xFFE2E8F0))),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF0F172A).withValues(alpha: 0.05),
+              blurRadius: 16,
+              offset: const Offset(0, -4),
+            ),
+          ],
+        ),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+            child: Row(
+              children: [
+                _navItem(0, Icons.home_outlined, Icons.home_rounded, 'Beranda'),
+                _navItem(1, Icons.people_outline, Icons.people_rounded, 'Pasien'),
+                _navItem(2, Icons.payments_outlined, Icons.payments_rounded, 'Jasmed'),
+                _navItem(3, Icons.event_note_outlined, Icons.event_note_rounded, 'Cuti'),
+                _navItem(4, Icons.person_outline, Icons.person_rounded, 'Akun'),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _navItem(int idx, IconData icon, IconData activeIcon, String label) {
+    final active = _tabIndex == idx;
+    return Expanded(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () => setState(() => _tabIndex = idx),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 3),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                decoration: BoxDecoration(
+                  color: active ? AzraColors.mint : Colors.transparent,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Icon(
+                  active ? activeIcon : icon,
+                  size: 21,
+                  color: active ? AzraColors.pine : const Color(0xFF64748B),
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: active ? FontWeight.w800 : FontWeight.w500,
+                  color: active ? AzraColors.pine : const Color(0xFF64748B),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

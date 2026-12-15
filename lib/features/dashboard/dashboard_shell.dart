@@ -25,6 +25,7 @@ class DashboardShell extends StatefulWidget {
 class _DashboardShellState extends State<DashboardShell> {
   String _section = 'home';
   bool _loading = true;
+  bool _summaryExpanded = true;
   Map<String, dynamic> _summary = {};
   List<dynamic> _items = [];
   Map<String, dynamic> _counts = {};
@@ -473,86 +474,315 @@ class _DashboardShellState extends State<DashboardShell> {
     }
   }
 
+  void _openSectionWithFilter(String section, {String status = ''}) {
+    _searchCtrl.clear();
+    setState(() {
+      _section = section;
+      _statusFilter = status;
+      _searchQuery = '';
+      _items = [];
+      _counts = {};
+    });
+    _loadCurrentSection();
+  }
+
   List<Widget> _buildHomeSummary() {
     final leaves = _summary['leaves'] as Map<String, dynamic>?;
     final jasmed = _summary['jasmed'] as Map<String, dynamic>?;
-    return [
+    final recentLeaves = (_summary['recent_leaves'] as List<dynamic>? ?? []);
+    final canApproveLeaves = widget.user.hasPermission('leave:approve');
+    final isAdmin = widget.user.hasRole('admin');
+
+    final leaveCards = <Widget>[
+      if (leaves != null && canApproveLeaves)
+        _webKpiCard(
+          label: 'Menunggu Persetujuan Anda',
+          value: '${leaves['actionable'] ?? 0}',
+          pillText: 'Giliran Anda',
+          dotColor: const Color(0xFFF59E0B),
+          pillBg: const Color(0xFFFFFBEB),
+          pillFg: const Color(0xFFB45309),
+          onTap: () => _openSectionWithFilter('leaves', status: 'pending'),
+        ),
       if (leaves != null) ...[
-        const Text('Cuti Dokter', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AzraColors.dark)),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            Expanded(child: _statCard('Menunggu', '${leaves['pending'] ?? 0}', const Color(0xFFD97706))),
-            const SizedBox(width: 8),
-            Expanded(child: _statCard('Disetujui', '${leaves['approved'] ?? 0}', const Color(0xFF16A34A))),
-          ],
+        _webKpiCard(
+          label: 'Cuti Sedang Diproses',
+          value: '${leaves['pending'] ?? 0}',
+          pillText: 'Proses',
+          dotColor: const Color(0xFFFBBF24),
+          pillBg: const Color(0xFFFFFBEB),
+          pillFg: const Color(0xFFB45309),
+          onTap: () => _openSectionWithFilter('leaves', status: 'pending'),
         ),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            Expanded(child: _statCard('Ditolak', '${leaves['rejected'] ?? 0}', const Color(0xFFE11D48))),
-            const SizedBox(width: 8),
-            Expanded(child: _statCard('Dibatalkan', '${leaves['cancelled'] ?? 0}', const Color(0xFF64748B))),
-          ],
+        _webKpiCard(
+          label: 'Cuti Disetujui',
+          value: '${leaves['approved'] ?? 0}',
+          pillText: 'Disetujui',
+          dotColor: const Color(0xFF10B981),
+          pillBg: const Color(0xFFECFDF5),
+          pillFg: const Color(0xFF047857),
+          onTap: () => _openSectionWithFilter('leaves', status: 'disetujui'),
         ),
-        const SizedBox(height: 16),
+        _webKpiCard(
+          label: 'Cuti Ditolak',
+          value: '${leaves['rejected'] ?? 0}',
+          pillText: 'Ditolak',
+          dotColor: const Color(0xFFF43F5E),
+          pillBg: const Color(0xFFFFF1F2),
+          pillFg: const Color(0xFFBE123C),
+          onTap: () => _openSectionWithFilter('leaves', status: 'ditolak'),
+        ),
+        _webKpiCard(
+          label: 'Cuti Dibatalkan',
+          value: '${leaves['cancelled'] ?? 0}',
+          pillText: 'Dibatalkan',
+          dotColor: const Color(0xFF94A3B8),
+          pillBg: const Color(0xFFF1F5F9),
+          pillFg: const Color(0xFF475569),
+          onTap: () => _openSectionWithFilter('leaves', status: 'dibatalkan'),
+        ),
       ],
-      if (jasmed != null) ...[
-        const Text('Jasa Medis', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AzraColors.dark)),
-        const SizedBox(height: 8),
+    ];
+
+    final opCards = <Widget>[
+      if (_summary['users_count'] != null)
+        _webKpiCard(
+          label: 'Akun User',
+          value: '${_summary['users_count']}',
+          pillText: 'Terdaftar',
+          dotColor: AzraColors.pine,
+          pillBg: AzraColors.mint,
+          pillFg: AzraColors.pine,
+          onTap: () => _openSectionWithFilter('users'),
+        ),
+      if (_summary['doctors_count'] != null)
+        _webKpiCard(
+          label: 'Dokter Aktif',
+          value: '${_summary['doctors_count']}',
+          pillText: 'Aktif',
+          dotColor: const Color(0xFF10B981),
+          pillBg: const Color(0xFFECFDF5),
+          pillFg: const Color(0xFF047857),
+          onTap: () => _openSectionWithFilter('users', status: 'dokter'),
+        ),
+      if (_summary['roles_count'] != null)
+        _webKpiCard(
+          label: 'Role RBAC',
+          value: '${_summary['roles_count']}',
+          pillText: 'Role',
+          dotColor: const Color(0xFF64748B),
+          pillBg: const Color(0xFFF1F5F9),
+          pillFg: const Color(0xFF475569),
+          onTap: () => _openSectionWithFilter('roles'),
+        ),
+      if (_summary['workflows_count'] != null)
+        _webKpiCard(
+          label: 'Workflow Approval',
+          value: '${_summary['workflows_count']}',
+          pillText: 'Alur',
+          dotColor: const Color(0xFF6366F1),
+          pillBg: const Color(0xFFEEF2FF),
+          pillFg: const Color(0xFF4338CA),
+          onTap: () => _openSectionWithFilter('workflows'),
+        ),
+      if (jasmed != null)
+        _webKpiCard(
+          label: 'Jasmed Proses',
+          value: '${jasmed['pending_count'] ?? 0}',
+          pillText: 'Verifikasi',
+          dotColor: const Color(0xFFF59E0B),
+          pillBg: const Color(0xFFFFFBEB),
+          pillFg: const Color(0xFFB45309),
+          onTap: () => _openSectionWithFilter('jasmed', status: 'pending'),
+        ),
+      if (_summary['patients_count'] != null)
+        _webKpiCard(
+          label: 'Master Pasien',
+          value: '${_summary['patients_count']}',
+          pillText: 'Pasien',
+          dotColor: const Color(0xFF0EA5E9),
+          pillBg: const Color(0xFFF0F9FF),
+          pillFg: const Color(0xFF0369A1),
+          onTap: () => _openSectionWithFilter('patients'),
+        ),
+      if (_summary['visits_today_count'] != null)
+        _webKpiCard(
+          label: 'Jadwal Visite Hari Ini',
+          value: '${_summary['visits_today_count']}',
+          pillText: 'Hari Ini',
+          dotColor: const Color(0xFF14B8A6),
+          pillBg: const Color(0xFFF0FDFA),
+          pillFg: const Color(0xFF0F766E),
+          onTap: () => _openSectionWithFilter('visits'),
+        ),
+    ];
+
+    return [
+      Row(
+        children: [
+          if (!_summaryExpanded && leaves != null)
+            Expanded(
+              child: Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  _inlinePill('Diproses: ${leaves['pending'] ?? 0}', const Color(0xFFFEF3C7), const Color(0xFF92400E)),
+                  _inlinePill('Disetujui: ${leaves['approved'] ?? 0}', const Color(0xFFDCFCE7), const Color(0xFF166534)),
+                  _inlinePill('Ditolak: ${leaves['rejected'] ?? 0}', const Color(0xFFFFE4E6), const Color(0xFF9F1239)),
+                ],
+              ),
+            )
+          else
+            const Spacer(),
+          OutlinedButton.icon(
+            onPressed: () => setState(() => _summaryExpanded = !_summaryExpanded),
+            icon: Icon(_summaryExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down, size: 16),
+            label: Text(_summaryExpanded ? 'Tutup Ringkasan' : 'Tampilkan Ringkasan', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: const Color(0xFF475569),
+              backgroundColor: Colors.white,
+              side: const BorderSide(color: Color(0xFFE2E8F0)),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            ),
+          ),
+        ],
+      ),
+      if (_summaryExpanded) ...[
+        const SizedBox(height: 10),
+        if (leaveCards.isNotEmpty) ...[
+          _twoColumnGrid(leaveCards),
+          const SizedBox(height: 12),
+        ],
+        if (opCards.isNotEmpty) _twoColumnGrid(opCards),
+      ],
+      if (!isAdmin && recentLeaves.isNotEmpty) ...[
+        const SizedBox(height: 18),
         AzraCard(
+          padding: EdgeInsets.zero,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Total Tagihan: ${jasmed['total_items'] ?? 0} item', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
-              const SizedBox(height: 6),
-              Text('Pending: Rp ${_fmtRupiah(jasmed['pending_amount'])}', style: const TextStyle(fontSize: 12, color: Color(0xFFD97706), fontWeight: FontWeight.w600)),
-              Text('Terverifikasi: Rp ${_fmtRupiah(jasmed['verified_amount'])}', style: const TextStyle(fontSize: 12, color: Color(0xFF1D4ED8), fontWeight: FontWeight.w600)),
-              Text('Dicairkan: Rp ${_fmtRupiah(jasmed['disbursed_amount'])}', style: const TextStyle(fontSize: 12, color: Color(0xFF15803D), fontWeight: FontWeight.w700)),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
+                child: Row(
+                  children: [
+                    const Text('Pengajuan Cuti Terbaru', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800)),
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                      decoration: BoxDecoration(color: const Color(0xFFF1F5F9), borderRadius: BorderRadius.circular(6)),
+                      child: Text('${recentLeaves.length}', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF475569))),
+                    ),
+                  ],
+                ),
+              ),
+              const Divider(height: 1),
+              ...recentLeaves.map((raw) {
+                final l = raw as Map<String, dynamic>;
+                return InkWell(
+                  onTap: () => showAzraLeaveTimelineSheet(context, l),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(l['doctor_name']?.toString() ?? '-', style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+                              const SizedBox(height: 2),
+                              Text('${l['start_date']} – ${l['end_date']} • ${l['duration_days']} hari', style: const TextStyle(fontSize: 11, color: Color(0xFF64748B))),
+                            ],
+                          ),
+                        ),
+                        AzraBadge.forStatus(l['status']?.toString() ?? 'pending'),
+                      ],
+                    ),
+                  ),
+                );
+              }),
             ],
           ),
-        ),
-        const SizedBox(height: 16),
-      ],
-      if (_summary['patients_count'] != null || _summary['visits_pending_count'] != null) ...[
-        const Text('Layanan Pasien', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AzraColors.dark)),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            if (_summary['patients_count'] != null)
-              Expanded(child: _statCard('Data Pasien', '${_summary['patients_count']}', AzraColors.pine)),
-            if (_summary['patients_count'] != null && _summary['visits_pending_count'] != null)
-              const SizedBox(width: 8),
-            if (_summary['visits_pending_count'] != null)
-              Expanded(child: _statCard('Visite Menunggu', '${_summary['visits_pending_count']}', const Color(0xFF0284C7))),
-          ],
-        ),
-        const SizedBox(height: 16),
-      ],
-      if (_summary['users_count'] != null || _summary['roles_count'] != null || _summary['workflows_count'] != null) ...[
-        const Text('Administrasi & RBAC', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AzraColors.dark)),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            if (_summary['users_count'] != null)
-              Expanded(child: _statCard('User Aktif', '${_summary['users_count']}', AzraColors.pine)),
-            if (_summary['roles_count'] != null) ...[
-              const SizedBox(width: 8),
-              Expanded(child: _statCard('Role', '${_summary['roles_count']}', AzraColors.dark)),
-            ],
-            if (_summary['workflows_count'] != null) ...[
-              const SizedBox(width: 8),
-              Expanded(child: _statCard('Workflow', '${_summary['workflows_count']}', const Color(0xFF7C3AED))),
-            ],
-          ],
         ),
       ],
     ];
   }
 
+  Widget _twoColumnGrid(List<Widget> children) {
+    final rows = <Widget>[];
+    for (int i = 0; i < children.length; i += 2) {
+      rows.add(
+        Row(
+          children: [
+            Expanded(child: children[i]),
+            const SizedBox(width: 10),
+            Expanded(child: i + 1 < children.length ? children[i + 1] : const SizedBox.shrink()),
+          ],
+        ),
+      );
+      if (i + 2 < children.length) rows.add(const SizedBox(height: 10));
+    }
+    return Column(children: rows);
+  }
+
+  Widget _inlinePill(String text, Color bg, Color fg) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
+      child: Text(text, style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: fg)),
+    );
+  }
+
+  Widget _webKpiCard({
+    required String label,
+    required String value,
+    required String pillText,
+    required Color dotColor,
+    required Color pillBg,
+    required Color pillFg,
+    required VoidCallback onTap,
+  }) {
+    return AzraCard(
+      onTap: onTap,
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF64748B)),
+                ),
+              ),
+              const SizedBox(width: 6),
+              Container(width: 8, height: 8, decoration: BoxDecoration(color: dotColor, shape: BoxShape.circle)),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(value, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: Color(0xFF0F172A))),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                decoration: BoxDecoration(color: pillBg, borderRadius: BorderRadius.circular(6)),
+                child: Text(pillText, style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: pillFg)),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _statCard(String label, String val, Color color) {
     return AzraCard(
-      accentColor: color,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

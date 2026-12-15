@@ -6,7 +6,7 @@ void main() {
     await tester.pumpWidget(const DokterAzraApp(skipAutoRestore: true));
     await tester.pumpAndSettle();
 
-    expect(find.text('DokterAzra'), findsOneWidget);
+    expect(find.text('Masuk Portal DokterAzra'), findsOneWidget);
     expect(find.text('Masuk'), findsOneWidget);
   });
 }

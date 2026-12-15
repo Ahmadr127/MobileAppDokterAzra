@@ -41,17 +41,34 @@ class DashboardApiController extends Controller
         $data = [];
 
         if ($user->hasPermission(PermissionName::LeaveView)) {
+            $visibleLeaves = LeaveRequest::with(['doctor', 'approvals.role', 'approvals.actor'])
+                ->visibleForDashboardUser($user)
+                ->orderByDesc('submitted_at')
+                ->get();
+
+            $actionableCount = $user->canApproveLeaves()
+                ? $visibleLeaves->filter(fn (LeaveRequest $l) => Gate::forUser($user)->allows('approve', $l))->count()
+                : 0;
+
             $data['leaves'] = [
-                'pending' => LeaveRequest::where('status', 'pending')->count(),
-                'approved' => LeaveRequest::where('status', 'disetujui')->count(),
-                'rejected' => LeaveRequest::where('status', 'ditolak')->count(),
-                'cancelled' => LeaveRequest::where('status', 'dibatalkan')->count(),
+                'actionable' => $actionableCount,
+                'pending' => $visibleLeaves->where('status', 'pending')->count(),
+                'approved' => $visibleLeaves->where('status', 'disetujui')->count(),
+                'rejected' => $visibleLeaves->where('status', 'ditolak')->count(),
+                'cancelled' => $visibleLeaves->where('status', 'dibatalkan')->count(),
             ];
+
+            if (!$user->isAdmin()) {
+                $data['recent_leaves'] = $visibleLeaves->take(5)
+                    ->map(fn (LeaveRequest $l) => $this->formatDashboardLeave($l, $user))
+                    ->values();
+            }
         }
 
         if ($user->hasPermission(PermissionName::JasmedView)) {
             $data['jasmed'] = [
                 'total_items' => JasmedItem::count(),
+                'pending_count' => JasmedItem::where('status', 'pending')->count(),
                 'pending_amount' => (float) JasmedItem::where('status', 'pending')->sum('amount'),
                 'verified_amount' => (float) JasmedItem::where('status', 'terverifikasi')->sum('amount'),
                 'disbursed_amount' => (float) JasmedItem::where('status', 'cair')->sum('amount'),
@@ -63,9 +80,11 @@ class DashboardApiController extends Controller
         }
         if ($user->hasPermission(PermissionName::VisitView)) {
             $data['visits_pending_count'] = PatientVisit::where('visit_status', 'belum_visit')->count();
+            $data['visits_today_count'] = PatientVisit::whereDate('visit_date', Carbon::today()->toDateString())->count();
         }
         if ($user->hasPermission(PermissionName::UserView)) {
             $data['users_count'] = User::count();
+            $data['doctors_count'] = Doctor::where('is_active', true)->count();
         }
         if ($user->hasPermission(PermissionName::RoleView)) {
             $data['roles_count'] = Role::count();
