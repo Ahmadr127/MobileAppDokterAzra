@@ -56,6 +56,18 @@ class _PasienTabState extends State<PasienTab> {
   }
 
   Future<void> _toggleVisit(int id, String nextStatus) async {
+    final toDone = nextStatus == 'sudah_visit';
+    final confirmed = await showAzraConfirmDialog(
+      context: context,
+      title: toDone ? 'Konfirmasi Selesai Visite' : 'Batalkan Status Visite',
+      message: toDone
+          ? 'Tandai pasien ini sudah selesai divisite?'
+          : 'Kembalikan status pasien ini menjadi Belum Visite?',
+      confirmText: toDone ? 'Ya, Sudah Visite' : 'Ya, Batalkan',
+      cancelText: 'Tidak',
+      isDanger: !toDone,
+    );
+    if (!confirmed || !mounted) return;
     setState(() => _updatingId = id);
     try {
       await widget.api.patch('/doctor/visits/$id/status', body: {'visit_status': nextStatus});

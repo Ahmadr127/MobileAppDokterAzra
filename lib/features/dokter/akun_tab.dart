@@ -36,6 +36,14 @@ class _AkunTabState extends State<AkunTab> {
   }
 
   Future<void> _saveScale() async {
+    final confirmed = await showAzraConfirmDialog(
+      context: context,
+      title: 'Simpan Preferensi Akun',
+      message: 'Apakah Anda yakin ingin menyimpan perubahan pengaturan dan preferensi akun ini?',
+      confirmText: 'Ya, Simpan',
+      cancelText: 'Tidak',
+    );
+    if (!confirmed || !mounted) return;
     setState(() => _saving = true);
     try {
       await widget.api.patch('/account/settings', body: {'font_scale': _selectedScale});
@@ -49,6 +57,15 @@ class _AkunTabState extends State<AkunTab> {
   }
 
   Future<void> _logout() async {
+    final confirmed = await showAzraConfirmDialog(
+      context: context,
+      title: 'Konfirmasi Keluar Akun',
+      message: 'Apakah Anda yakin ingin keluar dari akun Portal DokterAzra?',
+      confirmText: 'Ya, Keluar',
+      cancelText: 'Batal',
+      isDanger: true,
+    );
+    if (!confirmed || !mounted) return;
     setState(() => _loggingOut = true);
     try {
       await widget.api.post('/auth/logout');

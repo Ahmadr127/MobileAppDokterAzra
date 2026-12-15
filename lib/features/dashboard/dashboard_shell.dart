@@ -136,6 +136,15 @@ class _DashboardShellState extends State<DashboardShell> {
   }
 
   Future<void> _logout() async {
+    final confirmed = await showAzraConfirmDialog(
+      context: context,
+      title: 'Konfirmasi Keluar Akun',
+      message: 'Apakah Anda yakin ingin keluar dari Dashboard DokterAzra?',
+      confirmText: 'Ya, Keluar',
+      cancelText: 'Batal',
+      isDanger: true,
+    );
+    if (!confirmed || !mounted) return;
     try {
       await widget.api.post('/auth/logout');
     } catch (_) {}
@@ -156,6 +165,14 @@ class _DashboardShellState extends State<DashboardShell> {
   }
 
   Future<void> _approveLeave(int id) async {
+    final confirmed = await showAzraConfirmDialog(
+      context: context,
+      title: 'Setujui Pengajuan Cuti',
+      message: 'Apakah Anda yakin ingin menyetujui pengajuan cuti dokter ini?',
+      confirmText: 'Ya, Setujui',
+      cancelText: 'Batal',
+    );
+    if (!confirmed || !mounted) return;
     setState(() => _busyId = id);
     try {
       await widget.api.post('/dashboard/leaves/$id/approve');
@@ -216,22 +233,15 @@ class _DashboardShellState extends State<DashboardShell> {
   }
 
   Future<void> _deleteItem(String endpoint, int id, String confirmMsg, String successMsg) async {
-    final confirm = await showDialog<bool>(
+    final confirm = await showAzraConfirmDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Konfirmasi Hapus', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
-        content: Text(confirmMsg),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Batal')),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFE11D48), foregroundColor: Colors.white),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Ya, Hapus'),
-          ),
-        ],
-      ),
+      title: 'Konfirmasi Hapus',
+      message: confirmMsg,
+      confirmText: 'Ya, Hapus',
+      cancelText: 'Batal',
+      isDanger: true,
     );
-    if (confirm != true) return;
+    if (!confirm || !mounted) return;
     setState(() => _busyId = id);
     try {
       await widget.api.delete('$endpoint/$id');
@@ -245,6 +255,14 @@ class _DashboardShellState extends State<DashboardShell> {
   }
 
   Future<void> _restoreUser(int id) async {
+    final confirmed = await showAzraConfirmDialog(
+      context: context,
+      title: 'Pulihkan Akun User',
+      message: 'Apakah Anda yakin ingin memulihkan akun user ini kembali aktif?',
+      confirmText: 'Ya, Pulihkan',
+      cancelText: 'Batal',
+    );
+    if (!confirmed || !mounted) return;
     setState(() => _busyId = id);
     try {
       await widget.api.post('/dashboard/users/$id/restore');

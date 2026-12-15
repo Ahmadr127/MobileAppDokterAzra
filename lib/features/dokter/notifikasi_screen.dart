@@ -45,6 +45,14 @@ class _NotifikasiScreenState extends State<NotifikasiScreen> {
   }
 
   Future<void> _markAll() async {
+    final confirmed = await showAzraConfirmDialog(
+      context: context,
+      title: 'Konfirmasi Notifikasi',
+      message: 'Apakah Anda yakin ingin menandai semua notifikasi sebagai telah dibaca?',
+      confirmText: 'Ya, Tandai Semua',
+      cancelText: 'Tidak',
+    );
+    if (!confirmed || !mounted) return;
     setState(() => _markingAll = true);
     try {
       await widget.api.patch('/doctor/notifications/read-all');

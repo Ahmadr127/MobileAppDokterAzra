@@ -198,6 +198,15 @@ class _AjukanCutiScreenState extends State<AjukanCutiScreen> {
       return;
     }
 
+    final confirmed = await showAzraConfirmDialog(
+      context: context,
+      title: 'Konfirmasi Pengajuan Cuti',
+      message: 'Apakah Anda yakin data pengajuan cuti sudah benar?',
+      confirmText: 'Ya, Kirim',
+      cancelText: 'Periksa Lagi',
+    );
+    if (!confirmed || !mounted) return;
+
     setState(() => _submitting = true);
     try {
       await widget.api.post('/doctor/leaves', body: {

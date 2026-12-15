@@ -291,6 +291,94 @@ class AzraFilterChip extends StatelessWidget {
   }
 }
 
+Future<bool> showAzraConfirmDialog({
+  required BuildContext context,
+  String title = 'Konfirmasi Tindakan',
+  String message = 'Apakah Anda yakin ingin melanjutkan tindakan ini?',
+  String confirmText = 'Ya, Lanjutkan',
+  String cancelText = 'Tidak',
+  bool isDanger = false,
+}) async {
+  final res = await showDialog<bool>(
+    context: context,
+    barrierDismissible: true,
+    builder: (ctx) {
+      final accent = isDanger ? const Color(0xFFE11D48) : AzraColors.pine;
+      final iconBg = isDanger ? const Color(0xFFFFE4E6) : AzraColors.mint;
+      return Dialog(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        insetPadding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
+        child: Padding(
+          padding: const EdgeInsets.all(22),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(color: iconBg, shape: BoxShape.circle),
+                child: Icon(
+                  isDanger ? Icons.warning_amber_rounded : Icons.help_outline_rounded,
+                  color: accent,
+                  size: 28,
+                ),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800, color: Color(0xFF1E293B)),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                message,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 12, color: Color(0xFF64748B), height: 1.45),
+              ),
+              const SizedBox(height: 20),
+              Row(
+                children: [
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      onPressed: () => Navigator.pop(ctx, false),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFFF1F5F9),
+                        foregroundColor: const Color(0xFF334155),
+                        elevation: 0,
+                        padding: const EdgeInsets.symmetric(vertical: 11),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      ),
+                      icon: const Icon(Icons.close, size: 15),
+                      label: Text(cancelText, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      onPressed: () => Navigator.pop(ctx, true),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: accent,
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        padding: const EdgeInsets.symmetric(vertical: 11),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      ),
+                      icon: const Icon(Icons.check, size: 15),
+                      label: Text(confirmText, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+  return res == true;
+}
+
 void showAzraSnack(BuildContext context, String message, {bool isError = false}) {
   final accent = isError ? const Color(0xFFE11D48) : const Color(0xFF059669);
   final bg = isError ? const Color(0xFFFFF1F2) : const Color(0xFFECFDF5);

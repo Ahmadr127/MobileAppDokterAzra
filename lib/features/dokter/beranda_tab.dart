@@ -52,18 +52,14 @@ class _BerandaTabState extends State<BerandaTab> {
   }
 
   Future<void> _approveKsm(int id, String doctorName) async {
-    final confirm = await showDialog<bool>(
+    final confirm = await showAzraConfirmDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Setujui Cuti Anggota KSM', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
-        content: Text('Setujui pengajuan cuti $doctorName?'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Batal')),
-          ElevatedButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Ya, Setujui')),
-        ],
-      ),
+      title: 'Setujui Cuti Anggota KSM',
+      message: 'Setujui pengajuan cuti $doctorName?',
+      confirmText: 'Ya, Setujui',
+      cancelText: 'Batal',
     );
-    if (confirm != true) return;
+    if (!confirm || !mounted) return;
     setState(() => _processingLeaveId = id);
     try {
       await widget.api.post('/doctor/leaves/$id/ksm-approve');
