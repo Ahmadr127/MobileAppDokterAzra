@@ -228,6 +228,18 @@ class _AjukanCutiScreenState extends State<AjukanCutiScreen> {
     }
   }
 
+  Widget _requiredLabel(String text) {
+    return RichText(
+      text: TextSpan(
+        text: text,
+        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF334155)),
+        children: const [
+          TextSpan(text: ' *', style: TextStyle(color: Color(0xFFE11D48))),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final hasStart = _startDate != null;
@@ -236,167 +248,229 @@ class _AjukanCutiScreenState extends State<AjukanCutiScreen> {
     final duration = hasDates ? _endDate!.difference(_startDate!).inDays + 1 : 0;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Formulir Pengajuan Cuti', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800))),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          AzraCard(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (widget.doctorName != null && widget.doctorName!.isNotEmpty) ...[
-                  Text(widget.doctorName!, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: Color(0xFF1E293B))),
-                  Text(widget.doctorSpecialty ?? 'Dokter RS Azra', style: const TextStyle(fontSize: 11, color: Color(0xFF64748B))),
-                  const SizedBox(height: 8),
-                ],
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 6,
-                  children: [
-                    AzraBadge(
-                      text: 'Cuti Terpakai: ${widget.usedLeaveDays} Hari',
-                      background: AzraColors.mint,
-                      foreground: AzraColors.pine,
-                    ),
-                    AzraBadge(
-                      text: 'Durasi Cuti: ${duration > 0 ? "$duration Hari" : "-"}',
-                      background: const Color(0xFFF1F5F9),
-                      foreground: const Color(0xFF1E293B),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 14),
-          AzraCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text('1. Tanggal Mulai *', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-                          const SizedBox(height: 6),
-                          _dateTile(_startDate != null ? _ymd(_startDate!) : 'dd/mm/yyyy', true, _pickStartDate),
-                        ],
+      backgroundColor: AzraColors.surface,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                children: [
+                  Row(
+                    children: [
+                      InkWell(
+                        onTap: () => Navigator.pop(context),
+                        borderRadius: BorderRadius.circular(12),
+                        child: Container(
+                          padding: const EdgeInsets.all(9),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: const Color(0xFFE2E8F0)),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.04),
+                                blurRadius: 6,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                          child: const Icon(Icons.arrow_back, size: 18, color: Color(0xFF475569)),
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Opacity(
-                        opacity: hasStart ? 1 : 0.45,
-                        child: Column(
+                      const SizedBox(width: 10),
+                      const Expanded(
+                        child: Text(
+                          'Formulir Pengajuan Cuti',
+                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Color(0xFF1E293B)),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  AzraCard(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      runSpacing: 8,
+                      spacing: 8,
+                      children: [
+                        Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Text('2. Tanggal Selesai *', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-                            const SizedBox(height: 6),
-                            _dateTile(_endDate != null ? _ymd(_endDate!) : 'dd/mm/yyyy', hasStart, _pickEndDate),
+                            Text(
+                              widget.doctorName ?? 'Dokter RS Azra',
+                              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Color(0xFF1E293B)),
+                            ),
+                            Text(
+                              widget.doctorSpecialty ?? 'Dokter RS Azra',
+                              style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                            ),
                           ],
                         ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                Opacity(
-                  opacity: hasDates ? 1 : 0.45,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text('3. Kategori Alasan *', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-                      const SizedBox(height: 6),
-                      DropdownButtonFormField<String>(
-                        initialValue: _category.isEmpty ? null : _category,
-                        hint: const Text('-'),
-                        items: const [
-                          DropdownMenuItem(value: 'seminar', child: Text('Seminar')),
-                          DropdownMenuItem(value: 'ibadah', child: Text('Ibadah')),
-                          DropdownMenuItem(value: 'liburan', child: Text('Liburan')),
-                          DropdownMenuItem(value: 'keluarga', child: Text('Keluarga')),
-                          DropdownMenuItem(value: 'sakit', child: Text('Sakit')),
-                          DropdownMenuItem(value: 'pendidikan', child: Text('Pendidikan')),
-                          DropdownMenuItem(value: 'lainnya', child: Text('Lainnya')),
-                        ],
-                        onChanged: hasDates ? (val) => setState(() => _category = val ?? '') : null,
-                      ),
-                      if (_category == 'lainnya') ...[
-                        const SizedBox(height: 10),
-                        TextField(
-                          controller: _customReasonCtrl,
-                          onChanged: (_) => setState(() {}),
-                          decoration: const InputDecoration(hintText: 'Tuliskan alasan cuti...'),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                              decoration: BoxDecoration(
+                                color: AzraColors.mint.withValues(alpha: 0.7),
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(color: AzraColors.pine.withValues(alpha: 0.2)),
+                              ),
+                              child: Text(
+                                'Cuti Terpakai: ${widget.usedLeaveDays} Hari',
+                                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: AzraColors.pine),
+                              ),
+                            ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFF8FAFC),
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(color: const Color(0xFFE2E8F0)),
+                              ),
+                              child: Text(
+                                'Durasi Cuti: ${duration > 0 ? "$duration Hari" : "-"}',
+                                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Color(0xFF334155)),
+                              ),
+                            ),
+                          ],
                         ),
                       ],
-                    ],
+                    ),
                   ),
-                ),
-                const SizedBox(height: 14),
-                Opacity(
-                  opacity: hasReason ? 1 : 0.45,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text('4. Dokter Pengganti Satu KSM (Opsional)', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-                      const SizedBox(height: 8),
-                      _pickerTile(
-                        'Pengganti Dokter Poli',
-                        _poliDoctorName,
-                        hasReason,
-                        () => _pickDoctor('Pengganti Dokter Poli', (d) {
-                          setState(() {
-                            _poliDoctorId = (d?['id'] as num?)?.toInt();
-                            _poliDoctorName = d?['full_name']?.toString();
-                          });
-                        }),
-                      ),
-                      const SizedBox(height: 8),
-                      _pickerTile(
-                        'Pengganti Dokter IGD',
-                        _igdDoctorName,
-                        hasReason,
-                        () => _pickDoctor('Pengganti Dokter IGD', (d) {
-                          setState(() {
-                            _igdDoctorId = (d?['id'] as num?)?.toInt();
-                            _igdDoctorName = d?['full_name']?.toString();
-                          });
-                        }),
-                      ),
-                      const SizedBox(height: 8),
-                      _pickerTile(
-                        'Pengganti Dokter Visite',
-                        _visiteDoctorName,
-                        hasReason,
-                        () => _pickDoctor('Pengganti Dokter Visite', (d) {
-                          setState(() {
-                            _visiteDoctorId = (d?['id'] as num?)?.toInt();
-                            _visiteDoctorName = d?['full_name']?.toString();
-                          });
-                        }),
-                      ),
-                    ],
+                  const SizedBox(height: 14),
+                  AzraCard(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _requiredLabel('1. Tanggal Mulai'),
+                        const SizedBox(height: 6),
+                        _dateTile(_startDate != null ? _ymd(_startDate!) : 'dd/mm/yyyy', true, _startDate != null, _pickStartDate),
+                        const SizedBox(height: 14),
+                        Opacity(
+                          opacity: hasStart ? 1 : 0.5,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              _requiredLabel('2. Tanggal Selesai'),
+                              const SizedBox(height: 6),
+                              _dateTile(_endDate != null ? _ymd(_endDate!) : 'dd/mm/yyyy', hasStart, _endDate != null, _pickEndDate),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        Opacity(
+                          opacity: hasDates ? 1 : 0.5,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              _requiredLabel('3. Kategori Alasan'),
+                              const SizedBox(height: 6),
+                              DropdownButtonFormField<String>(
+                                initialValue: _category.isEmpty ? null : _category,
+                                hint: const Text('-', style: TextStyle(color: Color(0xFF94A3B8))),
+                                decoration: InputDecoration(
+                                  filled: true,
+                                  fillColor: hasDates ? const Color(0xFFF8FAFC) : const Color(0xFFE2E8F0),
+                                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                                ),
+                                items: const [
+                                  DropdownMenuItem(value: 'seminar', child: Text('Seminar')),
+                                  DropdownMenuItem(value: 'ibadah', child: Text('Ibadah')),
+                                  DropdownMenuItem(value: 'liburan', child: Text('Liburan')),
+                                  DropdownMenuItem(value: 'keluarga', child: Text('Keluarga')),
+                                  DropdownMenuItem(value: 'sakit', child: Text('Sakit')),
+                                  DropdownMenuItem(value: 'pendidikan', child: Text('Pendidikan')),
+                                  DropdownMenuItem(value: 'lainnya', child: Text('Lainnya')),
+                                ],
+                                onChanged: hasDates ? (val) => setState(() => _category = val ?? '') : null,
+                              ),
+                              if (_category == 'lainnya') ...[
+                                const SizedBox(height: 10),
+                                TextField(
+                                  controller: _customReasonCtrl,
+                                  onChanged: (_) => setState(() {}),
+                                  decoration: const InputDecoration(hintText: 'Tuliskan alasan cuti...'),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                        const Divider(height: 28, color: Color(0xFFF1F5F9)),
+                        RichText(
+                          text: const TextSpan(
+                            text: '4. Dokter Pengganti ',
+                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF334155)),
+                            children: [
+                              TextSpan(text: '(Opsional)', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w400, color: Color(0xFF94A3B8))),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        _pickerField(
+                          'Pengganti Dokter Poli',
+                          _poliDoctorName,
+                          () => _pickDoctor('Pengganti Dokter Poli', (d) {
+                            setState(() {
+                              _poliDoctorId = (d?['id'] as num?)?.toInt();
+                              _poliDoctorName = d?['full_name']?.toString();
+                            });
+                          }),
+                        ),
+                        const SizedBox(height: 12),
+                        _pickerField(
+                          'Pengganti Dokter IGD',
+                          _igdDoctorName,
+                          () => _pickDoctor('Pengganti Dokter IGD', (d) {
+                            setState(() {
+                              _igdDoctorId = (d?['id'] as num?)?.toInt();
+                              _igdDoctorName = d?['full_name']?.toString();
+                            });
+                          }),
+                        ),
+                        const SizedBox(height: 12),
+                        _pickerField(
+                          'Pengganti Dokter Visite',
+                          _visiteDoctorName,
+                          () => _pickDoctor('Pengganti Dokter Visite', (d) {
+                            setState(() {
+                              _visiteDoctorId = (d?['id'] as num?)?.toInt();
+                              _visiteDoctorName = d?['full_name']?.toString();
+                            });
+                          }),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          const SizedBox(height: 16),
-          AzraLoadingButton(
-            label: 'Kirim Pengajuan Cuti',
-            loading: _submitting,
-            icon: Icons.send,
-            onPressed: hasReason ? _submit : null,
-          ),
-        ],
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+              child: SizedBox(
+                width: double.infinity,
+                child: AzraLoadingButton(
+                  label: 'Kirim Pengajuan Cuti',
+                  loading: _submitting,
+                  icon: Icons.send_outlined,
+                  onPressed: hasReason ? _submit : null,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _dateTile(String label, bool enabled, VoidCallback onTap) {
+  Widget _dateTile(String label, bool enabled, bool hasValue, VoidCallback onTap) {
     return InkWell(
       onTap: enabled ? onTap : null,
       borderRadius: BorderRadius.circular(12),
@@ -405,44 +479,63 @@ class _AjukanCutiScreenState extends State<AjukanCutiScreen> {
         decoration: BoxDecoration(
           color: enabled ? const Color(0xFFF8FAFC) : const Color(0xFFE2E8F0),
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AzraColors.border),
+          border: Border.all(color: enabled ? AzraColors.border : const Color(0xFFCBD5E1)),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(label, style: const TextStyle(fontSize: 13)),
-            const Icon(Icons.calendar_today, size: 16, color: Color(0xFF64748B)),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 13,
+                color: hasValue ? const Color(0xFF1E293B) : const Color(0xFF94A3B8),
+                fontWeight: hasValue ? FontWeight.w600 : FontWeight.w400,
+              ),
+            ),
+            const Icon(Icons.calendar_today_outlined, size: 16, color: Color(0xFF94A3B8)),
           ],
         ),
       ),
     );
   }
 
-  Widget _pickerTile(String label, String? selectedName, bool enabled, VoidCallback onTap) {
-    return InkWell(
-      onTap: enabled ? onTap : null,
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-        decoration: BoxDecoration(
-          color: enabled ? const Color(0xFFF8FAFC) : const Color(0xFFE2E8F0),
+  Widget _pickerField(String label, String? selectedName, VoidCallback onTap) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Color(0xFF475569))),
+        const SizedBox(height: 6),
+        InkWell(
+          onTap: onTap,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AzraColors.border),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(
-              child: Text(
-                selectedName ?? '$label: -',
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 12, fontWeight: selectedName != null ? FontWeight.w700 : FontWeight.w500),
-              ),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF8FAFC),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: AzraColors.border),
             ),
-            const Icon(Icons.search, size: 16, color: Color(0xFF64748B)),
-          ],
+            child: Row(
+              children: [
+                const Icon(Icons.search, size: 16, color: Color(0xFF94A3B8)),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    selectedName ?? 'Cari nama / spesialisasi dokter...',
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      color: selectedName != null ? const Color(0xFF1E293B) : const Color(0xFF94A3B8),
+                      fontWeight: selectedName != null ? FontWeight.w700 : FontWeight.w400,
+                    ),
+                  ),
+                ),
+                const Icon(Icons.keyboard_arrow_down, size: 18, color: Color(0xFF94A3B8)),
+              ],
+            ),
+          ),
         ),
-      ),
+      ],
     );
   }
 }
