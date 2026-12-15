@@ -180,8 +180,10 @@ class CutiTabState extends State<CutiTab> {
                                 final approvals = l['approvals'] as List<dynamic>? ?? [];
                                 final note = l['reviewer_note']?.toString();
                                 final canCancel = l['can_cancel'] == true;
+                                final canPrint = l['can_print_letter'] == true;
 
                                 return AzraCard(
+                                  onTap: () => showAzraLeaveTimelineSheet(context, l),
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
@@ -255,8 +257,40 @@ class CutiTabState extends State<CutiTab> {
                                           style: const TextStyle(fontSize: 11, color: Color(0xFF92400E), fontStyle: FontStyle.italic),
                                         ),
                                       ],
+                                      const SizedBox(height: 10),
+                                      Row(
+                                        children: [
+                                          Expanded(
+                                            child: OutlinedButton.icon(
+                                              onPressed: () => showAzraLeaveTimelineSheet(context, l),
+                                              icon: const Icon(Icons.timeline, size: 16),
+                                              label: const Text('Alur & Detail', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                                              style: OutlinedButton.styleFrom(
+                                                foregroundColor: AzraColors.pine,
+                                                side: const BorderSide(color: AzraColors.border),
+                                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                              ),
+                                            ),
+                                          ),
+                                          if (canPrint) ...[
+                                            const SizedBox(width: 8),
+                                            Expanded(
+                                              child: OutlinedButton.icon(
+                                                onPressed: () => widget.api.openExternalUrl('${widget.api.webRootUrl}/cuti/$id/pdf'),
+                                                icon: const Icon(Icons.picture_as_pdf_outlined, size: 16),
+                                                label: const Text('Surat PDF', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                                                style: OutlinedButton.styleFrom(
+                                                  foregroundColor: AzraColors.dark,
+                                                  side: const BorderSide(color: AzraColors.border),
+                                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ],
+                                      ),
                                       if (canCancel) ...[
-                                        const SizedBox(height: 10),
+                                        const SizedBox(height: 8),
                                         SizedBox(
                                           width: double.infinity,
                                           child: AzraLoadingButton(

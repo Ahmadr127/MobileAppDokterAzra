@@ -63,12 +63,12 @@ class _DokterShellState extends State<DokterShell> {
 
     return Scaffold(
       appBar: AppBar(
-        toolbarHeight: 68,
+        toolbarHeight: 74,
         title: Row(
           children: [
             Container(
-              width: 36,
-              height: 36,
+              width: 38,
+              height: 38,
               padding: const EdgeInsets.all(5),
               decoration: BoxDecoration(
                 color: AzraColors.mint,
@@ -80,20 +80,46 @@ class _DokterShellState extends State<DokterShell> {
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
                 children: [
+                  const Text(
+                    'Selamat Bertugas,',
+                    style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w500, color: Color(0xFF64748B)),
+                  ),
                   Text(
                     doc?.fullName ?? widget.user.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800),
                   ),
-                  if (doc?.ksmName != null)
-                    Text(
-                      '${doc!.ksmName} • ${doc.isKsmChair ? 'Ketua KSM' : 'Anggota KSM'}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AzraColors.pine),
+                  if (doc?.ksmName != null) ...[
+                    const SizedBox(height: 2),
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            doc!.ksmName!,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: AzraColors.pine),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                          decoration: BoxDecoration(
+                            color: AzraColors.mint,
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(color: AzraColors.pine.withValues(alpha: 0.2)),
+                          ),
+                          child: Text(
+                            doc.isKsmChair ? 'Ketua KSM' : 'Anggota KSM',
+                            style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.w800, color: AzraColors.pine),
+                          ),
+                        ),
+                      ],
                     ),
+                  ],
                 ],
               ),
             ),
@@ -105,6 +131,14 @@ class _DokterShellState extends State<DokterShell> {
               await Navigator.of(context).push(
                 MaterialPageRoute(builder: (_) => NotifikasiScreen(api: widget.api)),
               );
+              if (mounted) {
+                try {
+                  final res = await widget.api.get('/doctor/home');
+                  if (mounted) {
+                    setState(() => _unreadCount = (res['unread_notifications'] as num?)?.toInt() ?? 0);
+                  }
+                } catch (_) {}
+              }
             },
             icon: Stack(
               clipBehavior: Clip.none,

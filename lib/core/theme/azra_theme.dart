@@ -4,8 +4,9 @@ class AzraColors {
   static const Color pine = Color(0xFF007774);
   static const Color dark = Color(0xFF094745);
   static const Color mint = Color(0xFFEAF4F0);
+  static const Color input = Color(0xFFEDF4F1);
   static const Color surface = Color(0xFFF8FAFB);
-  static const Color border = Color(0xFFE2E8F0);
+  static const Color border = Color(0xFFE6EFEA);
 }
 
 class AzraTheme {

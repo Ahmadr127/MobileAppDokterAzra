@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import '../config/api_config.dart';
 import '../storage/local_storage.dart';
 
@@ -30,7 +31,14 @@ class ApiClient {
   }
 
   String get baseUrl => _baseUrl;
+  String get webRootUrl => _baseUrl.replaceFirst(RegExp(r'/api/v1/?$'), '');
   bool get hasToken => _token != null && _token!.isNotEmpty;
+
+  static const MethodChannel _launcherChannel = MethodChannel('id.co.rsazra.dokter_azra/launcher');
+
+  Future<void> openExternalUrl(String url) async {
+    await _launcherChannel.invokeMethod('openUrl', {'url': url});
+  }
 
   Future<void> setBaseUrl(String url) async {
     final cleaned = url.trim().replaceAll(RegExp(r'/+$'), '');
@@ -54,6 +62,10 @@ class ApiClient {
 
   Future<Map<String, dynamic>> post(String path, {Map<String, dynamic>? body}) async {
     return _request('POST', path, body: body);
+  }
+
+  Future<Map<String, dynamic>> put(String path, {Map<String, dynamic>? body}) async {
+    return _request('PUT', path, body: body);
   }
 
   Future<Map<String, dynamic>> patch(String path, {Map<String, dynamic>? body}) async {
