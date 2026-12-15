@@ -51,7 +51,12 @@ class _DokterShellState extends State<DokterShell> {
       ),
       PasienTab(api: widget.api),
       JasmedTab(api: widget.api),
-      CutiTab(key: _cutiTabKey, api: widget.api),
+      CutiTab(
+        key: _cutiTabKey,
+        api: widget.api,
+        doctorName: doc?.fullName ?? widget.user.name,
+        doctorSpecialty: doc?.specialty,
+      ),
       AkunTab(
         api: widget.api,
         user: widget.user,

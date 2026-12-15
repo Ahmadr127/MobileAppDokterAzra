@@ -70,6 +70,45 @@ class _NotifikasiScreenState extends State<NotifikasiScreen> {
     }
   }
 
+  String _categoryLabel(String? cat) {
+    switch (cat) {
+      case 'visit':
+        return 'VISITE';
+      case 'jasmed':
+        return 'JASA MEDIS';
+      case 'cuti':
+        return 'CUTI';
+      default:
+        return 'UMUM';
+    }
+  }
+
+  Color _categoryBg(String? cat) {
+    switch (cat) {
+      case 'visit':
+        return const Color(0xFFD1FAE5);
+      case 'jasmed':
+        return const Color(0xFFFEF3C7);
+      case 'cuti':
+        return const Color(0xFFF3E8FF);
+      default:
+        return const Color(0xFFDBEAFE);
+    }
+  }
+
+  Color _categoryFg(String? cat) {
+    switch (cat) {
+      case 'visit':
+        return const Color(0xFF065F46);
+      case 'jasmed':
+        return const Color(0xFF92400E);
+      case 'cuti':
+        return const Color(0xFF6B21A8);
+      default:
+        return const Color(0xFF1E40AF);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -77,45 +116,57 @@ class _NotifikasiScreenState extends State<NotifikasiScreen> {
       body: Column(
         children: [
           Container(
-            color: Colors.white,
+            color: AzraColors.surface,
             padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
             width: double.infinity,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SizedBox(
-                  width: double.infinity,
-                  child: AzraLoadingButton(
-                    label: 'Tandai Semua Dibaca',
-                    loading: _markingAll,
-                    icon: Icons.done_all,
-                    onPressed: _markAll,
-                  ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text('Pusat Notifikasi', style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800, color: Color(0xFF1E293B))),
+                    ElevatedButton.icon(
+                      onPressed: _markingAll ? null : _markAll,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AzraColors.pine,
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      ),
+                      icon: _markingAll
+                          ? const SizedBox(width: 13, height: 13, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                          : const Icon(Icons.done_all, size: 15),
+                      label: const Text('Tandai Semua Dibaca', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700)),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 10),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    _chip('Semua (${_counts['all'] ?? 0})', ''),
-                    _chip('Visite (${_counts['visit'] ?? 0})', 'visit'),
-                    _chip('Jasmed (${_counts['jasmed'] ?? 0})', 'jasmed'),
-                    _chip('Cuti (${_counts['cuti'] ?? 0})', 'cuti'),
-                  ],
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      _chip('Semua', '', (_counts['all'] as num?)?.toInt()),
+                      _chip('Visite', 'visit', (_counts['visit'] as num?)?.toInt()),
+                      _chip('Jasmed', 'jasmed', (_counts['jasmed'] as num?)?.toInt()),
+                      _chip('Cuti', 'cuti', (_counts['cuti'] as num?)?.toInt()),
+                    ],
+                  ),
                 ),
               ],
             ),
           ),
           Expanded(
             child: _loading
-                ? const Center(child: CircularProgressIndicator())
+                ? const Center(child: CircularProgressIndicator(color: AzraColors.pine))
                 : RefreshIndicator(
                     onRefresh: _load,
                     child: _items.isEmpty
                         ? ListView(
                             children: const [
                               SizedBox(height: 80),
-                              Center(child: Text('Tidak ada notifikasi.', style: TextStyle(color: Color(0xFF94A3B8)))),
+                              Center(child: Text('Tidak ada notifikasi untuk kategori ini.', style: TextStyle(color: Color(0xFF94A3B8), fontSize: 12))),
                             ],
                           )
                         : ListView.separated(
@@ -126,29 +177,74 @@ class _NotifikasiScreenState extends State<NotifikasiScreen> {
                               final n = _items[idx] as Map<String, dynamic>;
                               final id = (n['id'] as num).toInt();
                               final isRead = n['is_read'] == true;
-                              return AzraCard(
-                                accentColor: isRead ? null : AzraColors.pine,
+                              final cat = n['category']?.toString();
+                              final created = n['created_at']?.toString() ?? '';
+                              final timeText = created.length >= 16 ? created.replaceFirst('T', ' ').substring(0, 16) : created;
+
+                              return Container(
+                                padding: const EdgeInsets.all(14),
+                                decoration: BoxDecoration(
+                                  color: isRead ? Colors.white : AzraColors.mint.withValues(alpha: 0.45),
+                                  borderRadius: BorderRadius.circular(14),
+                                  border: Border.all(
+                                    color: isRead ? AzraColors.border : AzraColors.pine.withValues(alpha: 0.35),
+                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: AzraColors.dark.withValues(alpha: 0.04),
+                                      blurRadius: 8,
+                                      offset: const Offset(0, 2),
+                                    ),
+                                  ],
+                                ),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                          decoration: BoxDecoration(
+                                            color: _categoryBg(cat),
+                                            borderRadius: BorderRadius.circular(6),
+                                          ),
+                                          child: Text(
+                                            _categoryLabel(cat),
+                                            style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: _categoryFg(cat)),
+                                          ),
+                                        ),
+                                        if (timeText.isNotEmpty)
+                                          Text(timeText, style: const TextStyle(fontSize: 10, color: Color(0xFF94A3B8))),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 6),
                                     Text(
                                       n['title']?.toString() ?? '-',
-                                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                                      style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5, color: Color(0xFF1E293B)),
                                     ),
                                     const SizedBox(height: 4),
                                     Text(
                                       n['body']?.toString() ?? '-',
-                                      style: const TextStyle(fontSize: 12, color: Color(0xFF475569)),
+                                      style: const TextStyle(fontSize: 12, color: Color(0xFF475569), height: 1.4),
                                     ),
                                     if (!isRead) ...[
                                       const SizedBox(height: 10),
                                       Align(
                                         alignment: Alignment.centerRight,
-                                        child: AzraLoadingButton(
-                                          label: 'Tandai dibaca',
-                                          loading: _markingId == id,
-                                          icon: Icons.check,
-                                          onPressed: () => _markRead(id),
+                                        child: OutlinedButton.icon(
+                                          onPressed: _markingId == id ? null : () => _markRead(id),
+                                          style: OutlinedButton.styleFrom(
+                                            backgroundColor: Colors.white,
+                                            foregroundColor: AzraColors.pine,
+                                            side: BorderSide(color: AzraColors.pine.withValues(alpha: 0.35)),
+                                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                          ),
+                                          icon: _markingId == id
+                                              ? const SizedBox(width: 13, height: 13, child: CircularProgressIndicator(strokeWidth: 2, color: AzraColors.pine))
+                                              : const Icon(Icons.check, size: 14),
+                                          label: const Text('Tandai dibaca', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
                                         ),
                                       ),
                                     ],
@@ -164,15 +260,12 @@ class _NotifikasiScreenState extends State<NotifikasiScreen> {
     );
   }
 
-  Widget _chip(String label, String val) {
-    final active = _category == val;
-    return ChoiceChip(
-      label: Text(label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: active ? Colors.white : const Color(0xFF334155))),
-      selected: active,
-      selectedColor: AzraColors.pine,
-      backgroundColor: const Color(0xFFF1F5F9),
-      showCheckmark: false,
-      onSelected: (_) {
+  Widget _chip(String label, String val, int? count) {
+    return AzraFilterChip(
+      label: label,
+      count: count,
+      selected: _category == val,
+      onTap: () {
         setState(() => _category = val);
         _load();
       },

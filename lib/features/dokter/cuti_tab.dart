@@ -6,8 +6,10 @@ import 'ajukan_cuti_screen.dart';
 
 class CutiTab extends StatefulWidget {
   final ApiClient api;
+  final String? doctorName;
+  final String? doctorSpecialty;
 
-  const CutiTab({super.key, required this.api});
+  const CutiTab({super.key, required this.api, this.doctorName, this.doctorSpecialty});
 
   @override
   State<CutiTab> createState() => CutiTabState();
@@ -57,6 +59,8 @@ class CutiTabState extends State<CutiTab> {
           api: widget.api,
           usedLeaveDays: _usedLeaveDays,
           blockedRanges: _blockedRanges,
+          doctorName: widget.doctorName,
+          doctorSpecialty: widget.doctorSpecialty,
         ),
       ),
     );

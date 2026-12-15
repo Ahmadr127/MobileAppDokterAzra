@@ -7,12 +7,16 @@ class AjukanCutiScreen extends StatefulWidget {
   final ApiClient api;
   final int usedLeaveDays;
   final List<dynamic> blockedRanges;
+  final String? doctorName;
+  final String? doctorSpecialty;
 
   const AjukanCutiScreen({
     super.key,
     required this.api,
     required this.usedLeaveDays,
     required this.blockedRanges,
+    this.doctorName,
+    this.doctorSpecialty,
   });
 
   @override
@@ -228,18 +232,30 @@ class _AjukanCutiScreenState extends State<AjukanCutiScreen> {
         padding: const EdgeInsets.all(16),
         children: [
           AzraCard(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                AzraBadge(
-                  text: 'Cuti Terpakai: ${widget.usedLeaveDays} Hari',
-                  background: AzraColors.mint,
-                  foreground: AzraColors.pine,
-                ),
-                AzraBadge(
-                  text: 'Durasi Cuti: ${duration > 0 ? "$duration Hari" : "-"}',
-                  background: const Color(0xFFF1F5F9),
-                  foreground: const Color(0xFF1E293B),
+                if (widget.doctorName != null && widget.doctorName!.isNotEmpty) ...[
+                  Text(widget.doctorName!, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: Color(0xFF1E293B))),
+                  Text(widget.doctorSpecialty ?? 'Dokter RS Azra', style: const TextStyle(fontSize: 11, color: Color(0xFF64748B))),
+                  const SizedBox(height: 8),
+                ],
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    AzraBadge(
+                      text: 'Cuti Terpakai: ${widget.usedLeaveDays} Hari',
+                      background: AzraColors.mint,
+                      foreground: AzraColors.pine,
+                    ),
+                    AzraBadge(
+                      text: 'Durasi Cuti: ${duration > 0 ? "$duration Hari" : "-"}',
+                      background: const Color(0xFFF1F5F9),
+                      foreground: const Color(0xFF1E293B),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -249,20 +265,33 @@ class _AjukanCutiScreenState extends State<AjukanCutiScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('1. Tanggal Mulai *', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-                const SizedBox(height: 6),
-                _dateTile(_startDate != null ? _ymd(_startDate!) : 'Pilih tanggal mulai (Hari H)', true, _pickStartDate),
-                const SizedBox(height: 14),
-                Opacity(
-                  opacity: hasStart ? 1 : 0.45,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text('2. Tanggal Selesai *', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-                      const SizedBox(height: 6),
-                      _dateTile(_endDate != null ? _ymd(_endDate!) : 'Pilih tanggal selesai', hasStart, _pickEndDate),
-                    ],
-                  ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('1. Tanggal Mulai *', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                          const SizedBox(height: 6),
+                          _dateTile(_startDate != null ? _ymd(_startDate!) : 'dd/mm/yyyy', true, _pickStartDate),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Opacity(
+                        opacity: hasStart ? 1 : 0.45,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text('2. Tanggal Selesai *', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                            const SizedBox(height: 6),
+                            _dateTile(_endDate != null ? _ymd(_endDate!) : 'dd/mm/yyyy', hasStart, _pickEndDate),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 14),
                 Opacity(
