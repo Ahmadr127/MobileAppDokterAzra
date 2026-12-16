@@ -32,9 +32,21 @@ class DoctorPortalController extends Controller
         $user = $request->user();
         $doctor = $user->requireDoctor();
 
-        $pendingLeaveCount = LeaveRequest::where('doctor_id', $doctor->id)
-            ->whereIn('status', ['pending', 'approved_l1'])
-            ->count();
+        $myPendingLeaves = LeaveRequest::with([
+            'doctor',
+            'poliReplacementDoctor',
+            'igdReplacementDoctor',
+            'visiteReplacementDoctor',
+            'igdVisiteReplacementDoctor',
+            'approvals.role',
+            'approvals.actor',
+        ])
+            ->where('doctor_id', $doctor->id)
+            ->where('status', 'pending')
+            ->orderByDesc('submitted_at')
+            ->get();
+
+        $pendingLeaveCount = $myPendingLeaves->count();
 
         $replacementAssignments = LeaveRequest::with('doctor')
             ->whereIn('status', ['pending', 'disetujui'])
@@ -115,6 +127,7 @@ class DoctorPortalController extends Controller
                 'used_leave_days' => $doctor->usedLeaveDays(),
             ],
             'pending_leave_count' => $pendingLeaveCount,
+            'my_pending_leaves' => $myPendingLeaves->map(fn (LeaveRequest $l) => $this->formatLeave($l))->values(),
             'unread_notifications' => $unreadNotifications,
             'can_approve_ksm' => $canApproveKsm,
             'ksm_pending_leaves' => $ksmPendingLeaves,
@@ -251,12 +264,31 @@ class DoctorPortalController extends Controller
             'dibatalkan' => $all->where('status', 'dibatalkan')->count(),
         ];
 
-        $blockedRanges = $all->whereIn('status', ['pending', 'disetujui'])
+        $ownBlockedRanges = $all->whereIn('status', ['pending', 'disetujui'])
             ->filter(fn (LeaveRequest $l) => $l->end_date->toDateString() >= Carbon::today()->toDateString())
             ->map(fn (LeaveRequest $l) => [
                 'start' => $l->start_date->toDateString(),
                 'end' => $l->end_date->toDateString(),
-            ])->values();
+            ]);
+
+        $replacementBlockedRanges = LeaveRequest::query()
+            ->where('status', 'disetujui')
+            ->where('doctor_id', '!=', $doctor->id)
+            ->whereDate('end_date', '>=', Carbon::today()->toDateString())
+            ->where(function ($q) use ($doctor) {
+                $q->where('poli_replacement_doctor_id', $doctor->id)
+                    ->orWhere('igd_replacement_doctor_id', $doctor->id)
+                    ->orWhere('visite_replacement_doctor_id', $doctor->id)
+                    ->orWhere('igd_visite_replacement_doctor_id', $doctor->id);
+            })
+            ->orderBy('start_date')
+            ->get(['start_date', 'end_date'])
+            ->map(fn (LeaveRequest $l) => [
+                'start' => $l->start_date->toDateString(),
+                'end' => $l->end_date->toDateString(),
+            ]);
+
+        $blockedRanges = $ownBlockedRanges->concat($replacementBlockedRanges)->values();
 
         $filtered = $all->when(
             in_array($status, ['pending', 'disetujui', 'ditolak', 'dibatalkan'], true),

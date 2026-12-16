@@ -75,6 +75,10 @@
                     <h2 class="text-base sm:text-lg font-extrabold text-slate-900 truncate">{{ $doctorName }}</h2>
                     <p class="text-xs text-slate-500 mt-0.5">
                         {{ $leave->doctor->specialty ?? '-' }}
+                        @if($leave->doctor?->ksm_name)
+                            <span class="mx-1 text-slate-300">&bull;</span>
+                            <span class="font-semibold text-azra-pine">{{ $leave->doctor->ksm_name }}</span>
+                        @endif
                     </p>
                 </div>
 
@@ -120,6 +124,21 @@
                         <span class="font-bold uppercase text-slate-900">{{ $leave->leave_reason_category }}</span>
                         @if($leave->custom_leave_reason)
                             <p class="text-xs text-slate-600 mt-1 leading-relaxed">{{ $leave->custom_leave_reason }}</p>
+                        @endif
+                    </dd>
+                </div>
+
+                <div class="px-5 sm:px-6 py-4 grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4">
+                    <dt class="text-xs font-semibold text-slate-500">Dokter Ketua KSM</dt>
+                    <dd class="sm:col-span-2">
+                        @if($leave->doctor?->is_ksm_chair)
+                            <div class="font-semibold text-slate-900">{{ $doctorName }}</div>
+                            <span class="inline-block mt-1 px-2 py-0.5 rounded bg-azra-mint text-azra-pine text-[11px] font-bold">Pemohon adalah Ketua {{ $leave->doctor->ksm_name }}</span>
+                        @elseif(isset($ksmChairDoctor) && $ksmChairDoctor)
+                            <div class="font-semibold text-slate-900">{{ $ksmChairDoctor->full_name }}</div>
+                            <div class="text-xs text-slate-500">Ketua {{ $ksmChairDoctor->ksm_name }}</div>
+                        @else
+                            <div class="font-semibold text-slate-500">-</div>
                         @endif
                     </dd>
                 </div>

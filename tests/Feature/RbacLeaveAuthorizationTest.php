@@ -115,27 +115,12 @@ class RbacLeaveAuthorizationTest extends TestCase
         // Direktur tidak boleh melompati tahap 1 (Manajer)
         $this->actingAs($this->direkturUser)->post("/dashboard/cuti/{$leave->id}/approve")->assertStatus(403);
 
-        // Step 1: Manajer approve
-        $this->actingAs($this->manajerUser)->post("/dashboard/cuti/{$leave->id}/approve")->assertRedirect();
-        $this->assertEquals(5, $this->doctor->fresh()->annual_leave_quota);
-        $this->assertNull($leave->fresh()->reviewer_note);
-        $this->assertEquals(2, $leave->fresh()->current_step_order);
-
-        // Setelah Manajer setuju, pengajuan cuti tetap tampil dengan badge Manajer: Disetujui tanpa status Direktur: Proses / Menunggu Direktur
-        $this->actingAs($this->manajerUser)->get('/dashboard/cuti')
-            ->assertStatus(200)
-            ->assertSee($this->doctor->full_name)
-            ->assertSee('Manajer: Disetujui')
-            ->assertDontSee('Direktur: Proses')
-            ->assertDontSee('Menunggu Direktur');
-
-        // Manajer tidak bisa approve dua kali
-        $this->actingAs($this->manajerUser)->post("/dashboard/cuti/{$leave->id}/approve")->assertStatus(403);
-
-        // Step 2: Direktur approve final -> jumlah cuti terpakai bertambah
+        // Step 1: Manajer approve final -> jumlah cuti terpakai bertambah
         $usedBefore = $this->doctor->usedLeaveDays();
-        $this->actingAs($this->direkturUser)->post("/dashboard/cuti/{$leave->id}/approve")->assertRedirect();
+        $this->actingAs($this->manajerUser)->post("/dashboard/cuti/{$leave->id}/approve")->assertRedirect();
         $this->assertEquals($usedBefore + $leave->duration_days, $this->doctor->fresh()->usedLeaveDays());
+        $this->assertNull($leave->fresh()->reviewer_note);
+        $this->assertNull($leave->fresh()->current_step_order);
         $this->assertDatabaseHas('leave_requests', [
             'id' => $leave->id,
             'status' => 'disetujui',
@@ -143,11 +128,14 @@ class RbacLeaveAuthorizationTest extends TestCase
             'reviewer_note' => null,
         ]);
 
-        // Tampilan tabel Direktur menampilkan 2 badge (Manajer & Direktur) tanpa teks panjang approval
+        // Manajer tidak bisa approve dua kali & Direktur tidak bisa approve (403)
+        $this->actingAs($this->manajerUser)->post("/dashboard/cuti/{$leave->id}/approve")->assertStatus(403);
+        $this->actingAs($this->direkturUser)->post("/dashboard/cuti/{$leave->id}/approve")->assertStatus(403);
+
+        // Tampilan tabel Direktur & Manajer menampilkan badge Manajer: Disetujui
         $this->actingAs($this->direkturUser)->get('/dashboard/cuti')
             ->assertStatus(200)
             ->assertSee('Manajer: Disetujui')
-            ->assertSee('Direktur: Disetujui')
             ->assertDontSee('Disetujui lengkap oleh Direktur RS Azra');
 
         // Halaman detail cuti dapat diakses oleh Admin, Manajer, dan Direktur
@@ -185,26 +173,13 @@ class RbacLeaveAuthorizationTest extends TestCase
             'step_order' => 1,
             'status' => LeaveRequestApproval::STATUS_REJECTED,
         ]);
-        $this->assertDatabaseHas('leave_request_approvals', [
-            'leave_request_id' => $leaveL1->id,
-            'step_order' => 2,
-            'status' => LeaveRequestApproval::STATUS_SKIPPED,
-        ]);
         $this->assertEquals(5, $this->doctor->fresh()->annual_leave_quota);
 
+        // Direktur tidak berhak menolak cuti (hanya memantau)
         $leaveL2 = $this->submitPendingLeave(8, 9, 'liburan');
-        $this->actingAs($this->manajerUser)->post("/dashboard/cuti/{$leaveL2->id}/approve")->assertRedirect();
-
         $this->actingAs($this->direkturUser)->post("/dashboard/cuti/{$leaveL2->id}/reject", [
-            'reviewer_note' => 'Kebutuhan pelayanan rawat inap tinggi pada periode tersebut.',
-        ])->assertRedirect();
-
-        $this->assertDatabaseHas('leave_requests', [
-            'id' => $leaveL2->id,
-            'status' => 'ditolak',
-            'current_step_order' => null,
-            'rejected_by' => $this->direkturUser->id,
-        ]);
+            'reviewer_note' => 'Catatan direktur.',
+        ])->assertStatus(403);
         $this->assertEquals(5, $this->doctor->fresh()->annual_leave_quota);
     }
 
@@ -270,8 +245,10 @@ class RbacLeaveAuthorizationTest extends TestCase
         $this->actingAs($this->manajerUser)->get('/dashboard/laporan-cuti/pdf')
             ->assertStatus(200)
             ->assertHeader('content-type', 'application/pdf');
-        $this->actingAs($this->direkturUser)->get('/dashboard/laporan-cuti')->assertStatus(403);
-        $this->actingAs($this->direkturUser)->get('/dashboard/laporan-cuti/pdf')->assertStatus(403);
+        $this->actingAs($this->direkturUser)->get('/dashboard/laporan-cuti')->assertStatus(200);
+        $this->actingAs($this->direkturUser)->get('/dashboard/laporan-cuti/pdf')
+            ->assertStatus(200)
+            ->assertHeader('content-type', 'application/pdf');
         $this->actingAs($this->doctorUser)->get('/dashboard/laporan-cuti')->assertStatus(403);
     }
 
@@ -314,16 +291,13 @@ class RbacLeaveAuthorizationTest extends TestCase
         $this->actingAs($this->doctorUser)->get("/cuti/{$leave->id}/surat")->assertStatus(403);
         $this->actingAs($this->manajerUser)->get('/dashboard/notifikasi')->assertStatus(200)->assertSee('Pengajuan Cuti Baru (Manajer)');
 
-        // Manajer approve -> Direktur menerima notifikasi
+        // Manajer approve final -> Dokter menerima notifikasi & dapat cetak surat PDF
         $this->actingAs($this->manajerUser)->post("/dashboard/cuti/{$leave->id}/approve")->assertRedirect();
         $this->assertDatabaseHas('notifications', [
-            'user_id' => $this->direkturUser->id,
+            'user_id' => $this->doctorUser->id,
             'category' => 'cuti',
-            'title' => 'Pengajuan Cuti Menunggu Persetujuan (Direktur)',
+            'title' => 'Pengajuan Cuti Disetujui Lengkap!',
         ]);
-
-        // Direktur approve -> surat cuti PDF langsung di-stream oleh dokter pemilik & staf dashboard, ditolak untuk dokter lain
-        $this->actingAs($this->direkturUser)->post("/dashboard/cuti/{$leave->id}/approve")->assertRedirect();
         $this->actingAs($this->doctorUser)->get("/cuti/{$leave->id}/surat")
             ->assertStatus(200)
             ->assertHeader('content-type', 'application/pdf');

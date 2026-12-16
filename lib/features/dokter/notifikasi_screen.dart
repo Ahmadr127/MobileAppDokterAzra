@@ -5,8 +5,15 @@ import '../../core/widgets/azra_widgets.dart';
 
 class NotifikasiScreen extends StatefulWidget {
   final ApiClient api;
+  final bool embedded;
+  final ValueChanged<int>? onUnreadUpdated;
 
-  const NotifikasiScreen({super.key, required this.api});
+  const NotifikasiScreen({
+    super.key,
+    required this.api,
+    this.embedded = false,
+    this.onUnreadUpdated,
+  });
 
   @override
   State<NotifikasiScreen> createState() => _NotifikasiScreenState();
@@ -33,10 +40,15 @@ class _NotifikasiScreenState extends State<NotifikasiScreen> {
         if (_category.isNotEmpty) 'category': _category,
       });
       if (!mounted) return;
+      final items = res['data'] as List<dynamic>? ?? [];
+      final counts = res['counts'] as Map<String, dynamic>? ?? {};
       setState(() {
-        _counts = res['counts'] as Map<String, dynamic>? ?? {};
-        _items = res['data'] as List<dynamic>? ?? [];
+        _counts = counts;
+        _items = items;
       });
+      final unread = (res['unread_count'] as num?)?.toInt() ??
+          items.where((n) => (n as Map<String, dynamic>)['is_read'] != true).length;
+      widget.onUnreadUpdated?.call(unread);
     } catch (e) {
       if (mounted) showAzraSnack(context, e.toString(), isError: true);
     } finally {
@@ -119,10 +131,8 @@ class _NotifikasiScreenState extends State<NotifikasiScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Pusat Notifikasi', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800))),
-      body: Column(
-        children: [
+    final content = Column(
+      children: [
           Container(
             color: AzraColors.surface,
             padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
@@ -140,12 +150,12 @@ class _NotifikasiScreenState extends State<NotifikasiScreen> {
                         backgroundColor: AzraColors.pine,
                         foregroundColor: Colors.white,
                         elevation: 0,
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
                       ),
                       icon: _markingAll
                           ? const SizedBox(width: 13, height: 13, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                          : const Icon(Icons.done_all, size: 15),
+                          : const Icon(Icons.check, size: 15),
                       label: const Text('Tandai Semua Dibaca', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700)),
                     ),
                   ],
@@ -264,7 +274,12 @@ class _NotifikasiScreenState extends State<NotifikasiScreen> {
                   ),
           ),
         ],
-      ),
+      );
+
+    if (widget.embedded) return content;
+    return Scaffold(
+      appBar: AppBar(title: const Text('Pusat Notifikasi', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800))),
+      body: content,
     );
   }
 

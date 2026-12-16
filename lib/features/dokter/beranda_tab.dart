@@ -137,6 +137,21 @@ class _BerandaTabState extends State<BerandaTab> {
     }
   }
 
+  String _formatDate(String? iso) {
+    if (iso == null || iso.isEmpty) return '-';
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    final d = DateTime.tryParse(iso);
+    if (d == null) return iso;
+    return '${d.day} ${months[d.month - 1]} ${d.year}';
+  }
+
+  String _formatDateRange(String? startIso, String? endIso) {
+    final s = _formatDate(startIso);
+    final e = _formatDate(endIso);
+    if (s == e) return s;
+    return '$s – $e';
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_loading) {
@@ -159,9 +174,11 @@ class _BerandaTabState extends State<BerandaTab> {
     }
 
     final assignments = (_data['replacement_assignments'] as List<dynamic>? ?? []);
+    final myPendingLeaves = (_data['my_pending_leaves'] as List<dynamic>? ?? []);
     final canApproveKsm = _data['can_approve_ksm'] == true;
     final ksmPending = (_data['ksm_pending_leaves'] as List<dynamic>? ?? []);
     final pendingCount = (_data['pending_leave_count'] as num?)?.toInt() ?? 0;
+    final ksmName = (_data['doctor'] as Map<String, dynamic>?)?['ksm_name']?.toString() ?? 'KSM';
 
     return RefreshIndicator(
       onRefresh: _load,
@@ -210,7 +227,7 @@ class _BerandaTabState extends State<BerandaTab> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        '${map['start_date']} s/d ${map['end_date']} • ${map['duration_days']} Hari',
+                        '${_formatDateRange(map['start_date']?.toString(), map['end_date']?.toString())} • ${map['duration_days']} Hari',
                         style: const TextStyle(fontSize: 12, color: Color(0xFF475569)),
                       ),
                       if (roles.isNotEmpty) ...[
@@ -232,14 +249,15 @@ class _BerandaTabState extends State<BerandaTab> {
           ],
           if (canApproveKsm) ...[
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Expanded(
+                Expanded(
                   child: Text(
-                    'Approval Cuti Anggota KSM',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
+                    'Approval Cuti Anggota $ksmName',
+                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Color(0xFF1E293B)),
                   ),
                 ),
+                const SizedBox(width: 8),
                 AzraBadge(
                   text: '${ksmPending.length} Menunggu',
                   background: const Color(0xFFFEF3C7),
@@ -249,11 +267,12 @@ class _BerandaTabState extends State<BerandaTab> {
             ),
             const SizedBox(height: 10),
             if (ksmPending.isEmpty)
-              const AzraCard(
+              AzraCard(
+                padding: const EdgeInsets.all(20),
                 child: Text(
-                  'Tidak ada pengajuan cuti anggota KSM yang menunggu persetujuan.',
+                  'Tidak ada pengajuan cuti anggota $ksmName yang menunggu persetujuan.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                  style: const TextStyle(fontSize: 12, color: Color(0xFF94A3B8)),
                 ),
               )
             else
@@ -271,19 +290,58 @@ class _BerandaTabState extends State<BerandaTab> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Expanded(child: Text(docName, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13))),
-                            AzraBadge.forStatus('pending'),
+                            Expanded(child: Text(docName, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5, color: Color(0xFF1E293B)))),
+                            const AzraBadge(
+                              text: 'Menunggu Ketua KSM',
+                              background: Color(0xFFFEF3C7),
+                              foreground: Color(0xFF92400E),
+                            ),
                           ],
                         ),
                         const SizedBox(height: 4),
-                        Text(
-                          '${l['start_date']} s/d ${l['end_date']} • ${l['duration_days']} Hari',
-                          style: const TextStyle(fontSize: 12, color: Color(0xFF475569)),
+                        Row(
+                          children: [
+                            Text(
+                              _formatDateRange(l['start_date']?.toString(), l['end_date']?.toString()),
+                              style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                            ),
+                            const Text(' • ', style: TextStyle(fontSize: 12, color: Color(0xFFCBD5E1))),
+                            Text(
+                              '${l['duration_days']} Hari',
+                              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AzraColors.pine),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 6),
-                        Text(
-                          'Alasan: ${l['custom_leave_reason'] ?? l['leave_reason_category']}',
-                          style: const TextStyle(fontSize: 12),
+                        const SizedBox(height: 8),
+                        RichText(
+                          text: TextSpan(
+                            style: const TextStyle(fontSize: 12, color: Color(0xFF1E293B)),
+                            children: [
+                              const TextSpan(text: 'Alasan: ', style: TextStyle(color: Color(0xFF94A3B8))),
+                              TextSpan(
+                                text: '${l['custom_leave_reason'] ?? l['leave_reason_category'] ?? '-'}',
+                                style: const TextStyle(fontWeight: FontWeight.w600),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF8FAFC),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: const Color(0xFFE2E8F0).withValues(alpha: 0.7)),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('Pengganti Poli: ${l['poli_replacement'] ?? '-'}', style: const TextStyle(fontSize: 11, color: Color(0xFF334155))),
+                              Text('Pengganti IGD: ${l['igd_replacement'] ?? '-'}', style: const TextStyle(fontSize: 11, color: Color(0xFF334155))),
+                              Text('Pengganti Visite: ${l['visite_replacement'] ?? '-'}', style: const TextStyle(fontSize: 11, color: Color(0xFF334155))),
+                            ],
+                          ),
                         ),
                         const SizedBox(height: 10),
                         Row(
@@ -318,12 +376,90 @@ class _BerandaTabState extends State<BerandaTab> {
                   ),
                 );
               }),
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
           ],
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('Aksi Cepat', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
+              const Expanded(
+                child: Text('Menunggu Persetujuan', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Color(0xFF1E293B))),
+              ),
+              const SizedBox(width: 8),
+              AzraBadge(
+                text: '${myPendingLeaves.length} Menunggu',
+                background: const Color(0xFFFEF3C7),
+                foreground: const Color(0xFF92400E),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          if (myPendingLeaves.isEmpty)
+            const AzraCard(
+              padding: EdgeInsets.all(20),
+              child: Text(
+                'Tidak ada pengajuan cuti yang sedang menunggu persetujuan.',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 12, color: Color(0xFF94A3B8)),
+              ),
+            )
+          else
+            ...myPendingLeaves.map((item) {
+              final l = item as Map<String, dynamic>;
+              final steps = (l['approvals'] as List<dynamic>? ?? [])
+                  .where((a) => (a as Map<String, dynamic>)['status'] != 'skipped')
+                  .toList();
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: AzraCard(
+                  accentColor: AzraColors.pine,
+                  onTap: widget.onOpenRiwayatCuti,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              '${l['custom_leave_reason'] ?? l['leave_reason_category'] ?? '-'}',
+                              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                            ),
+                          ),
+                          AzraBadge.forStatus(l['status']?.toString() ?? 'pending'),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${_formatDateRange(l['start_date']?.toString(), l['end_date']?.toString())} • ${l['duration_days']} Hari',
+                        style: const TextStyle(fontSize: 12, color: Color(0xFF475569)),
+                      ),
+                      if (steps.isNotEmpty) ...[
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: steps.map((rawStep) {
+                            final step = rawStep as Map<String, dynamic>;
+                            final approved = step['status'] == 'approved';
+                            final roleName = step['role_name']?.toString() ?? '-';
+                            return AzraBadge(
+                              text: approved ? '$roleName: Sudah Disetujui' : '$roleName: Belum Disetujui',
+                              background: approved ? const Color(0xFFECFDF5) : AzraColors.mint,
+                              foreground: approved ? const Color(0xFF047857) : AzraColors.pine,
+                            );
+                          }).toList(),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              );
+            }),
+          const SizedBox(height: 14),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text('Aksi Cepat', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Color(0xFF1E293B))),
               if (pendingCount > 0)
                 AzraBadge(
                   text: '$pendingCount Menunggu Persetujuan',
@@ -334,41 +470,60 @@ class _BerandaTabState extends State<BerandaTab> {
           ),
           const SizedBox(height: 10),
           AzraCard(
-            child: Column(
+            padding: const EdgeInsets.all(18),
+            child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Ajukan Cuti Praktik Dokter',
-                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: AzraColors.mint,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(Icons.calendar_today_outlined, color: AzraColors.pine, size: 22),
                 ),
-                const SizedBox(height: 4),
-                const Text(
-                  'Pilih tanggal, kategori alasan, dan tentukan dokter pengganti satu KSM dengan cepat.',
-                  style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: AzraLoadingButton(
-                        label: 'Ajukan Cuti',
-                        loading: false,
-                        icon: Icons.add,
-                        onPressed: widget.onOpenAjukanCuti,
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Ajukan Cuti Praktik Dokter',
+                        style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5, color: Color(0xFF1E293B)),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: OutlinedButton(
-                        onPressed: widget.onOpenRiwayatCuti,
-                        style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 13),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                        ),
-                        child: const Text('Riwayat Cuti', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 8,
+                        children: [
+                          ElevatedButton.icon(
+                            onPressed: widget.onOpenAjukanCuti,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AzraColors.pine,
+                              foregroundColor: Colors.white,
+                              elevation: 0,
+                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                            ),
+                            icon: const Icon(Icons.add, size: 17),
+                            label: const Text('Ajukan Cuti Sekarang', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5)),
+                          ),
+                          ElevatedButton(
+                            onPressed: widget.onOpenRiwayatCuti,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFFF1F5F9),
+                              foregroundColor: const Color(0xFF334155),
+                              elevation: 0,
+                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                            ),
+                            child: const Text('Riwayat Cuti', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5)),
+                          ),
+                        ],
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ],
             ),

@@ -39,7 +39,7 @@
     <!-- Filter Periode & Pencarian -->
     <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm print:hidden">
         <form id="leaveReportFilterForm" action="{{ route('dashboard.leave-reports.index') }}" method="GET" class="flex flex-col xl:flex-row xl:items-end justify-between gap-3">
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 flex-1">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 flex-1">
                 <div>
                     <label for="reportPeriodInput" class="block text-[11px] font-bold text-slate-600 mb-1">Periode Bulan</label>
                     <div class="flex items-center gap-1.5">
@@ -64,6 +64,16 @@
                     </select>
                 </div>
                 <div>
+                    <label for="reportKsmInput" class="block text-[11px] font-bold text-slate-600 mb-1">KSM</label>
+                    <select id="reportKsmInput" name="ksm"
+                        class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-700 focus:bg-white focus:outline-none focus:border-azra-pine transition cursor-pointer">
+                        <option value="">Semua KSM</option>
+                        @foreach($ksmOptions as $ksmOpt)
+                            <option value="{{ $ksmOpt }}" {{ ($ksmFilter ?? '') === $ksmOpt ? 'selected' : '' }}>{{ $ksmOpt }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
                     <label for="reportSearchInput" class="block text-[11px] font-bold text-slate-600 mb-1">Cari Nama Dokter</label>
                     <div class="relative">
                         <svg class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -83,7 +93,7 @@
                 <button type="submit" class="px-4 py-2 bg-azra-pine hover:bg-azra-dark text-white font-bold rounded-xl text-xs shadow-2xs cursor-pointer transition">
                     Tampilkan
                 </button>
-                <a id="leaveReportPdfBtn" href="{{ route('dashboard.leave-reports.pdf', array_filter(['period' => $period, 'status' => $statusFilter ?: null, 'search' => $search ?: null])) }}"
+                <a id="leaveReportPdfBtn" href="{{ route('dashboard.leave-reports.pdf', array_filter(['period' => $period, 'status' => $statusFilter ?: null, 'ksm' => ($ksmFilter ?? '') ?: null, 'search' => $search ?: null])) }}"
                     target="_blank" rel="noopener"
                     class="px-3.5 py-2 bg-white border border-slate-200 hover:border-azra-pine/40 text-slate-700 font-bold rounded-xl text-xs inline-flex items-center gap-1.5 transition">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
@@ -317,6 +327,7 @@
         const periodInput = document.getElementById('reportPeriodInput');
         const allPeriodBtn = document.getElementById('reportAllPeriodBtn');
         const statusInput = document.getElementById('reportStatusInput');
+        const ksmInput = document.getElementById('reportKsmInput');
         const searchInput = document.getElementById('reportSearchInput');
         const clearBtn = document.getElementById('reportSearchClearBtn');
         const pdfBtn = document.getElementById('leaveReportPdfBtn');
@@ -332,10 +343,12 @@
             const params = new URLSearchParams();
             const periodVal = periodInput?.value.trim() || '';
             const statusVal = statusInput?.value.trim() || '';
+            const ksmVal = ksmInput?.value.trim() || '';
             const searchVal = searchInput?.value.trim() || '';
 
             params.set('period', periodVal || 'all');
             if (statusVal) params.set('status', statusVal);
+            if (ksmVal) params.set('ksm', ksmVal);
             if (searchVal.length >= 2) params.set('search', searchVal);
 
             return params;
@@ -396,6 +409,7 @@
         });
 
         statusInput?.addEventListener('change', fetchReport);
+        ksmInput?.addEventListener('change', fetchReport);
 
         searchInput?.addEventListener('input', () => {
             syncClearButton();

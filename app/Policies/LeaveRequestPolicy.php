@@ -53,6 +53,10 @@ class LeaveRequestPolicy
             return false;
         }
 
+        if ($user->isDirektur() && !$user->isAdmin() && !$user->isManajer()) {
+            return false;
+        }
+
         return in_array((int) $activeStep->role_id, $user->roleIds(), true);
     }
 

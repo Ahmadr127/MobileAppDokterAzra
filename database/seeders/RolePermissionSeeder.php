@@ -78,7 +78,7 @@ class RolePermissionSeeder extends Seeder
             UserRole::Direktur->value => [
                 PermissionName::DashboardView,
                 PermissionName::LeaveView,
-                PermissionName::LeaveApprove,
+                PermissionName::LeaveReportView,
             ],
         ];
 

@@ -197,24 +197,17 @@ class DoctorWebFlowTest extends TestCase
         $this->actingAs($this->adminUser)->post("/dashboard/cuti/{$leave->id}/approve")->assertStatus(403);
         $this->actingAs($this->direkturUser)->post("/dashboard/cuti/{$leave->id}/approve")->assertStatus(403);
 
-        // Manajer approve step 1 -> lanjut ke step 2 (Direktur)
+        // Manajer approve step 1 -> selesai & disetujui final (Direktur hanya memantau)
         $this->actingAs($this->manajerUser)->post("/dashboard/cuti/{$leave->id}/approve")->assertRedirect();
-        $this->assertDatabaseHas('leave_requests', [
-            'id' => $leave->id,
-            'current_step_order' => 2,
-        ]);
-
-        // Admin & Manajer tidak boleh approve step 2 (Direktur)
-        $this->actingAs($this->adminUser)->post("/dashboard/cuti/{$leave->id}/approve")->assertStatus(403);
-        $this->actingAs($this->manajerUser)->post("/dashboard/cuti/{$leave->id}/approve")->assertStatus(403);
-
-        // Setelah step 1 disetujui, Direktur approve step 2 -> selesai & disetujui
-        $this->actingAs($this->direkturUser)->post("/dashboard/cuti/{$leave->id}/approve")->assertRedirect();
         $this->assertDatabaseHas('leave_requests', [
             'id' => $leave->id,
             'status' => 'disetujui',
             'current_step_order' => null,
         ]);
+
+        // Direktur tetap bisa memantau di halaman cuti dashboard
+        $this->actingAs($this->direkturUser)->get('/dashboard/cuti')->assertStatus(200);
+        $this->actingAs($this->direkturUser)->post("/dashboard/cuti/{$leave->id}/approve")->assertStatus(403);
     }
 
     public function test_doctor_account_page_renders_profile_and_updates_preferences()

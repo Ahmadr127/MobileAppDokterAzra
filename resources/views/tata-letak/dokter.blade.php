@@ -108,24 +108,12 @@
 
         @if(!View::hasSection('hide_nav'))
         <!-- Bottom Navigation Shell -->
-        <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 max-w-2xl w-full bg-white/95 backdrop-blur-md border-t border-slate-200/80 grid grid-cols-5 items-center py-1.5 px-2 z-30 shadow-[0_-4px_20px_rgba(15,23,42,0.05)]">
+        <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 max-w-2xl w-full bg-white/95 backdrop-blur-md border-t border-slate-200/80 grid grid-cols-3 items-center py-1.5 px-2 z-30 shadow-[0_-4px_20px_rgba(15,23,42,0.05)]">
             <a href="{{ route('home') }}" class="flex flex-col items-center py-1 rounded-xl transition {{ request()->routeIs('home') ? 'text-azra-pine font-bold' : 'text-slate-500 hover:text-azra-pine' }}">
                 <span class="px-3 py-1 rounded-full {{ request()->routeIs('home') ? 'bg-azra-mint' : '' }}">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
                 </span>
                 <span class="text-[11px] mt-0.5">Beranda</span>
-            </a>
-            <a href="{{ route('patients.index') }}" class="flex flex-col items-center py-1 rounded-xl transition {{ request()->routeIs('patients.*') ? 'text-azra-pine font-bold' : 'text-slate-500 hover:text-azra-pine' }}">
-                <span class="px-3 py-1 rounded-full {{ request()->routeIs('patients.*') ? 'bg-azra-mint' : '' }}">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
-                </span>
-                <span class="text-[11px] mt-0.5">Pasien</span>
-            </a>
-            <a href="{{ route('jasmed.index') }}" class="flex flex-col items-center py-1 rounded-xl transition {{ request()->routeIs('jasmed.*') ? 'text-azra-pine font-bold' : 'text-slate-500 hover:text-azra-pine' }}">
-                <span class="px-3 py-1 rounded-full {{ request()->routeIs('jasmed.*') ? 'bg-azra-mint' : '' }}">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
-                </span>
-                <span class="text-[11px] mt-0.5">Jasmed</span>
             </a>
             <a href="{{ route('leaves.index') }}" class="flex flex-col items-center py-1 rounded-xl transition {{ request()->routeIs('leaves.*') ? 'text-azra-pine font-bold' : 'text-slate-500 hover:text-azra-pine' }}">
                 <span class="px-3 py-1 rounded-full {{ request()->routeIs('leaves.*') ? 'bg-azra-mint' : '' }}">

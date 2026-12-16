@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Dashboard;
 
 use App\Http\Controllers\Controller;
+use App\Models\Doctor;
 use App\Models\LeaveRequest;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
@@ -44,7 +45,15 @@ class LeaveReportController extends Controller
 
         $period = $isAllPeriods ? 'all' : $rawPeriod;
         $statusFilter = trim((string) $request->query('status', ''));
+        $ksmFilter = trim((string) $request->query('ksm', ''));
         $search = mb_substr(trim((string) $request->query('search', '')), 0, 80);
+
+        $ksmOptions = Doctor::query()
+            ->whereNotNull('ksm_name')
+            ->where('ksm_name', '!=', '')
+            ->distinct()
+            ->orderBy('ksm_name')
+            ->pluck('ksm_name');
 
         $query = LeaveRequest::with([
             'doctor',
@@ -66,6 +75,10 @@ class LeaveReportController extends Controller
 
         if (in_array($statusFilter, ['pending', 'disetujui', 'ditolak', 'dibatalkan'], true)) {
             $query->where('status', $statusFilter);
+        }
+
+        if ($ksmFilter !== '') {
+            $query->whereHas('doctor', fn ($dq) => $dq->where('ksm_name', $ksmFilter));
         }
 
         if (mb_strlen($search) >= 2) {
@@ -106,6 +119,8 @@ class LeaveReportController extends Controller
             'period',
             'periodLabel',
             'statusFilter',
+            'ksmFilter',
+            'ksmOptions',
             'search',
             'totalRequests',
             'approvedRequests',

@@ -69,7 +69,7 @@ class LeaveController extends Controller
             ? Doctor::where('is_active', true)->where('id', '!=', $doctor->id)->find((int) old('visite_replacement_doctor_id'), ['id', 'full_name', 'specialty'])
             : null;
 
-        $blockedLeaveRanges = LeaveRequest::query()
+        $ownBlockedRanges = LeaveRequest::query()
             ->where('doctor_id', $doctor->id)
             ->whereIn('status', ['pending', 'disetujui'])
             ->whereDate('end_date', '>=', Carbon::today()->toDateString())
@@ -82,8 +82,30 @@ class LeaveController extends Controller
                     ? $l->start_date->format('d M Y')
                     : $l->start_date->format('d M Y') . ' - ' . $l->end_date->format('d M Y'),
                 'status' => $l->status === 'disetujui' ? 'Disetujui' : 'Proses',
-            ])
-            ->values();
+            ]);
+
+        $replacementBlockedRanges = LeaveRequest::with('doctor:id,full_name')
+            ->where('status', 'disetujui')
+            ->where('doctor_id', '!=', $doctor->id)
+            ->whereDate('end_date', '>=', Carbon::today()->toDateString())
+            ->where(function ($q) use ($doctor) {
+                $q->where('poli_replacement_doctor_id', $doctor->id)
+                    ->orWhere('igd_replacement_doctor_id', $doctor->id)
+                    ->orWhere('visite_replacement_doctor_id', $doctor->id)
+                    ->orWhere('igd_visite_replacement_doctor_id', $doctor->id);
+            })
+            ->orderBy('start_date')
+            ->get(['id', 'doctor_id', 'start_date', 'end_date', 'status'])
+            ->map(fn (LeaveRequest $l) => [
+                'start' => $l->start_date->toDateString(),
+                'end' => $l->end_date->toDateString(),
+                'label' => $l->start_date->format('d M Y') === $l->end_date->format('d M Y')
+                    ? $l->start_date->format('d M Y')
+                    : $l->start_date->format('d M Y') . ' - ' . $l->end_date->format('d M Y'),
+                'status' => 'Pengganti ' . ($l->doctor?->full_name ?? 'Dokter'),
+            ]);
+
+        $blockedLeaveRanges = $ownBlockedRanges->concat($replacementBlockedRanges)->values();
 
         return view('dokter.cuti.ajukan', compact(
             'doctor',

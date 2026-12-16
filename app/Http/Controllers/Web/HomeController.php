@@ -17,9 +17,19 @@ class HomeController extends Controller
         $user = Auth::user();
         $doctor = $user->requireDoctor();
 
-        $pendingLeaveCount = LeaveRequest::where('doctor_id', $doctor->id)
-            ->whereIn('status', ['pending', 'approved_l1'])
-            ->count();
+        $myPendingLeaves = LeaveRequest::with([
+            'poliReplacementDoctor',
+            'igdReplacementDoctor',
+            'visiteReplacementDoctor',
+            'igdVisiteReplacementDoctor',
+            'approvals.role',
+        ])
+            ->where('doctor_id', $doctor->id)
+            ->where('status', 'pending')
+            ->orderByDesc('submitted_at')
+            ->get();
+
+        $pendingLeaveCount = $myPendingLeaves->count();
 
         $canApproveKsm = $user->hasPermission(PermissionName::LeaveApproveKsm)
             && $doctor->is_ksm_chair
@@ -62,6 +72,7 @@ class HomeController extends Controller
         return view('dokter.beranda', compact(
             'doctor',
             'pendingLeaveCount',
+            'myPendingLeaves',
             'canApproveKsm',
             'ksmPendingLeaves',
             'replacementAssignments'

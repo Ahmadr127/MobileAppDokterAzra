@@ -143,31 +143,118 @@ class _JasmedTabState extends State<JasmedTab> {
                           separatorBuilder: (_, _) => const SizedBox(height: 10),
                           itemBuilder: (_, idx) {
                             final j = _items[idx] as Map<String, dynamic>;
+                            final status = j['status']?.toString() ?? 'pending';
+                            final isCair = status == 'cair';
+                            final isVerif = status == 'terverifikasi';
+                            final stBg = isCair
+                                ? const Color(0xFFECFDF5)
+                                : (isVerif ? AzraColors.mint : const Color(0xFFFFFBEB));
+                            final stFg = isCair
+                                ? const Color(0xFF047857)
+                                : (isVerif ? AzraColors.pine : const Color(0xFFB45309));
+                            final stBorder = isCair
+                                ? const Color(0xFFA7F3D0)
+                                : (isVerif ? AzraColors.pine.withValues(alpha: 0.25) : const Color(0xFFFDE68A));
+                            final stDot = isCair
+                                ? const Color(0xFF10B981)
+                                : (isVerif ? AzraColors.pine : const Color(0xFFF59E0B));
+                            final stLabel = isCair ? 'Cair' : (isVerif ? 'Verifikasi' : 'Proses');
+
                             return AzraCard(
+                              padding: const EdgeInsets.all(16),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Expanded(
-                                        child: Text(
-                                          j['service_type']?.toString() ?? '-',
-                                          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              j['service_type']?.toString() ?? '-',
+                                              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5, color: Color(0xFF1E293B)),
+                                            ),
+                                            const SizedBox(height: 4),
+                                            Row(
+                                              children: [
+                                                const Icon(Icons.person_outline, size: 14, color: Color(0xFF94A3B8)),
+                                                const SizedBox(width: 5),
+                                                Expanded(
+                                                  child: Text(
+                                                    j['patient_label']?.toString() ?? '-',
+                                                    maxLines: 1,
+                                                    overflow: TextOverflow.ellipsis,
+                                                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Color(0xFF64748B)),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ],
                                         ),
                                       ),
-                                      AzraBadge.forStatus(j['status']?.toString() ?? 'pending'),
+                                      const SizedBox(width: 10),
+                                      Text(
+                                        _formatRp(j['amount'] as num?),
+                                        style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5, color: AzraColors.pine),
+                                      ),
                                     ],
                                   ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    'Pasien: ${j['patient_label'] ?? '-'} • ${j['service_date'] ?? '-'}',
-                                    style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
-                                  ),
-                                  const SizedBox(height: 6),
-                                  Text(
-                                    _formatRp(j['amount'] as num?),
-                                    style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: AzraColors.dark),
+                                  const SizedBox(height: 12),
+                                  const Divider(height: 1, color: Color(0xFFF1F5F9)),
+                                  const SizedBox(height: 12),
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                                        decoration: BoxDecoration(
+                                          color: stBg,
+                                          borderRadius: BorderRadius.circular(999),
+                                          border: Border.all(color: stBorder),
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Container(width: 6, height: 6, decoration: BoxDecoration(color: stDot, shape: BoxShape.circle)),
+                                            const SizedBox(width: 6),
+                                            Text(stLabel, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: stFg)),
+                                          ],
+                                        ),
+                                      ),
+                                      Column(
+                                        crossAxisAlignment: CrossAxisAlignment.end,
+                                        children: [
+                                          RichText(
+                                            text: TextSpan(
+                                              style: const TextStyle(fontSize: 11, color: Color(0xFF475569)),
+                                              children: [
+                                                const TextSpan(text: 'Layanan: ', style: TextStyle(color: Color(0xFF94A3B8))),
+                                                TextSpan(text: '${j['service_date'] ?? '-'}', style: const TextStyle(fontWeight: FontWeight.w500)),
+                                              ],
+                                            ),
+                                          ),
+                                          const SizedBox(height: 2),
+                                          RichText(
+                                            text: TextSpan(
+                                              style: const TextStyle(fontSize: 11),
+                                              children: [
+                                                const TextSpan(text: 'Verif: ', style: TextStyle(color: Color(0xFF94A3B8))),
+                                                TextSpan(
+                                                  text: j['verified_at'] != null ? j['verified_at'].toString() : 'Belum verif',
+                                                  style: TextStyle(
+                                                    fontWeight: FontWeight.w600,
+                                                    color: j['verified_at'] != null ? AzraColors.pine : const Color(0xFF94A3B8),
+                                                    fontStyle: j['verified_at'] != null ? FontStyle.normal : FontStyle.italic,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
                                   ),
                                 ],
                               ),
@@ -182,16 +269,28 @@ class _JasmedTabState extends State<JasmedTab> {
 
   Widget _chip(String label, String val) {
     final active = _status == val;
-    return ChoiceChip(
-      label: Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: active ? Colors.white : const Color(0xFF334155))),
-      selected: active,
-      selectedColor: AzraColors.pine,
-      backgroundColor: const Color(0xFFF1F5F9),
-      showCheckmark: false,
-      onSelected: (_) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(999),
+      onTap: () {
         setState(() => _status = val);
         _load();
       },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+        decoration: BoxDecoration(
+          color: active ? AzraColors.pine : Colors.white,
+          borderRadius: BorderRadius.circular(999),
+          border: active ? null : Border.all(color: const Color(0xFFE2E8F0)),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            color: active ? Colors.white : const Color(0xFF475569),
+          ),
+        ),
+      ),
     );
   }
 }

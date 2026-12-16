@@ -87,14 +87,34 @@ class _AjukanCutiScreenState extends State<AjukanCutiScreen> {
     });
   }
 
+  DateTime? _firstAvailableDate(DateTime from, DateTime last, bool Function(DateTime) isAllowed) {
+    var d = DateTime(from.year, from.month, from.day);
+    final end = DateTime(last.year, last.month, last.day);
+    while (!d.isAfter(end)) {
+      if (isAllowed(d)) return d;
+      d = d.add(const Duration(days: 1));
+    }
+    return null;
+  }
+
   Future<void> _pickStartDate() async {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
+    final lastDate = DateTime(today.year + 2);
+    final candidate = (_startDate != null && !_startDate!.isBefore(today)) ? _startDate! : today;
+    final initial = _firstAvailableDate(candidate, lastDate, (d) => !_isBlocked(d))
+        ?? _firstAvailableDate(today, lastDate, (d) => !_isBlocked(d));
+
+    if (initial == null) {
+      showAzraSnack(context, 'Tidak ada tanggal tersedia yang dapat dipilih.', isError: true);
+      return;
+    }
+
     final picked = await showDatePicker(
       context: context,
-      initialDate: _startDate ?? today,
+      initialDate: initial,
       firstDate: today,
-      lastDate: DateTime(today.year + 2),
+      lastDate: lastDate,
       selectableDayPredicate: (day) => !_isBlocked(day),
     );
     if (picked == null) return;
@@ -109,12 +129,23 @@ class _AjukanCutiScreenState extends State<AjukanCutiScreen> {
 
   Future<void> _pickEndDate() async {
     if (_startDate == null) return;
+    final start = _startDate!;
+    final lastDate = DateTime(start.year + 2);
+    final candidate = (_endDate != null && !_endDate!.isBefore(start)) ? _endDate! : start;
+    final initial = _firstAvailableDate(candidate, lastDate, (d) => !_rangeOverlaps(start, d))
+        ?? _firstAvailableDate(start, lastDate, (d) => !_rangeOverlaps(start, d));
+
+    if (initial == null) {
+      showAzraSnack(context, 'Tidak ada tanggal selesai yang tersedia.', isError: true);
+      return;
+    }
+
     final picked = await showDatePicker(
       context: context,
-      initialDate: _endDate ?? _startDate!,
-      firstDate: _startDate!,
-      lastDate: DateTime(_startDate!.year + 2),
-      selectableDayPredicate: (day) => !_rangeOverlaps(_startDate!, day),
+      initialDate: initial,
+      firstDate: start,
+      lastDate: lastDate,
+      selectableDayPredicate: (day) => !_rangeOverlaps(start, day),
     );
     if (picked == null) return;
     setState(() => _endDate = picked);
@@ -471,10 +502,12 @@ class _AjukanCutiScreenState extends State<AjukanCutiScreen> {
   }
 
   Widget _dateTile(String label, bool enabled, bool hasValue, VoidCallback onTap) {
-    return InkWell(
-      onTap: enabled ? onTap : null,
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: enabled ? onTap : null,
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
           color: enabled ? const Color(0xFFF8FAFC) : const Color(0xFFE2E8F0),
@@ -495,6 +528,7 @@ class _AjukanCutiScreenState extends State<AjukanCutiScreen> {
             const Icon(Icons.calendar_today_outlined, size: 16, color: Color(0xFF94A3B8)),
           ],
         ),
+      ),
       ),
     );
   }

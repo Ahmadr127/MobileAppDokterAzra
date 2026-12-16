@@ -122,6 +122,67 @@ class CutiTabState extends State<CutiTab> {
     }
   }
 
+  String _formatShortDateRange(String? startIso, String? endIso) {
+    if (startIso == null || endIso == null) return '-';
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    final s = DateTime.tryParse(startIso);
+    final e = DateTime.tryParse(endIso);
+    if (s == null || e == null) return '$startIso – $endIso';
+    if (s.year == e.year) {
+      return '${s.day} ${months[s.month - 1]} – ${e.day} ${months[e.month - 1]} ${e.year}';
+    }
+    return '${s.day} ${months[s.month - 1]} ${s.year} – ${e.day} ${months[e.month - 1]} ${e.year}';
+  }
+
+  String _formatReason(Map<String, dynamic> l) {
+    final custom = l['custom_leave_reason']?.toString().trim();
+    if (custom != null && custom.isNotEmpty) return custom;
+    final cat = l['leave_reason_category']?.toString().trim() ?? '-';
+    if (cat.isEmpty) return '-';
+    return '${cat[0].toUpperCase()}${cat.substring(1)}';
+  }
+
+  Widget _statusPill(String status) {
+    final Color bg;
+    final Color fg;
+    final Color border;
+    final String label;
+    switch (status) {
+      case 'disetujui':
+        bg = const Color(0xFFECFDF5);
+        fg = const Color(0xFF047857);
+        border = const Color(0xFFA7F3D0);
+        label = 'Disetujui';
+        break;
+      case 'ditolak':
+        bg = const Color(0xFFFFF1F2);
+        fg = const Color(0xFFBE123C);
+        border = const Color(0xFFFECDD3);
+        label = 'Ditolak';
+        break;
+      case 'dibatalkan':
+        bg = const Color(0xFFF1F5F9);
+        fg = const Color(0xFF475569);
+        border = const Color(0xFFE2E8F0);
+        label = 'Dibatalkan';
+        break;
+      default:
+        bg = const Color(0xFFFFFBEB);
+        fg = const Color(0xFFB45309);
+        border = const Color(0xFFFDE68A);
+        label = 'Proses';
+    }
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: border),
+      ),
+      child: Text(label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: fg)),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Stack(
@@ -129,7 +190,10 @@ class CutiTabState extends State<CutiTab> {
         Column(
           children: [
             Container(
-              color: Colors.white,
+              decoration: BoxDecoration(
+                color: AzraColors.surface,
+                border: Border(bottom: BorderSide(color: const Color(0xFFE2E8F0).withValues(alpha: 0.7))),
+              ),
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
               width: double.infinity,
               child: Column(
@@ -138,18 +202,25 @@ class CutiTabState extends State<CutiTab> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text('Riwayat Cuti', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
-                      AzraBadge(
-                        text: 'Cuti Terpakai: $_usedLeaveDays Hari',
-                        background: AzraColors.mint,
-                        foreground: AzraColors.pine,
+                      const Text('Riwayat Cuti', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Color(0xFF1E293B))),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                        decoration: BoxDecoration(
+                          color: AzraColors.mint,
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(color: AzraColors.pine.withValues(alpha: 0.2)),
+                        ),
+                        child: Text(
+                          'Cuti Terpakai: $_usedLeaveDays Hari',
+                          style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: AzraColors.pine),
+                        ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 12),
                   Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
+                    spacing: 6,
+                    runSpacing: 6,
                     children: [
                       _chip('Semua (${_counts['all'] ?? 0})', ''),
                       _chip('Proses (${_counts['pending'] ?? 0})', 'pending'),
@@ -187,24 +258,50 @@ class CutiTabState extends State<CutiTab> {
                                 final canPrint = l['can_print_letter'] == true;
 
                                 return AzraCard(
-                                  onTap: () => showAzraLeaveTimelineSheet(context, l),
+                                  padding: const EdgeInsets.all(16),
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Row(
                                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
                                           Expanded(
-                                            child: Text(
-                                              '${l['start_date']} s/d ${l['end_date']} (${l['duration_days']} Hari)',
-                                              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                                            child: Row(
+                                              children: [
+                                                Container(
+                                                  padding: const EdgeInsets.all(6),
+                                                  decoration: BoxDecoration(
+                                                    color: AzraColors.mint,
+                                                    borderRadius: BorderRadius.circular(8),
+                                                  ),
+                                                  child: const Icon(Icons.calendar_today_outlined, size: 16, color: AzraColors.pine),
+                                                ),
+                                                const SizedBox(width: 8),
+                                                Expanded(
+                                                  child: Column(
+                                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                                    children: [
+                                                      Text(
+                                                        _formatShortDateRange(l['start_date']?.toString(), l['end_date']?.toString()),
+                                                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: Color(0xFF1E293B)),
+                                                      ),
+                                                      Text(
+                                                        'Durasi ${l['duration_days']} Hari',
+                                                        style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ],
                                             ),
                                           ),
-                                          AzraBadge.forStatus(status),
+                                          const SizedBox(width: 8),
+                                          _statusPill(status),
                                         ],
                                       ),
                                       if (approvals.isNotEmpty) ...[
-                                        const SizedBox(height: 8),
+                                        const SizedBox(height: 10),
                                         Wrap(
                                           spacing: 6,
                                           runSpacing: 6,
@@ -216,93 +313,151 @@ class CutiTabState extends State<CutiTab> {
                                             final step = a as Map<String, dynamic>;
                                             final st = step['status']?.toString() ?? 'pending';
                                             final roleName = step['role_name']?.toString() ?? '-';
-                                            final text = st == 'approved'
+                                            final isApproved = st == 'approved';
+                                            final isRejected = st == 'rejected';
+                                            final text = isApproved
                                                 ? '$roleName: Sudah Disetujui'
-                                                : (st == 'rejected' ? '$roleName: Ditolak' : '$roleName: Belum Disetujui');
-                                            return AzraBadge(
-                                              text: text,
-                                              background: st == 'approved'
-                                                  ? const Color(0xFFDCFCE7)
-                                                  : (st == 'rejected' ? const Color(0xFFFFE4E6) : const Color(0xFFFEF3C7)),
-                                              foreground: st == 'approved'
-                                                  ? const Color(0xFF166534)
-                                                  : (st == 'rejected' ? const Color(0xFF9F1239) : const Color(0xFF92400E)),
+                                                : (isRejected ? '$roleName: Ditolak' : '$roleName: Belum Disetujui');
+                                            final bg = isApproved
+                                                ? const Color(0xFFECFDF5)
+                                                : (isRejected ? const Color(0xFFFFF1F2) : const Color(0xFFFFFBEB));
+                                            final fg = isApproved
+                                                ? const Color(0xFF047857)
+                                                : (isRejected ? const Color(0xFFBE123C) : const Color(0xFFB45309));
+                                            final border = isApproved
+                                                ? const Color(0xFFA7F3D0)
+                                                : (isRejected ? const Color(0xFFFECDD3) : const Color(0xFFFDE68A));
+                                            final icon = isApproved
+                                                ? Icons.check
+                                                : (isRejected ? Icons.close : Icons.access_time);
+                                            return Container(
+                                              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                                              decoration: BoxDecoration(
+                                                color: bg,
+                                                borderRadius: BorderRadius.circular(8),
+                                                border: Border.all(color: border.withValues(alpha: 0.8)),
+                                              ),
+                                              child: Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  Icon(icon, size: 13, color: fg),
+                                                  const SizedBox(width: 4),
+                                                  Text(text, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: fg)),
+                                                ],
+                                              ),
                                             );
                                           }).toList(),
                                         ),
                                       ],
-                                      const SizedBox(height: 8),
-                                      Text(
-                                        'Alasan: ${l['custom_leave_reason'] ?? l['leave_reason_category']}',
-                                        style: const TextStyle(fontSize: 12),
+                                      const SizedBox(height: 10),
+                                      RichText(
+                                        text: TextSpan(
+                                          style: const TextStyle(fontSize: 12, color: Color(0xFF1E293B)),
+                                          children: [
+                                            const TextSpan(text: 'Alasan: ', style: TextStyle(color: Color(0xFF64748B))),
+                                            TextSpan(
+                                              text: _formatReason(l),
+                                              style: const TextStyle(fontWeight: FontWeight.w600),
+                                            ),
+                                          ],
+                                        ),
                                       ),
-                                      const SizedBox(height: 6),
+                                      const SizedBox(height: 10),
                                       Container(
                                         width: double.infinity,
-                                        padding: const EdgeInsets.all(10),
+                                        padding: const EdgeInsets.all(12),
                                         decoration: BoxDecoration(
                                           color: const Color(0xFFF8FAFC),
-                                          borderRadius: BorderRadius.circular(10),
-                                          border: Border.all(color: AzraColors.border),
+                                          borderRadius: BorderRadius.circular(12),
+                                          border: Border.all(color: const Color(0xFFE2E8F0).withValues(alpha: 0.7)),
                                         ),
                                         child: Column(
                                           crossAxisAlignment: CrossAxisAlignment.start,
                                           children: [
-                                            Text('Poli: ${l['poli_replacement'] ?? '-'}', style: const TextStyle(fontSize: 11)),
-                                            Text('IGD: ${l['igd_replacement'] ?? '-'}', style: const TextStyle(fontSize: 11)),
-                                            Text('Visite: ${l['visite_replacement'] ?? '-'}', style: const TextStyle(fontSize: 11)),
+                                            const Text('Pengganti Poli', style: TextStyle(fontSize: 11, color: Color(0xFF94A3B8))),
+                                            Text(
+                                              l['poli_replacement']?.toString() ?? '-',
+                                              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF334155)),
+                                            ),
+                                            const SizedBox(height: 8),
+                                            const Text('Pengganti IGD', style: TextStyle(fontSize: 11, color: Color(0xFF94A3B8))),
+                                            Text(
+                                              l['igd_replacement']?.toString() ?? '-',
+                                              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF334155)),
+                                            ),
+                                            const SizedBox(height: 8),
+                                            const Text('Pengganti Visite', style: TextStyle(fontSize: 11, color: Color(0xFF94A3B8))),
+                                            Text(
+                                              l['visite_replacement']?.toString() ?? '-',
+                                              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF334155)),
+                                            ),
                                           ],
                                         ),
                                       ),
                                       if (note != null && note.isNotEmpty) ...[
-                                        const SizedBox(height: 8),
-                                        Text(
-                                          '${status == 'dibatalkan' ? 'Alasan Pembatalan' : 'Catatan Peninjau'}: $note',
-                                          style: const TextStyle(fontSize: 11, color: Color(0xFF92400E), fontStyle: FontStyle.italic),
-                                        ),
-                                      ],
-                                      const SizedBox(height: 10),
-                                      Row(
-                                        children: [
-                                          Expanded(
-                                            child: OutlinedButton.icon(
-                                              onPressed: () => showAzraLeaveTimelineSheet(context, l),
-                                              icon: const Icon(Icons.timeline, size: 16),
-                                              label: const Text('Alur & Detail', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-                                              style: OutlinedButton.styleFrom(
-                                                foregroundColor: AzraColors.pine,
-                                                side: const BorderSide(color: AzraColors.border),
-                                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                                              ),
+                                        const SizedBox(height: 10),
+                                        Container(
+                                          width: double.infinity,
+                                          padding: const EdgeInsets.all(12),
+                                          decoration: BoxDecoration(
+                                            color: status == 'dibatalkan' ? const Color(0xFFF1F5F9) : const Color(0xFFFFFBEB),
+                                            borderRadius: BorderRadius.circular(12),
+                                            border: Border.all(
+                                              color: status == 'dibatalkan' ? const Color(0xFFE2E8F0) : const Color(0xFFFDE68A).withValues(alpha: 0.7),
                                             ),
                                           ),
-                                          if (canPrint) ...[
-                                            const SizedBox(width: 8),
-                                            Expanded(
-                                              child: OutlinedButton.icon(
-                                                onPressed: () => widget.api.openExternalUrl('${widget.api.webRootUrl}/cuti/$id/pdf'),
-                                                icon: const Icon(Icons.picture_as_pdf_outlined, size: 16),
-                                                label: const Text('Surat PDF', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-                                                style: OutlinedButton.styleFrom(
-                                                  foregroundColor: AzraColors.dark,
-                                                  side: const BorderSide(color: AzraColors.border),
-                                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                          child: Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                status == 'dibatalkan' ? 'Alasan Pembatalan' : 'Catatan Peninjau',
+                                                style: TextStyle(
+                                                  fontSize: 11.5,
+                                                  fontWeight: FontWeight.w600,
+                                                  color: status == 'dibatalkan' ? const Color(0xFF334155) : const Color(0xFF92400E),
                                                 ),
                                               ),
-                                            ),
-                                          ],
-                                        ],
-                                      ),
+                                              const SizedBox(height: 2),
+                                              Text(note, style: const TextStyle(fontSize: 12, color: Color(0xFF334155), height: 1.4)),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
                                       if (canCancel) ...[
-                                        const SizedBox(height: 8),
+                                        const SizedBox(height: 10),
                                         SizedBox(
                                           width: double.infinity,
-                                          child: AzraLoadingButton(
-                                            label: 'Batalkan Pengajuan',
-                                            loading: _cancellingId == id,
-                                            backgroundColor: const Color(0xFFE11D48),
-                                            icon: Icons.close,
-                                            onPressed: () => _cancelLeave(id),
+                                          child: OutlinedButton.icon(
+                                            onPressed: _cancellingId == id ? null : () => _cancelLeave(id),
+                                            style: OutlinedButton.styleFrom(
+                                              backgroundColor: const Color(0xFFFFF1F2),
+                                              foregroundColor: const Color(0xFFE11D48),
+                                              side: const BorderSide(color: Color(0xFFFECDD3)),
+                                              padding: const EdgeInsets.symmetric(vertical: 10),
+                                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                            ),
+                                            icon: _cancellingId == id
+                                                ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFFE11D48)))
+                                                : const Icon(Icons.close, size: 16),
+                                            label: const Text('Batalkan Pengajuan', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                                          ),
+                                        ),
+                                      ],
+                                      if (canPrint) ...[
+                                        const SizedBox(height: 10),
+                                        SizedBox(
+                                          width: double.infinity,
+                                          child: ElevatedButton.icon(
+                                            onPressed: () => widget.api.openExternalUrl('${widget.api.webRootUrl}/cuti/$id/pdf'),
+                                            icon: const Icon(Icons.print_outlined, size: 16),
+                                            label: const Text('Cetak Surat Cuti', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                                            style: ElevatedButton.styleFrom(
+                                              backgroundColor: AzraColors.mint,
+                                              foregroundColor: AzraColors.pine,
+                                              elevation: 0,
+                                              padding: const EdgeInsets.symmetric(vertical: 10),
+                                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                            ),
                                           ),
                                         ),
                                       ],
@@ -332,16 +487,28 @@ class CutiTabState extends State<CutiTab> {
 
   Widget _chip(String label, String val) {
     final active = _status == val;
-    return ChoiceChip(
-      label: Text(label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: active ? Colors.white : const Color(0xFF334155))),
-      selected: active,
-      selectedColor: AzraColors.pine,
-      backgroundColor: const Color(0xFFF1F5F9),
-      showCheckmark: false,
-      onSelected: (_) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(999),
+      onTap: () {
         setState(() => _status = val);
         load();
       },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+        decoration: BoxDecoration(
+          color: active ? AzraColors.pine : Colors.white,
+          borderRadius: BorderRadius.circular(999),
+          border: active ? null : Border.all(color: const Color(0xFFE2E8F0)),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            color: active ? Colors.white : const Color(0xFF475569),
+          ),
+        ),
+      ),
     );
   }
 }

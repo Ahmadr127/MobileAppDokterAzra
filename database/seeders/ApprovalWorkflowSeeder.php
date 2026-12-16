@@ -14,18 +14,17 @@ class ApprovalWorkflowSeeder extends Seeder
     {
         $ketuaKsmRole = Role::where('name', UserRole::KetuaKsm->value)->first();
         $manajerRole = Role::where('name', UserRole::Manajer->value)->first();
-        $direkturRole = Role::where('name', UserRole::Direktur->value)->first();
 
-        if (!$manajerRole || !$direkturRole) {
+        if (!$manajerRole) {
             return;
         }
 
-        // 1. Workflow Ketua KSM / Default (2 Tingkat: Manajer -> Direktur)
+        // 1. Workflow Ketua KSM / Default (1 Tingkat: langsung ke Manajer)
         $chairWorkflow = ApprovalWorkflow::where('name', 'Persetujuan Cuti Dokter Standar')->first();
         if ($chairWorkflow) {
             $chairWorkflow->update([
                 'name' => 'Persetujuan Cuti Ketua KSM',
-                'description' => 'Alur persetujuan cuti Ketua KSM 2 tingkat: langsung ke Manajer dilanjutkan persetujuan final Direktur.',
+                'description' => 'Alur persetujuan cuti Ketua KSM 1 tingkat: langsung ke Manajer.',
                 'is_active' => true,
                 'is_default' => true,
                 'min_duration_days' => null,
@@ -35,7 +34,7 @@ class ApprovalWorkflowSeeder extends Seeder
             $chairWorkflow = ApprovalWorkflow::updateOrCreate(
                 ['name' => 'Persetujuan Cuti Ketua KSM'],
                 [
-                    'description' => 'Alur persetujuan cuti Ketua KSM 2 tingkat: langsung ke Manajer dilanjutkan persetujuan final Direktur.',
+                    'description' => 'Alur persetujuan cuti Ketua KSM 1 tingkat: langsung ke Manajer.',
                     'is_active' => true,
                     'is_default' => true,
                     'min_duration_days' => null,
@@ -53,23 +52,14 @@ class ApprovalWorkflowSeeder extends Seeder
             ]
         );
 
-        ApprovalWorkflowStep::updateOrCreate(
-            ['workflow_id' => $chairWorkflow->id, 'step_order' => 2],
-            [
-                'name' => 'Direktur',
-                'role_id' => $direkturRole->id,
-                'is_required' => true,
-            ]
-        );
+        $chairWorkflow->steps()->where('step_order', '>', 1)->delete();
 
-        $chairWorkflow->steps()->where('step_order', '>', 2)->delete();
-
-        // 2. Workflow Anggota KSM (3 Tingkat: Ketua KSM -> Manajer -> Direktur)
+        // 2. Workflow Anggota KSM (2 Tingkat: Ketua KSM -> Manajer)
         if ($ketuaKsmRole) {
             $memberWorkflow = ApprovalWorkflow::updateOrCreate(
                 ['name' => 'Persetujuan Cuti Anggota KSM'],
                 [
-                    'description' => 'Alur persetujuan cuti anggota KSM 3 tingkat: Ketua KSM dilanjutkan Manajer dan persetujuan final Direktur.',
+                    'description' => 'Alur persetujuan cuti anggota KSM 2 tingkat: Ketua KSM dilanjutkan persetujuan final Manajer.',
                     'is_active' => true,
                     'is_default' => false,
                     'min_duration_days' => null,
@@ -95,16 +85,7 @@ class ApprovalWorkflowSeeder extends Seeder
                 ]
             );
 
-            ApprovalWorkflowStep::updateOrCreate(
-                ['workflow_id' => $memberWorkflow->id, 'step_order' => 3],
-                [
-                    'name' => 'Direktur',
-                    'role_id' => $direkturRole->id,
-                    'is_required' => true,
-                ]
-            );
-
-            $memberWorkflow->steps()->where('step_order', '>', 3)->delete();
+            $memberWorkflow->steps()->where('step_order', '>', 2)->delete();
         }
 
         // 3. Template Opsional (nonaktif bawaan, siap diaktifkan Admin)

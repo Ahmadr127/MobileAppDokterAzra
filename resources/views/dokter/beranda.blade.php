@@ -9,10 +9,7 @@
     <!-- NOTIFIKASI PENUNJUKAN DOKTER PENGGANTI CUTI -->
     <section>
         <div class="flex items-center justify-between mb-3">
-            <div>
-                <h3 class="text-sm font-bold text-slate-800">Pemberitahuan Dokter Pengganti Cuti</h3>
-                <p class="text-[11px] text-slate-500">Anda ditunjuk sebagai dokter pengganti pada pengajuan cuti berikut.</p>
-            </div>
+            <h3 class="text-sm font-bold text-slate-800">Pemberitahuan Dokter Pengganti Cuti</h3>
             <span class="bg-azra-mint text-azra-pine border border-azra-pine/20 text-xs font-bold px-2.5 py-0.5 rounded-full tabular-nums shrink-0">
                 {{ $replacementAssignments->count() }} Jadwal
             </span>
@@ -72,10 +69,7 @@
     <!-- APPROVAL CUTI ANGGOTA KSM (Khusus Ketua KSM) -->
     <section>
         <div class="flex items-center justify-between mb-3">
-            <div>
-                <h3 class="text-sm font-bold text-slate-800">Approval Cuti Anggota {{ $doctor->ksm_name }}</h3>
-                <p class="text-[11px] text-slate-500">Persetujuan tahap pertama sebelum diteruskan ke Manajer dan Direktur.</p>
-            </div>
+            <h3 class="text-sm font-bold text-slate-800">Approval Cuti Anggota {{ $doctor->ksm_name }}</h3>
             <span class="bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-0.5 rounded-full tabular-nums shrink-0">
                 {{ $ksmPendingLeaves->count() }} Menunggu
             </span>
@@ -146,6 +140,53 @@
     </section>
     @endif
 
+    <!-- KARTU MENUNGGU PERSETUJUAN -->
+    <section>
+        <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-slate-800">Menunggu Persetujuan</h3>
+            <span class="bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-0.5 rounded-full tabular-nums shrink-0">
+                {{ $myPendingLeaves->count() }} Menunggu
+            </span>
+        </div>
+
+        <div class="space-y-2.5">
+            @forelse($myPendingLeaves as $pendingLeave)
+            <div class="bg-white p-4 rounded-2xl border border-azra-pine/25 border-l-4 border-l-azra-pine shadow-2xs space-y-2">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0">
+                        <div class="font-bold text-sm text-slate-800 truncate">
+                            {{ $pendingLeave->custom_leave_reason ?? ucfirst($pendingLeave->leave_reason_category) }}
+                        </div>
+                        <div class="text-xs text-slate-500 mt-0.5">
+                            {{ $pendingLeave->start_date->translatedFormat('d M') }} – {{ $pendingLeave->end_date->translatedFormat('d M Y') }}
+                            <span class="mx-1 text-slate-300">&bull;</span>
+                            <span class="font-semibold text-azra-pine">{{ $pendingLeave->duration_days }} Hari</span>
+                        </div>
+                    </div>
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold shrink-0 bg-amber-100 text-amber-800">
+                        Menunggu Persetujuan
+                    </span>
+                </div>
+
+                @php($visibleSteps = $pendingLeave->approvals->where('status', '!=', 'skipped'))
+                @if($visibleSteps->isNotEmpty())
+                <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                    @foreach($visibleSteps as $step)
+                        <span class="px-2 py-0.5 rounded-md text-[11px] font-bold border {{ $step->status === 'approved' ? 'bg-emerald-50 text-emerald-700 border-emerald-200/80' : 'bg-azra-mint text-azra-pine border-azra-pine/15' }}">
+                            {{ $step->role_name }}: {{ $step->status === 'approved' ? 'Sudah Disetujui' : 'Belum Disetujui' }}
+                        </span>
+                    @endforeach
+                </div>
+                @endif
+            </div>
+            @empty
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 text-center text-xs text-slate-400">
+                Tidak ada pengajuan cuti yang sedang menunggu persetujuan.
+            </div>
+            @endforelse
+        </div>
+    </section>
+
     <!-- AKSI CEPAT: AJUKAN CUTI -->
     <section>
         <div class="flex items-center justify-between mb-3">
@@ -163,10 +204,7 @@
                 </div>
                 <div class="flex-1 min-w-0">
                     <h4 class="font-bold text-sm sm:text-base text-slate-800">Ajukan Cuti Praktik Dokter</h4>
-                    <p class="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed">
-                        Butuh izin atau cuti? Pilih tanggal, kategori alasan, dan tentukan dokter pengganti satu KSM dengan cepat.
-                    </p>
-                    <div class="mt-4 flex flex-wrap items-center gap-2.5">
+                    <div class="mt-3 flex flex-wrap items-center gap-2.5">
                         <a href="{{ route('leaves.create') }}" class="bg-azra-pine hover:bg-azra-dark text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-xs transition inline-flex items-center space-x-1.5">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
                             <span>Ajukan Cuti Sekarang</span>

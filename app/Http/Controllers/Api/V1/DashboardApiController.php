@@ -104,7 +104,16 @@ class DashboardApiController extends Controller
     {
         $user = $request->user();
         $status = trim((string) $request->query('status', ''));
+        $ksm = trim((string) $request->query('ksm', ''));
         $search = mb_substr(trim((string) $request->query('search', '')), 0, 80);
+
+        $ksmOptions = Doctor::query()
+            ->whereNotNull('ksm_name')
+            ->where('ksm_name', '!=', '')
+            ->distinct()
+            ->orderBy('ksm_name')
+            ->pluck('ksm_name')
+            ->values();
 
         $all = LeaveRequest::with([
             'doctor',
@@ -119,17 +128,39 @@ class DashboardApiController extends Controller
             ->orderByDesc('submitted_at')
             ->get();
 
+        $effectiveStatus = function (LeaveRequest $l): string {
+            if ($l->status !== 'pending') {
+                return (string) $l->status;
+            }
+            $hasPendingNonDirektur = $l->approvals->contains(
+                fn (LeaveRequestApproval $a) => $a->status === LeaveRequestApproval::STATUS_PENDING
+                    && mb_strtolower((string) ($a->role?->name ?? $a->step_name)) !== 'direktur'
+            );
+            if ($hasPendingNonDirektur) {
+                return 'pending';
+            }
+            return $l->approvals->contains('status', LeaveRequestApproval::STATUS_APPROVED) ? 'disetujui' : 'pending';
+        };
+
+        $actionableCount = $user->canApproveLeaves()
+            ? $all->filter(fn (LeaveRequest $l) => Gate::forUser($user)->allows('approve', $l))->count()
+            : 0;
+
         $counts = [
             'all' => $all->count(),
-            'pending' => $all->where('status', 'pending')->count(),
-            'disetujui' => $all->where('status', 'disetujui')->count(),
+            'actionable' => $actionableCount,
+            'pending' => $all->filter(fn (LeaveRequest $l) => $effectiveStatus($l) === 'pending')->count(),
+            'disetujui' => $all->filter(fn (LeaveRequest $l) => $effectiveStatus($l) === 'disetujui')->count(),
             'ditolak' => $all->where('status', 'ditolak')->count(),
             'dibatalkan' => $all->where('status', 'dibatalkan')->count(),
         ];
 
         $filtered = $all->when(
             in_array($status, ['pending', 'disetujui', 'ditolak', 'dibatalkan'], true),
-            fn ($c) => $c->where('status', $status)
+            fn ($c) => $c->filter(fn (LeaveRequest $l) => $effectiveStatus($l) === $status)
+        )->when(
+            $ksm !== '',
+            fn ($c) => $c->filter(fn (LeaveRequest $l) => ($l->doctor?->ksm_name ?? '') === $ksm)
         )->when(
             mb_strlen($search) >= 2,
             fn ($c) => $c->filter(fn (LeaveRequest $l) => str_contains(mb_strtolower($l->doctor?->full_name ?? ''), mb_strtolower($search)))
@@ -137,6 +168,7 @@ class DashboardApiController extends Controller
 
         return response()->json([
             'counts' => $counts,
+            'ksm_options' => $ksmOptions,
             'data' => $filtered->map(fn (LeaveRequest $l) => $this->formatDashboardLeave($l, $user))->values(),
         ]);
     }
@@ -160,11 +192,23 @@ class DashboardApiController extends Controller
 
     private function formatDashboardLeave(LeaveRequest $l, User $user): array
     {
+        $ksmChairName = null;
+        if (!empty($l->doctor?->ksm_name)) {
+            $ksmChairName = $l->doctor->is_ksm_chair
+                ? $l->doctor->full_name
+                : Doctor::query()
+                    ->where('ksm_name', $l->doctor->ksm_name)
+                    ->where('is_ksm_chair', true)
+                    ->where('is_active', true)
+                    ->value('full_name');
+        }
+
         return [
             'id' => $l->id,
             'doctor_name' => $l->doctor?->full_name ?? '-',
             'specialty' => $l->doctor?->specialty ?? '-',
             'ksm_name' => $l->doctor?->ksm_name,
+            'ksm_chair_name' => $ksmChairName,
             'start_date' => $l->start_date->toDateString(),
             'end_date' => $l->end_date->toDateString(),
             'duration_days' => $l->duration_days,
@@ -222,7 +266,16 @@ class DashboardApiController extends Controller
     {
         $period = trim((string) $request->query('period', 'all'));
         $status = trim((string) $request->query('status', ''));
+        $ksm = trim((string) $request->query('ksm', ''));
         $search = mb_substr(trim((string) $request->query('search', '')), 0, 80);
+
+        $ksmOptions = Doctor::query()
+            ->whereNotNull('ksm_name')
+            ->where('ksm_name', '!=', '')
+            ->distinct()
+            ->orderBy('ksm_name')
+            ->pluck('ksm_name')
+            ->values();
 
         $query = LeaveRequest::with([
             'doctor',
@@ -242,6 +295,10 @@ class DashboardApiController extends Controller
             $query->where('status', $status);
         }
 
+        if ($ksm !== '') {
+            $query->whereHas('doctor', fn ($dq) => $dq->where('ksm_name', $ksm));
+        }
+
         if (mb_strlen($search) >= 2) {
             $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], mb_strtolower($search));
             $query->whereHas('doctor', fn ($dq) => $dq->whereRaw('LOWER(full_name) LIKE ?', ["%{$escaped}%"]));
@@ -250,6 +307,7 @@ class DashboardApiController extends Controller
         $leaves = $query->get();
 
         return response()->json([
+            'ksm_options' => $ksmOptions,
             'summary' => [
                 'total_requests' => $leaves->count(),
                 'approved_requests' => $leaves->where('status', 'disetujui')->count(),

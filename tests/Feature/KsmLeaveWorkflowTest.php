@@ -35,7 +35,6 @@ class KsmLeaveWorkflowTest extends TestCase
         $this->seed(RolePermissionSeeder::class);
 
         $manajerRole = Role::where('name', UserRole::Manajer->value)->firstOrFail();
-        $direkturRole = Role::where('name', UserRole::Direktur->value)->firstOrFail();
 
         $wf = ApprovalWorkflow::create([
             'name' => 'Default Test Workflow',
@@ -47,13 +46,6 @@ class KsmLeaveWorkflowTest extends TestCase
             'step_order' => 1,
             'name' => 'Manajer',
             'role_id' => $manajerRole->id,
-            'is_required' => true,
-        ]);
-        ApprovalWorkflowStep::create([
-            'workflow_id' => $wf->id,
-            'step_order' => 2,
-            'name' => 'Direktur',
-            'role_id' => $direkturRole->id,
             'is_required' => true,
         ]);
 
@@ -187,8 +179,9 @@ class KsmLeaveWorkflowTest extends TestCase
 
         $leave = LeaveRequest::where('doctor_id', $this->memberDoctor->id)->firstOrFail();
         $this->assertEquals(1, $leave->current_step_order);
-        $this->assertCount(3, $leave->approvals);
+        $this->assertCount(2, $leave->approvals);
         $this->assertEquals('Ketua KSM', $leave->approvals[0]->step_name);
+        $this->assertEquals('Manajer', $leave->approvals[1]->step_name);
 
         // Dokter pengganti menerima notifikasi & melihat pemberitahuan di Beranda
         $this->assertDatabaseHas('notifications', [
@@ -228,9 +221,9 @@ class KsmLeaveWorkflowTest extends TestCase
             ->assertOk()
             ->assertSee('Ketua KSM: Sudah Disetujui');
 
-        // Lanjut Manajer -> Direktur
+        // Lanjut Manajer -> Disetujui final (Direktur hanya memantau)
+        $this->actingAs($this->direkturUser)->post("/dashboard/cuti/{$leave->id}/approve")->assertStatus(403);
         $this->actingAs($this->manajerUser)->post("/dashboard/cuti/{$leave->id}/approve")->assertRedirect();
-        $this->actingAs($this->direkturUser)->post("/dashboard/cuti/{$leave->id}/approve")->assertRedirect();
         $this->assertEquals('disetujui', $leave->fresh()->status);
     }
 
@@ -244,9 +237,8 @@ class KsmLeaveWorkflowTest extends TestCase
         ])->assertRedirect(route('leaves.index'));
 
         $leave = LeaveRequest::where('doctor_id', $this->chairDoctor->id)->firstOrFail();
-        $this->assertCount(2, $leave->approvals);
+        $this->assertCount(1, $leave->approvals);
         $this->assertEquals('Manajer', $leave->approvals[0]->step_name);
-        $this->assertEquals('Direktur', $leave->approvals[1]->step_name);
 
         // Kartu riwayat cuti Ketua KSM tidak menampilkan badge Ketua KSM
         $this->actingAs($this->chairUser)->get('/cuti')
@@ -254,8 +246,51 @@ class KsmLeaveWorkflowTest extends TestCase
             ->assertDontSee('Ketua KSM: Belum Disetujui')
             ->assertSee('Manajer: Belum Disetujui');
 
+        $this->actingAs($this->direkturUser)->post("/dashboard/cuti/{$leave->id}/approve")->assertStatus(403);
         $this->actingAs($this->manajerUser)->post("/dashboard/cuti/{$leave->id}/approve")->assertRedirect();
-        $this->actingAs($this->direkturUser)->post("/dashboard/cuti/{$leave->id}/approve")->assertRedirect();
         $this->assertEquals('disetujui', $leave->fresh()->status);
+    }
+
+    public function test_approved_replacement_doctor_cannot_apply_leave_on_same_dates_and_ksm_filter_works(): void
+    {
+        $start = date('Y-m-d', strtotime('+5 days'));
+        $end = date('Y-m-d', strtotime('+6 days'));
+
+        $this->actingAs($this->chairUser)->post('/cuti', [
+            'start_date' => $start,
+            'end_date' => $end,
+            'leave_reason_category' => 'seminar',
+            'poli_replacement_doctor_id' => $this->sameKsmDoctor->id,
+        ])->assertRedirect(route('leaves.index'));
+
+        $leave = LeaveRequest::where('doctor_id', $this->chairDoctor->id)->latest('id')->firstOrFail();
+
+        // Filter status Proses pada dashboard cuti
+        $this->actingAs($this->manajerUser)
+            ->get('/dashboard/cuti?status=pending&ksm=' . urlencode('KSM Anestesiologi'))
+            ->assertOk()
+            ->assertSee($this->chairDoctor->full_name);
+
+        // Approve oleh Manajer -> status menjadi Disetujui
+        $this->actingAs($this->manajerUser)->post("/dashboard/cuti/{$leave->id}/approve")->assertRedirect();
+
+        $this->actingAs($this->manajerUser)
+            ->get('/dashboard/cuti?status=disetujui&ksm=' . urlencode('KSM Anestesiologi'))
+            ->assertOk()
+            ->assertSee($this->chairDoctor->full_name);
+
+        $this->actingAs($this->manajerUser)
+            ->get('/dashboard/laporan-cuti?ksm=' . urlencode('KSM Anestesiologi'))
+            ->assertOk()
+            ->assertSee($this->chairDoctor->full_name);
+
+        // Dokter pengganti yang sudah diapprove tidak bisa mengajukan cuti di tanggal yang sama
+        $sameKsmUser = $this->sameKsmDoctor->user;
+        $this->actingAs($sameKsmUser)->post('/cuti', [
+            'start_date' => $start,
+            'end_date' => $end,
+            'leave_reason_category' => 'liburan',
+            'poli_replacement_doctor_id' => $this->chairDoctor->id,
+        ])->assertSessionHasErrors('start_date');
     }
 }

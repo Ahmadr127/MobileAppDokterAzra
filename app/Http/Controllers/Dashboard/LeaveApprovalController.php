@@ -27,6 +27,14 @@ class LeaveApprovalController extends Controller
         $user = Auth::user();
         $search = mb_substr(trim((string) $request->query('search', '')), 0, 80);
         $statusFilter = trim((string) $request->query('status', ''));
+        $ksmFilter = trim((string) $request->query('ksm', ''));
+
+        $ksmOptions = Doctor::query()
+            ->whereNotNull('ksm_name')
+            ->where('ksm_name', '!=', '')
+            ->distinct()
+            ->orderBy('ksm_name')
+            ->pluck('ksm_name');
 
         $query = LeaveRequest::with([
             'doctor' => fn ($dq) => $dq->withSum(['leaveRequests as used_leave_days' => fn ($lq) => $lq->where('status', 'disetujui')], 'duration_days'),
@@ -51,13 +59,40 @@ class LeaveApprovalController extends Controller
             $query->whereIn('doctor_id', $doctorIds);
         }
 
-        if (in_array($statusFilter, ['pending', 'disetujui', 'ditolak', 'dibatalkan'], true)) {
+        if ($ksmFilter !== '') {
+            $query->whereHas('doctor', fn ($dq) => $dq->where('ksm_name', $ksmFilter));
+        }
+
+        if ($statusFilter === 'pending') {
+            $query->where('status', 'pending')
+                ->whereHas('approvals', function ($q) {
+                    $q->where('status', LeaveRequestApproval::STATUS_PENDING)
+                        ->whereRaw('LOWER(step_name) != ?', ['direktur']);
+                });
+        } elseif ($statusFilter === 'disetujui') {
+            $query->where(function ($q) {
+                $q->where('status', 'disetujui')
+                    ->orWhere(function ($sub) {
+                        $sub->where('status', 'pending')
+                            ->whereHas('approvals', fn ($aq) => $aq->where('status', LeaveRequestApproval::STATUS_APPROVED))
+                            ->whereDoesntHave('approvals', function ($aq) {
+                                $aq->where('status', LeaveRequestApproval::STATUS_PENDING)
+                                    ->whereRaw('LOWER(step_name) != ?', ['direktur']);
+                            });
+                    });
+            });
+        } elseif (in_array($statusFilter, ['ditolak', 'dibatalkan'], true)) {
             $query->where('status', $statusFilter);
         }
 
         $leaves = $query->paginate(15)->withQueryString();
 
-        $pendingCount = LeaveRequest::where('status', 'pending')->count();
+        $pendingCount = LeaveRequest::where('status', 'pending')
+            ->whereHas('approvals', function ($q) {
+                $q->where('status', LeaveRequestApproval::STATUS_PENDING)
+                    ->whereRaw('LOWER(step_name) != ?', ['direktur']);
+            })
+            ->count();
         $actionableCount = $user?->canApproveLeaves()
             ? LeaveRequest::where('status', 'pending')
                 ->whereHas('approvals', function ($q) use ($user) {
@@ -67,7 +102,17 @@ class LeaveApprovalController extends Controller
                 })
                 ->count()
             : 0;
-        $approvedCount = LeaveRequest::where('status', 'disetujui')->count();
+        $approvedCount = LeaveRequest::where(function ($q) {
+            $q->where('status', 'disetujui')
+                ->orWhere(function ($sub) {
+                    $sub->where('status', 'pending')
+                        ->whereHas('approvals', fn ($aq) => $aq->where('status', LeaveRequestApproval::STATUS_APPROVED))
+                        ->whereDoesntHave('approvals', function ($aq) {
+                            $aq->where('status', LeaveRequestApproval::STATUS_PENDING)
+                                ->whereRaw('LOWER(step_name) != ?', ['direktur']);
+                        });
+                });
+        })->count();
         $rejectedCount = LeaveRequest::where('status', 'ditolak')->count();
         $cancelledCount = LeaveRequest::where('status', 'dibatalkan')->count();
 
@@ -79,7 +124,9 @@ class LeaveApprovalController extends Controller
             'rejectedCount',
             'cancelledCount',
             'search',
-            'statusFilter'
+            'statusFilter',
+            'ksmFilter',
+            'ksmOptions'
         ));
     }
 
@@ -100,7 +147,15 @@ class LeaveApprovalController extends Controller
 
         Gate::authorize('view', $leave);
 
-        return view('dasbor.cuti.detail', compact('leave'));
+        $ksmChairDoctor = !empty($leave->doctor?->ksm_name)
+            ? Doctor::query()
+                ->where('ksm_name', $leave->doctor->ksm_name)
+                ->where('is_ksm_chair', true)
+                ->where('is_active', true)
+                ->first(['id', 'full_name', 'specialty', 'ksm_name'])
+            : null;
+
+        return view('dasbor.cuti.detail', compact('leave', 'ksmChairDoctor'));
     }
 
     public function approve(int $id)

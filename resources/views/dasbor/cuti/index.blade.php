@@ -82,23 +82,23 @@
                     $totalLeavesFilterCount = ($pendingCount ?? 0) + ($approvedCount ?? 0) + ($rejectedCount ?? 0) + ($cancelledCount ?? 0);
                 @endphp
                 <div class="flex flex-wrap gap-1.5">
-                    <a href="{{ route('dashboard.leaves.index', array_filter(['search' => $search ?? null])) }}"
+                    <a href="{{ route('dashboard.leaves.index', array_filter(['search' => $search ?? null, 'ksm' => $ksmFilter ?: null])) }}"
                         class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap {{ empty($statusFilter) ? 'bg-azra-dark text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50' }}">
                         Semua ({{ $totalLeavesFilterCount }})
                     </a>
-                    <a href="{{ route('dashboard.leaves.index', array_filter(['status' => 'pending', 'search' => $search ?? null])) }}"
+                    <a href="{{ route('dashboard.leaves.index', array_filter(['status' => 'pending', 'search' => $search ?? null, 'ksm' => $ksmFilter ?: null])) }}"
                         class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap {{ ($statusFilter ?? '') === 'pending' ? 'bg-azra-dark text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50' }}">
                         Proses ({{ $pendingCount ?? 0 }})
                     </a>
-                    <a href="{{ route('dashboard.leaves.index', array_filter(['status' => 'disetujui', 'search' => $search ?? null])) }}"
+                    <a href="{{ route('dashboard.leaves.index', array_filter(['status' => 'disetujui', 'search' => $search ?? null, 'ksm' => $ksmFilter ?: null])) }}"
                         class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap {{ ($statusFilter ?? '') === 'disetujui' ? 'bg-azra-dark text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50' }}">
                         Disetujui ({{ $approvedCount ?? 0 }})
                     </a>
-                    <a href="{{ route('dashboard.leaves.index', array_filter(['status' => 'ditolak', 'search' => $search ?? null])) }}"
+                    <a href="{{ route('dashboard.leaves.index', array_filter(['status' => 'ditolak', 'search' => $search ?? null, 'ksm' => $ksmFilter ?: null])) }}"
                         class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap {{ ($statusFilter ?? '') === 'ditolak' ? 'bg-azra-dark text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50' }}">
                         Ditolak ({{ $rejectedCount ?? 0 }})
                     </a>
-                    <a href="{{ route('dashboard.leaves.index', array_filter(['status' => 'dibatalkan', 'search' => $search ?? null])) }}"
+                    <a href="{{ route('dashboard.leaves.index', array_filter(['status' => 'dibatalkan', 'search' => $search ?? null, 'ksm' => $ksmFilter ?: null])) }}"
                         class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap {{ ($statusFilter ?? '') === 'dibatalkan' ? 'bg-azra-dark text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50' }}">
                         Dibatalkan ({{ $cancelledCount ?? 0 }})
                     </a>
@@ -109,8 +109,15 @@
                 @if(!empty($statusFilter))
                     <input type="hidden" name="status" value="{{ $statusFilter }}">
                 @endif
-                <div class="flex items-center gap-2">
-                    <div class="relative flex-1 lg:w-72">
+                <div class="flex flex-wrap items-center gap-2">
+                    <select id="leaveKsmSelect" name="ksm"
+                        class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-700 focus:outline-none focus:border-azra-pine cursor-pointer">
+                        <option value="">Semua KSM</option>
+                        @foreach($ksmOptions as $ksmOpt)
+                            <option value="{{ $ksmOpt }}" {{ ($ksmFilter ?? '') === $ksmOpt ? 'selected' : '' }}>{{ $ksmOpt }}</option>
+                        @endforeach
+                    </select>
+                    <div class="relative flex-1 lg:w-64">
                         <input type="text" id="leaveSearchInput" name="search" value="{{ $search ?? '' }}"
                             maxlength="80" autocomplete="off"
                             placeholder="Cari nama dokter (min. 2 huruf)..."
@@ -154,9 +161,9 @@
                                     <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded-md font-bold text-[10px] whitespace-nowrap">{{ $step->role_name }}: Disetujui</span>
                                 @elseif($step->status === 'rejected')
                                     <span class="px-2 py-0.5 bg-rose-100 text-rose-800 rounded-md font-bold text-[10px] whitespace-nowrap">{{ $step->role_name }}: Ditolak</span>
-                                @elseif($item->status === 'pending' && $step->step_order === $item->current_step_order && $step->step_order === 1)
+                                @elseif($item->status === 'pending' && $step->step_order === $item->current_step_order)
                                     <span class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded-md font-bold text-[10px] whitespace-nowrap">{{ $step->role_name }}: Proses</span>
-                                @elseif($step->step_order === 1 || $item->status === 'pending')
+                                @else
                                     <span class="px-2 py-0.5 bg-slate-100 text-slate-500 rounded-md font-bold text-[10px] whitespace-nowrap">{{ $step->role_name }}: -</span>
                                 @endif
                             @endforeach
@@ -294,7 +301,7 @@
                                             <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded font-bold text-[10px] whitespace-nowrap">{{ $step->role_name }}: Disetujui</span>
                                         @elseif($step->status === 'rejected')
                                             <span class="px-2 py-0.5 bg-rose-100 text-rose-800 rounded font-bold text-[10px] whitespace-nowrap">{{ $step->role_name }}: Ditolak</span>
-                                        @elseif($item->status === 'pending' && $step->step_order === $item->current_step_order && $step->step_order === 1)
+                                        @elseif($item->status === 'pending' && $step->step_order === $item->current_step_order)
                                             <span class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded font-bold text-[10px] whitespace-nowrap">{{ $step->role_name }}: Proses</span>
                                         @else
                                             <span class="px-2 py-0.5 bg-slate-100 text-slate-500 rounded font-bold text-[10px] whitespace-nowrap">{{ $step->role_name }}: -</span>
@@ -469,6 +476,7 @@
     (function () {
         const form = document.getElementById('leaveSearchForm');
         const input = document.getElementById('leaveSearchInput');
+        const ksmSelect = document.getElementById('leaveKsmSelect');
         const clearBtn = document.getElementById('leaveSearchClear');
         const spinner = document.getElementById('leaveSearchSpinner');
         const hint = document.getElementById('leaveSearchHint');
@@ -477,21 +485,24 @@
 
         let debounceTimer = null;
         let activeController = null;
-        let lastFetchedQuery = input.value.trim();
+        let lastFetchedKey = `${input.value.trim()}|${ksmSelect?.value || ''}`;
 
         function toggleClearAndHint(val) {
             if (clearBtn) clearBtn.classList.toggle('hidden', val.length === 0 || !spinner.classList.contains('hidden'));
             if (hint) hint.classList.toggle('hidden', val.length === 0 || val.length >= 2);
         }
 
-        async function runSearch(query) {
-            if (query === lastFetchedQuery) return;
+        async function runSearch(query, force = false) {
+            const ksmVal = ksmSelect?.value.trim() || '';
+            const key = `${query}|${ksmVal}`;
+            if (!force && key === lastFetchedKey) return;
             if (activeController) activeController.abort();
             activeController = new AbortController();
 
             const url = new URL(form.action, window.location.origin);
             const statusInput = form.querySelector('input[name="status"]');
             if (statusInput && statusInput.value) url.searchParams.set('status', statusInput.value);
+            if (ksmVal) url.searchParams.set('ksm', ksmVal);
             if (query.length >= 2) url.searchParams.set('search', query);
 
             const container = document.getElementById(containerId);
@@ -509,7 +520,7 @@
                 const next = doc.getElementById(containerId);
                 if (next && container) {
                     container.innerHTML = next.innerHTML;
-                    lastFetchedQuery = query;
+                    lastFetchedKey = key;
                     window.history.replaceState({}, '', url.toString());
                 }
             } catch (err) {
@@ -520,6 +531,11 @@
                 toggleClearAndHint(input.value.trim());
             }
         }
+
+        ksmSelect?.addEventListener('change', function () {
+            const val = input.value.trim();
+            runSearch(val.length >= 2 ? val : '', true);
+        });
 
         input.addEventListener('input', function () {
             const val = input.value.trim();

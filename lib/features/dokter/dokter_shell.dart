@@ -5,9 +5,7 @@ import '../../models/app_models.dart';
 import 'akun_tab.dart';
 import 'beranda_tab.dart';
 import 'cuti_tab.dart';
-import 'jasmed_tab.dart';
 import 'notifikasi_screen.dart';
-import 'pasien_tab.dart';
 
 class DokterShell extends StatefulWidget {
   final ApiClient api;
@@ -31,6 +29,7 @@ class DokterShell extends StatefulWidget {
 
 class _DokterShellState extends State<DokterShell> {
   int _tabIndex = 0;
+  bool _showingNotifications = false;
   int _unreadCount = 0;
   final GlobalKey<CutiTabState> _cutiTabKey = GlobalKey<CutiTabState>();
 
@@ -42,15 +41,13 @@ class _DokterShellState extends State<DokterShell> {
         api: widget.api,
         onUnreadUpdated: (c) => setState(() => _unreadCount = c),
         onOpenAjukanCuti: () {
-          setState(() => _tabIndex = 3);
+          setState(() => _tabIndex = 1);
           WidgetsBinding.instance.addPostFrameCallback((_) {
             _cutiTabKey.currentState?.openAjukanCuti();
           });
         },
-        onOpenRiwayatCuti: () => setState(() => _tabIndex = 3),
+        onOpenRiwayatCuti: () => setState(() => _tabIndex = 1),
       ),
-      PasienTab(api: widget.api),
-      JasmedTab(api: widget.api),
       CutiTab(
         key: _cutiTabKey,
         api: widget.api,
@@ -69,6 +66,10 @@ class _DokterShellState extends State<DokterShell> {
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: 74,
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(1),
+          child: Divider(height: 1, color: Color(0xFFE2E8F0)),
+        ),
         title: Row(
           children: [
             Container(
@@ -132,18 +133,8 @@ class _DokterShellState extends State<DokterShell> {
         ),
         actions: [
           IconButton(
-            onPressed: () async {
-              await Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => NotifikasiScreen(api: widget.api)),
-              );
-              if (mounted) {
-                try {
-                  final res = await widget.api.get('/doctor/home');
-                  if (mounted) {
-                    setState(() => _unreadCount = (res['unread_notifications'] as num?)?.toInt() ?? 0);
-                  }
-                } catch (_) {}
-              }
+            onPressed: () {
+              setState(() => _showingNotifications = !_showingNotifications);
             },
             icon: Stack(
               clipBehavior: Clip.none,
@@ -170,7 +161,15 @@ class _DokterShellState extends State<DokterShell> {
           ),
         ],
       ),
-      body: IndexedStack(index: _tabIndex, children: pages),
+      body: _showingNotifications
+          ? NotifikasiScreen(
+              api: widget.api,
+              embedded: true,
+              onUnreadUpdated: (c) {
+                if (mounted) setState(() => _unreadCount = c);
+              },
+            )
+          : IndexedStack(index: _tabIndex, children: pages),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.96),
@@ -190,10 +189,8 @@ class _DokterShellState extends State<DokterShell> {
             child: Row(
               children: [
                 _navItem(0, Icons.home_outlined, Icons.home_rounded, 'Beranda'),
-                _navItem(1, Icons.people_outline, Icons.people_rounded, 'Pasien'),
-                _navItem(2, Icons.payments_outlined, Icons.payments_rounded, 'Jasmed'),
-                _navItem(3, Icons.event_note_outlined, Icons.event_note_rounded, 'Cuti'),
-                _navItem(4, Icons.person_outline, Icons.person_rounded, 'Akun'),
+                _navItem(1, Icons.event_note_outlined, Icons.event_note_rounded, 'Cuti'),
+                _navItem(2, Icons.person_outline, Icons.person_rounded, 'Akun'),
               ],
             ),
           ),
@@ -203,11 +200,14 @@ class _DokterShellState extends State<DokterShell> {
   }
 
   Widget _navItem(int idx, IconData icon, IconData activeIcon, String label) {
-    final active = _tabIndex == idx;
+    final active = !_showingNotifications && _tabIndex == idx;
     return Expanded(
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
-        onTap: () => setState(() => _tabIndex = idx),
+        onTap: () => setState(() {
+          _showingNotifications = false;
+          _tabIndex = idx;
+        }),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 3),
           child: Column(

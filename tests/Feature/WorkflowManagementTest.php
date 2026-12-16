@@ -108,7 +108,22 @@ class WorkflowManagementTest extends TestCase
     public function test_admin_crud_workflow_and_default_protection(): void
     {
         $manajerRole = Role::where('name', UserRole::Manajer->value)->firstOrFail();
-        $direkturRole = Role::where('name', UserRole::Direktur->value)->firstOrFail();
+        $komiteRole = Role::create([
+            'name' => 'komite_medis',
+            'display_name' => 'Komite Medis',
+            'description' => 'Komite Medis RS Azra',
+        ]);
+        $komiteRole->permissions()->sync(
+            Permission::whereIn('name', ['dashboard:view', 'leave:view', 'leave:approve'])->pluck('id')->all()
+        );
+        $komiteUser = User::create([
+            'name' => 'dr. Komite Medis',
+            'email' => 'komite_wf@rsazra.co.id',
+            'username' => 'komite_wf',
+            'password' => bcrypt('password123'),
+        ]);
+        $komiteUser->assignRole($komiteRole->name);
+        $direkturRole = $komiteRole;
 
         $this->actingAs($this->adminUser)->get('/dashboard/workflows')
             ->assertStatus(200)
@@ -201,7 +216,22 @@ class WorkflowManagementTest extends TestCase
         $smfUser->assignRole($smfRole->name);
 
         $manajerRole = Role::where('name', UserRole::Manajer->value)->firstOrFail();
-        $direkturRole = Role::where('name', UserRole::Direktur->value)->firstOrFail();
+        $komiteRole = Role::create([
+            'name' => 'komite_medis',
+            'display_name' => 'Komite Medis',
+            'description' => 'Komite Medis RS Azra',
+        ]);
+        $komiteRole->permissions()->sync(
+            Permission::whereIn('name', ['dashboard:view', 'leave:view', 'leave:approve'])->pluck('id')->all()
+        );
+        $komiteUser = User::create([
+            'name' => 'dr. Komite Medis',
+            'email' => 'komite_wf@rsazra.co.id',
+            'username' => 'komite_wf',
+            'password' => bcrypt('password123'),
+        ]);
+        $komiteUser->assignRole($komiteRole->name);
+        $direkturRole = $komiteRole;
 
         // Buat workflow 3 tahap & jadikan default
         $this->actingAs($this->adminUser)->post('/dashboard/workflows', [
@@ -259,9 +289,9 @@ class WorkflowManagementTest extends TestCase
         $this->assertEquals(10, $this->doctor->fresh()->annual_leave_quota);
         $this->assertEquals(3, $leave->fresh()->current_step_order);
 
-        // Step 3: Direktur approve final -> jumlah cuti terpakai bertambah
+        // Step 3: Komite Medis approve final -> jumlah cuti terpakai bertambah
         $usedBefore = $this->doctor->usedLeaveDays();
-        $this->actingAs($this->direkturUser)->post("/dashboard/cuti/{$leave->id}/approve")->assertRedirect();
+        $this->actingAs($komiteUser)->post("/dashboard/cuti/{$leave->id}/approve")->assertRedirect();
         $this->assertEquals($usedBefore + $leave->duration_days, $this->doctor->fresh()->usedLeaveDays());
         $this->assertEquals('disetujui', $leave->fresh()->status);
 

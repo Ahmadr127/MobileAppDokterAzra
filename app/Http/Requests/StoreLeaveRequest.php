@@ -99,6 +99,28 @@ class StoreLeaveRequest extends FormRequest
                     "Tanggal cuti bertabrakan dengan pengajuan cuti yang sudah ada ({$overlapping->start_date->format('d M Y')} - {$overlapping->end_date->format('d M Y')})."
                 );
             }
+
+            $replacementConflict = LeaveRequest::with('doctor:id,full_name')
+                ->where('status', 'disetujui')
+                ->where('doctor_id', '!=', $doctor->id)
+                ->where(function ($q) use ($doctor) {
+                    $q->where('poli_replacement_doctor_id', $doctor->id)
+                        ->orWhere('igd_replacement_doctor_id', $doctor->id)
+                        ->orWhere('visite_replacement_doctor_id', $doctor->id)
+                        ->orWhere('igd_visite_replacement_doctor_id', $doctor->id);
+                })
+                ->whereDate('start_date', '<=', $endDate)
+                ->whereDate('end_date', '>=', $startDate)
+                ->orderBy('start_date')
+                ->first();
+
+            if ($replacementConflict) {
+                $repFor = $replacementConflict->doctor?->full_name ?? 'dokter lain';
+                $validator->errors()->add(
+                    'start_date',
+                    "Anda tidak dapat mengajukan cuti pada tanggal {$replacementConflict->start_date->format('d M Y')} - {$replacementConflict->end_date->format('d M Y')} karena sudah disetujui sebagai dokter pengganti {$repFor}."
+                );
+            }
         });
     }
 }

@@ -156,36 +156,192 @@ class _PasienTabState extends State<PasienTab> {
                             final status = v['visit_status']?.toString() ?? 'belum_visit';
                             final done = status == 'sudah_visit';
                             return AzraCard(
+                              padding: const EdgeInsets.all(16),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Row(
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
-                                      Expanded(
-                                        child: Text(
-                                          p['full_name']?.toString() ?? '-',
-                                          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                                      Flexible(
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                          decoration: BoxDecoration(
+                                            color: AzraColors.mint.withValues(alpha: 0.7),
+                                            borderRadius: BorderRadius.circular(8),
+                                          ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              const Icon(Icons.apartment_outlined, size: 14, color: AzraColors.pine),
+                                              const SizedBox(width: 6),
+                                              Flexible(
+                                                child: Text(
+                                                  p['location_label']?.toString() ?? '-',
+                                                  maxLines: 1,
+                                                  overflow: TextOverflow.ellipsis,
+                                                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AzraColors.pine),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
                                         ),
                                       ),
-                                      AzraBadge.forStatus(status),
+                                      const SizedBox(width: 8),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                                        decoration: BoxDecoration(
+                                          color: done ? const Color(0xFFECFDF5) : const Color(0xFFFFFBEB),
+                                          borderRadius: BorderRadius.circular(999),
+                                          border: Border.all(color: done ? const Color(0xFFA7F3D0) : const Color(0xFFFDE68A)),
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Container(
+                                              width: 6,
+                                              height: 6,
+                                              decoration: BoxDecoration(
+                                                color: done ? const Color(0xFF10B981) : const Color(0xFFF59E0B),
+                                                shape: BoxShape.circle,
+                                              ),
+                                            ),
+                                            const SizedBox(width: 6),
+                                            Text(
+                                              done ? 'Sudah Visite' : 'Belum Visite',
+                                              style: TextStyle(
+                                                fontSize: 11,
+                                                fontWeight: FontWeight.w700,
+                                                color: done ? const Color(0xFF047857) : const Color(0xFFB45309),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
                                     ],
                                   ),
-                                  const SizedBox(height: 4),
+                                  const SizedBox(height: 12),
                                   Text(
-                                    '${p['location_label']} • ${p['medical_record_no']} • ${v['visit_date']} ${v['scheduled_time'] ?? ''} WIB',
-                                    style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                                    p['full_name']?.toString() ?? '-',
+                                    style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5, color: Color(0xFF1E293B)),
                                   ),
-                                  const SizedBox(height: 10),
-                                  SizedBox(
-                                    width: double.infinity,
-                                    child: AzraLoadingButton(
-                                      label: done ? 'Tandai Belum Visite' : 'Tandai Sudah Visite',
-                                      loading: _updatingId == id,
-                                      backgroundColor: done ? const Color(0xFF475569) : AzraColors.pine,
-                                      onPressed: () => _toggleVisit(id, done ? 'belum_visit' : 'sudah_visit'),
+                                  const SizedBox(height: 4),
+                                  Wrap(
+                                    crossAxisAlignment: WrapCrossAlignment.center,
+                                    spacing: 6,
+                                    runSpacing: 4,
+                                    children: [
+                                      Text(
+                                        p['medical_record_no']?.toString() ?? '-',
+                                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF334155)),
+                                      ),
+                                      const Text('•', style: TextStyle(color: Color(0xFFCBD5E1))),
+                                      Text(
+                                        '${p['age_years'] ?? '-'} Th (${p['gender'] == 'L' ? 'L' : 'P'})',
+                                        style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                                      ),
+                                      if (p['care_type'] != null) ...[
+                                        const Text('•', style: TextStyle(color: Color(0xFFCBD5E1))),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                          decoration: BoxDecoration(
+                                            color: const Color(0xFFF1F5F9),
+                                            borderRadius: BorderRadius.circular(6),
+                                          ),
+                                          child: Text(
+                                            p['care_type'].toString(),
+                                            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: Color(0xFF334155)),
+                                          ),
+                                        ),
+                                      ],
+                                      if (v['scheduled_time'] != null) ...[
+                                        const Text('•', style: TextStyle(color: Color(0xFFCBD5E1))),
+                                        Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            const Icon(Icons.access_time, size: 13, color: Color(0xFF94A3B8)),
+                                            const SizedBox(width: 3),
+                                            Text(
+                                              '${v['scheduled_time']} WIB',
+                                              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Color(0xFF475569)),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                  if ((p['clinical_note']?.toString().isNotEmpty ?? false)) ...[
+                                    const SizedBox(height: 12),
+                                    Container(
+                                      width: double.infinity,
+                                      padding: const EdgeInsets.all(12),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFFF8FAFC),
+                                        borderRadius: BorderRadius.circular(12),
+                                        border: Border.all(color: const Color(0xFFE2E8F0).withValues(alpha: 0.7)),
+                                      ),
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          const Text('Catatan Klinis', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: Color(0xFF64748B))),
+                                          const SizedBox(height: 2),
+                                          Text(p['clinical_note'].toString(), style: const TextStyle(fontSize: 12, color: Color(0xFF1E293B), height: 1.4)),
+                                        ],
+                                      ),
                                     ),
-                                  ),
+                                  ],
+                                  const SizedBox(height: 12),
+                                  if (!done)
+                                    SizedBox(
+                                      width: double.infinity,
+                                      child: AzraLoadingButton(
+                                        label: 'Tandai Sudah Visite',
+                                        icon: Icons.check,
+                                        loading: _updatingId == id,
+                                        backgroundColor: AzraColors.pine,
+                                        onPressed: () => _toggleVisit(id, 'sudah_visit'),
+                                      ),
+                                    )
+                                  else
+                                    InkWell(
+                                      borderRadius: BorderRadius.circular(12),
+                                      onTap: _updatingId == id ? null : () => _toggleVisit(id, 'belum_visit'),
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFFECFDF5).withValues(alpha: 0.85),
+                                          borderRadius: BorderRadius.circular(12),
+                                          border: Border.all(color: const Color(0xFFA7F3D0).withValues(alpha: 0.8)),
+                                        ),
+                                        child: Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            const Row(
+                                              children: [
+                                                Icon(Icons.check_circle, size: 17, color: Color(0xFF059669)),
+                                                SizedBox(width: 8),
+                                                Text(
+                                                  'Pemeriksaan Visite Selesai',
+                                                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF065F46)),
+                                                ),
+                                              ],
+                                            ),
+                                            Container(
+                                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                                              decoration: BoxDecoration(
+                                                color: Colors.white,
+                                                borderRadius: BorderRadius.circular(6),
+                                                border: Border.all(color: const Color(0xFFA7F3D0)),
+                                              ),
+                                              child: Text(
+                                                v['visited_time'] != null ? '${v['visited_time']} WIB' : 'Hari ini',
+                                                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF047857)),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
                                 ],
                               ),
                             );
@@ -199,16 +355,28 @@ class _PasienTabState extends State<PasienTab> {
 
   Widget _chip(String label, String val) {
     final active = _status == val;
-    return ChoiceChip(
-      label: Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: active ? Colors.white : const Color(0xFF334155))),
-      selected: active,
-      selectedColor: AzraColors.pine,
-      backgroundColor: const Color(0xFFF1F5F9),
-      showCheckmark: false,
-      onSelected: (_) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(999),
+      onTap: () {
         setState(() => _status = val);
         _load();
       },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+        decoration: BoxDecoration(
+          color: active ? AzraColors.pine : Colors.white,
+          borderRadius: BorderRadius.circular(999),
+          border: active ? null : Border.all(color: const Color(0xFFE2E8F0)),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            color: active ? Colors.white : const Color(0xFF475569),
+          ),
+        ),
+      ),
     );
   }
 }

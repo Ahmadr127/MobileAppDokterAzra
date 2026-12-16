@@ -597,6 +597,8 @@ void showAzraLeaveTimelineSheet(BuildContext context, Map<String, dynamic> leave
   final cancelledAt = leave['cancelled_at']?.toString();
   final reviewerNote = leave['reviewer_note']?.toString();
   final submittedAt = leave['submitted_at']?.toString();
+  final ksmName = leave['ksm_name']?.toString();
+  final ksmChairName = leave['ksm_chair_name']?.toString();
 
   showModalBottomSheet(
     context: context,
@@ -621,6 +623,40 @@ void showAzraLeaveTimelineSheet(BuildContext context, Map<String, dynamic> leave
           ),
           const SizedBox(height: 10),
           Text('${leave['doctor_name'] ?? '-'} • ${leave['start_date']} s/d ${leave['end_date']} (${leave['duration_days']} hari)', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+          if (ksmChairName != null && ksmChairName.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(
+              'Ketua ${ksmName ?? 'KSM'}: $ksmChairName',
+              style: const TextStyle(fontSize: 11.5, color: AzraColors.pine, fontWeight: FontWeight.w600),
+            ),
+          ],
+          if (leave['leave_reason_category'] != null || leave['custom_leave_reason'] != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              'Alasan: ${(leave['leave_reason_category']?.toString() ?? '-').toUpperCase()}${(leave['custom_leave_reason']?.toString().isNotEmpty ?? false) ? ' (${leave['custom_leave_reason']})' : ''}',
+              style: const TextStyle(fontSize: 11.5, color: Color(0xFF475569)),
+            ),
+          ],
+          if (leave['poli_replacement'] != null || leave['igd_replacement'] != null || leave['visite_replacement'] != null) ...[
+            const SizedBox(height: 8),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF8FAFC),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: const Color(0xFFE2E8F0)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Pengganti Poli: ${leave['poli_replacement'] ?? '-'}', style: const TextStyle(fontSize: 11, color: Color(0xFF334155))),
+                  Text('Pengganti IGD: ${leave['igd_replacement'] ?? '-'}', style: const TextStyle(fontSize: 11, color: Color(0xFF334155))),
+                  Text('Pengganti Visite: ${leave['visite_replacement'] ?? '-'}', style: const TextStyle(fontSize: 11, color: Color(0xFF334155))),
+                ],
+              ),
+            ),
+          ],
           if (submittedAt != null && submittedAt.isNotEmpty) ...[
             const SizedBox(height: 4),
             Text('Diajukan pada: ${submittedAt.replaceFirst('T', ' ').substring(0, submittedAt.length >= 16 ? 16 : submittedAt.length)}', style: const TextStyle(fontSize: 11, color: Color(0xFF64748B))),
