@@ -1,51 +1,35 @@
-# DokterAzra Web App .gitignore
-
-# PHP & Composer
-/vendor/
+# Secrets & Environment
 .env
-.env.backup
-.env.production
-.phpunit.result.cache
-/.phpunit.cache
-/storage/*.key
-/storage/framework/cache/*
-/storage/framework/sessions/*
-/storage/framework/views/*
-/storage/logs/*
-/storage/pail
-/bootstrap/cache/*
+.env.*
+!.env.example
+*.pem
+*.key
+*.jks
+*.keystore
+key.properties
 
-# Node.js
-/node_modules/
-npm-debug.log
-yarn-error.log
-/public/build
-/public/fonts-manifest.dev.json
-/public/hot
-/public/storage
-
-# Uploaded leave attachments (preserve folder)
-/public/bukti-cuti/*
-!/public/bukti-cuti/.gitkeep
-
-# IDE & OS Files
+# IDE & Editors
 .idea/
 .vscode/
 *.iml
+*.ipr
+*.iws
 *.swp
 *.swo
 *~
-.DS_Store
-Thumbs.db
 
-# Flutter & Android
-.dart_tool/
-.flutter-plugins-dependencies
-.metadata
-/build/
-/android/.gradle/
-/android/local.properties
-/android/app/build/
-/android/captures/
-/android/gradlew
-/android/gradlew.bat
+# OS Files
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Logs, Temp & Build Artifacts
+*.log
+*.tmp
+*.bak
+*.apk
+*.aab
+*.ipa

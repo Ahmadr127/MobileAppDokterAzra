@@ -1,0 +1,51 @@
+# PHP & Composer
+/vendor/
+composer.phar
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Testing & Coverage
+.phpunit.result.cache
+/.phpunit.cache
+/coverage/
+
+# Laravel Storage & Cache
+/storage/*.key
+/storage/framework/cache/*
+!/storage/framework/cache/.gitignore
+/storage/framework/sessions/*
+!/storage/framework/sessions/.gitignore
+/storage/framework/views/*
+!/storage/framework/views/.gitignore
+/storage/logs/*
+!/storage/logs/.gitignore
+/storage/pail
+/storage/app/private/*
+!/storage/app/private/.gitignore
+/storage/app/public/*
+!/storage/app/public/.gitignore
+/bootstrap/cache/*
+!/bootstrap/cache/.gitignore
+
+# Local SQLite Databases
+/database/*.sqlite
+/database/*.sqlite-journal
+
+# Node.js & Vite
+/node_modules/
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+/public/build
+/public/fonts-manifest.dev.json
+/public/hot
+/public/storage
+
+# Uploaded Leave Attachments (preserve folder)
+/public/bukti-cuti/*
+!/public/bukti-cuti/.gitkeep
