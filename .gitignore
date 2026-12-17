@@ -7,6 +7,9 @@
 *.jks
 *.keystore
 key.properties
+**/firebase-auth.json
+webapp/storage/app/firebase/
+mobileapp/android/app/google-services.json
 
 # IDE & Editors
 .idea/

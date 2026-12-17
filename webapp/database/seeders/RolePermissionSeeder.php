@@ -68,6 +68,7 @@ class RolePermissionSeeder extends Seeder
                 PermissionName::RoleCreate,
                 PermissionName::RoleEdit,
                 PermissionName::RoleDelete,
+                PermissionName::AuditLogView,
             ],
             UserRole::Manajer->value => [
                 PermissionName::DashboardView,

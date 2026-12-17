@@ -211,6 +211,8 @@ class DashboardApiController extends Controller
             'ksm_chair_name' => $ksmChairName,
             'start_date' => $l->start_date->toDateString(),
             'end_date' => $l->end_date->toDateString(),
+            'leave_dates' => $l->leave_dates,
+            'date_label' => $l->formattedDateLabel(),
             'duration_days' => $l->duration_days,
             'leave_reason_category' => $l->leave_reason_category,
             'custom_leave_reason' => $l->custom_leave_reason,
@@ -322,6 +324,8 @@ class DashboardApiController extends Controller
                 'specialty' => $l->doctor?->specialty ?? '-',
                 'start_date' => $l->start_date->toDateString(),
                 'end_date' => $l->end_date->toDateString(),
+                'leave_dates' => $l->leave_dates,
+                'date_label' => $l->formattedDateLabel(),
                 'duration_days' => $l->duration_days,
                 'leave_reason_category' => $l->leave_reason_category,
                 'status' => $l->status,
@@ -1073,5 +1077,61 @@ class DashboardApiController extends Controller
         $notif->update(['is_read' => true, 'read_at' => Carbon::now()]);
 
         return response()->json(['message' => 'Notifikasi ditandai dibaca.']);
+    }
+
+    public function auditLogs(Request $request): JsonResponse
+    {
+        $search = trim((string) $request->query('search', ''));
+        $action = trim((string) $request->query('action', ''));
+        $targetType = trim((string) $request->query('target_type', ''));
+
+        $query = AuditLog::query()
+            ->with('actor')
+            ->orderByDesc('created_at')
+            ->orderByDesc('id');
+
+        if ($action !== '') {
+            $query->where('action', $action);
+        }
+
+        if ($targetType !== '') {
+            $query->where('target_type', $targetType);
+        }
+
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('action', 'like', "%{$search}%")
+                    ->orWhere('target_type', 'like', "%{$search}%")
+                    ->orWhere('ip_address', 'like', "%{$search}%")
+                    ->orWhereHas('actor', function ($actorQuery) use ($search) {
+                        $actorQuery->where('name', 'like', "%{$search}%")
+                            ->orWhere('username', 'like', "%{$search}%");
+                    });
+            });
+        }
+
+        $items = $query->limit(100)->get()->map(fn (AuditLog $log) => [
+            'id' => $log->id,
+            'actor_name' => $log->actor?->name ?? 'System / Unknown',
+            'actor_username' => $log->actor?->username ?? '-',
+            'action' => $log->action,
+            'target_type' => $log->target_type,
+            'target_id' => $log->target_id,
+            'old_values' => $log->old_values,
+            'new_values' => $log->new_values,
+            'ip_address' => $log->ip_address,
+            'created_at' => $log->created_at?->toIso8601String(),
+        ])->values();
+
+        return response()->json([
+            'data' => $items,
+            'counts' => [
+                'total' => AuditLog::count(),
+                'today' => AuditLog::whereDate('created_at', today())->count(),
+                'unique_actors' => AuditLog::distinct('actor_user_id')->count('actor_user_id'),
+            ],
+            'actions' => AuditLog::query()->select('action')->distinct()->orderBy('action')->pluck('action')->values(),
+            'target_types' => AuditLog::query()->select('target_type')->distinct()->orderBy('target_type')->pluck('target_type')->values(),
+        ]);
     }
 }

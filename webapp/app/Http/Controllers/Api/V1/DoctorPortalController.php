@@ -79,6 +79,8 @@ class DoctorPortalController extends Controller
                     'doctor_name' => $l->doctor?->full_name ?? '-',
                     'start_date' => $l->start_date->toDateString(),
                     'end_date' => $l->end_date->toDateString(),
+                    'leave_dates' => $l->leave_dates,
+                    'date_label' => $l->formattedDateLabel(),
                     'duration_days' => $l->duration_days,
                     'status' => $l->status,
                     'assigned_roles' => $roles,
@@ -269,6 +271,7 @@ class DoctorPortalController extends Controller
             ->map(fn (LeaveRequest $l) => [
                 'start' => $l->start_date->toDateString(),
                 'end' => $l->end_date->toDateString(),
+                'dates' => $l->leave_dates,
             ]);
 
         $replacementBlockedRanges = LeaveRequest::query()
@@ -282,10 +285,11 @@ class DoctorPortalController extends Controller
                     ->orWhere('igd_visite_replacement_doctor_id', $doctor->id);
             })
             ->orderBy('start_date')
-            ->get(['start_date', 'end_date'])
+            ->get(['start_date', 'end_date', 'leave_dates'])
             ->map(fn (LeaveRequest $l) => [
                 'start' => $l->start_date->toDateString(),
                 'end' => $l->end_date->toDateString(),
+                'dates' => $l->leave_dates,
             ]);
 
         $blockedRanges = $ownBlockedRanges->concat($replacementBlockedRanges)->values();
@@ -462,6 +466,8 @@ class DoctorPortalController extends Controller
             'ksm_name' => $l->doctor?->ksm_name,
             'start_date' => $l->start_date->toDateString(),
             'end_date' => $l->end_date->toDateString(),
+            'leave_dates' => $l->leave_dates,
+            'date_label' => $l->formattedDateLabel(),
             'duration_days' => $l->duration_days,
             'leave_reason_category' => $l->leave_reason_category,
             'custom_leave_reason' => $l->custom_leave_reason,

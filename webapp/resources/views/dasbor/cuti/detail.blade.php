@@ -113,7 +113,7 @@
                 <div class="px-5 sm:px-6 py-4 grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4">
                     <dt class="text-xs font-semibold text-slate-500">Periode & Durasi Cuti</dt>
                     <dd class="sm:col-span-2 font-bold text-slate-900">
-                        {{ $leave->start_date->translatedFormat('d F Y') }} – {{ $leave->end_date->translatedFormat('d F Y') }}
+                        {{ $leave->formattedDateLabel() }}
                         <span class="inline-block ml-1.5 px-2 py-0.5 rounded bg-azra-mint text-azra-pine text-[11px] font-bold tabular-nums">{{ $leave->duration_days }} Hari Kerja</span>
                     </dd>
                 </div>

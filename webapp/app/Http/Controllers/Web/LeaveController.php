@@ -74,13 +74,12 @@ class LeaveController extends Controller
             ->whereIn('status', ['pending', 'disetujui'])
             ->whereDate('end_date', '>=', Carbon::today()->toDateString())
             ->orderBy('start_date')
-            ->get(['start_date', 'end_date', 'status'])
+            ->get(['start_date', 'end_date', 'leave_dates', 'status'])
             ->map(fn (LeaveRequest $l) => [
                 'start' => $l->start_date->toDateString(),
                 'end' => $l->end_date->toDateString(),
-                'label' => $l->start_date->format('d M Y') === $l->end_date->format('d M Y')
-                    ? $l->start_date->format('d M Y')
-                    : $l->start_date->format('d M Y') . ' - ' . $l->end_date->format('d M Y'),
+                'dates' => $l->leave_dates,
+                'label' => $l->formattedDateLabel(),
                 'status' => $l->status === 'disetujui' ? 'Disetujui' : 'Proses',
             ]);
 
@@ -95,13 +94,12 @@ class LeaveController extends Controller
                     ->orWhere('igd_visite_replacement_doctor_id', $doctor->id);
             })
             ->orderBy('start_date')
-            ->get(['id', 'doctor_id', 'start_date', 'end_date', 'status'])
+            ->get(['id', 'doctor_id', 'start_date', 'end_date', 'leave_dates', 'status'])
             ->map(fn (LeaveRequest $l) => [
                 'start' => $l->start_date->toDateString(),
                 'end' => $l->end_date->toDateString(),
-                'label' => $l->start_date->format('d M Y') === $l->end_date->format('d M Y')
-                    ? $l->start_date->format('d M Y')
-                    : $l->start_date->format('d M Y') . ' - ' . $l->end_date->format('d M Y'),
+                'dates' => $l->leave_dates,
+                'label' => $l->formattedDateLabel(),
                 'status' => 'Pengganti ' . ($l->doctor?->full_name ?? 'Dokter'),
             ]);
 

@@ -86,9 +86,9 @@
 
         <!-- Sidebar (Deep Pine #074033) -->
         <aside id="azraSidebar" class="fixed inset-y-0 left-0 -translate-x-full md:translate-x-0 md:static md:h-screen w-64 bg-azra-dark text-white flex flex-col justify-between shadow-xl flex-shrink-0 transition-all duration-300 ease-in-out z-40">
-            <div>
+            <div class="flex-1 min-h-0 flex flex-col">
                 <!-- Brand Header -->
-                <div class="sidebar-brand-header h-16 flex items-center justify-between md:justify-start px-5 md:px-6 border-b border-white/10 transition-all duration-300">
+                <div class="sidebar-brand-header h-16 shrink-0 flex items-center justify-between md:justify-start px-5 md:px-6 border-b border-white/10 transition-all duration-300">
                     <div class="flex items-center space-x-3 min-w-0">
                         @if(file_exists(public_path('images/logo.png')))
                             <img src="{{ asset('images/logo.png') }}" alt="Logo DokterAzra" class="w-9 h-9 object-contain rounded-lg bg-white p-0.5 shadow-sm shrink-0">
@@ -116,10 +116,11 @@
                     $hasJasmedSection = $navUser?->canAccessJasmed() ?? false;
                     $hasAccessSection = ($navUser?->hasPermission(\App\Enums\PermissionName::UserView) ?? false)
                         || ($navUser?->hasPermission(\App\Enums\PermissionName::RoleView) ?? false);
-                    $hasSettingSection = $navUser?->hasPermission(\App\Enums\PermissionName::WorkflowView) ?? false;
+                    $hasSettingSection = ($navUser?->hasPermission(\App\Enums\PermissionName::WorkflowView) ?? false)
+                        || ($navUser?->hasPermission(\App\Enums\PermissionName::AuditLogView) ?? false);
                 @endphp
-                <nav class="p-3 space-y-1 text-xs font-semibold">
-                    <a href="{{ route('dashboard.home') }}" class="sidebar-nav-link group relative flex items-center space-x-3 px-3 py-2.5 rounded-xl transition-all duration-200 {{ request()->routeIs('dashboard.home') ? 'bg-azra-pine text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
+                <nav class="flex-1 overflow-y-auto scrollbar-none px-3 py-2.5 space-y-0.5 text-xs font-semibold">
+                    <a href="{{ route('dashboard.home') }}" class="sidebar-nav-link group relative flex items-center space-x-3 px-3 py-2 rounded-xl transition-all duration-200 {{ request()->routeIs('dashboard.home') ? 'bg-azra-pine text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
                         <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
                         <span class="sidebar-label truncate">Dashboard</span>
                         <span class="sidebar-tooltip hidden pointer-events-none absolute left-full ml-3 px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-semibold whitespace-nowrap shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-150 z-50">
@@ -128,13 +129,13 @@
                     </a>
 
                     @if($hasLeaveSection)
-                    <div class="sidebar-section-title px-3 pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-emerald-300/75">
+                    <div class="sidebar-section-title px-3 pt-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-emerald-300/75">
                         Manajemen Cuti
                     </div>
                     <div class="sidebar-section-divider hidden my-2 border-t border-white/10"></div>
 
                     @if($navUser?->canAccessLeaves())
-                    <a href="{{ route('dashboard.leaves.index') }}" class="sidebar-nav-link group relative flex items-center space-x-3 px-3 py-2.5 rounded-xl transition-all duration-200 {{ request()->routeIs('dashboard.leaves.*') ? 'bg-azra-pine text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
+                    <a href="{{ route('dashboard.leaves.index') }}" class="sidebar-nav-link group relative flex items-center space-x-3 px-3 py-2 rounded-xl transition-all duration-200 {{ request()->routeIs('dashboard.leaves.*') ? 'bg-azra-pine text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
                         <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         <span class="sidebar-label truncate">Persetujuan Cuti Dokter</span>
                         <span class="sidebar-tooltip hidden pointer-events-none absolute left-full ml-3 px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-semibold whitespace-nowrap shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-150 z-50">
@@ -144,7 +145,7 @@
                     @endif
 
                     @if($navUser?->canAccessLeaveReport())
-                    <a href="{{ route('dashboard.leave-reports.index') }}" class="sidebar-nav-link group relative flex items-center space-x-3 px-3 py-2.5 rounded-xl transition-all duration-200 {{ request()->routeIs('dashboard.leave-reports.*') ? 'bg-azra-pine text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
+                    <a href="{{ route('dashboard.leave-reports.index') }}" class="sidebar-nav-link group relative flex items-center space-x-3 px-3 py-2 rounded-xl transition-all duration-200 {{ request()->routeIs('dashboard.leave-reports.*') ? 'bg-azra-pine text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
                         <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                         <span class="sidebar-label truncate">Laporan Cuti Dokter</span>
                         <span class="sidebar-tooltip hidden pointer-events-none absolute left-full ml-3 px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-semibold whitespace-nowrap shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-150 z-50">
@@ -155,13 +156,13 @@
                     @endif
 
                     @if($hasPatientSection)
-                    <div class="sidebar-section-title px-3 pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-emerald-300/75">
+                    <div class="sidebar-section-title px-3 pt-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-emerald-300/75">
                         Pelayanan Pasien
                     </div>
                     <div class="sidebar-section-divider hidden my-2 border-t border-white/10"></div>
 
                     @if($navUser?->hasPermission(\App\Enums\PermissionName::PatientView))
-                    <a href="{{ route('dashboard.patients.master.index') }}" class="sidebar-nav-link group relative flex items-center space-x-3 px-3 py-2.5 rounded-xl transition-all duration-200 {{ request()->routeIs('dashboard.patients.master.*') ? 'bg-azra-pine text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
+                    <a href="{{ route('dashboard.patients.master.index') }}" class="sidebar-nav-link group relative flex items-center space-x-3 px-3 py-2 rounded-xl transition-all duration-200 {{ request()->routeIs('dashboard.patients.master.*') ? 'bg-azra-pine text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
                         <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
                         <span class="sidebar-label truncate">Data Pasien</span>
                         <span class="sidebar-tooltip hidden pointer-events-none absolute left-full ml-3 px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-semibold whitespace-nowrap shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-150 z-50">
@@ -171,7 +172,7 @@
                     @endif
 
                     @if($navUser?->hasPermission(\App\Enums\PermissionName::VisitView))
-                    <a href="{{ route('dashboard.patients.index') }}" class="sidebar-nav-link group relative flex items-center space-x-3 px-3 py-2.5 rounded-xl transition-all duration-200 {{ request()->routeIs('dashboard.patients.index', 'dashboard.patients.store', 'dashboard.patients.update', 'dashboard.patients.destroy') ? 'bg-azra-pine text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
+                    <a href="{{ route('dashboard.patients.index') }}" class="sidebar-nav-link group relative flex items-center space-x-3 px-3 py-2 rounded-xl transition-all duration-200 {{ request()->routeIs('dashboard.patients.index', 'dashboard.patients.store', 'dashboard.patients.update', 'dashboard.patients.destroy') ? 'bg-azra-pine text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
                         <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                         <span class="sidebar-label truncate">Jadwal Pasien</span>
                         <span class="sidebar-tooltip hidden pointer-events-none absolute left-full ml-3 px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-semibold whitespace-nowrap shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-150 z-50">
@@ -182,12 +183,12 @@
                     @endif
 
                     @if($hasJasmedSection)
-                    <div class="sidebar-section-title px-3 pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-emerald-300/75">
+                    <div class="sidebar-section-title px-3 pt-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-emerald-300/75">
                         Jasa Medis
                     </div>
                     <div class="sidebar-section-divider hidden my-2 border-t border-white/10"></div>
 
-                    <a href="{{ route('dashboard.jasmed.index') }}" class="sidebar-nav-link group relative flex items-center space-x-3 px-3 py-2.5 rounded-xl transition-all duration-200 {{ request()->routeIs('dashboard.jasmed.*') ? 'bg-azra-pine text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
+                    <a href="{{ route('dashboard.jasmed.index') }}" class="sidebar-nav-link group relative flex items-center space-x-3 px-3 py-2 rounded-xl transition-all duration-200 {{ request()->routeIs('dashboard.jasmed.*') ? 'bg-azra-pine text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
                         <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         <span class="sidebar-label truncate">Manajemen Jasmed</span>
                         <span class="sidebar-tooltip hidden pointer-events-none absolute left-full ml-3 px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-semibold whitespace-nowrap shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-150 z-50">
@@ -197,13 +198,13 @@
                     @endif
 
                     @if($hasAccessSection)
-                    <div class="sidebar-section-title px-3 pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-emerald-300/75">
+                    <div class="sidebar-section-title px-3 pt-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-emerald-300/75">
                         Manajemen Akses
                     </div>
                     <div class="sidebar-section-divider hidden my-2 border-t border-white/10"></div>
 
                     @if($navUser?->hasPermission(\App\Enums\PermissionName::UserView))
-                    <a href="{{ route('dashboard.users.index') }}" class="sidebar-nav-link group relative flex items-center space-x-3 px-3 py-2.5 rounded-xl transition-all duration-200 {{ request()->routeIs('dashboard.users.*') ? 'bg-azra-pine text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
+                    <a href="{{ route('dashboard.users.index') }}" class="sidebar-nav-link group relative flex items-center space-x-3 px-3 py-2 rounded-xl transition-all duration-200 {{ request()->routeIs('dashboard.users.*') ? 'bg-azra-pine text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
                         <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
                         <span class="sidebar-label truncate">Manajemen User</span>
                         <span class="sidebar-tooltip hidden pointer-events-none absolute left-full ml-3 px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-semibold whitespace-nowrap shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-150 z-50">
@@ -213,7 +214,7 @@
                     @endif
 
                     @if($navUser?->hasPermission(\App\Enums\PermissionName::RoleView))
-                    <a href="{{ route('dashboard.roles.index') }}" class="sidebar-nav-link group relative flex items-center space-x-3 px-3 py-2.5 rounded-xl transition-all duration-200 {{ request()->routeIs('dashboard.roles.*') ? 'bg-azra-pine text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
+                    <a href="{{ route('dashboard.roles.index') }}" class="sidebar-nav-link group relative flex items-center space-x-3 px-3 py-2 rounded-xl transition-all duration-200 {{ request()->routeIs('dashboard.roles.*') ? 'bg-azra-pine text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
                         <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
                         <span class="sidebar-label truncate">Manajemen Role</span>
                         <span class="sidebar-tooltip hidden pointer-events-none absolute left-full ml-3 px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-semibold whitespace-nowrap shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-150 z-50">
@@ -224,12 +225,13 @@
                     @endif
 
                     @if($hasSettingSection)
-                    <div class="sidebar-section-title px-3 pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-emerald-300/75">
+                    <div class="sidebar-section-title px-3 pt-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-emerald-300/75">
                         Pengaturan
                     </div>
                     <div class="sidebar-section-divider hidden my-2 border-t border-white/10"></div>
 
-                    <a href="{{ route('dashboard.workflows.index') }}" class="sidebar-nav-link group relative flex items-center space-x-3 px-3 py-2.5 rounded-xl transition-all duration-200 {{ request()->routeIs('dashboard.workflows.*') ? 'bg-azra-pine text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
+                    @if($navUser?->hasPermission(\App\Enums\PermissionName::WorkflowView))
+                    <a href="{{ route('dashboard.workflows.index') }}" class="sidebar-nav-link group relative flex items-center space-x-3 px-3 py-2 rounded-xl transition-all duration-200 {{ request()->routeIs('dashboard.workflows.*') ? 'bg-azra-pine text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
                         <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h10m-7 6h13"></path></svg>
                         <span class="sidebar-label truncate">Workflow Approval</span>
                         <span class="sidebar-tooltip hidden pointer-events-none absolute left-full ml-3 px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-semibold whitespace-nowrap shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-150 z-50">
@@ -237,11 +239,22 @@
                         </span>
                     </a>
                     @endif
+
+                    @if($navUser?->hasPermission(\App\Enums\PermissionName::AuditLogView))
+                    <a href="{{ route('dashboard.audit-logs.index') }}" class="sidebar-nav-link group relative flex items-center space-x-3 px-3 py-2 rounded-xl transition-all duration-200 {{ request()->routeIs('dashboard.audit-logs.*') ? 'bg-azra-pine text-white shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
+                        <span class="sidebar-label truncate">Audit Log</span>
+                        <span class="sidebar-tooltip hidden pointer-events-none absolute left-full ml-3 px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-semibold whitespace-nowrap shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-150 z-50">
+                            Audit Log
+                        </span>
+                    </a>
+                    @endif
+                    @endif
                 </nav>
             </div>
 
             <!-- User Footer Profile -->
-            <div class="p-4 border-t border-white/10">
+            <div class="shrink-0 p-4 border-t border-white/10">
                 <div class="sidebar-footer-inner flex items-center justify-between">
                     <div class="sidebar-user-info min-w-0">
                         <div class="font-bold text-xs truncate max-w-[140px]">{{ Auth::user()?->name ?? 'Petugas RS Azra' }}</div>

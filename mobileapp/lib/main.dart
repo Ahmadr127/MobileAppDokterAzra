@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
+import 'core/navigation/dokter_shell.dart';
 import 'core/network/api_client.dart';
+import 'core/services/fcm_service.dart';
 import 'core/storage/local_storage.dart';
 import 'core/theme/azra_theme.dart';
-import 'features/auth/login_screen.dart';
-import 'features/dashboard/dashboard_shell.dart';
-import 'features/dokter/dokter_shell.dart';
-import 'models/app_models.dart';
+import 'features/auth/models/app_models.dart';
+import 'features/auth/pages/login_screen.dart';
+import 'features/auth/pages/splash_screen.dart';
+import 'features/auth/services/auth_service.dart';
+import 'features/dashboard/pages/dashboard_shell.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -27,6 +30,7 @@ class DokterAzraApp extends StatefulWidget {
 }
 
 class _DokterAzraAppState extends State<DokterAzraApp> {
+  final GlobalKey<ScaffoldMessengerState> _messengerKey = GlobalKey<ScaffoldMessengerState>();
   late final ApiClient _api;
   bool _bootstrapping = true;
   UserProfile? _user;
@@ -45,15 +49,30 @@ class _DokterAzraAppState extends State<DokterAzraApp> {
       return;
     }
     await _api.init();
+    await FcmService.initializeFirebase();
+    FcmService.listenForegroundMessages((message) {
+      final title = message.notification?.title;
+      final body = message.notification?.body;
+      if (title == null && body == null) return;
+      _messengerKey.currentState?.showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: AzraColors.pine,
+          content: Text(
+            [?title, ?body].join('\n'),
+            style: const TextStyle(color: Colors.white, fontSize: 12),
+          ),
+        ),
+      );
+    });
     final savedScale = await LocalStorage.getString('font_scale');
     if (savedScale != null && savedScale.isNotEmpty) {
       _fontScale = savedScale;
     }
     if (_api.hasToken) {
       try {
-        final res = await _api.get('/auth/me');
-        final userMap = res['user'] as Map<String, dynamic>;
-        final user = UserProfile.fromJson(userMap);
+        final user = await AuthService(_api).fetchCurrentUser();
+        await FcmService(_api).registerDeviceToken();
         if (mounted) {
           setState(() {
             _user = user;
@@ -70,8 +89,15 @@ class _DokterAzraAppState extends State<DokterAzraApp> {
   }
 
   @override
+  void dispose() {
+    FcmService.disposeListeners();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      scaffoldMessengerKey: _messengerKey,
       title: 'DokterAzra',
       debugShowCheckedModeBanner: false,
       theme: AzraTheme.light(),
@@ -88,7 +114,7 @@ class _DokterAzraAppState extends State<DokterAzraApp> {
 
   Widget _buildHome() {
     if (_bootstrapping) {
-      return _buildSplashScreen();
+      return const SplashScreen();
     }
 
     if (_user == null) {
@@ -96,6 +122,7 @@ class _DokterAzraAppState extends State<DokterAzraApp> {
         api: _api,
         onLoginSuccess: (u) async {
           final savedScale = await LocalStorage.getString('font_scale');
+          await FcmService(_api).registerDeviceToken();
           if (!mounted) return;
           setState(() {
             _user = u;
@@ -128,118 +155,6 @@ class _DokterAzraAppState extends State<DokterAzraApp> {
         _user = null;
         _fontScale = 'normal';
       }),
-    );
-  }
-
-  Widget _buildSplashScreen() {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF1F5F9),
-      body: SafeArea(
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 448, maxHeight: 680),
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(32),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.12),
-                      blurRadius: 32,
-                      offset: const Offset(0, 16),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const SizedBox.shrink(),
-                    Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          margin: const EdgeInsets.only(bottom: 24),
-                          decoration: BoxDecoration(
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.08),
-                                blurRadius: 12,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
-                          ),
-                          child: Image.asset('assets/images/logo.png', width: 96, height: 96, fit: BoxFit.contain),
-                        ),
-                        const Text(
-                          'DokterAzra',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 30,
-                            fontWeight: FontWeight.w800,
-                            color: AzraColors.dark,
-                            letterSpacing: -0.5,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        const SizedBox(
-                          width: 260,
-                          child: Text(
-                            'Portal Mobile Dokter RS Azra Bogor',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w500,
-                              color: Color(0xFF64748B),
-                              height: 1.5,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            SizedBox(
-                              width: 16,
-                              height: 16,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2.2,
-                                color: AzraColors.pine,
-                              ),
-                            ),
-                            SizedBox(width: 8),
-                            Text(
-                              'Memuat ekosistem dokter...',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: AzraColors.pine,
-                              ),
-                            ),
-                          ],
-                        ),
-                        SizedBox(height: 16),
-                        Text(
-                          'Versi 1.0.0',
-                          style: TextStyle(fontSize: 11, color: Color(0xFF94A3B8)),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

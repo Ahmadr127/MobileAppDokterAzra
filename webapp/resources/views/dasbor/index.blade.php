@@ -235,7 +235,7 @@
                         <div class="min-w-0">
                             <div class="font-bold text-xs text-slate-800 truncate">{{ $item->doctor->full_name ?? 'Dokter' }}</div>
                             <div class="text-[11px] text-slate-500 mt-0.5">
-                                {{ $item->start_date->translatedFormat('d M') }} – {{ $item->end_date->translatedFormat('d M Y') }} · {{ $item->duration_days }} hari
+                                {{ $item->formattedDateLabel() }} · {{ $item->duration_days }} hari
                             </div>
                         </div>
                         <a href="{{ route('dashboard.leaves.show', $item->id) }}" class="text-[11px] font-bold text-azra-pine hover:underline shrink-0">Detail →</a>
@@ -298,7 +298,7 @@
                                 <div class="text-[11px] text-slate-500 uppercase">{{ $item->leave_reason_category }}</div>
                             </td>
                             <td class="py-3 px-4 whitespace-nowrap">
-                                <div class="font-semibold text-slate-700">{{ $item->start_date->translatedFormat('d M') }} – {{ $item->end_date->translatedFormat('d M Y') }}</div>
+                                <div class="font-semibold text-slate-700">{{ $item->formattedDateLabel() }}</div>
                                 <div class="text-[11px] text-slate-500 tabular-nums">{{ $item->duration_days }} hari kerja</div>
                             </td>
                             <td class="py-3 px-4">

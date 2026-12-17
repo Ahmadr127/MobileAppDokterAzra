@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    'firebase' => [
+        'enabled' => env('FCM_ENABLED', true),
+        'credentials' => env('FIREBASE_CREDENTIALS', storage_path('app/firebase/firebase-auth.json')),
+    ],
+
 ];

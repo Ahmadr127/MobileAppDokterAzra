@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\DashboardApiController;
+use App\Http\Controllers\Api\V1\DeviceTokenController;
 use App\Http\Controllers\Api\V1\DoctorPortalController;
 use Illuminate\Support\Facades\Route;
 
@@ -12,6 +13,8 @@ Route::prefix('v1')->group(function () {
         Route::get('/auth/me', [AuthController::class, 'me']);
         Route::post('/auth/logout', [AuthController::class, 'logout']);
         Route::patch('/account/settings', [AuthController::class, 'updateSettings']);
+        Route::post('/device-tokens', [DeviceTokenController::class, 'store']);
+        Route::delete('/device-tokens', [DeviceTokenController::class, 'destroy']);
 
         // Portal Dokter & Ketua KSM
         Route::prefix('doctor')->middleware('permission:portal:doctor')->group(function () {
@@ -122,6 +125,9 @@ Route::prefix('v1')->group(function () {
                 ->middleware('permission:workflow:edit');
             Route::delete('/workflows/{id}', [DashboardApiController::class, 'destroyWorkflow'])
                 ->middleware('permission:workflow:delete');
+
+            Route::get('/audit-logs', [DashboardApiController::class, 'auditLogs'])
+                ->middleware('permission:audit_log:view');
         });
     });
 });

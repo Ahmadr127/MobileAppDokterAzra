@@ -48,6 +48,8 @@ enum PermissionName: string
     case RoleEdit = 'role:edit';
     case RoleDelete = 'role:delete';
 
+    case AuditLogView = 'audit_log:view';
+
     public function group(): string
     {
         return match ($this) {
@@ -86,6 +88,7 @@ enum PermissionName: string
             self::RoleCreate,
             self::RoleEdit,
             self::RoleDelete => 'role',
+            self::AuditLogView => 'audit_log',
         };
     }
 
@@ -127,6 +130,7 @@ enum PermissionName: string
             self::RoleCreate => 'Membuat role baru',
             self::RoleEdit => 'Mengubah role dan penetapan permission',
             self::RoleDelete => 'Menghapus role kustom',
+            self::AuditLogView => 'Melihat riwayat Audit Log aktivitas sistem',
         };
     }
 

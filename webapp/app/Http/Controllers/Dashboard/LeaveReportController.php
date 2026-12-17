@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Dashboard;
 use App\Http\Controllers\Controller;
 use App\Models\Doctor;
 use App\Models\LeaveRequest;
+use App\Services\SimpleXlsxWriter;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -27,6 +28,81 @@ class LeaveReportController extends Controller
         return response($pdf->output(), 200, [
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => "inline; filename=\"laporan-cuti-dokter-{$filePeriod}.pdf\"",
+        ]);
+    }
+
+    public function exportExcel(Request $request)
+    {
+        $data = $this->buildReportData($request);
+        $filePeriod = $data['period'] === 'all' ? 'semua-periode' : $data['period'];
+
+        $detailRows = [[
+            'No',
+            'Nama Dokter',
+            'KSM',
+            'Tanggal Cuti',
+            'Durasi (Hari)',
+            'Kategori Alasan',
+            'Alasan Tambahan',
+            'Pengganti Poli',
+            'Pengganti IGD',
+            'Pengganti Visite',
+            'Status',
+            'Tanggal Pengajuan',
+        ]];
+
+        foreach ($data['leaves']->values() as $idx => $leave) {
+            /** @var LeaveRequest $leave */
+            $detailRows[] = [
+                $idx + 1,
+                $leave->doctor?->full_name ?? '-',
+                $leave->doctor?->ksm_name ?? '-',
+                $leave->formattedDateLabel(),
+                (int) $leave->duration_days,
+                strtoupper((string) $leave->leave_reason_category),
+                $leave->custom_leave_reason ?? '-',
+                $leave->poliReplacementDoctor?->full_name ?? '-',
+                $leave->effectiveIgdReplacementDoctor()?->full_name ?? '-',
+                $leave->effectiveVisiteReplacementDoctor()?->full_name ?? '-',
+                strtoupper((string) $leave->status),
+                $leave->submitted_at?->format('Y-m-d H:i') ?? '-',
+            ];
+        }
+
+        $summaryRows = [[
+            'No',
+            'Nama Dokter',
+            'Spesialisasi',
+            'Total Pengajuan',
+            'Disetujui',
+            'Proses',
+            'Ditolak',
+            'Dibatalkan',
+            'Total Hari Disetujui',
+        ]];
+
+        foreach ($data['doctorSummaries'] as $idx => $row) {
+            $summaryRows[] = [
+                $idx + 1,
+                $row['doctor_name'],
+                $row['specialty'],
+                (int) $row['total_requests'],
+                (int) $row['approved_count'],
+                (int) $row['pending_count'],
+                (int) $row['rejected_count'],
+                (int) $row['cancelled_count'],
+                (int) $row['approved_days'],
+            ];
+        }
+
+        $xlsx = SimpleXlsxWriter::build([
+            ['name' => 'Detail Cuti Dokter', 'rows' => $detailRows],
+            ['name' => 'Ringkasan Dokter', 'rows' => $summaryRows],
+        ]);
+
+        return response($xlsx, 200, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Content-Disposition' => "attachment; filename=\"laporan-cuti-dokter-{$filePeriod}.xlsx\"",
         ]);
     }
 

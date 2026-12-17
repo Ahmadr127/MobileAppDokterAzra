@@ -8,6 +8,7 @@ use App\Http\Controllers\Web\JasmedController;
 use App\Http\Controllers\Web\LeaveController;
 use App\Http\Controllers\Web\NotificationController;
 use App\Http\Controllers\Web\AccountController;
+use App\Http\Controllers\Dashboard\AuditLogController;
 use App\Http\Controllers\Dashboard\DashboardHomeController;
 use App\Http\Controllers\Dashboard\DashboardNotificationController;
 use App\Http\Controllers\Dashboard\LeaveApprovalController;
@@ -98,6 +99,7 @@ Route::prefix('dashboard')->name('dashboard.')->middleware(['web', 'auth', 'perm
     Route::middleware('permission:leave:report')->group(function () {
         Route::get('/laporan-cuti', [LeaveReportController::class, 'index'])->name('leave-reports.index');
         Route::get('/laporan-cuti/pdf', [LeaveReportController::class, 'exportPdf'])->name('leave-reports.pdf');
+        Route::get('/laporan-cuti/excel', [LeaveReportController::class, 'exportExcel'])->name('leave-reports.excel');
     });
 
     // Kelola Workflow Approval Dinamis (Granular: workflow:*)
@@ -151,4 +153,7 @@ Route::prefix('dashboard')->name('dashboard.')->middleware(['web', 'auth', 'perm
     Route::patch('/users/{id}', [UserManagementController::class, 'update'])->middleware('permission:user:edit')->name('users.update');
     Route::patch('/users/{id}/restore', [UserManagementController::class, 'restore'])->middleware('permission:user:restore')->name('users.restore');
     Route::delete('/users/{id}', [UserManagementController::class, 'destroy'])->middleware('permission:user:delete')->name('users.destroy');
+
+    // Audit Log Sistem (Granular: audit_log:view)
+    Route::get('/audit-log', [AuditLogController::class, 'index'])->middleware('permission:audit_log:view')->name('audit-logs.index');
 });

@@ -75,7 +75,7 @@
         </tr>
         <tr>
             <th>Tanggal &amp; Durasi Cuti</th>
-            <td><strong>{{ $leave->start_date->translatedFormat('d F Y') }} s/d {{ $leave->end_date->translatedFormat('d F Y') }} ({{ $leave->duration_days }} Hari Kerja)</strong></td>
+            <td><strong>{{ $leave->formattedDateLabel() }} ({{ $leave->duration_days }} Hari Kerja)</strong></td>
         </tr>
         <tr>
             <th>Alasan Cuti</th>

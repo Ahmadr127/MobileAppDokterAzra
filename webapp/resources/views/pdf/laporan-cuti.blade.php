@@ -140,7 +140,7 @@
                     <span style="color: #64748b; font-size: 8.5px;">{{ $item->doctor->specialty ?? '-' }}</span>
                 </td>
                 <td>
-                    {{ $item->start_date->translatedFormat('d M') }} – {{ $item->end_date->translatedFormat('d M Y') }}<br>
+                    {{ $item->formattedDateLabel() }}<br>
                     <strong>{{ $item->duration_days }} Hari</strong>
                 </td>
                 <td>

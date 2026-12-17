@@ -64,9 +64,22 @@ class LeaveWorkflowService
      */
     public function submit(Doctor $doctor, array $validated, ?UploadedFile $attachment = null): LeaveRequest
     {
-        $startDate = Carbon::parse($validated['start_date']);
-        $endDate = Carbon::parse($validated['end_date']);
-        $durationDays = (int) $startDate->diffInDays($endDate, true) + 1;
+        $dateMode = $validated['date_mode'] ?? 'range';
+        if ($dateMode === 'dates' && !empty($validated['selected_dates'])) {
+            $leaveDates = array_values(array_unique(array_map(
+                fn ($d) => Carbon::parse((string) $d)->toDateString(),
+                (array) $validated['selected_dates']
+            )));
+            sort($leaveDates);
+            $startDate = Carbon::parse($leaveDates[0]);
+            $endDate = Carbon::parse($leaveDates[count($leaveDates) - 1]);
+            $durationDays = count($leaveDates);
+        } else {
+            $leaveDates = null;
+            $startDate = Carbon::parse($validated['start_date']);
+            $endDate = Carbon::parse($validated['end_date']);
+            $durationDays = (int) $startDate->diffInDays($endDate, true) + 1;
+        }
         $workflow = $this->resolveWorkflowForDuration($durationDays);
 
         $ketuaKsmRole = Role::where('name', UserRole::KetuaKsm->value)->first();
@@ -126,13 +139,14 @@ class LeaveWorkflowService
 
         $firstStep = $stepsToCreate[0];
 
-        return DB::transaction(function () use ($doctor, $validated, $startDate, $endDate, $durationDays, $attachment, $workflow, $stepsToCreate, $firstStep, $hasChairInKsm) {
+        return DB::transaction(function () use ($doctor, $validated, $startDate, $endDate, $leaveDates, $durationDays, $attachment, $workflow, $stepsToCreate, $firstStep, $hasChairInKsm) {
             $leave = LeaveRequest::create([
                 'doctor_id' => $doctor->id,
                 'leave_reason_category' => $validated['leave_reason_category'],
                 'custom_leave_reason' => $validated['custom_leave_reason'] ?? null,
                 'start_date' => $startDate->toDateString(),
                 'end_date' => $endDate->toDateString(),
+                'leave_dates' => $leaveDates,
                 'duration_days' => $durationDays,
                 'poli_replacement_doctor_id' => $validated['poli_replacement_doctor_id'] ?? null,
                 'igd_replacement_doctor_id' => $validated['igd_replacement_doctor_id'] ?? null,

@@ -41,7 +41,7 @@
                     <div class="min-w-0">
                         <div class="font-bold text-sm text-slate-800 truncate">{{ $assignment->doctor->full_name ?? 'Dokter RS Azra' }}</div>
                         <div class="text-xs text-slate-500 mt-0.5">
-                            {{ $assignment->start_date->translatedFormat('d M') }} – {{ $assignment->end_date->translatedFormat('d M Y') }}
+                            {{ $assignment->formattedDateLabel() }}
                             <span class="mx-1 text-slate-300">&bull;</span>
                             <span class="font-semibold text-azra-pine">{{ $assignment->duration_days }} Hari</span>
                         </div>
@@ -82,7 +82,7 @@
                     <div class="min-w-0">
                         <div class="font-bold text-sm text-slate-800 truncate">{{ $leave->doctor->full_name }}</div>
                         <div class="text-xs text-slate-500 mt-0.5">
-                            {{ $leave->start_date->translatedFormat('d M') }} – {{ $leave->end_date->translatedFormat('d M Y') }}
+                            {{ $leave->formattedDateLabel() }}
                             <span class="mx-1 text-slate-300">&bull;</span>
                             <span class="font-semibold text-azra-pine">{{ $leave->duration_days }} Hari</span>
                         </div>
@@ -158,7 +158,7 @@
                             {{ $pendingLeave->custom_leave_reason ?? ucfirst($pendingLeave->leave_reason_category) }}
                         </div>
                         <div class="text-xs text-slate-500 mt-0.5">
-                            {{ $pendingLeave->start_date->translatedFormat('d M') }} – {{ $pendingLeave->end_date->translatedFormat('d M Y') }}
+                            {{ $pendingLeave->formattedDateLabel() }}
                             <span class="mx-1 text-slate-300">&bull;</span>
                             <span class="font-semibold text-azra-pine">{{ $pendingLeave->duration_days }} Hari</span>
                         </div>

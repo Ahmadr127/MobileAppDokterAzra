@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
-import '../config/api_config.dart';
+import '../constants/api_config.dart';
 import '../storage/local_storage.dart';
 
 class ApiException implements Exception {

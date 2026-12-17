@@ -46,8 +46,26 @@
         @csrf
 
         <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-2xs space-y-4">
-            <!-- 1 & 2. Tanggal Mulai & Tanggal Selesai (Berurutan, mulai Hari H) -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <!-- Pilihan Mode Tanggal Cuti -->
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                    Pilih Jenis Tanggal Cuti <span class="text-rose-500">*</span>
+                </label>
+                <input type="hidden" name="date_mode" id="date_mode" value="{{ old('date_mode', 'range') }}">
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" id="mode_range_btn"
+                        class="px-3 py-2 rounded-xl border text-xs font-bold transition cursor-pointer">
+                        Rentang Tanggal
+                    </button>
+                    <button type="button" id="mode_dates_btn"
+                        class="px-3 py-2 rounded-xl border text-xs font-bold transition cursor-pointer">
+                        Pilih Pertanggal
+                    </button>
+                </div>
+            </div>
+
+            <!-- Opsi 1: 1 & 2. Tanggal Mulai & Tanggal Selesai (Berurutan, mulai Hari H) -->
+            <div id="range_dates_wrapper" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div class="relative" data-date-picker="start_date">
                     <label for="start_date_display" class="block text-xs font-bold text-slate-700 mb-1">
                         1. Tanggal Mulai <span class="text-rose-500">*</span>
@@ -72,6 +90,24 @@
                     </button>
                     <div id="end_date_panel" class="hidden absolute right-0 sm:left-0 z-40 mt-1.5 w-68 bg-white border border-slate-200 rounded-2xl shadow-xl p-3"></div>
                 </div>
+            </div>
+
+            <!-- Opsi 2: Pilih Pertanggal (Multi-date) -->
+            <div id="multi_dates_wrapper" class="hidden space-y-2.5">
+                <div class="relative">
+                    <label for="multi_dates_display" class="block text-xs font-bold text-slate-700 mb-1">
+                        1. Pilih Tanggal Cuti <span class="text-rose-500">*</span>
+                        <span class="font-normal text-slate-400">(klik tanggal satu per satu, misal 1, 5, 7)</span>
+                    </label>
+                    <button type="button" id="multi_dates_display"
+                        class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-left flex items-center justify-between gap-2 text-slate-400 hover:border-azra-pine/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-azra-pine focus:border-azra-pine transition cursor-pointer">
+                        <span id="multi_dates_text" class="truncate">Pilih satu atau beberapa tanggal</span>
+                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                    </button>
+                    <div id="multi_dates_panel" class="hidden absolute left-0 z-40 mt-1.5 w-72 bg-white border border-slate-200 rounded-2xl shadow-xl p-3"></div>
+                </div>
+                <div id="multi_dates_chips" class="flex flex-wrap gap-1.5"></div>
+                <div id="multi_dates_inputs"></div>
             </div>
 
             <!-- 3. Kategori Alasan -->
@@ -142,6 +178,18 @@
 </div>
 
 <script>
+    const dateModeInput = document.getElementById('date_mode');
+    const modeRangeBtn = document.getElementById('mode_range_btn');
+    const modeDatesBtn = document.getElementById('mode_dates_btn');
+    const rangeDatesWrapper = document.getElementById('range_dates_wrapper');
+    const multiDatesWrapper = document.getElementById('multi_dates_wrapper');
+    const multiDatesDisplay = document.getElementById('multi_dates_display');
+    const multiDatesText = document.getElementById('multi_dates_text');
+    const multiDatesPanel = document.getElementById('multi_dates_panel');
+    const multiDatesChips = document.getElementById('multi_dates_chips');
+    const multiDatesInputs = document.getElementById('multi_dates_inputs');
+    let selectedDatesList = (@json(old('selected_dates', [])) || []).filter(Boolean).sort();
+
     const startDateInput = document.getElementById('start_date');
     const startDateDisplay = document.getElementById('start_date_display');
     const startDateText = document.getElementById('start_date_text');
@@ -174,16 +222,24 @@
     }
 
     function isDateBlocked(dateStr) {
-        return blockedLeaveRanges.some((r) => dateStr >= r.start && dateStr <= r.end);
+        return blockedLeaveRanges.some((r) => {
+            if (Array.isArray(r.dates) && r.dates.length > 0) {
+                return r.dates.includes(dateStr);
+            }
+            return dateStr >= r.start && dateStr <= r.end;
+        });
     }
 
     function getMaxEndDateForStart(startStr) {
         if (!startStr) return null;
         let nextBlockedStart = null;
         blockedLeaveRanges.forEach((r) => {
-            if (r.start > startStr && (!nextBlockedStart || r.start < nextBlockedStart)) {
-                nextBlockedStart = r.start;
-            }
+            const dates = (Array.isArray(r.dates) && r.dates.length > 0) ? r.dates : [r.start];
+            dates.forEach((dStr) => {
+                if (dStr > startStr && (!nextBlockedStart || dStr < nextBlockedStart)) {
+                    nextBlockedStart = dStr;
+                }
+            });
         });
         if (!nextBlockedStart) return null;
         const d = new Date(nextBlockedStart + 'T00:00:00');
@@ -193,7 +249,12 @@
 
     function findOverlapForRange(startStr, endStr) {
         if (!startStr || !endStr) return null;
-        return blockedLeaveRanges.find((r) => r.start <= endStr && r.end >= startStr) || null;
+        return blockedLeaveRanges.find((r) => {
+            if (Array.isArray(r.dates) && r.dates.length > 0) {
+                return r.dates.some((d) => d >= startStr && d <= endStr);
+            }
+            return r.start <= endStr && r.end >= startStr;
+        }) || null;
     }
 
     function syncDateButtonText(inputEl, displayEl, textEl) {
@@ -355,8 +416,13 @@
     }
 
     function updateDurationBadge() {
-        if (!durationBadge || !startDateInput || !endDateInput) return;
-        if (startDateInput.value && endDateInput.value && endDateInput.value >= startDateInput.value) {
+        if (!durationBadge) return;
+        const mode = dateModeInput?.value || 'range';
+        if (mode === 'dates') {
+            durationBadge.textContent = selectedDatesList.length > 0 ? `${selectedDatesList.length} Hari` : '-';
+            return;
+        }
+        if (startDateInput && endDateInput && startDateInput.value && endDateInput.value && endDateInput.value >= startDateInput.value) {
             const start = new Date(startDateInput.value + 'T00:00:00');
             const end = new Date(endDateInput.value + 'T00:00:00');
             const diffDays = Math.round((end - start) / (1000 * 60 * 60 * 24)) + 1;
@@ -364,6 +430,141 @@
         } else {
             durationBadge.textContent = '-';
         }
+    }
+
+    function syncMultiDatesUI() {
+        if (!multiDatesChips || !multiDatesInputs || !multiDatesText || !multiDatesDisplay) return;
+        selectedDatesList = Array.from(new Set(selectedDatesList)).sort();
+        multiDatesInputs.innerHTML = selectedDatesList
+            .map((d) => `<input type="hidden" name="selected_dates[]" value="${d}">`)
+            .join('');
+
+        if (selectedDatesList.length === 0) {
+            multiDatesText.textContent = 'Pilih satu atau beberapa tanggal';
+            multiDatesDisplay.classList.add('text-slate-400');
+            multiDatesDisplay.classList.remove('text-slate-800', 'font-medium');
+            multiDatesChips.innerHTML = '';
+        } else {
+            multiDatesText.textContent = `${selectedDatesList.length} tanggal dipilih`;
+            multiDatesDisplay.classList.remove('text-slate-400');
+            multiDatesDisplay.classList.add('text-slate-800', 'font-medium');
+            multiDatesChips.innerHTML = selectedDatesList.map((d) => `
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-azra-mint text-azra-pine text-[11px] font-bold">
+                    ${formatDisplayDate(d)}
+                    <button type="button" data-remove-date="${d}" class="hover:text-rose-600 cursor-pointer">&times;</button>
+                </span>
+            `).join('');
+            multiDatesChips.querySelectorAll('[data-remove-date]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const target = btn.getAttribute('data-remove-date');
+                    selectedDatesList = selectedDatesList.filter((x) => x !== target);
+                    syncMultiDatesUI();
+                    syncSequentialFlow();
+                });
+            });
+        }
+    }
+
+    function initMultiDatePicker() {
+        if (!multiDatesDisplay || !multiDatesPanel) return;
+        const base = new Date((selectedDatesList[0] || realtimeMinDate) + 'T00:00:00');
+        let viewYear = base.getFullYear();
+        let viewMonth = base.getMonth();
+
+        function renderMultiCalendar() {
+            const firstDayOfMonth = new Date(viewYear, viewMonth, 1).getDay();
+            const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+            const minParts = realtimeMinDate.split('-').map(Number);
+            const isPrevDisabled = viewYear < minParts[0] || (viewYear === minParts[0] && viewMonth <= (minParts[1] - 1));
+
+            let html = `
+                <div class="flex items-center justify-between mb-2.5">
+                    <button type="button" data-mcal-prev ${isPrevDisabled ? 'disabled' : ''}
+                        class="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                    </button>
+                    <span class="text-xs font-bold text-slate-800">${monthNamesId[viewMonth]} ${viewYear}</span>
+                    <button type="button" data-mcal-next
+                        class="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100 cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                    </button>
+                </div>
+                <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-400 mb-1">
+                    ${dayNamesId.map((d) => `<div>${d}</div>`).join('')}
+                </div>
+                <div class="grid grid-cols-7 gap-1 text-center text-xs">
+            `;
+            for (let i = 0; i < firstDayOfMonth; i++) html += '<div></div>';
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const ymd = toYmd(viewYear, viewMonth, day);
+                const disabledByMin = ymd < realtimeMinDate;
+                const disabledByLeave = isDateBlocked(ymd);
+                const isDisabled = disabledByMin || disabledByLeave;
+                const isSelected = selectedDatesList.includes(ymd);
+
+                let btnClass = 'h-8 w-full rounded-lg text-xs font-semibold transition flex items-center justify-center ';
+                if (isSelected) {
+                    btnClass += 'bg-azra-pine text-white shadow-2xs cursor-pointer';
+                } else if (disabledByLeave) {
+                    btnClass += 'bg-slate-100 text-slate-300 line-through cursor-not-allowed';
+                } else if (isDisabled) {
+                    btnClass += 'text-slate-300 cursor-not-allowed';
+                } else {
+                    btnClass += 'text-slate-700 hover:bg-azra-mint hover:text-azra-pine cursor-pointer';
+                }
+                html += `<button type="button" data-mcal-date="${ymd}" ${isDisabled ? 'disabled' : ''} class="${btnClass}">${day}</button>`;
+            }
+            html += '</div><div class="mt-2 pt-2 border-t border-slate-100 flex justify-end"><button type="button" data-mcal-done class="px-3 py-1 bg-azra-pine text-white text-[11px] font-bold rounded-lg cursor-pointer">Selesai</button></div>';
+            multiDatesPanel.innerHTML = html;
+
+            multiDatesPanel.querySelector('[data-mcal-prev]')?.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (viewMonth === 0) { viewMonth = 11; viewYear -= 1; } else { viewMonth -= 1; }
+                renderMultiCalendar();
+            });
+            multiDatesPanel.querySelector('[data-mcal-next]')?.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (viewMonth === 11) { viewMonth = 0; viewYear += 1; } else { viewMonth += 1; }
+                renderMultiCalendar();
+            });
+            multiDatesPanel.querySelector('[data-mcal-done]')?.addEventListener('click', (e) => {
+                e.stopPropagation();
+                multiDatesPanel.classList.add('hidden');
+            });
+            multiDatesPanel.querySelectorAll('[data-mcal-date]:not([disabled])').forEach((btn) => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const d = btn.getAttribute('data-mcal-date');
+                    if (!d) return;
+                    if (selectedDatesList.includes(d)) {
+                        selectedDatesList = selectedDatesList.filter((x) => x !== d);
+                    } else {
+                        selectedDatesList.push(d);
+                    }
+                    syncMultiDatesUI();
+                    renderMultiCalendar();
+                    syncSequentialFlow();
+                });
+            });
+        }
+
+        multiDatesDisplay.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isHidden = multiDatesPanel.classList.contains('hidden');
+            if (isHidden) {
+                renderMultiCalendar();
+                multiDatesPanel.classList.remove('hidden');
+            } else {
+                multiDatesPanel.classList.add('hidden');
+            }
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!multiDatesPanel.contains(e.target) && !multiDatesDisplay.contains(e.target)) {
+                multiDatesPanel.classList.add('hidden');
+            }
+        });
     }
 
     function setPickersDisabled(disabled) {
@@ -389,37 +590,64 @@
         });
     }
 
+    function setDateMode(mode) {
+        if (!dateModeInput) return;
+        dateModeInput.value = mode;
+        const isDates = mode === 'dates';
+        if (modeRangeBtn) {
+            modeRangeBtn.className = `px-3 py-2 rounded-xl border text-xs font-bold transition cursor-pointer ${!isDates ? 'bg-azra-pine text-white border-azra-pine' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}`;
+        }
+        if (modeDatesBtn) {
+            modeDatesBtn.className = `px-3 py-2 rounded-xl border text-xs font-bold transition cursor-pointer ${isDates ? 'bg-azra-pine text-white border-azra-pine' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}`;
+        }
+        rangeDatesWrapper?.classList.toggle('hidden', isDates);
+        multiDatesWrapper?.classList.toggle('hidden', !isDates);
+        if (startDateInput) startDateInput.required = !isDates;
+        if (endDateInput) endDateInput.required = !isDates;
+        syncMultiDatesUI();
+        syncSequentialFlow();
+    }
+
+    modeRangeBtn?.addEventListener('click', () => setDateMode('range'));
+    modeDatesBtn?.addEventListener('click', () => setDateMode('dates'));
+
     function syncSequentialFlow() {
+        const mode = dateModeInput?.value || 'range';
         const endDateWrapper = document.getElementById('end_date_wrapper');
         const categorySection = document.getElementById('category_section');
-        const startVal = startDateInput?.value.trim() || '';
-        const hasValidStart = startVal !== '' && startVal >= realtimeMinDate && !isDateBlocked(startVal);
-        syncDateButtonText(startDateInput, startDateDisplay, startDateText);
+        let hasValidDates = false;
 
-        // Step 2: Tanggal Selesai aktif hanya jika Tanggal Mulai valid
-        if (endDateWrapper) {
-            endDateWrapper.classList.toggle('opacity-50', !hasValidStart);
-        }
-        if (endDateInput && endDateDisplay) {
-            endDateDisplay.disabled = !hasValidStart;
-            if (!hasValidStart) {
-                endDateInput.value = '';
-                endDateInput.min = realtimeMinDate;
-                endDatePanel?.classList.add('hidden');
-            } else {
-                endDateInput.min = startVal;
-                if (endDateInput.value && (endDateInput.value < startVal || findOverlapForRange(startVal, endDateInput.value))) {
-                    endDateInput.value = '';
-                }
+        if (mode === 'dates') {
+            hasValidDates = selectedDatesList.length > 0 && selectedDatesList.every((d) => d >= realtimeMinDate && !isDateBlocked(d));
+        } else {
+            const startVal = startDateInput?.value.trim() || '';
+            const hasValidStart = startVal !== '' && startVal >= realtimeMinDate && !isDateBlocked(startVal);
+            syncDateButtonText(startDateInput, startDateDisplay, startDateText);
+
+            if (endDateWrapper) {
+                endDateWrapper.classList.toggle('opacity-50', !hasValidStart);
             }
-            syncDateButtonText(endDateInput, endDateDisplay, endDateText);
-        }
+            if (endDateInput && endDateDisplay) {
+                endDateDisplay.disabled = !hasValidStart;
+                if (!hasValidStart) {
+                    endDateInput.value = '';
+                    endDateInput.min = realtimeMinDate;
+                    endDatePanel?.classList.add('hidden');
+                } else {
+                    endDateInput.min = startVal;
+                    if (endDateInput.value && (endDateInput.value < startVal || findOverlapForRange(startVal, endDateInput.value))) {
+                        endDateInput.value = '';
+                    }
+                }
+                syncDateButtonText(endDateInput, endDateDisplay, endDateText);
+            }
 
-        const endVal = endDateInput?.value.trim() || '';
-        const hasValidDates = hasValidStart
-            && endVal !== ''
-            && endVal >= startVal
-            && !findOverlapForRange(startVal, endVal);
+            const endVal = endDateInput?.value.trim() || '';
+            hasValidDates = hasValidStart
+                && endVal !== ''
+                && endVal >= startVal
+                && !findOverlapForRange(startVal, endVal);
+        }
 
         // Step 3: Kategori Alasan aktif hanya jika Tanggal Mulai & Selesai valid
         if (categorySection) {
@@ -467,6 +695,8 @@
 
     initCalendarPicker('start');
     initCalendarPicker('end');
+    initMultiDatePicker();
+    setDateMode(dateModeInput?.value || 'range');
 
     const replacementDoctorsUrl = "{{ route('leaves.replacement-doctors') }}";
 

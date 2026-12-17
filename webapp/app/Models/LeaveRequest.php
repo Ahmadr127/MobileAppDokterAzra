@@ -18,6 +18,7 @@ class LeaveRequest extends Model
         'custom_leave_reason',
         'start_date',
         'end_date',
+        'leave_dates',
         'duration_days',
         'poli_replacement_doctor_id',
         'igd_replacement_doctor_id',
@@ -35,6 +36,7 @@ class LeaveRequest extends Model
     protected $casts = [
         'start_date' => 'date',
         'end_date' => 'date',
+        'leave_dates' => 'array',
         'duration_days' => 'integer',
         'current_step_order' => 'integer',
         'submitted_at' => 'datetime',
@@ -44,6 +46,54 @@ class LeaveRequest extends Model
     public function doctor()
     {
         return $this->belongsTo(Doctor::class)->withTrashed();
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function effectiveDates(): array
+    {
+        if (is_array($this->leave_dates) && count($this->leave_dates) > 0) {
+            $dates = array_values(array_unique(array_map(
+                fn ($d) => \Carbon\Carbon::parse((string) $d)->toDateString(),
+                $this->leave_dates
+            )));
+            sort($dates);
+
+            return $dates;
+        }
+
+        $dates = [];
+        $cursor = $this->start_date->copy();
+        while ($cursor->lte($this->end_date)) {
+            $dates[] = $cursor->toDateString();
+            $cursor->addDay();
+        }
+
+        return $dates;
+    }
+
+    public function formattedDateLabel(): string
+    {
+        if (is_array($this->leave_dates) && count($this->leave_dates) > 0) {
+            $dates = $this->effectiveDates();
+            if (count($dates) === 1) {
+                return \Carbon\Carbon::parse($dates[0])->translatedFormat('d M Y');
+            }
+
+            $parts = array_map(
+                fn (string $d) => \Carbon\Carbon::parse($d)->translatedFormat('d M'),
+                $dates
+            );
+
+            return implode(', ', $parts) . ' ' . \Carbon\Carbon::parse($dates[count($dates) - 1])->format('Y');
+        }
+
+        if ($this->start_date->toDateString() === $this->end_date->toDateString()) {
+            return $this->start_date->translatedFormat('d M Y');
+        }
+
+        return $this->start_date->translatedFormat('d M') . ' – ' . $this->end_date->translatedFormat('d M Y');
     }
 
     public function poliReplacementDoctor()

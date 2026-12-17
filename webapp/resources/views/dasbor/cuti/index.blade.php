@@ -175,7 +175,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-slate-50 rounded-xl p-3 text-xs border border-slate-200/60">
                     <div>
                         <span class="text-[11px] text-slate-400 block">Tanggal & Durasi</span>
-                        <span class="font-semibold text-slate-800">{{ $item->start_date->translatedFormat('d M') }} - {{ $item->end_date->translatedFormat('d M Y') }}</span>
+                        <span class="font-semibold text-slate-800">{{ $item->formattedDateLabel() }}</span>
                         <span class="text-[11px] text-emerald-600 font-bold ml-1">({{ $item->duration_days }} Hari)</span>
                     </div>
                     <div>
@@ -277,7 +277,7 @@
                             <div class="text-[11px] text-slate-500">{{ $item->doctor->specialty }}</div>
                         </td>
                         <td class="py-3.5 px-4">
-                            <div class="font-semibold text-slate-800">{{ $item->start_date->translatedFormat('d M') }} - {{ $item->end_date->translatedFormat('d M Y') }}</div>
+                            <div class="font-semibold text-slate-800">{{ $item->formattedDateLabel() }}</div>
                             <div class="text-[11px] text-emerald-600 font-bold">{{ $item->duration_days }} Hari Kerja</div>
                         </td>
                         <td class="py-3.5 px-4">
