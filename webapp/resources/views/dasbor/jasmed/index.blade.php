@@ -82,7 +82,7 @@
                     :hidden-params="['status' => request('status')]" />
                 @if($canCreate)
                     <button type="button" onclick="openCreateJasmedModal()"
-                        class="bg-azra-pine hover:bg-azra-dark text-white font-bold px-3.5 py-2 rounded-xl text-xs shadow-xs cursor-pointer inline-flex items-center space-x-1.5 transition shrink-0">
+                        class="bg-[#007774] hover:bg-[#094745] text-white font-bold px-3.5 py-2 rounded-xl text-xs shadow-xs cursor-pointer inline-flex items-center space-x-1.5 transition shrink-0">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
                         <span>Tambah Jasmed</span>
                     </button>
@@ -137,7 +137,7 @@
                         data-confirm-cancel="Tidak">
                         @csrf
                         @method('PATCH')
-                        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-3 rounded-xl text-xs cursor-pointer transition">Cairkan Dana</button>
+                        <button type="submit" class="w-full bg-[#007774] hover:bg-[#094745] text-white font-bold py-2 px-3 rounded-xl text-xs cursor-pointer transition">Cairkan Dana</button>
                     </form>
                     @endif
 
@@ -225,7 +225,7 @@
                                     data-confirm-cancel="Tidak">
                                     @csrf
                                     @method('PATCH')
-                                    <button type="submit" class="h-8 px-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg text-[11px] cursor-pointer inline-flex items-center gap-1 transition">
+                                    <button type="submit" class="h-8 px-2.5 bg-[#007774] hover:bg-[#094745] text-white font-semibold rounded-lg text-[11px] cursor-pointer inline-flex items-center gap-1 transition">
                                         <span>Cairkan</span>
                                     </button>
                                 </form>
@@ -322,7 +322,7 @@
         </div>
         <div class="flex justify-end gap-2 pt-2">
             <button type="button" onclick="closeCreateJasmedModal()" class="px-4 py-2 border border-slate-200 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer">Batal</button>
-            <button type="submit" class="px-4 py-2 bg-azra-pine hover:bg-azra-dark text-white rounded-xl text-xs font-bold shadow-2xs cursor-pointer">Simpan Jasmed</button>
+            <button type="submit" class="px-4 py-2 bg-[#007774] hover:bg-[#094745] text-white rounded-xl text-xs font-bold shadow-2xs cursor-pointer">Simpan Jasmed</button>
         </div>
     </form>
 </x-forms.modal>
@@ -374,7 +374,7 @@
         </div>
         <div class="flex justify-end gap-2 pt-2">
             <button type="button" onclick="closeEditJasmedModal()" class="px-4 py-2 border border-slate-200 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer">Batal</button>
-            <button type="submit" class="px-4 py-2 bg-azra-pine hover:bg-azra-dark text-white rounded-xl text-xs font-bold shadow-2xs cursor-pointer">Simpan Perubahan</button>
+            <button type="submit" class="px-4 py-2 bg-[#007774] hover:bg-[#094745] text-white rounded-xl text-xs font-bold shadow-2xs cursor-pointer">Simpan Perubahan</button>
         </div>
     </form>
 </x-forms.modal>

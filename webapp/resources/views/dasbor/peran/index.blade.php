@@ -55,7 +55,7 @@
             </div>
             @if($canCreateRole)
                 <a href="{{ route('dashboard.roles.create') }}"
-                    class="bg-azra-pine hover:bg-azra-dark text-white font-bold px-3.5 py-2 rounded-xl text-xs shadow-xs inline-flex items-center space-x-1.5 transition">
+                    class="bg-[#007774] hover:bg-[#094745] text-white font-bold px-3.5 py-2 rounded-xl text-xs shadow-xs inline-flex items-center space-x-1.5 transition">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
                     <span>Buat Role</span>
                 </a>

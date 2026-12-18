@@ -48,6 +48,7 @@ class AuthController extends Controller
             'target_type' => 'User',
             'target_id' => $user->id,
             'new_values' => ['device' => $deviceName],
+            'ip_address' => $request->ip(),
         ]);
 
         return response()->json([

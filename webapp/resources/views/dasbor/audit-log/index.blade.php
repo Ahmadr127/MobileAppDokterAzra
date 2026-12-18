@@ -56,7 +56,7 @@
 
                 <div class="flex items-center gap-2">
                     <button type="submit"
-                        class="flex-1 bg-azra-pine hover:bg-azra-dark text-white font-bold px-3.5 py-2 rounded-xl text-xs transition">
+                        class="flex-1 bg-[#007774] hover:bg-[#094745] text-white font-bold px-3.5 py-2 rounded-xl text-xs transition">
                         Filter
                     </button>
                     @if($search !== '' || $action !== '' || $targetType !== '')

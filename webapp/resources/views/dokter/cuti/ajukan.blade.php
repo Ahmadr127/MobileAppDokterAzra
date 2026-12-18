@@ -6,8 +6,8 @@
 @section('content')
 @php($minLeaveDate = \Carbon\Carbon::today()->format('Y-m-d'))
 <div class="min-h-[calc(100dvh-3.5rem)] flex flex-col gap-3.5">
-    <!-- Header Ringkas -->
-    <div class="flex items-center justify-between gap-2">
+    <!-- Header Ringkas (Sticky saat scroll) -->
+    <div class="sticky top-0 z-30 bg-[#F8FAFC]/95 backdrop-blur-xs py-2 -mx-1 px-1 flex items-center justify-between gap-2">
         <div class="flex items-center space-x-2.5 min-w-0">
             <a href="{{ route('leaves.index') }}" class="p-2 rounded-xl bg-white border border-slate-200 text-slate-600 hover:text-azra-pine hover:border-azra-pine/40 transition shadow-2xs shrink-0" title="Kembali">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
@@ -209,6 +209,7 @@
     const blockedLeaveRanges = @json($blockedLeaveRanges ?? []);
     const pickerIds = ['poli_replacement_select', 'igd_replacement_select', 'visite_replacement_select'];
     const monthNamesId = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    const shortMonthNamesId = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
     const dayNamesId = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
 
     function toYmd(year, monthZeroBased, day) {
@@ -218,7 +219,10 @@
     function formatDisplayDate(ymd) {
         if (!ymd) return 'dd/mm/yyyy';
         const [y, m, d] = ymd.split('-');
-        return `${d}/${m}/${y}`;
+        const monthIdx = parseInt(m, 10) - 1;
+        const dayNum = parseInt(d, 10);
+        if (Number.isNaN(monthIdx) || Number.isNaN(dayNum) || !shortMonthNamesId[monthIdx]) return `${d}/${m}/${y}`;
+        return `${dayNum} ${shortMonthNamesId[monthIdx]} ${y}`;
     }
 
     function isDateBlocked(dateStr) {

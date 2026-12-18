@@ -108,7 +108,7 @@
             Batal
         </a>
         <button type="submit"
-            class="px-5 py-2.5 rounded-xl bg-azra-pine hover:bg-azra-dark text-white font-bold text-xs shadow-xs cursor-pointer transition inline-flex items-center gap-1.5">
+            class="px-5 py-2.5 rounded-xl bg-[#007774] hover:bg-[#094745] text-white font-bold text-xs shadow-xs cursor-pointer transition inline-flex items-center gap-1.5">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
             <span>{{ $isEdit ? 'Simpan Perubahan' : 'Simpan Workflow' }}</span>
         </button>

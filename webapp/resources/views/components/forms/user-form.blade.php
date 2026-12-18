@@ -131,7 +131,7 @@
             Batal
         </a>
         <button type="submit" id="userFormSubmitBtn" {{ $initialHasRole ? '' : 'disabled' }}
-            class="px-5 py-2.5 rounded-xl bg-azra-pine hover:bg-azra-dark text-white font-bold text-xs shadow-xs disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed cursor-pointer transition inline-flex items-center space-x-1.5">
+            class="px-5 py-2.5 rounded-xl bg-[#007774] hover:bg-[#094745] text-white font-bold text-xs shadow-xs disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed cursor-pointer transition inline-flex items-center space-x-1.5">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
             <span>{{ $isEdit ? 'Simpan Perubahan' : 'Simpan User Baru' }}</span>
         </button>

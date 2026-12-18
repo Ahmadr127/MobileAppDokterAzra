@@ -163,7 +163,7 @@ class _JasmedFormSheetState extends State<_JasmedFormSheet> {
                 validator: (v) => (v == null || num.tryParse(v.trim()) == null) ? 'Masukkan nominal valid' : null,
               ),
               const SizedBox(height: 16),
-              AzraLoadingButton(label: 'Simpan Tagihan Jasmed', loading: _saving, onPressed: _submit),
+              AzraLoadingButton(label: 'Simpan Tagihan Jasmed', loading: _saving, backgroundColor: AzraColors.pine, onPressed: _submit),
             ],
           ),
         ),
@@ -223,6 +223,7 @@ Future<bool> showPatientFormSheet(BuildContext context, ApiClient api, {Map<Stri
                 AzraLoadingButton(
                   label: existing == null ? 'Simpan Pasien' : 'Perbarui Pasien',
                   loading: saving,
+                  backgroundColor: AzraColors.pine,
                   onPressed: () async {
                     if (!formKey.currentState!.validate() || saving) return;
                     setModalState(() => saving = true);
@@ -363,6 +364,7 @@ Future<bool> showVisitFormSheet(BuildContext context, ApiClient api) async {
               AzraLoadingButton(
                 label: 'Simpan Jadwal Visite',
                 loading: saving,
+                backgroundColor: AzraColors.pine,
                 onPressed: () async {
                   if (doctorId == null || patientId == null || visitDate == null) {
                     showAzraSnack(context, 'Lengkapi dokter, pasien, dan tanggal visite.', isError: true);
@@ -506,6 +508,7 @@ Future<bool> showUserFormSheet(
                   AzraLoadingButton(
                     label: existing == null ? 'Buat Akun User' : 'Simpan Perubahan',
                     loading: saving,
+                    backgroundColor: AzraColors.pine,
                     onPressed: () async {
                       if (!formKey.currentState!.validate() || saving) return;
                       setModalState(() => saving = true);
@@ -636,6 +639,7 @@ Future<bool> showRoleFormSheet(
                 AzraLoadingButton(
                   label: existing == null ? 'Simpan Role' : 'Simpan Perubahan Role',
                   loading: saving,
+                  backgroundColor: AzraColors.pine,
                   onPressed: () async {
                     if (!formKey.currentState!.validate() || saving) return;
                     setModalState(() => saving = true);
@@ -798,6 +802,7 @@ Future<bool> showWorkflowFormSheet(
                 AzraLoadingButton(
                   label: existing == null ? 'Simpan Workflow' : 'Perbarui Workflow',
                   loading: saving,
+                  backgroundColor: AzraColors.pine,
                   onPressed: () async {
                     if (!formKey.currentState!.validate() || saving) return;
                     setModalState(() => saving = true);

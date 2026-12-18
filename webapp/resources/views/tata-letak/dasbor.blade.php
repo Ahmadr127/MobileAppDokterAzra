@@ -338,7 +338,7 @@
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                     <span id="azraConfirmCancelBtnText">Tidak</span>
                 </button>
-                <button type="button" id="azraConfirmYesBtn" class="w-full py-2.5 px-3 bg-azra-pine hover:bg-azra-dark text-white font-bold text-xs rounded-xl transition shadow-md shadow-azra-pine/20 cursor-pointer flex items-center justify-center space-x-1.5">
+                <button type="button" id="azraConfirmYesBtn" class="w-full py-2.5 px-3 bg-[#007774] hover:bg-[#094745] text-white font-bold text-xs rounded-xl transition shadow-md shadow-azra-pine/20 cursor-pointer flex items-center justify-center space-x-1.5">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
                     <span id="azraConfirmYesBtnText">Ya, Lanjutkan</span>
                 </button>
@@ -373,7 +373,7 @@
                 iconWrap.className = 'w-14 h-14 mx-auto rounded-full bg-azra-mint flex items-center justify-center text-azra-pine mb-4';
                 iconDef.classList.remove('hidden');
                 iconDan.classList.add('hidden');
-                yesBtn.className = 'w-full py-2.5 px-3 bg-azra-pine hover:bg-azra-dark text-white font-bold text-xs rounded-xl transition shadow-md shadow-azra-pine/20 cursor-pointer flex items-center justify-center space-x-1.5';
+                yesBtn.className = 'w-full py-2.5 px-3 bg-[#007774] hover:bg-[#094745] text-white font-bold text-xs rounded-xl transition shadow-md shadow-azra-pine/20 cursor-pointer flex items-center justify-center space-x-1.5';
             }
 
             azraConfirmCallback = onConfirm;

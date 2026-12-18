@@ -91,13 +91,7 @@ class _AkunTabState extends State<AkunTab> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: const [
-                  Text('Skala Font Aplikasi', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
-                  Text('Berlaku di seluruh halaman', style: TextStyle(fontSize: 11, color: Color(0xFF94A3B8), fontWeight: FontWeight.w500)),
-                ],
-              ),
+              const Text('Skala Font Aplikasi', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
               const SizedBox(height: 10),
               Container(
                 padding: const EdgeInsets.all(4),
@@ -163,6 +157,8 @@ class _AkunTabState extends State<AkunTab> {
           child: Text(
             label,
             textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w700,

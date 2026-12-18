@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/theme/azra_theme.dart';
+import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/azra_widgets.dart';
+import '../widgets/multi_date_picker_dialog.dart';
 
 class AjukanCutiScreen extends StatefulWidget {
   final ApiClient api;
@@ -114,35 +116,20 @@ class _AjukanCutiScreenState extends State<AjukanCutiScreen> {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final lastDate = DateTime(today.year + 2);
-    final initial = _firstAvailableDate(
-          today,
-          lastDate,
-          (d) => !_isBlocked(d) && !_selectedDates.any((s) => _ymd(s) == _ymd(d)),
-        ) ??
-        _firstAvailableDate(today, lastDate, (d) => !_isBlocked(d));
 
-    if (initial == null) {
-      showAzraSnack(context, 'Tidak ada tanggal tersedia yang dapat dipilih.', isError: true);
-      return;
-    }
-
-    final picked = await showDatePicker(
+    final pickedList = await showAzraMultiDatePickerDialog(
       context: context,
-      initialDate: initial,
+      initialDates: _selectedDates,
       firstDate: today,
       lastDate: lastDate,
-      selectableDayPredicate: (day) => !_isBlocked(day),
+      isBlocked: _isBlocked,
     );
-    if (picked == null) return;
-    final norm = DateTime(picked.year, picked.month, picked.day);
+    if (pickedList == null) return;
     setState(() {
-      final idx = _selectedDates.indexWhere((d) => _ymd(d) == _ymd(norm));
-      if (idx >= 0) {
-        _selectedDates.removeAt(idx);
-      } else {
-        _selectedDates.add(norm);
-        _selectedDates.sort((a, b) => a.compareTo(b));
-      }
+      _selectedDates
+        ..clear()
+        ..addAll(pickedList)
+        ..sort((a, b) => a.compareTo(b));
     });
   }
 
@@ -159,12 +146,13 @@ class _AjukanCutiScreenState extends State<AjukanCutiScreen> {
       return;
     }
 
-    final picked = await showDatePicker(
+    final picked = await showAzraSingleDatePickerDialog(
       context: context,
+      title: '1. Tanggal Mulai',
       initialDate: initial,
       firstDate: today,
       lastDate: lastDate,
-      selectableDayPredicate: (day) => !_isBlocked(day),
+      isBlocked: _isBlocked,
     );
     if (picked == null) return;
     setState(() {
@@ -189,12 +177,13 @@ class _AjukanCutiScreenState extends State<AjukanCutiScreen> {
       return;
     }
 
-    final picked = await showDatePicker(
+    final picked = await showAzraSingleDatePickerDialog(
       context: context,
+      title: '2. Tanggal Selesai',
       initialDate: initial,
       firstDate: start,
       lastDate: lastDate,
-      selectableDayPredicate: (day) => !_rangeOverlaps(start, day),
+      isBlocked: (day) => _rangeOverlaps(start, day),
     );
     if (picked == null) return;
     setState(() => _endDate = picked);
@@ -340,43 +329,46 @@ class _AjukanCutiScreenState extends State<AjukanCutiScreen> {
       body: SafeArea(
         child: Column(
           children: [
+            Container(
+              color: AzraColors.surface,
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+              child: Row(
+                children: [
+                  InkWell(
+                    onTap: () => Navigator.pop(context),
+                    borderRadius: BorderRadius.circular(12),
+                    child: Container(
+                      padding: const EdgeInsets.all(9),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: const Color(0xFFE2E8F0)),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.04),
+                            blurRadius: 6,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: const Icon(Icons.arrow_back, size: 18, color: Color(0xFF475569)),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  const Expanded(
+                    child: Text(
+                      'Formulir Pengajuan Cuti',
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Color(0xFF1E293B)),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
+            ),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
                 children: [
-                  Row(
-                    children: [
-                      InkWell(
-                        onTap: () => Navigator.pop(context),
-                        borderRadius: BorderRadius.circular(12),
-                        child: Container(
-                          padding: const EdgeInsets.all(9),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: const Color(0xFFE2E8F0)),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.04),
-                                blurRadius: 6,
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
-                          ),
-                          child: const Icon(Icons.arrow_back, size: 18, color: Color(0xFF475569)),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      const Expanded(
-                        child: Text(
-                          'Formulir Pengajuan Cuti',
-                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Color(0xFF1E293B)),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
                   AzraCard(
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                     child: Wrap(
@@ -499,7 +491,7 @@ class _AjukanCutiScreenState extends State<AjukanCutiScreen> {
                         if (_dateMode == 'range') ...[
                           _requiredLabel('1. Tanggal Mulai'),
                           const SizedBox(height: 6),
-                          _dateTile(_startDate != null ? _ymd(_startDate!) : 'dd/mm/yyyy', true, _startDate != null, _pickStartDate),
+                          _dateTile(_startDate != null ? AzraFormatters.formatShortDate(_ymd(_startDate!)) : 'dd/mm/yyyy', true, _startDate != null, _pickStartDate),
                           const SizedBox(height: 14),
                           Opacity(
                             opacity: hasStart ? 1 : 0.5,
@@ -508,7 +500,7 @@ class _AjukanCutiScreenState extends State<AjukanCutiScreen> {
                               children: [
                                 _requiredLabel('2. Tanggal Selesai'),
                                 const SizedBox(height: 6),
-                                _dateTile(_endDate != null ? _ymd(_endDate!) : 'dd/mm/yyyy', hasStart, _endDate != null, _pickEndDate),
+                                _dateTile(_endDate != null ? AzraFormatters.formatShortDate(_ymd(_endDate!)) : 'dd/mm/yyyy', hasStart, _endDate != null, _pickEndDate),
                               ],
                             ),
                           ),
@@ -531,7 +523,7 @@ class _AjukanCutiScreenState extends State<AjukanCutiScreen> {
                               children: _selectedDates.map((d) {
                                 return Chip(
                                   label: Text(
-                                    _ymd(d),
+                                    AzraFormatters.formatShortDate(_ymd(d)),
                                     style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AzraColors.pine),
                                   ),
                                   backgroundColor: AzraColors.mint,
@@ -582,47 +574,61 @@ class _AjukanCutiScreenState extends State<AjukanCutiScreen> {
                           ),
                         ),
                         const Divider(height: 28, color: Color(0xFFF1F5F9)),
-                        RichText(
-                          text: const TextSpan(
-                            text: '4. Dokter Pengganti ',
-                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF334155)),
-                            children: [
-                              TextSpan(text: '(Opsional)', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w400, color: Color(0xFF94A3B8))),
-                            ],
+                        Opacity(
+                          opacity: hasReason ? 1 : 0.5,
+                          child: IgnorePointer(
+                            ignoring: !hasReason,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                RichText(
+                                  text: const TextSpan(
+                                    text: '4. Dokter Pengganti ',
+                                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF334155)),
+                                    children: [
+                                      TextSpan(text: '(Opsional)', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w400, color: Color(0xFF94A3B8))),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+                                _pickerField(
+                                  'Pengganti Dokter Poli',
+                                  _poliDoctorName,
+                                  hasReason,
+                                  () => _pickDoctor('Pengganti Dokter Poli', (d) {
+                                    setState(() {
+                                      _poliDoctorId = (d?['id'] as num?)?.toInt();
+                                      _poliDoctorName = d?['full_name']?.toString();
+                                    });
+                                  }),
+                                ),
+                                const SizedBox(height: 12),
+                                _pickerField(
+                                  'Pengganti Dokter IGD',
+                                  _igdDoctorName,
+                                  hasReason,
+                                  () => _pickDoctor('Pengganti Dokter IGD', (d) {
+                                    setState(() {
+                                      _igdDoctorId = (d?['id'] as num?)?.toInt();
+                                      _igdDoctorName = d?['full_name']?.toString();
+                                    });
+                                  }),
+                                ),
+                                const SizedBox(height: 12),
+                                _pickerField(
+                                  'Pengganti Dokter Visite',
+                                  _visiteDoctorName,
+                                  hasReason,
+                                  () => _pickDoctor('Pengganti Dokter Visite', (d) {
+                                    setState(() {
+                                      _visiteDoctorId = (d?['id'] as num?)?.toInt();
+                                      _visiteDoctorName = d?['full_name']?.toString();
+                                    });
+                                  }),
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 12),
-                        _pickerField(
-                          'Pengganti Dokter Poli',
-                          _poliDoctorName,
-                          () => _pickDoctor('Pengganti Dokter Poli', (d) {
-                            setState(() {
-                              _poliDoctorId = (d?['id'] as num?)?.toInt();
-                              _poliDoctorName = d?['full_name']?.toString();
-                            });
-                          }),
-                        ),
-                        const SizedBox(height: 12),
-                        _pickerField(
-                          'Pengganti Dokter IGD',
-                          _igdDoctorName,
-                          () => _pickDoctor('Pengganti Dokter IGD', (d) {
-                            setState(() {
-                              _igdDoctorId = (d?['id'] as num?)?.toInt();
-                              _igdDoctorName = d?['full_name']?.toString();
-                            });
-                          }),
-                        ),
-                        const SizedBox(height: 12),
-                        _pickerField(
-                          'Pengganti Dokter Visite',
-                          _visiteDoctorName,
-                          () => _pickDoctor('Pengganti Dokter Visite', (d) {
-                            setState(() {
-                              _visiteDoctorId = (d?['id'] as num?)?.toInt();
-                              _visiteDoctorName = d?['full_name']?.toString();
-                            });
-                          }),
                         ),
                       ],
                     ),
@@ -662,16 +668,20 @@ class _AjukanCutiScreenState extends State<AjukanCutiScreen> {
           border: Border.all(color: enabled ? AzraColors.border : const Color(0xFFCBD5E1)),
         ),
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 13,
-                color: hasValue ? const Color(0xFF1E293B) : const Color(0xFF94A3B8),
-                fontWeight: hasValue ? FontWeight.w600 : FontWeight.w400,
+            Expanded(
+              child: Text(
+                label,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 13,
+                  color: hasValue ? const Color(0xFF1E293B) : const Color(0xFF94A3B8),
+                  fontWeight: hasValue ? FontWeight.w600 : FontWeight.w400,
+                ),
               ),
             ),
+            const SizedBox(width: 8),
             const Icon(Icons.calendar_today_outlined, size: 16, color: Color(0xFF94A3B8)),
           ],
         ),
@@ -680,19 +690,19 @@ class _AjukanCutiScreenState extends State<AjukanCutiScreen> {
     );
   }
 
-  Widget _pickerField(String label, String? selectedName, VoidCallback onTap) {
+  Widget _pickerField(String label, String? selectedName, bool enabled, VoidCallback onTap) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(label, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Color(0xFF475569))),
         const SizedBox(height: 6),
         InkWell(
-          onTap: onTap,
+          onTap: enabled ? onTap : null,
           borderRadius: BorderRadius.circular(12),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
             decoration: BoxDecoration(
-              color: const Color(0xFFF8FAFC),
+              color: enabled ? const Color(0xFFF8FAFC) : const Color(0xFFE2E8F0),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: AzraColors.border),
             ),

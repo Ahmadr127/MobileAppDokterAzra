@@ -30,7 +30,7 @@ Route::get('/splash', [AuthController::class, 'showSplash'])->name('splash');
 // Autentikasi Terpadu (1 Halaman Login untuk Dokter, Admin, Manajer, dan Direktur)
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::get('/masuk', fn () => redirect()->route('login'));
-Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1')->name('login.post');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // Rute Portal Dokter (Khusus Permission: portal:doctor)

@@ -110,6 +110,7 @@ class MobileApiSyncTest extends TestCase
         $leaveId = $leaveRes->json('data.id');
 
         // Chair logs in & sees pending leave on doctor/home + approves
+        $this->withoutToken();
         $this->app['auth']->forgetGuards();
         $chairToken = $this->postJson('/api/v1/auth/login', [
             'username' => 'dr.kevin',
@@ -125,6 +126,7 @@ class MobileApiSyncTest extends TestCase
             ->assertOk();
 
         // Admin logs in & sees dashboard summary
+        $this->withoutToken();
         $this->app['auth']->forgetGuards();
         $adminToken = $this->postJson('/api/v1/auth/login', [
             'username' => 'admin.azra',

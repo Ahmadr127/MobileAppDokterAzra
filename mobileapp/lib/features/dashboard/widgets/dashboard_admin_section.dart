@@ -161,7 +161,7 @@ List<Widget> buildDashboardUsersSection({
                     child: ElevatedButton(
                       onPressed: busy ? null : () => onRestoreUser(id),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF059669),
+                        backgroundColor: AzraColors.pine,
                         foregroundColor: Colors.white,
                         elevation: 0,
                         padding: const EdgeInsets.symmetric(vertical: 9),

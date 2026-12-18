@@ -205,13 +205,15 @@ List<Widget> buildDashboardLeavesSection({
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text('Tanggal & Durasi', style: TextStyle(fontSize: 11, color: Color(0xFF94A3B8))),
-                    Row(
+                    Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 4,
+                      runSpacing: 2,
                       children: [
                         Text(
                           AzraFormatters.formatLeaveDates(l, collapseSameDay: false),
                           style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF1E293B)),
                         ),
-                        const SizedBox(width: 4),
                         Text(
                           '(${l['duration_days']} Hari)',
                           style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF059669)),
@@ -255,7 +257,7 @@ List<Widget> buildDashboardLeavesSection({
                       child: ElevatedButton.icon(
                         onPressed: busy ? null : () => onApproveLeave(id),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF059669),
+                          backgroundColor: AzraColors.pine,
                           foregroundColor: Colors.white,
                           elevation: 0,
                           padding: const EdgeInsets.symmetric(vertical: 10),
@@ -444,11 +446,11 @@ List<Widget> buildDashboardLeaveReportsSection({
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFF047857),
-                    side: const BorderSide(color: Color(0xFFA7F3D0)),
-                    backgroundColor: const Color(0xFFECFDF5),
+                child: ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AzraColors.pine,
+                    foregroundColor: Colors.white,
+                    elevation: 0,
                     padding: const EdgeInsets.symmetric(vertical: 10),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),

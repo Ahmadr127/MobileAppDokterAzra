@@ -14,7 +14,7 @@
         <form action="{{ route('dashboard.notifications.read-all') }}" method="POST">
             @csrf
             @method('PATCH')
-            <button type="submit" class="px-3.5 py-2 rounded-xl bg-azra-pine hover:bg-azra-dark text-white font-bold text-xs cursor-pointer transition">
+            <button type="submit" class="px-3.5 py-2 rounded-xl bg-[#007774] hover:bg-[#094745] text-white font-bold text-xs cursor-pointer transition">
                 Tandai Semua Dibaca
             </button>
         </form>

@@ -146,7 +146,7 @@ List<Widget> buildDashboardJasmedSection({
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Text('Pasien & Tanggal', style: TextStyle(fontSize: 11, color: Color(0xFF94A3B8))),
-                          Text('${j['patient_label'] ?? '-'} • ${j['service_date'] ?? '-'}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Color(0xFF334155))),
+                          Text('${j['patient_label'] ?? '-'} • ${AzraFormatters.formatShortDate(j['service_date']?.toString())}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Color(0xFF334155))),
                         ],
                       ),
                     ),
@@ -206,7 +206,7 @@ List<Widget> buildDashboardJasmedSection({
                               }
                             },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF059669),
+                        backgroundColor: AzraColors.pine,
                         foregroundColor: Colors.white,
                         elevation: 0,
                         padding: const EdgeInsets.symmetric(vertical: 10),
@@ -499,13 +499,14 @@ List<Widget> buildDashboardVisitsSection({
                     Text(v['doctor_name']?.toString() ?? '-', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF334155))),
                     const SizedBox(height: 6),
                     const Text('Tanggal & Jam', style: TextStyle(fontSize: 11, color: Color(0xFF94A3B8))),
-                    Row(
+                    Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 6,
+                      runSpacing: 2,
                       children: [
-                        Text(v['visit_date']?.toString() ?? '-', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF1E293B))),
-                        if (v['scheduled_time'] != null) ...[
-                          const SizedBox(width: 6),
+                        Text(AzraFormatters.formatShortDate(v['visit_date']?.toString()), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF1E293B))),
+                        if (v['scheduled_time'] != null)
                           Text('${v['scheduled_time']} WIB', style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: AzraColors.pine)),
-                        ],
                       ],
                     ),
                   ],

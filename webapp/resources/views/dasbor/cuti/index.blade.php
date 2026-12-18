@@ -210,7 +210,7 @@
                                 data-confirm-btn="Ya, Setuju"
                                 data-confirm-cancel="Tidak">
                                 @csrf
-                                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs shadow-xs cursor-pointer inline-flex items-center justify-center space-x-1.5 transition">
+                                <button type="submit" class="w-full bg-[#007774] hover:bg-[#094745] text-white font-bold py-2.5 px-3 rounded-xl text-xs shadow-xs cursor-pointer inline-flex items-center justify-center space-x-1.5 transition">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
                                     <span>Setuju</span>
                                 </button>
@@ -326,7 +326,7 @@
                                         data-confirm-btn="Ya, Setuju"
                                         data-confirm-cancel="Tidak">
                                         @csrf
-                                        <button type="submit" class="h-8 px-2.5 bg-emerald-600 hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 text-white font-semibold rounded-lg text-[11px] shadow-2xs cursor-pointer inline-flex items-center gap-1 transition">
+                                        <button type="submit" class="h-8 px-2.5 bg-[#007774] hover:bg-[#094745] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 text-white font-semibold rounded-lg text-[11px] shadow-2xs cursor-pointer inline-flex items-center gap-1 transition">
                                             <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7"></path></svg>
                                             <span>Setuju</span>
                                         </button>

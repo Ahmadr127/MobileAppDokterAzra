@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/theme/azra_theme.dart';
+import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/azra_widgets.dart';
 
 class JasmedTab extends StatefulWidget {
@@ -231,7 +232,7 @@ class _JasmedTabState extends State<JasmedTab> {
                                               style: const TextStyle(fontSize: 11, color: Color(0xFF475569)),
                                               children: [
                                                 const TextSpan(text: 'Layanan: ', style: TextStyle(color: Color(0xFF94A3B8))),
-                                                TextSpan(text: '${j['service_date'] ?? '-'}', style: const TextStyle(fontWeight: FontWeight.w500)),
+                                                TextSpan(text: AzraFormatters.formatShortDate(j['service_date']?.toString()), style: const TextStyle(fontWeight: FontWeight.w500)),
                                               ],
                                             ),
                                           ),

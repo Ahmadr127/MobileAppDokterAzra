@@ -15,10 +15,7 @@
 
         <!-- SKALA FONT APLIKASI -->
         <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs space-y-2.5">
-            <div class="flex justify-between items-center gap-2">
-                <label class="block text-sm font-bold text-slate-800">Skala Font Aplikasi</label>
-                <span class="text-[11px] text-slate-400 font-medium">Berlaku di seluruh halaman</span>
-            </div>
+            <label class="block text-sm font-bold text-slate-800">Skala Font Aplikasi</label>
             <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl">
                 <label class="py-2 px-2 rounded-lg text-center cursor-pointer text-xs font-semibold text-slate-600 hover:text-slate-800 has-[:checked]:bg-azra-pine has-[:checked]:text-white has-[:checked]:font-bold has-[:checked]:shadow-xs transition">
                     <input type="radio" name="font_scale" value="normal" class="hidden" {{ ($settings->font_scale ?? 'normal') == 'normal' ? 'checked' : '' }}>

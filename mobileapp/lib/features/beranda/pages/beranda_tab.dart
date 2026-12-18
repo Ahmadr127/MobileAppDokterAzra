@@ -285,13 +285,16 @@ class _BerandaTabState extends State<BerandaTab> {
                           ],
                         ),
                         const SizedBox(height: 4),
-                        Row(
+                        Wrap(
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: 4,
+                          runSpacing: 2,
                           children: [
                             Text(
                               AzraFormatters.formatLeaveDates(l, collapseSameDay: true),
                               style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
                             ),
-                            const Text(' • ', style: TextStyle(fontSize: 12, color: Color(0xFFCBD5E1))),
+                            const Text('•', style: TextStyle(fontSize: 12, color: Color(0xFFCBD5E1))),
                             Text(
                               '${l['duration_days']} Hari',
                               style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AzraColors.pine),
@@ -305,7 +308,7 @@ class _BerandaTabState extends State<BerandaTab> {
                             children: [
                               const TextSpan(text: 'Alasan: ', style: TextStyle(color: Color(0xFF94A3B8))),
                               TextSpan(
-                                text: '${l['custom_leave_reason'] ?? l['leave_reason_category'] ?? '-'}',
+                                text: AzraFormatters.formatLeaveReason(l),
                                 style: const TextStyle(fontWeight: FontWeight.w600),
                               ),
                             ],
@@ -407,7 +410,7 @@ class _BerandaTabState extends State<BerandaTab> {
                         children: [
                           Expanded(
                             child: Text(
-                              '${l['custom_leave_reason'] ?? l['leave_reason_category'] ?? '-'}',
+                              AzraFormatters.formatLeaveReason(l),
                               style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
                             ),
                           ),

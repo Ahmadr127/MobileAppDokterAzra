@@ -185,6 +185,8 @@ class DashboardApiController extends Controller
             'approvals.actor',
         ])->findOrFail($id);
 
+        Gate::authorize('view', $leave);
+
         return response()->json([
             'data' => $this->formatDashboardLeave($leave, $request->user()),
         ]);
@@ -811,6 +813,7 @@ class DashboardApiController extends Controller
                 'action' => 'USER_DELETED_API',
                 'target_type' => 'User',
                 'target_id' => $user->id,
+                'ip_address' => $request->ip(),
             ]);
         });
 
@@ -1081,7 +1084,7 @@ class DashboardApiController extends Controller
 
     public function auditLogs(Request $request): JsonResponse
     {
-        $search = trim((string) $request->query('search', ''));
+        $search = mb_substr(trim((string) $request->query('search', '')), 0, 80);
         $action = trim((string) $request->query('action', ''));
         $targetType = trim((string) $request->query('target_type', ''));
 
@@ -1099,13 +1102,14 @@ class DashboardApiController extends Controller
         }
 
         if ($search !== '') {
-            $query->where(function ($q) use ($search) {
-                $q->where('action', 'like', "%{$search}%")
-                    ->orWhere('target_type', 'like', "%{$search}%")
-                    ->orWhere('ip_address', 'like', "%{$search}%")
-                    ->orWhereHas('actor', function ($actorQuery) use ($search) {
-                        $actorQuery->where('name', 'like', "%{$search}%")
-                            ->orWhere('username', 'like', "%{$search}%");
+            $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search);
+            $query->where(function ($q) use ($escaped) {
+                $q->where('action', 'like', "%{$escaped}%")
+                    ->orWhere('target_type', 'like', "%{$escaped}%")
+                    ->orWhere('ip_address', 'like', "%{$escaped}%")
+                    ->orWhereHas('actor', function ($actorQuery) use ($escaped) {
+                        $actorQuery->where('name', 'like', "%{$escaped}%")
+                            ->orWhere('username', 'like', "%{$escaped}%");
                     });
             });
         }

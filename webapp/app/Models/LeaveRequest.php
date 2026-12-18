@@ -77,23 +77,19 @@ class LeaveRequest extends Model
     {
         if (is_array($this->leave_dates) && count($this->leave_dates) > 0) {
             $dates = $this->effectiveDates();
-            if (count($dates) === 1) {
-                return \Carbon\Carbon::parse($dates[0])->translatedFormat('d M Y');
-            }
-
             $parts = array_map(
-                fn (string $d) => \Carbon\Carbon::parse($d)->translatedFormat('d M'),
+                fn (string $d) => \Carbon\Carbon::parse($d)->translatedFormat('j M Y'),
                 $dates
             );
 
-            return implode(', ', $parts) . ' ' . \Carbon\Carbon::parse($dates[count($dates) - 1])->format('Y');
+            return implode(', ', $parts);
         }
 
         if ($this->start_date->toDateString() === $this->end_date->toDateString()) {
-            return $this->start_date->translatedFormat('d M Y');
+            return $this->start_date->translatedFormat('j M Y');
         }
 
-        return $this->start_date->translatedFormat('d M') . ' – ' . $this->end_date->translatedFormat('d M Y');
+        return $this->start_date->translatedFormat('j M Y') . ' – ' . $this->end_date->translatedFormat('j M Y');
     }
 
     public function poliReplacementDoctor()

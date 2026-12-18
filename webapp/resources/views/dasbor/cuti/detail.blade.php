@@ -26,7 +26,7 @@
                     data-confirm-btn="Ya, Setuju"
                     data-confirm-cancel="Tidak">
                     @csrf
-                    <button type="submit" class="h-9 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs shadow-2xs cursor-pointer inline-flex items-center gap-1.5 transition">
+                    <button type="submit" class="h-9 px-4 bg-[#007774] hover:bg-[#094745] text-white font-bold rounded-xl text-xs shadow-2xs cursor-pointer inline-flex items-center gap-1.5 transition">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7"></path></svg>
                         <span>Setuju</span>
                     </button>
@@ -40,7 +40,7 @@
 
             @can('printLetter', $leave)
                 <a href="{{ route('dashboard.leaves.letter', $leave->id) }}" target="_blank" rel="noopener"
-                    class="h-9 px-4 bg-azra-pine hover:bg-azra-dark text-white font-bold rounded-xl text-xs shadow-2xs inline-flex items-center gap-1.5 transition">
+                    class="h-9 px-4 bg-[#007774] hover:bg-[#094745] text-white font-bold rounded-xl text-xs shadow-2xs inline-flex items-center gap-1.5 transition">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
                     <span>Cetak PDF Cuti</span>
                 </a>

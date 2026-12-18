@@ -158,16 +158,27 @@ class DashboardKpiCard extends StatelessWidget {
                 textBaseline: TextBaseline.alphabetic,
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    value,
-                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: valueColor),
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        value,
+                        style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: valueColor),
+                      ),
+                    ),
                   ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
-                    decoration: BoxDecoration(color: pillBg, borderRadius: BorderRadius.circular(6)),
-                    child: Text(
-                      pillText,
-                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: pillFg),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
+                      decoration: BoxDecoration(color: pillBg, borderRadius: BorderRadius.circular(6)),
+                      child: Text(
+                        pillText,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: pillFg),
+                      ),
                     ),
                   ),
                 ],

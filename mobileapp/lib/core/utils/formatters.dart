@@ -34,14 +34,9 @@ class AzraFormatters {
           .toList()
         ..sort((a, b) => a.compareTo(b));
       if (parsed.isNotEmpty) {
-        if (parsed.length == 1) {
-          final d = parsed.first;
-          return '${d.day.toString().padLeft(2, '0')} ${_shortMonths[d.month - 1]} ${d.year}';
-        }
-        final parts = parsed
-            .map((d) => '${d.day.toString().padLeft(2, '0')} ${_shortMonths[d.month - 1]}')
+        return parsed
+            .map((d) => '${d.day} ${_shortMonths[d.month - 1]} ${d.year}')
             .join(', ');
-        return '$parts ${parsed.last.year}';
       }
     }
     final label = leave['date_label']?.toString();
@@ -51,6 +46,15 @@ class AzraFormatters {
       leave['end_date']?.toString(),
       collapseSameDay: collapseSameDay,
     );
+  }
+
+  static String formatLeaveReason(Map<String, dynamic> leave) {
+    final custom = leave['custom_leave_reason']?.toString().trim();
+    final raw = (custom != null && custom.isNotEmpty)
+        ? custom
+        : (leave['leave_reason_category']?.toString().trim() ?? '-');
+    if (raw.isEmpty || raw == '-') return '-';
+    return '${raw[0].toUpperCase()}${raw.substring(1)}';
   }
 
   static String formatRupiah(dynamic val) {

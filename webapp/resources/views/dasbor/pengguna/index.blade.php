@@ -86,7 +86,7 @@
                     :hidden-params="['role' => $roleFilter ?? null]" />
                 @if($canCreateUser)
                     <a href="{{ route('dashboard.users.create') }}"
-                        class="bg-azra-pine hover:bg-azra-dark text-white font-bold px-3.5 py-2 rounded-xl text-xs shadow-xs inline-flex items-center space-x-1.5 transition shrink-0 whitespace-nowrap">
+                        class="bg-[#007774] hover:bg-[#094745] text-white font-bold px-3.5 py-2 rounded-xl text-xs shadow-xs inline-flex items-center space-x-1.5 transition shrink-0 whitespace-nowrap">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
                         <span>Tambah User</span>
                     </a>
@@ -124,7 +124,7 @@
                         data-confirm-cancel="Tidak">
                         @csrf
                         @method('PATCH')
-                        <button type="submit" class="w-full py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs cursor-pointer transition">
+                        <button type="submit" class="w-full py-2 px-3 bg-[#007774] hover:bg-[#094745] text-white font-bold rounded-xl text-xs cursor-pointer transition">
                             Pulihkan Akun
                         </button>
                     </form>
@@ -207,7 +207,7 @@
                                         @csrf
                                         @method('PATCH')
                                         <button type="submit"
-                                            class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer transition">
+                                            class="px-2.5 py-1.5 bg-[#007774] hover:bg-[#094745] text-white rounded-lg text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer transition">
                                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
                                             <span>Pulihkan</span>
                                         </button>

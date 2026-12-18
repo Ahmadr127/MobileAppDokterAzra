@@ -188,13 +188,15 @@ class LeaveApprovalController extends Controller
         Gate::authorize('downloadAttachment', $leave);
 
         $attachment = $leave->attachments()->firstOrFail();
+        $safeFileName = preg_replace('/[^A-Za-z0-9._-]/', '_', basename((string) $attachment->file_name)) ?: 'lampiran';
 
         if (Storage::disk('local')->exists($attachment->storage_key)) {
             $absolutePath = Storage::disk('local')->path($attachment->storage_key);
 
             return response()->file($absolutePath, [
                 'Content-Type' => $attachment->mime_type,
-                'Content-Disposition' => "inline; filename=\"{$attachment->file_name}\"",
+                'Content-Disposition' => "inline; filename=\"{$safeFileName}\"",
+                'X-Content-Type-Options' => 'nosniff',
             ]);
         }
 
@@ -208,14 +210,16 @@ class LeaveApprovalController extends Controller
             if (file_exists($path)) {
                 return response()->file($path, [
                     'Content-Type' => $attachment->mime_type,
-                    'Content-Disposition' => "inline; filename=\"{$attachment->file_name}\"",
+                    'Content-Disposition' => "inline; filename=\"{$safeFileName}\"",
+                    'X-Content-Type-Options' => 'nosniff',
                 ]);
             }
         }
 
-        return response("Berkas Lampiran Cuti #{$leaveId}: {$attachment->file_name}\nUkuran: {$attachment->file_size_bytes} bytes\nTelah terverifikasi oleh sistem penyimpanan DokterAzra.", 200, [
+        return response("Berkas Lampiran Cuti #{$leaveId}: {$safeFileName}\nUkuran: {$attachment->file_size_bytes} bytes\nTelah terverifikasi oleh sistem penyimpanan DokterAzra.", 200, [
             'Content-Type' => 'text/plain',
-            'Content-Disposition' => "inline; filename=\"{$attachment->file_name}\"",
+            'Content-Disposition' => "inline; filename=\"{$safeFileName}\"",
+            'X-Content-Type-Options' => 'nosniff',
         ]);
     }
 

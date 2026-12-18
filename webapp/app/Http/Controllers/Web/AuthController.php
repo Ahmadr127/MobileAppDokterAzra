@@ -34,7 +34,7 @@ class AuthController extends Controller
         $username = $request->input('username') ?? $request->input('login');
         $user = User::where('username', $username)->first();
 
-        if ($user && Auth::attempt(['id' => $user->id, 'password' => $request->password], true)) {
+        if ($user && Auth::attempt(['id' => $user->id, 'password' => $request->password], $request->boolean('remember'))) {
             $canDoctor = $user->hasPermission(PermissionName::PortalDoctor);
             $canDashboard = $user->hasPermission(PermissionName::DashboardView);
 

@@ -268,7 +268,7 @@
                                 data-confirm-btn="Ya, Setuju"
                                 data-confirm-cancel="Tidak">
                                 @csrf
-                                <button type="submit" class="w-full py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs cursor-pointer transition">Setuju</button>
+                                <button type="submit" class="w-full py-2 px-3 bg-[#007774] hover:bg-[#094745] text-white font-bold rounded-xl text-xs cursor-pointer transition">Setuju</button>
                             </form>
                             <button type="button" onclick="openDashboardRejectModal('{{ $item->id }}')" class="w-full py-2 px-3 border border-rose-300 text-rose-600 hover:bg-rose-50 font-bold rounded-xl text-xs cursor-pointer transition">Tolak</button>
                         </div>
@@ -332,7 +332,7 @@
                                             data-confirm-btn="Ya, Setuju"
                                             data-confirm-cancel="Tidak">
                                             @csrf
-                                            <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] cursor-pointer transition">
+                                            <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-[#007774] hover:bg-[#094745] text-white font-bold text-[11px] cursor-pointer transition">
                                                 Setuju
                                             </button>
                                         </form>
