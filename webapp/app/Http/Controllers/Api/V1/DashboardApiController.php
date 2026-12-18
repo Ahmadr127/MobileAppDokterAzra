@@ -635,7 +635,11 @@ class DashboardApiController extends Controller
             ->orderBy('name');
 
         if ($role !== '' && !$showTrashed) {
-            $query->whereHas('roles', fn ($rq) => $rq->where('name', $role));
+            if ($role === UserRole::Doctor->value) {
+                $query->whereHas('roles', fn ($rq) => $rq->whereIn('name', [UserRole::Doctor->value, UserRole::KetuaKsm->value]));
+            } else {
+                $query->whereHas('roles', fn ($rq) => $rq->where('name', $role));
+            }
         }
         if (mb_strlen($search) >= 2) {
             $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], mb_strtolower($search));
@@ -645,17 +649,27 @@ class DashboardApiController extends Controller
             });
         }
 
+        $allDoctorCount = User::whereHas('roles', fn ($rq) => $rq->whereIn('name', [UserRole::Doctor->value, UserRole::KetuaKsm->value]))->count();
         $roleSummary = Role::withCount('users')->orderBy('id')->get()->map(fn (Role $r) => [
             'id' => $r->id,
             'name' => $r->name,
             'display_name' => $r->display_name,
-            'users_count' => $r->users_count,
+            'users_count' => $r->name === UserRole::Doctor->value ? $allDoctorCount : $r->users_count,
         ])->values();
+
+        $ksmOptions = Doctor::query()
+            ->whereNotNull('ksm_name')
+            ->where('ksm_name', '!=', '')
+            ->distinct()
+            ->orderBy('ksm_name')
+            ->pluck('ksm_name')
+            ->values();
 
         return response()->json([
             'total_users' => User::count(),
             'trashed_count' => User::onlyTrashed()->count(),
             'role_summary' => $roleSummary,
+            'ksm_options' => $ksmOptions,
             'data' => $query->limit(150)->get()->map(fn (User $u) => [
                 'id' => $u->id,
                 'name' => $u->name,
@@ -689,8 +703,8 @@ class DashboardApiController extends Controller
         ];
         if ($hasDoctorRole) {
             $rules['doctor_code'] = 'required|string|max:30|unique:doctors,doctor_code';
-            $rules['specialty'] = 'required|string|max:100';
-            $rules['ksm_name'] = 'nullable|string|max:120';
+            $rules['ksm_name'] = 'required_without:specialty|nullable|string|max:120';
+            $rules['specialty'] = 'required_without:ksm_name|nullable|string|max:100';
             $rules['is_ksm_chair'] = 'nullable|boolean';
         }
 
@@ -706,12 +720,14 @@ class DashboardApiController extends Controller
             $user->roles()->sync($selectedRoleIds);
 
             if ($hasDoctorRole) {
+                $ksmName = $validated['ksm_name'] ?? $validated['specialty'] ?? null;
+                $specialty = $validated['specialty'] ?? $ksmName ?? '-';
                 Doctor::create([
                     'user_id' => $user->id,
                     'doctor_code' => $validated['doctor_code'],
                     'full_name' => $validated['name'],
-                    'specialty' => $validated['specialty'],
-                    'ksm_name' => $validated['ksm_name'] ?? null,
+                    'specialty' => $specialty,
+                    'ksm_name' => $ksmName,
                     'is_ksm_chair' => (bool) ($validated['is_ksm_chair'] ?? false),
                     'annual_leave_quota' => 12,
                     'is_active' => true,
@@ -745,8 +761,8 @@ class DashboardApiController extends Controller
         if ($hasDoctorRole) {
             $existingDoctorId = $user->doctor?->id;
             $rules['doctor_code'] = ['required', 'string', 'max:30', Rule::unique('doctors', 'doctor_code')->ignore($existingDoctorId)];
-            $rules['specialty'] = 'required|string|max:100';
-            $rules['ksm_name'] = 'nullable|string|max:120';
+            $rules['ksm_name'] = 'required_without:specialty|nullable|string|max:120';
+            $rules['specialty'] = 'required_without:ksm_name|nullable|string|max:100';
             $rules['is_ksm_chair'] = 'nullable|boolean';
         }
 
@@ -765,13 +781,15 @@ class DashboardApiController extends Controller
             $user->roles()->sync($selectedRoleIds);
 
             if ($hasDoctorRole) {
+                $ksmName = $validated['ksm_name'] ?? ($validated['specialty'] ?? null);
+                $specialty = $validated['specialty'] ?? ($ksmName ?? '');
                 $user->doctor()->updateOrCreate(
                     ['user_id' => $user->id],
                     [
                         'doctor_code' => $validated['doctor_code'],
                         'full_name' => $validated['name'],
-                        'specialty' => $validated['specialty'],
-                        'ksm_name' => $validated['ksm_name'] ?? null,
+                        'specialty' => $specialty,
+                        'ksm_name' => $ksmName,
                         'is_ksm_chair' => (bool) ($validated['is_ksm_chair'] ?? false),
                         'is_active' => true,
                     ]

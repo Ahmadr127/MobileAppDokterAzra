@@ -75,9 +75,16 @@ List<Widget> buildDashboardUsersSection({
               label: 'Tambah User',
               icon: Icons.add,
               onPressed: () async {
-                final rolesRes = await api.get('/dashboard/roles');
+                final responses = await Future.wait([
+                  api.get('/dashboard/roles'),
+                  api.get('/dashboard/users'),
+                ]);
                 if (!context.mounted) return;
-                if (await showUserFormSheet(context, api, roles: rolesRes['data'] as List<dynamic>? ?? [])) {
+                final roles = responses[0]['data'] as List<dynamic>? ?? [];
+                final ksmOptions = (responses[1]['ksm_options'] as List<dynamic>? ?? [])
+                    .map((e) => e.toString())
+                    .toList();
+                if (await showUserFormSheet(context, api, roles: roles, ksmOptions: ksmOptions)) {
                   await onReload();
                 }
               },
@@ -177,9 +184,16 @@ List<Widget> buildDashboardUsersSection({
                         Expanded(
                           child: ElevatedButton(
                             onPressed: () async {
-                              final rolesRes = await api.get('/dashboard/roles');
+                              final responses = await Future.wait([
+                                api.get('/dashboard/roles'),
+                                api.get('/dashboard/users'),
+                              ]);
                               if (!context.mounted) return;
-                              if (await showUserFormSheet(context, api, roles: rolesRes['data'] as List<dynamic>? ?? [], existing: u)) {
+                              final roles = responses[0]['data'] as List<dynamic>? ?? [];
+                              final ksmOptions = (responses[1]['ksm_options'] as List<dynamic>? ?? [])
+                                  .map((e) => e.toString())
+                                  .toList();
+                              if (await showUserFormSheet(context, api, roles: roles, ksmOptions: ksmOptions, existing: u)) {
                                 await onReload();
                               }
                             },

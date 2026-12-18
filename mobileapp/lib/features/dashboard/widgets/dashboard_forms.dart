@@ -404,6 +404,7 @@ Future<bool> showUserFormSheet(
   BuildContext context,
   ApiClient api, {
   required List<dynamic> roles,
+  List<String> ksmOptions = const [],
   Map<String, dynamic>? existing,
 }) async {
   final existingRoleIds = (existing?['role_ids'] as List<dynamic>? ?? []).map((e) => (e as num).toInt()).toList();
@@ -413,8 +414,15 @@ Future<bool> showUserFormSheet(
   final emailCtrl = TextEditingController(text: existing?['email']?.toString() ?? '');
   final passCtrl = TextEditingController();
   final docCodeCtrl = TextEditingController(text: existing?['doctor_code']?.toString() ?? '');
-  final specCtrl = TextEditingController(text: existing?['specialty']?.toString() ?? '');
-  final ksmCtrl = TextEditingController(text: existing?['ksm_name']?.toString() ?? '');
+  final rawKsm = existing?['ksm_name']?.toString().trim() ?? '';
+  final rawSpec = existing?['specialty']?.toString().trim() ?? '';
+  final initialKsm = rawKsm.isNotEmpty ? rawKsm : rawSpec;
+  final mergedKsmOptions = <String>{
+    ...ksmOptions.map((e) => e.trim()).where((e) => e.isNotEmpty),
+    if (initialKsm.isNotEmpty) initialKsm,
+  }.toList()
+    ..sort();
+  String? selectedKsm = initialKsm.isNotEmpty ? initialKsm : null;
   bool isKsmChair = existing?['is_ksm_chair'] == true;
   bool obscurePass = true;
   bool saving = false;
@@ -477,6 +485,7 @@ Future<bool> showUserFormSheet(
                     obscureText: obscurePass,
                     decoration: InputDecoration(
                       labelText: existing == null ? '3. Kata Sandi Awal *' : 'Kata Sandi Baru (Opsional)',
+                      helperText: existing == null ? 'Saran sandi awal: rsazra' : null,
                       suffixIcon: IconButton(
                         icon: Icon(obscurePass ? Icons.visibility_off_outlined : Icons.visibility_outlined),
                         onPressed: () => setModalState(() => obscurePass = !obscurePass),
@@ -488,15 +497,36 @@ Future<bool> showUserFormSheet(
                       return null;
                     },
                   ),
+                  if (existing == null) ...[
+                    const SizedBox(height: 6),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: ActionChip(
+                        avatar: const Icon(Icons.key_rounded, size: 16, color: AzraColors.pine),
+                        label: const Text('Gunakan "rsazra"', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AzraColors.pine)),
+                        backgroundColor: AzraColors.pine.withValues(alpha: 0.08),
+                        side: BorderSide(color: AzraColors.pine.withValues(alpha: 0.25)),
+                        onPressed: () => setModalState(() => passCtrl.text = 'rsazra'),
+                      ),
+                    ),
+                  ],
                   if (showDoctorFields) ...[
                     const SizedBox(height: 12),
                     const Text('Profil Dokter & KSM', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AzraColors.pine)),
                     const SizedBox(height: 8),
                     TextFormField(controller: docCodeCtrl, decoration: const InputDecoration(labelText: 'Kode Dokter *'), validator: (v) => (v == null || v.trim().isEmpty) ? 'Wajib diisi' : null),
                     const SizedBox(height: 8),
-                    TextFormField(controller: specCtrl, decoration: const InputDecoration(labelText: 'Spesialis *'), validator: (v) => (v == null || v.trim().isEmpty) ? 'Wajib diisi' : null),
-                    const SizedBox(height: 8),
-                    TextFormField(controller: ksmCtrl, decoration: const InputDecoration(labelText: 'Nama KSM (mis. KSM PENYAKIT DALAM)')),
+                    DropdownButtonFormField<String>(
+                      initialValue: selectedKsm,
+                      isExpanded: true,
+                      decoration: const InputDecoration(labelText: 'KSM *'),
+                      hint: const Text('-- Pilih KSM Terdaftar --'),
+                      items: mergedKsmOptions
+                          .map((ksm) => DropdownMenuItem<String>(value: ksm, child: Text(ksm, overflow: TextOverflow.ellipsis)))
+                          .toList(),
+                      onChanged: (v) => setModalState(() => selectedKsm = v),
+                      validator: (v) => (v == null || v.trim().isEmpty) ? 'KSM wajib dipilih' : null,
+                    ),
                     SwitchListTile.adaptive(
                       contentPadding: EdgeInsets.zero,
                       title: const Text('Ketua KSM', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
@@ -521,8 +551,8 @@ Future<bool> showUserFormSheet(
                           if (passCtrl.text.isNotEmpty) 'password': passCtrl.text,
                           if (showDoctorFields) ...{
                             'doctor_code': docCodeCtrl.text.trim(),
-                            'specialty': specCtrl.text.trim(),
-                            'ksm_name': ksmCtrl.text.trim(),
+                            'specialty': selectedKsm ?? '',
+                            'ksm_name': selectedKsm ?? '',
                             'is_ksm_chair': isKsmChair,
                           },
                         };

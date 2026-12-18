@@ -26,7 +26,11 @@ class UserManagementController extends Controller
             : User::with('roles')->orderBy('id');
 
         if ($roleFilter !== '' && $roleFilter !== 'trashed') {
-            $usersQuery->whereHas('roles', fn ($q) => $q->where('name', $roleFilter));
+            if ($roleFilter === UserRole::Doctor->value) {
+                $usersQuery->whereHas('roles', fn ($q) => $q->whereIn('name', [UserRole::Doctor->value, UserRole::KetuaKsm->value]));
+            } else {
+                $usersQuery->whereHas('roles', fn ($q) => $q->where('name', $roleFilter));
+            }
         }
 
         if (mb_strlen($search) >= 2) {
@@ -54,7 +58,14 @@ class UserManagementController extends Controller
                 return [$minPriority, $user->id];
             })
             ->values();
-        $roles = Role::withCount('users')->orderBy('id')->get();
+        $allDoctorCount = User::whereHas('roles', fn ($q) => $q->whereIn('name', [UserRole::Doctor->value, UserRole::KetuaKsm->value]))->count();
+        $roles = Role::withCount('users')->orderBy('id')->get()->map(function (Role $role) use ($allDoctorCount) {
+            if ($role->name === UserRole::Doctor->value) {
+                $role->users_count = $allDoctorCount;
+            }
+
+            return $role;
+        });
         $totalUsers = User::count();
         $totalDoctors = User::whereHas('doctor')->count();
         $trashedCount = User::onlyTrashed()->count();
@@ -74,8 +85,9 @@ class UserManagementController extends Controller
     {
         $selectedRoles = $this->resolveSelectedRoles(old('roles', []));
         $doctorRoleSlug = UserRole::Doctor->value;
+        $ksmOptions = $this->registeredKsmOptions();
 
-        return view('dasbor.pengguna.buat', compact('selectedRoles', 'doctorRoleSlug'));
+        return view('dasbor.pengguna.buat', compact('selectedRoles', 'doctorRoleSlug', 'ksmOptions'));
     }
 
     public function edit(int $id)
@@ -90,8 +102,24 @@ class UserManagementController extends Controller
             ])->values()->all();
 
         $doctorRoleSlug = UserRole::Doctor->value;
+        $ksmOptions = $this->registeredKsmOptions();
 
-        return view('dasbor.pengguna.ubah', compact('user', 'selectedRoles', 'doctorRoleSlug'));
+        return view('dasbor.pengguna.ubah', compact('user', 'selectedRoles', 'doctorRoleSlug', 'ksmOptions'));
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function registeredKsmOptions(): array
+    {
+        return Doctor::query()
+            ->whereNotNull('ksm_name')
+            ->where('ksm_name', '!=', '')
+            ->distinct()
+            ->orderBy('ksm_name')
+            ->pluck('ksm_name')
+            ->values()
+            ->all();
     }
 
     /**
@@ -120,8 +148,10 @@ class UserManagementController extends Controller
     public function store(Request $request)
     {
         $doctorRoleIds = Role::whereIn('name', [UserRole::Doctor->value, UserRole::KetuaKsm->value])->pluck('id')->all();
+        $ketuaKsmRoleId = Role::where('name', UserRole::KetuaKsm->value)->value('id');
         $selectedRoleIds = array_map('intval', (array) $request->input('roles', []));
         $hasDoctorRole = !empty(array_intersect($doctorRoleIds, $selectedRoleIds));
+        $isKetuaKsm = $ketuaKsmRoleId && in_array((int) $ketuaKsmRoleId, $selectedRoleIds, true);
 
         $rules = [
             'name' => 'required|string|max:150',
@@ -134,14 +164,15 @@ class UserManagementController extends Controller
 
         if ($hasDoctorRole) {
             $rules['doctor_code'] = 'required|string|max:30|unique:doctors,doctor_code';
-            $rules['specialty'] = 'required|string|max:100';
+            $rules['ksm_name'] = 'required_without:specialty|nullable|string|max:120';
+            $rules['specialty'] = 'required_without:ksm_name|nullable|string|max:100';
             $rules['annual_leave_quota'] = 'nullable|integer|min:0|max:60';
             $rules['is_active'] = 'nullable|boolean';
         }
 
         $validated = $request->validate($rules);
 
-        DB::transaction(function () use ($validated, $selectedRoleIds, $hasDoctorRole) {
+        DB::transaction(function () use ($validated, $selectedRoleIds, $hasDoctorRole, $isKetuaKsm) {
             $user = User::create([
                 'name' => $validated['name'],
                 'username' => $validated['username'],
@@ -152,11 +183,15 @@ class UserManagementController extends Controller
             $user->roles()->sync($selectedRoleIds);
 
             if ($hasDoctorRole) {
+                $ksmName = $validated['ksm_name'] ?? $validated['specialty'] ?? null;
+                $specialty = $validated['specialty'] ?? $ksmName ?? '-';
                 Doctor::create([
                     'user_id' => $user->id,
                     'doctor_code' => $validated['doctor_code'],
                     'full_name' => $validated['name'],
-                    'specialty' => $validated['specialty'],
+                    'specialty' => $specialty,
+                    'ksm_name' => $ksmName,
+                    'is_ksm_chair' => (bool) $isKetuaKsm,
                     'annual_leave_quota' => $validated['annual_leave_quota'] ?? 12,
                     'is_active' => array_key_exists('is_active', $validated) ? (bool) $validated['is_active'] : true,
                 ]);
@@ -183,9 +218,11 @@ class UserManagementController extends Controller
     {
         $user = User::with(['roles', 'doctor'])->findOrFail($id);
         $doctorRoleIds = Role::whereIn('name', [UserRole::Doctor->value, UserRole::KetuaKsm->value])->pluck('id')->all();
+        $ketuaKsmRoleId = Role::where('name', UserRole::KetuaKsm->value)->value('id');
         $adminRoleId = Role::where('name', UserRole::Admin->value)->value('id');
         $selectedRoleIds = array_map('intval', (array) $request->input('roles', []));
         $hasDoctorRole = !empty(array_intersect($doctorRoleIds, $selectedRoleIds));
+        $isKetuaKsm = $ketuaKsmRoleId && in_array((int) $ketuaKsmRoleId, $selectedRoleIds, true);
 
         // Proteksi anti-lockout: admin tidak boleh mencabut role admin dari dirinya sendiri
         if ($user->id === Auth::id() && $adminRoleId && !in_array((int) $adminRoleId, $selectedRoleIds, true)) {
@@ -204,7 +241,8 @@ class UserManagementController extends Controller
         if ($hasDoctorRole) {
             $existingDoctorId = $user->doctor?->id;
             $rules['doctor_code'] = ['required', 'string', 'max:30', Rule::unique('doctors', 'doctor_code')->ignore($existingDoctorId)];
-            $rules['specialty'] = 'required|string|max:100';
+            $rules['ksm_name'] = 'required_without:specialty|nullable|string|max:120';
+            $rules['specialty'] = 'required_without:ksm_name|nullable|string|max:100';
             $rules['annual_leave_quota'] = 'nullable|integer|min:0|max:60';
             $rules['is_active'] = 'nullable|boolean';
         }
@@ -218,7 +256,7 @@ class UserManagementController extends Controller
             'roles' => $user->roles->pluck('name')->all(),
         ];
 
-        DB::transaction(function () use ($user, $validated, $selectedRoleIds, $hasDoctorRole, $oldValues) {
+        DB::transaction(function () use ($user, $validated, $selectedRoleIds, $hasDoctorRole, $isKetuaKsm, $oldValues) {
             $updateData = [
                 'name' => $validated['name'],
                 'username' => $validated['username'],
@@ -234,6 +272,8 @@ class UserManagementController extends Controller
 
             if ($hasDoctorRole) {
                 $existingDoctor = Doctor::withTrashed()->where('user_id', $user->id)->first();
+                $ksmName = $validated['ksm_name'] ?? $validated['specialty'] ?? $existingDoctor?->ksm_name;
+                $specialty = $validated['specialty'] ?? $ksmName ?? $existingDoctor?->specialty ?? '-';
                 if ($existingDoctor) {
                     if ($existingDoctor->trashed()) {
                         $existingDoctor->restore();
@@ -241,7 +281,9 @@ class UserManagementController extends Controller
                     $existingDoctor->update([
                         'doctor_code' => $validated['doctor_code'],
                         'full_name' => $validated['name'],
-                        'specialty' => $validated['specialty'],
+                        'specialty' => $specialty,
+                        'ksm_name' => $ksmName,
+                        'is_ksm_chair' => (bool) $isKetuaKsm,
                         'annual_leave_quota' => $validated['annual_leave_quota'] ?? $existingDoctor->annual_leave_quota,
                         'is_active' => array_key_exists('is_active', $validated) ? (bool) $validated['is_active'] : $existingDoctor->is_active,
                     ]);
@@ -250,7 +292,9 @@ class UserManagementController extends Controller
                         'user_id' => $user->id,
                         'doctor_code' => $validated['doctor_code'],
                         'full_name' => $validated['name'],
-                        'specialty' => $validated['specialty'],
+                        'specialty' => $specialty,
+                        'ksm_name' => $ksmName,
+                        'is_ksm_chair' => (bool) $isKetuaKsm,
                         'annual_leave_quota' => $validated['annual_leave_quota'] ?? 12,
                         'is_active' => array_key_exists('is_active', $validated) ? (bool) $validated['is_active'] : true,
                     ]);

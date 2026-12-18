@@ -3,12 +3,18 @@
     'user' => null,
     'selectedRoles' => [],
     'doctorRoleSlug' => 'doctor',
+    'ksmOptions' => [],
 ])
 
 @php
     $isEdit = $user !== null;
     $doctor = $user?->doctor;
     $initialHasRole = $isEdit || !empty($selectedRoles);
+    $selectedKsm = old('ksm_name', $doctor?->ksm_name ?: $doctor?->specialty ?: '');
+    $allKsmOptions = collect($ksmOptions)->filter()->values();
+    if ($selectedKsm !== '' && !$allKsmOptions->contains($selectedKsm)) {
+        $allKsmOptions->push($selectedKsm);
+    }
 @endphp
 
 <x-forms.validation-errors />
@@ -71,7 +77,7 @@
                 </label>
                 <div class="relative">
                     <input id="userPassword" type="password" name="password" minlength="6" {{ $isEdit ? '' : 'required' }} {{ $initialHasRole ? '' : 'disabled' }}
-                        placeholder="{{ $isEdit ? 'Kosongkan jika tidak ingin mengubah' : 'Minimal 6 karakter' }}"
+                        placeholder="{{ $isEdit ? 'Kosongkan jika tidak ingin mengubah' : 'Minimal 6 karakter (saran: rsazra)' }}"
                         class="w-full bg-slate-50 border border-slate-200 focus:bg-white focus:border-azra-pine focus:outline-none rounded-xl pl-3 pr-10 py-2.5 text-xs disabled:bg-slate-200 disabled:border-slate-300 disabled:text-slate-400 disabled:cursor-not-allowed transition">
                     <button type="button" id="toggleUserPasswordBtn" {{ $initialHasRole ? '' : 'disabled' }}
                         aria-label="Tampilkan atau sembunyikan kata sandi"
@@ -86,6 +92,15 @@
                         </svg>
                     </button>
                 </div>
+                @if(!$isEdit)
+                    <div class="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                        <span class="text-slate-500">Saran sandi awal: <strong class="font-mono text-slate-700">rsazra</strong></span>
+                        <button type="button" id="suggestDefaultPasswordBtn" {{ $initialHasRole ? '' : 'disabled' }}
+                            class="px-2.5 py-1 rounded-lg bg-azra-mint text-azra-pine hover:bg-azra-pine hover:text-white font-bold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition">
+                            Gunakan "rsazra"
+                        </button>
+                    </div>
+                @endif
             </div>
         </div>
     </div>
@@ -106,11 +121,14 @@
                     class="w-full bg-white border border-slate-200 focus:border-azra-pine focus:outline-none rounded-xl px-3 py-2.5 text-xs font-mono transition">
             </div>
             <div>
-                <label for="userDoctorSpecialty" class="block text-xs font-bold text-slate-700 mb-1.5">Spesialisasi <span class="text-rose-500">*</span></label>
-                <input id="userDoctorSpecialty" type="text" name="specialty"
-                    value="{{ old('specialty', $doctor->specialty ?? '') }}"
-                    placeholder="Contoh: Spesialis Anak"
+                <label for="userDoctorKsm" class="block text-xs font-bold text-slate-700 mb-1.5">KSM <span class="text-rose-500">*</span></label>
+                <select id="userDoctorKsm" name="ksm_name"
                     class="w-full bg-white border border-slate-200 focus:border-azra-pine focus:outline-none rounded-xl px-3 py-2.5 text-xs transition">
+                    <option value="">- Pilih KSM Terdaftar -</option>
+                    @foreach($allKsmOptions as $ksm)
+                        <option value="{{ $ksm }}" {{ $selectedKsm === $ksm ? 'selected' : '' }}>{{ $ksm }}</option>
+                    @endforeach
+                </select>
             </div>
             <div>
                 <label for="userDoctorActive" class="block text-xs font-bold text-slate-700 mb-1.5">Status Dokter</label>
@@ -147,6 +165,7 @@
 
         const identitySection = document.getElementById('userIdentitySection');
         const togglePasswordBtn = document.getElementById('toggleUserPasswordBtn');
+        const suggestPasswordBtn = document.getElementById('suggestDefaultPasswordBtn');
         const submitBtn = document.getElementById('userFormSubmitBtn');
 
         if (!isEdit && identitySection) {
@@ -156,22 +175,24 @@
                 if (el) el.disabled = !hasAnyRole;
             });
             if (togglePasswordBtn) togglePasswordBtn.disabled = !hasAnyRole;
+            if (suggestPasswordBtn) suggestPasswordBtn.disabled = !hasAnyRole;
             if (submitBtn) submitBtn.disabled = !hasAnyRole;
         }
 
         const section = document.getElementById('userDoctorFieldsSection');
         const codeInput = document.getElementById('userDoctorCode');
-        const specInput = document.getElementById('userDoctorSpecialty');
+        const ksmSelect = document.getElementById('userDoctorKsm');
 
         if (!section) return;
         section.classList.toggle('hidden', !hasDoctor);
         if (codeInput) codeInput.required = hasDoctor;
-        if (specInput) specInput.required = hasDoctor;
+        if (ksmSelect) ksmSelect.required = hasDoctor;
     };
 
     (function () {
         const passwordInput = document.getElementById('userPassword');
         const toggleBtn = document.getElementById('toggleUserPasswordBtn');
+        const suggestBtn = document.getElementById('suggestDefaultPasswordBtn');
         const eyeOpen = document.getElementById('userPasswordEyeOpen');
         const eyeClosed = document.getElementById('userPasswordEyeClosed');
         if (!passwordInput || !toggleBtn) return;
@@ -182,6 +203,12 @@
             passwordInput.type = isHidden ? 'text' : 'password';
             eyeOpen?.classList.toggle('hidden', isHidden);
             eyeClosed?.classList.toggle('hidden', !isHidden);
+        });
+
+        suggestBtn?.addEventListener('click', function () {
+            if (suggestBtn.disabled) return;
+            passwordInput.value = 'rsazra';
+            passwordInput.dispatchEvent(new Event('input', { bubbles: true }));
         });
     })();
 </script>

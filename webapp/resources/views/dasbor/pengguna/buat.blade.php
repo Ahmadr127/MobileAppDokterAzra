@@ -17,6 +17,7 @@
         :form-action="route('dashboard.users.store')"
         :selected-roles="$selectedRoles"
         :doctor-role-slug="$doctorRoleSlug"
+        :ksm-options="$ksmOptions"
     />
 </div>
 @endsection
