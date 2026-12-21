@@ -1,15 +1,38 @@
 import 'package:flutter/material.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/theme/azra_theme.dart';
+import 'dashboard_common_widgets.dart';
 
 List<Widget> buildDashboardNotificationsSection({
   required ApiClient api,
+  required bool summaryExpanded,
+  required VoidCallback onToggleSummary,
   required List<dynamic> items,
   required Future<void> Function() onReload,
 }) {
   final unreadCount = items.where((n) => (n as Map<String, dynamic>)['is_read'] != true).length;
+  final readCount = items.length - unreadCount;
 
   return [
+    DashboardSummaryToggleHeader(
+      expanded: summaryExpanded,
+      onToggle: onToggleSummary,
+      inlinePills: [
+        DashboardInlinePill(text: 'Total: ${items.length}', bg: const Color(0xFFE2E8F0), fg: const Color(0xFF334155)),
+        DashboardInlinePill(text: 'Belum Dibaca: $unreadCount', bg: AzraColors.mint, fg: AzraColors.pine),
+        DashboardInlinePill(text: 'Sudah Dibaca: $readCount', bg: const Color(0xFFD1FAE5), fg: const Color(0xFF065F46)),
+      ],
+    ),
+    if (summaryExpanded) ...[
+      DashboardTwoColumnGrid(
+        children: [
+          DashboardMobileStatCard(label: 'Total Notifikasi', value: '${items.length}', color: const Color(0xFF1E293B)),
+          DashboardMobileStatCard(label: 'Belum Dibaca', value: '$unreadCount', color: AzraColors.pine),
+          DashboardMobileStatCard(label: 'Sudah Dibaca', value: '$readCount', color: const Color(0xFF059669)),
+        ],
+      ),
+      const SizedBox(height: 16),
+    ],
     Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(

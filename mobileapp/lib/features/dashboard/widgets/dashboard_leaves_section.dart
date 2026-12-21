@@ -345,6 +345,8 @@ List<Widget> buildDashboardLeavesSection({
 
 List<Widget> buildDashboardLeaveReportsSection({
   required ApiClient api,
+  required bool summaryExpanded,
+  required VoidCallback onToggleSummary,
   required List<dynamic> items,
   required Map<String, dynamic> summary,
   required List<String> ksmOptions,
@@ -359,6 +361,29 @@ List<Widget> buildDashboardLeaveReportsSection({
   required VoidCallback onReload,
 }) {
   return [
+    DashboardSummaryToggleHeader(
+      expanded: summaryExpanded,
+      onToggle: onToggleSummary,
+      inlinePills: [
+        DashboardInlinePill(text: 'Total: ${summary['total_requests'] ?? items.length}', bg: AzraColors.mint, fg: AzraColors.pine),
+        DashboardInlinePill(text: 'Disetujui: ${summary['approved_requests'] ?? 0}', bg: const Color(0xFFD1FAE5), fg: const Color(0xFF065F46)),
+        DashboardInlinePill(text: 'Hari: ${summary['total_approved_days'] ?? 0}', bg: const Color(0xFFE0F2FE), fg: const Color(0xFF075985)),
+        DashboardInlinePill(text: 'Proses: ${summary['pending_requests'] ?? 0}', bg: const Color(0xFFFEF3C7), fg: const Color(0xFF92400E)),
+      ],
+    ),
+    if (summaryExpanded) ...[
+      DashboardTwoColumnGrid(
+        children: [
+          DashboardMobileStatCard(label: 'Total Pengajuan', value: '${summary['total_requests'] ?? items.length}', color: AzraColors.pine),
+          DashboardMobileStatCard(label: 'Disetujui', value: '${summary['approved_requests'] ?? 0}', color: const Color(0xFF059669)),
+          DashboardMobileStatCard(label: 'Total Hari Terpakai', value: '${summary['total_approved_days'] ?? 0} Hari', color: const Color(0xFF0284C7)),
+          DashboardMobileStatCard(label: 'Diproses', value: '${summary['pending_requests'] ?? 0}', color: const Color(0xFFD97706)),
+          DashboardMobileStatCard(label: 'Ditolak', value: '${summary['rejected_requests'] ?? 0}', color: const Color(0xFFE11D48)),
+          DashboardMobileStatCard(label: 'Cuti Dibatalkan', value: '${summary['cancelled_requests'] ?? 0}', color: const Color(0xFF475569)),
+        ],
+      ),
+      const SizedBox(height: 16),
+    ],
     Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -465,17 +490,6 @@ List<Widget> buildDashboardLeaveReportsSection({
           ),
         ],
       ),
-    ),
-    const SizedBox(height: 16),
-    DashboardTwoColumnGrid(
-      children: [
-        DashboardMobileStatCard(label: 'Total Pengajuan', value: '${summary['total_requests'] ?? items.length}', color: AzraColors.pine),
-        DashboardMobileStatCard(label: 'Disetujui', value: '${summary['approved_requests'] ?? 0}', color: const Color(0xFF059669)),
-        DashboardMobileStatCard(label: 'Total Hari Terpakai', value: '${summary['total_approved_days'] ?? 0} Hari', color: const Color(0xFF0284C7)),
-        DashboardMobileStatCard(label: 'Diproses', value: '${summary['pending_requests'] ?? 0}', color: const Color(0xFFD97706)),
-        DashboardMobileStatCard(label: 'Ditolak', value: '${summary['rejected_requests'] ?? 0}', color: const Color(0xFFE11D48)),
-        DashboardMobileStatCard(label: 'Cuti Dibatalkan', value: '${summary['cancelled_requests'] ?? 0}', color: const Color(0xFF475569)),
-      ],
     ),
     const SizedBox(height: 16),
     DashboardTableContainer(

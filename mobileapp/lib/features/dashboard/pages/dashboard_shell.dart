@@ -538,7 +538,11 @@ class _DashboardShellState extends State<DashboardShell> {
                     IconButton(
                       onPressed: _logout,
                       tooltip: 'Keluar',
-                      icon: const Icon(Icons.logout, color: Color(0xFF94A3B8), size: 20),
+                      style: IconButton.styleFrom(
+                        backgroundColor: const Color(0x26F43F5E),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      ),
+                      icon: const Icon(Icons.logout, color: Color(0xFFFB7185), size: 20),
                     ),
                   ],
                 ),
@@ -678,6 +682,8 @@ class _DashboardShellState extends State<DashboardShell> {
       case 'leave_reports':
         return buildDashboardLeaveReportsSection(
           api: widget.api,
+          summaryExpanded: _isSectionSummaryExpanded('azra_leave_reports_stats_collapsed'),
+          onToggleSummary: () => _toggleSectionSummary('azra_leave_reports_stats_collapsed'),
           items: _items,
           summary: _summary,
           ksmOptions: _ksmOptions,
@@ -781,6 +787,8 @@ class _DashboardShellState extends State<DashboardShell> {
           context: context,
           api: widget.api,
           user: widget.user,
+          summaryExpanded: _isSectionSummaryExpanded('azra_workflows_stats_collapsed'),
+          onToggleSummary: () => _toggleSectionSummary('azra_workflows_stats_collapsed'),
           items: _items,
           onReload: _loadCurrentSection,
           onDeleteItem: _deleteItem,
@@ -788,6 +796,8 @@ class _DashboardShellState extends State<DashboardShell> {
       case 'notifications':
         return buildDashboardNotificationsSection(
           api: widget.api,
+          summaryExpanded: _isSectionSummaryExpanded('azra_notifications_stats_collapsed'),
+          onToggleSummary: () => _toggleSectionSummary('azra_notifications_stats_collapsed'),
           items: _items,
           onReload: _loadCurrentSection,
         );

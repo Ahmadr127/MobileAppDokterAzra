@@ -5,22 +5,38 @@
 
 @section('content')
 <div class="space-y-4">
-    <!-- Ringkasan Statistik -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Aktivitas</div>
-            <div class="text-2xl font-extrabold text-slate-800 mt-1 tabular-nums">{{ number_format($totalCount) }}</div>
-            <div class="text-[11px] text-slate-500 mt-0.5">Seluruh catatan audit terekam</div>
+    <!-- Sticky Stat Summary -->
+    <div class="sticky top-16 z-10 bg-slate-100 -mx-4 sm:-mx-6 md:-mx-8 px-4 sm:px-6 md:px-8 pt-1 pb-3 border-b border-slate-200/70">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+                <div id="dashboardSummaryInline" class="hidden flex flex-wrap items-center gap-1.5 text-[11px]">
+                    <span class="px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-700 font-bold">Total: {{ number_format($totalCount) }}</span>
+                    <span class="px-2 py-0.5 rounded-full bg-azra-mint text-azra-pine font-bold">Hari Ini: {{ number_format($todayCount) }}</span>
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">Aktor Unik: {{ number_format($uniqueActorsCount) }}</span>
+                </div>
+            </div>
+            <button type="button" onclick="toggleDashboardSummary('azra_audit_stats_collapsed')"
+                class="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-azra-pine hover:border-azra-pine/40 text-[11px] font-bold shadow-2xs cursor-pointer transition">
+                <span id="toggleDashboardSummaryText">Tutup Ringkasan</span>
+                <svg id="toggleDashboardSummaryIcon" class="w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path></svg>
+            </button>
         </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Aktivitas Hari Ini</div>
-            <div class="text-2xl font-extrabold text-azra-pine mt-1 tabular-nums">{{ number_format($todayCount) }}</div>
-            <div class="text-[11px] text-slate-500 mt-0.5">{{ now()->format('d M Y') }}</div>
-        </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Aktor Unik</div>
-            <div class="text-2xl font-extrabold text-emerald-600 mt-1 tabular-nums">{{ number_format($uniqueActorsCount) }}</div>
-            <div class="text-[11px] text-slate-500 mt-0.5">Pengguna yang melakukan aksi</div>
+        <div id="dashboardSummaryCards" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Aktivitas</div>
+                <div class="text-2xl font-extrabold text-slate-800 mt-1 tabular-nums">{{ number_format($totalCount) }}</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">Seluruh catatan audit terekam</div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Aktivitas Hari Ini</div>
+                <div class="text-2xl font-extrabold text-azra-pine mt-1 tabular-nums">{{ number_format($todayCount) }}</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">{{ now()->format('d M Y') }}</div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Aktor Unik</div>
+                <div class="text-2xl font-extrabold text-emerald-600 mt-1 tabular-nums">{{ number_format($uniqueActorsCount) }}</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">Pengguna yang melakukan aksi</div>
+            </div>
         </div>
     </div>
 
@@ -188,4 +204,7 @@
         @endif
     </div>
 </div>
+<script>
+    document.addEventListener('DOMContentLoaded', () => initDashboardSummary('azra_audit_stats_collapsed'));
+</script>
 @endsection

@@ -36,6 +36,62 @@
         </div>
     </div>
 
+    <div id="leaveReportSummary">
+    <!-- Sticky Stat Summary -->
+    <div class="sticky top-16 z-10 bg-slate-100 -mx-4 sm:-mx-6 md:-mx-8 px-4 sm:px-6 md:px-8 pt-1 pb-3 border-b border-slate-200/70 print:static print:bg-transparent print:mx-0 print:px-0 print:border-0">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 print:hidden">
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+                <div id="dashboardSummaryInline" class="hidden flex flex-wrap items-center gap-1.5 text-[11px]">
+                    <span class="px-2 py-0.5 rounded-full bg-azra-mint text-azra-pine font-bold">Total: {{ $totalRequests }}</span>
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">Disetujui: {{ $approvedRequests }}</span>
+                    <span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 font-bold">Hari Terpakai: {{ $totalApprovedDays }}</span>
+                    <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">Diproses: {{ $pendingRequests }}</span>
+                    <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold">Ditolak: {{ $rejectedRequests }}</span>
+                    <span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 font-bold">Dibatalkan: {{ $cancelledRequests }}</span>
+                </div>
+            </div>
+            <button type="button" onclick="toggleDashboardSummary('azra_leave_reports_stats_collapsed')"
+                class="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-azra-pine hover:border-azra-pine/40 text-[11px] font-bold shadow-2xs cursor-pointer transition">
+                <span id="toggleDashboardSummaryText">Tutup Ringkasan</span>
+                <svg id="toggleDashboardSummaryIcon" class="w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path></svg>
+            </button>
+        </div>
+    <!-- Kartu Ringkasan Periode -->
+    <div id="dashboardSummaryCards" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4 print:grid print:gap-2">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm print:shadow-none print:rounded-lg print:p-3 print:border-slate-300">
+            <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Pengajuan</span>
+            <div class="text-xl sm:text-2xl font-extrabold text-azra-pine print:text-slate-900 mt-1 tabular-nums">{{ $totalRequests }}</div>
+            <p class="text-[11px] text-slate-400 mt-0.5 print:hidden">Periode: {{ $periodLabel }}</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm print:shadow-none print:rounded-lg print:p-3 print:border-slate-300">
+            <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider">Disetujui</span>
+            <div class="text-xl sm:text-2xl font-extrabold text-emerald-600 print:text-slate-900 mt-1 tabular-nums">{{ $approvedRequests }}</div>
+            <p class="text-[11px] text-slate-400 mt-0.5 print:hidden">Pengajuan selesai disetujui</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm print:shadow-none print:rounded-lg print:p-3 print:border-slate-300">
+            <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Hari Terpakai</span>
+            <div class="text-xl sm:text-2xl font-extrabold text-sky-600 print:text-slate-900 mt-1 tabular-nums">{{ $totalApprovedDays }} Hari</div>
+            <p class="text-[11px] text-slate-400 mt-0.5 print:hidden">Akumulasi cuti disetujui</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm print:shadow-none print:rounded-lg print:p-3 print:border-slate-300">
+            <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider">Diproses</span>
+            <div class="text-xl sm:text-2xl font-extrabold text-amber-600 print:text-slate-900 mt-1 tabular-nums">{{ $pendingRequests }}</div>
+            <p class="text-[11px] text-slate-400 mt-0.5 print:hidden">Menunggu persetujuan</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm print:shadow-none print:rounded-lg print:p-3 print:border-slate-300">
+            <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider">Ditolak</span>
+            <div class="text-xl sm:text-2xl font-extrabold text-rose-600 print:text-slate-900 mt-1 tabular-nums">{{ $rejectedRequests }}</div>
+            <p class="text-[11px] text-slate-400 mt-0.5 print:hidden">Tidak disetujui</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm print:shadow-none print:rounded-lg print:p-3 print:border-slate-300">
+            <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider">Cuti Dibatalkan</span>
+            <div class="text-xl sm:text-2xl font-extrabold text-slate-600 print:text-slate-900 mt-1 tabular-nums">{{ $cancelledRequests }}</div>
+            <p class="text-[11px] text-slate-400 mt-0.5 print:hidden">Dibatalkan oleh dokter</p>
+        </div>
+    </div>
+    </div>
+    </div>
+
     <!-- Filter Periode & Pencarian -->
     <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm print:hidden">
         <form id="leaveReportFilterForm" action="{{ route('dashboard.leave-reports.index') }}" method="GET" class="flex flex-col xl:flex-row xl:items-end justify-between gap-3">
@@ -109,40 +165,6 @@
     </div>
 
     <div id="leaveReportResults" class="space-y-4 sm:space-y-6 transition-opacity duration-150">
-    <!-- Kartu Ringkasan Periode -->
-    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4 print:gap-2">
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm print:shadow-none print:rounded-lg print:p-3 print:border-slate-300">
-            <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Pengajuan</span>
-            <div class="text-xl sm:text-2xl font-extrabold text-azra-pine print:text-slate-900 mt-1 tabular-nums">{{ $totalRequests }}</div>
-            <p class="text-[11px] text-slate-400 mt-0.5 print:hidden">Periode: {{ $periodLabel }}</p>
-        </div>
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm print:shadow-none print:rounded-lg print:p-3 print:border-slate-300">
-            <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider">Disetujui</span>
-            <div class="text-xl sm:text-2xl font-extrabold text-emerald-600 print:text-slate-900 mt-1 tabular-nums">{{ $approvedRequests }}</div>
-            <p class="text-[11px] text-slate-400 mt-0.5 print:hidden">Pengajuan selesai disetujui</p>
-        </div>
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm print:shadow-none print:rounded-lg print:p-3 print:border-slate-300">
-            <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Hari Terpakai</span>
-            <div class="text-xl sm:text-2xl font-extrabold text-sky-600 print:text-slate-900 mt-1 tabular-nums">{{ $totalApprovedDays }} Hari</div>
-            <p class="text-[11px] text-slate-400 mt-0.5 print:hidden">Akumulasi cuti disetujui</p>
-        </div>
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm print:shadow-none print:rounded-lg print:p-3 print:border-slate-300">
-            <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider">Diproses</span>
-            <div class="text-xl sm:text-2xl font-extrabold text-amber-600 print:text-slate-900 mt-1 tabular-nums">{{ $pendingRequests }}</div>
-            <p class="text-[11px] text-slate-400 mt-0.5 print:hidden">Menunggu persetujuan</p>
-        </div>
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm print:shadow-none print:rounded-lg print:p-3 print:border-slate-300">
-            <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider">Ditolak</span>
-            <div class="text-xl sm:text-2xl font-extrabold text-rose-600 print:text-slate-900 mt-1 tabular-nums">{{ $rejectedRequests }}</div>
-            <p class="text-[11px] text-slate-400 mt-0.5 print:hidden">Tidak disetujui</p>
-        </div>
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm print:shadow-none print:rounded-lg print:p-3 print:border-slate-300">
-            <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider">Cuti Dibatalkan</span>
-            <div class="text-xl sm:text-2xl font-extrabold text-slate-600 print:text-slate-900 mt-1 tabular-nums">{{ $cancelledRequests }}</div>
-            <p class="text-[11px] text-slate-400 mt-0.5 print:hidden">Dibatalkan oleh dokter</p>
-        </div>
-    </div>
-
     <!-- Rekapitulasi Per Dokter -->
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden print:shadow-none print:rounded-lg print:border-slate-300">
         <div class="p-4 sm:p-5 border-b border-slate-200 bg-slate-50/50 print:p-3 print:bg-slate-100 print:border-slate-300">
@@ -393,9 +415,17 @@
                 });
                 const html = await res.text();
                 const doc = new DOMParser().parseFromString(html, 'text/html');
+                const nextSummary = doc.getElementById('leaveReportSummary');
+                const summaryEl = document.getElementById('leaveReportSummary');
+                if (nextSummary && summaryEl) {
+                    summaryEl.innerHTML = nextSummary.innerHTML;
+                }
                 const nextResults = doc.getElementById('leaveReportResults');
                 if (nextResults) {
                     resultsEl.innerHTML = nextResults.innerHTML;
+                    if (typeof initDashboardSummary === 'function') {
+                        initDashboardSummary('azra_leave_reports_stats_collapsed');
+                    }
                     window.history.replaceState({}, '', targetUrl);
                 }
             } catch (err) {
@@ -444,6 +474,10 @@
             clearTimeout(debounceTimer);
             fetchReport();
         });
+
+        if (typeof initDashboardSummary === 'function') {
+            initDashboardSummary('azra_leave_reports_stats_collapsed');
+        }
     })();
 </script>
 @endsection

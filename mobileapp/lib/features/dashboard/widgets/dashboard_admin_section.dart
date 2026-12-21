@@ -539,6 +539,8 @@ List<Widget> buildDashboardWorkflowsSection({
   required BuildContext context,
   required ApiClient api,
   required UserProfile user,
+  required bool summaryExpanded,
+  required VoidCallback onToggleSummary,
   required List<dynamic> items,
   required Future<void> Function() onReload,
   required Future<void> Function(String endpoint, int id, String confirmMsg, String successMsg) onDeleteItem,
@@ -546,8 +548,29 @@ List<Widget> buildDashboardWorkflowsSection({
   final canCreate = user.hasPermission('workflow:create');
   final canEdit = user.hasPermission('workflow:edit');
   final canDelete = user.hasPermission('workflow:delete');
+  final activeCount = items.where((w) => (w as Map<String, dynamic>)['is_active'] != false).length;
+  final defaultCount = items.where((w) => (w as Map<String, dynamic>)['is_default'] == true).length;
 
   return [
+    DashboardSummaryToggleHeader(
+      expanded: summaryExpanded,
+      onToggle: onToggleSummary,
+      inlinePills: [
+        DashboardInlinePill(text: 'Total: ${items.length}', bg: const Color(0xFFE2E8F0), fg: const Color(0xFF334155)),
+        DashboardInlinePill(text: 'Aktif: $activeCount', bg: const Color(0xFFD1FAE5), fg: const Color(0xFF065F46)),
+        DashboardInlinePill(text: 'Default: $defaultCount', bg: const Color(0xFFFEF3C7), fg: const Color(0xFF92400E)),
+      ],
+    ),
+    if (summaryExpanded) ...[
+      DashboardTwoColumnGrid(
+        children: [
+          DashboardMobileStatCard(label: 'Total Workflow', value: '${items.length}', color: const Color(0xFF1E293B)),
+          DashboardMobileStatCard(label: 'Aktif', value: '$activeCount', color: const Color(0xFF059669)),
+          DashboardMobileStatCard(label: 'Default', value: '$defaultCount', color: const Color(0xFFD97706)),
+        ],
+      ),
+      const SizedBox(height: 16),
+    ],
     DashboardTableContainer(
       title: 'Daftar Workflow Approval Cuti',
       subtitle: 'Atur urutan langkah dan role penyetuju cuti dokter secara dinamis.',

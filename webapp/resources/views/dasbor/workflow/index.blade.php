@@ -8,9 +8,44 @@
     $canCreate = Auth::user()?->hasPermission(\App\Enums\PermissionName::WorkflowCreate) ?? false;
     $canEdit = Auth::user()?->hasPermission(\App\Enums\PermissionName::WorkflowEdit) ?? false;
     $canDelete = Auth::user()?->hasPermission(\App\Enums\PermissionName::WorkflowDelete) ?? false;
+    $totalWorkflows = $workflows->count();
+    $activeWorkflows = $workflows->where('is_active', true)->count();
+    $defaultWorkflows = $workflows->where('is_default', true)->count();
 @endphp
 
 <div class="space-y-4">
+    <!-- Sticky Stat Summary -->
+    <div class="sticky top-16 z-10 bg-slate-100 -mx-4 sm:-mx-6 md:-mx-8 px-4 sm:px-6 md:px-8 pt-1 pb-3 border-b border-slate-200/70">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+                <div id="dashboardSummaryInline" class="hidden flex flex-wrap items-center gap-1.5 text-[11px]">
+                    <span class="px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-700 font-bold">Total: {{ $totalWorkflows }}</span>
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">Aktif: {{ $activeWorkflows }}</span>
+                    <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">Default: {{ $defaultWorkflows }}</span>
+                </div>
+            </div>
+            <button type="button" onclick="toggleDashboardSummary('azra_workflows_stats_collapsed')"
+                class="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-azra-pine hover:border-azra-pine/40 text-[11px] font-bold shadow-2xs cursor-pointer transition">
+                <span id="toggleDashboardSummaryText">Tutup Ringkasan</span>
+                <svg id="toggleDashboardSummaryIcon" class="w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path></svg>
+            </button>
+        </div>
+        <div id="dashboardSummaryCards" class="grid grid-cols-3 gap-2.5 sm:gap-3.5">
+            <div class="bg-white p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-200 shadow-sm flex sm:block items-center justify-between">
+                <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Workflow</span>
+                <div class="text-xl sm:text-2xl font-extrabold text-slate-800 sm:mt-1 tabular-nums">{{ $totalWorkflows }}</div>
+            </div>
+            <div class="bg-white p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-200 shadow-sm flex sm:block items-center justify-between">
+                <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider">Aktif</span>
+                <div class="text-xl sm:text-2xl font-extrabold text-emerald-600 sm:mt-1 tabular-nums">{{ $activeWorkflows }}</div>
+            </div>
+            <div class="bg-white p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-200 shadow-sm flex sm:block items-center justify-between">
+                <span class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider">Default</span>
+                <div class="text-xl sm:text-2xl font-extrabold text-amber-600 sm:mt-1 tabular-nums">{{ $defaultWorkflows }}</div>
+            </div>
+        </div>
+    </div>
+
     <x-forms.validation-errors />
 
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
@@ -164,4 +199,7 @@
         </div>
     </div>
 </div>
+<script>
+    document.addEventListener('DOMContentLoaded', () => initDashboardSummary('azra_workflows_stats_collapsed'));
+</script>
 @endsection

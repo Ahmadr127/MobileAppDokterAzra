@@ -268,7 +268,7 @@
                         data-confirm-cancel="Tidak"
                         data-confirm-danger="true">
                         @csrf
-                        <button type="submit" class="p-1.5 text-slate-400 hover:text-rose-300 rounded-lg transition cursor-pointer" title="Keluar">
+                        <button type="submit" class="p-1.5 bg-rose-500/15 text-rose-400 hover:bg-rose-500/25 hover:text-rose-300 rounded-lg transition cursor-pointer" title="Keluar">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
                         </button>
                         <span class="sidebar-tooltip hidden pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-3 px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-semibold whitespace-nowrap shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-150 z-50">
