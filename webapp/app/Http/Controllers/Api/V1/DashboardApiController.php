@@ -295,10 +295,6 @@ class DashboardApiController extends Controller
             $query->whereDate('start_date', '<=', $monthEnd)->whereDate('end_date', '>=', $monthStart);
         }
 
-        if (in_array($status, ['pending', 'disetujui', 'ditolak', 'dibatalkan'], true)) {
-            $query->where('status', $status);
-        }
-
         if ($ksm !== '') {
             $query->whereHas('doctor', fn ($dq) => $dq->where('ksm_name', $ksm));
         }
@@ -308,10 +304,24 @@ class DashboardApiController extends Controller
             $query->whereHas('doctor', fn ($dq) => $dq->whereRaw('LOWER(full_name) LIKE ?', ["%{$escaped}%"]));
         }
 
+        $allForCounts = (clone $query)->get(['id', 'status']);
+        $counts = [
+            'all' => $allForCounts->count(),
+            'disetujui' => $allForCounts->where('status', 'disetujui')->count(),
+            'pending' => $allForCounts->where('status', 'pending')->count(),
+            'ditolak' => $allForCounts->where('status', 'ditolak')->count(),
+            'dibatalkan' => $allForCounts->where('status', 'dibatalkan')->count(),
+        ];
+
+        if (in_array($status, ['pending', 'disetujui', 'ditolak', 'dibatalkan'], true)) {
+            $query->where('status', $status);
+        }
+
         $leaves = $query->get();
 
         return response()->json([
             'ksm_options' => $ksmOptions,
+            'counts' => $counts,
             'summary' => [
                 'total_requests' => $leaves->count(),
                 'approved_requests' => $leaves->where('status', 'disetujui')->count(),

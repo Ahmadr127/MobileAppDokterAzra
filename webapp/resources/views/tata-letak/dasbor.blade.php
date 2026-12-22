@@ -33,33 +33,58 @@
             }
         }
     </script>
+    <script>
+        try {
+            if (localStorage.getItem('azra_sidebar_collapsed') === 'true') {
+                document.documentElement.classList.add('azra-sidebar-preload-collapsed');
+            }
+        } catch (e) {}
+    </script>
     <style>
-        #azraSidebar.is-collapsed {
+        html.azra-sidebar-preload-collapsed #azraSidebar,
+        html.azra-sidebar-preload-collapsed #azraSidebar *,
+        html.azra-sidebar-preload-collapsed #sidebarToggleIcon {
+            transition: none !important;
+        }
+        html.azra-sidebar-preload-collapsed #sidebarToggleIcon {
+            transform: rotate(180deg);
+        }
+        #azraSidebar.is-collapsed,
+        html.azra-sidebar-preload-collapsed #azraSidebar {
             width: 5rem; /* w-20 */
         }
         #azraSidebar.is-collapsed .sidebar-brand-text,
         #azraSidebar.is-collapsed .sidebar-label,
         #azraSidebar.is-collapsed .sidebar-section-title,
-        #azraSidebar.is-collapsed .sidebar-user-info {
+        #azraSidebar.is-collapsed .sidebar-user-info,
+        html.azra-sidebar-preload-collapsed #azraSidebar .sidebar-brand-text,
+        html.azra-sidebar-preload-collapsed #azraSidebar .sidebar-label,
+        html.azra-sidebar-preload-collapsed #azraSidebar .sidebar-section-title,
+        html.azra-sidebar-preload-collapsed #azraSidebar .sidebar-user-info {
             display: none;
         }
-        #azraSidebar.is-collapsed .sidebar-brand-header {
+        #azraSidebar.is-collapsed .sidebar-brand-header,
+        html.azra-sidebar-preload-collapsed #azraSidebar .sidebar-brand-header {
             padding-left: 0;
             padding-right: 0;
             justify-content: center;
         }
-        #azraSidebar.is-collapsed .sidebar-nav-link {
+        #azraSidebar.is-collapsed .sidebar-nav-link,
+        html.azra-sidebar-preload-collapsed #azraSidebar .sidebar-nav-link {
             justify-content: center;
             padding-left: 0;
             padding-right: 0;
         }
-        #azraSidebar.is-collapsed .sidebar-footer-inner {
+        #azraSidebar.is-collapsed .sidebar-footer-inner,
+        html.azra-sidebar-preload-collapsed #azraSidebar .sidebar-footer-inner {
             justify-content: center;
         }
-        #azraSidebar.is-collapsed .sidebar-section-divider {
+        #azraSidebar.is-collapsed .sidebar-section-divider,
+        html.azra-sidebar-preload-collapsed #azraSidebar .sidebar-section-divider {
             display: block;
         }
-        #azraSidebar.is-collapsed .sidebar-tooltip {
+        #azraSidebar.is-collapsed .sidebar-tooltip,
+        html.azra-sidebar-preload-collapsed #azraSidebar .sidebar-tooltip {
             display: block;
         }
         .scrollbar-none {
@@ -459,7 +484,10 @@
         document.addEventListener('DOMContentLoaded', () => {
             if (localStorage.getItem('azra_sidebar_collapsed') === 'true') {
                 applySidebarState(true);
+                const sidebar = document.getElementById('azraSidebar');
+                if (sidebar) void sidebar.offsetHeight;
             }
+            document.documentElement.classList.remove('azra-sidebar-preload-collapsed');
 
             document.addEventListener('submit', function(e) {
                 const form = e.target;

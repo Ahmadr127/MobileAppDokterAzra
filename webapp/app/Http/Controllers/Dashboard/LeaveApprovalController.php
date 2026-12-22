@@ -166,7 +166,7 @@ class LeaveApprovalController extends Controller
         $updated = $this->leaveWorkflow->approve($leave, Auth::user());
 
         $message = $updated->status === 'disetujui'
-            ? 'Pengajuan cuti disetujui final. Kuota cuti tahunan dokter terpotong otomatis.'
+            ? 'Pengajuan cuti disetujui final.'
             : 'Pengajuan cuti berhasil disetujui dan diteruskan ke tahap persetujuan berikutnya.';
 
         return back()->with('success', $message);

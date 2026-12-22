@@ -128,6 +128,7 @@ class _DashboardShellState extends State<DashboardShell> {
           if (_searchQuery.length >= 2) 'search': _searchQuery,
         });
         _ksmOptions = (res['ksm_options'] as List<dynamic>? ?? []).map((e) => e.toString()).toList();
+        _counts = res['counts'] as Map<String, dynamic>? ?? {};
         _summary = res['summary'] as Map<String, dynamic>? ?? {};
         _items = res['data'] as List<dynamic>? ?? [];
       } else if (_section == 'jasmed') {
@@ -685,6 +686,7 @@ class _DashboardShellState extends State<DashboardShell> {
           summaryExpanded: _isSectionSummaryExpanded('azra_leave_reports_stats_collapsed'),
           onToggleSummary: () => _toggleSectionSummary('azra_leave_reports_stats_collapsed'),
           items: _items,
+          counts: _counts,
           summary: _summary,
           ksmOptions: _ksmOptions,
           ksmFilter: _ksmFilter,

@@ -89,7 +89,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
                 <h2 class="text-sm font-bold text-slate-800">Langkah-Langkah Approval</h2>
-                <p class="text-[11px] text-slate-500 mt-0.5">Susun urutan role penyetuju dari langkah 1 hingga langkah final (pemotong kuota cuti).</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">Susun urutan role penyetuju dari langkah 1 hingga langkah final.</p>
             </div>
             <button type="button" onclick="addWorkflowStepRow()"
                 class="px-3 py-1.5 rounded-xl bg-azra-mint hover:bg-azra-pine text-azra-pine hover:text-white text-xs font-bold cursor-pointer inline-flex items-center gap-1.5 transition">

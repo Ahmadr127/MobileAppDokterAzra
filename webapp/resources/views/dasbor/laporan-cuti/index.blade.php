@@ -103,7 +103,7 @@
                             value="{{ $period !== 'all' ? $period : '' }}"
                             class="w-full min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-700 focus:bg-white focus:outline-none focus:border-azra-pine transition">
                         <button type="button" id="reportAllPeriodBtn"
-                            class="px-3 py-2 rounded-xl text-[11px] font-bold whitespace-nowrap border cursor-pointer transition {{ $period === 'all' ? 'bg-azra-dark text-white border-azra-dark' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50' }}">
+                            class="px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap border cursor-pointer transition {{ $period === 'all' ? 'bg-[#007774] hover:bg-[#094745] text-white border-[#007774] shadow-2xs' : 'bg-white border-slate-200 hover:border-azra-pine/40 text-slate-700' }}">
                             Semua
                         </button>
                     </div>
@@ -386,7 +386,7 @@
         function syncAllPeriodButton() {
             if (!allPeriodBtn || !periodInput) return;
             const isAll = periodInput.value.trim() === '';
-            allPeriodBtn.className = `px-3 py-2 rounded-xl text-[11px] font-bold whitespace-nowrap border cursor-pointer transition ${isAll ? 'bg-azra-dark text-white border-azra-dark' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'}`;
+            allPeriodBtn.className = `px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap border cursor-pointer transition ${isAll ? 'bg-[#007774] hover:bg-[#094745] text-white border-[#007774] shadow-2xs' : 'bg-white border-slate-200 hover:border-azra-pine/40 text-slate-700'}`;
         }
 
         function syncClearButton() {

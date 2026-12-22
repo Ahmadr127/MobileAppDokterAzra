@@ -172,7 +172,7 @@
                 @if($visibleSteps->isNotEmpty())
                 <div class="flex flex-wrap items-center gap-1.5 pt-1">
                     @foreach($visibleSteps as $step)
-                        <span class="px-2 py-0.5 rounded-md text-[11px] font-bold border {{ $step->status === 'approved' ? 'bg-emerald-50 text-emerald-700 border-emerald-200/80' : 'bg-azra-mint text-azra-pine border-azra-pine/15' }}">
+                        <span class="px-2 py-0.5 rounded-md text-[11px] font-bold border {{ $step->status === 'approved' ? 'bg-emerald-50 text-emerald-700 border-emerald-200/80' : 'bg-amber-50 text-amber-700 border-amber-200/80' }}">
                             {{ $step->role_name }}: {{ $step->status === 'approved' ? 'Sudah Disetujui' : 'Belum Disetujui' }}
                         </span>
                     @endforeach

@@ -433,8 +433,8 @@ class _BerandaTabState extends State<BerandaTab> {
                             final roleName = step['role_name']?.toString() ?? '-';
                             return AzraBadge(
                               text: approved ? '$roleName: Sudah Disetujui' : '$roleName: Belum Disetujui',
-                              background: approved ? const Color(0xFFECFDF5) : AzraColors.mint,
-                              foreground: approved ? const Color(0xFF047857) : AzraColors.pine,
+                              background: approved ? const Color(0xFFECFDF5) : const Color(0xFFFFFBEB),
+                              foreground: approved ? const Color(0xFF047857) : const Color(0xFFB45309),
                             );
                           }).toList(),
                         ),
