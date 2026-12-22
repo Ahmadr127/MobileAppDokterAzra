@@ -176,14 +176,11 @@ php artisan optimize:clear
 
 # 2. Sinkronisasi awal secara bertahap (ulangi hingga push_ok=0, pull_diterapkan=0, konflik=0, gagal=0)
 php artisan sso:sync --limit=25
-
-# 3. (Opsional) Jika perlu memberi role Admin ke akun SSO tambahan lewat CLI:
-php artisan sso:grant-admin username_admin_lain
 ```
 
 ### 4. Menjalankan Scheduler Sinkronisasi Otomatis (Wajib)
 
-- **Lokal (Development):** buka terminal terpisah di dalam `webapp/`:
+- **Lokal (Development):** cukup jalankan `composer run dev` di dalam `webapp/` (sudah otomatis menjalankan `serve`, `queue:listen`, `schedule:work`, dan `vite` sekaligus), atau jalankan terpisah:
   ```powershell
   php artisan schedule:work
   ```

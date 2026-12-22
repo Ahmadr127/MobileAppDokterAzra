@@ -358,7 +358,7 @@ class SsoIntegrationTest extends TestCase
         $this->assertEquals('cursor-next-1', Cache::get(SsoSyncCommand::CURSOR_CACHE_KEY));
     }
 
-    public function test_grant_admin_command_and_soft_delete_restore_on_user_store(): void
+    public function test_soft_delete_restore_on_user_store(): void
     {
         $admin = User::create([
             'name' => 'Admin Test',
@@ -366,8 +366,7 @@ class SsoIntegrationTest extends TestCase
             'email' => 'admin.test.sso@rsazra.co.id',
             'password' => Hash::make('password123'),
         ]);
-        $this->artisan('sso:grant-admin', ['username' => 'admin.test.sso'])->assertExitCode(0);
-        $this->assertTrue($admin->fresh()->hasRole(UserRole::Admin));
+        $admin->assignRole(UserRole::Admin);
 
         // Buat user lalu soft-delete -> buat ulang via UserManagementController::store() harus restore id lama
         $trashed = User::create([
