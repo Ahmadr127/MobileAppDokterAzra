@@ -143,7 +143,7 @@ DokterAzra terintegrasi dengan **Main SSO RS Azra** (`https://mainsso.devbyrifai
 ### Prinsip Penting
 - **Role tetap 100% lokal (RBAC DokterAzra):** Main SSO tidak pernah menimpa role lokal (`doctor`, `ketua_ksm`, `manajer`, `direktur`, `admin`). User baru dari SSO masuk tanpa role (`SSO_DEFAULT_ROLE=`) hingga Admin menetapkan role-nya di menu **Manajemen User (`/dashboard/users`)**.
 - **Password sinkron satu arah (SSO → DokterAzra):** Hash bcrypt ditarik otomatis dari Main SSO sehingga user tetap bisa login langsung lewat form `Username` & `Kata Sandi` di Web maupun Mobile Flutter.
-- **Seeder bersih:** `php artisan db:seed` hanya menyemai master RBAC (`RolePermissionSeeder`), data dokter (`database/data/doctors_master.json`), dan workflow approval default (`ApprovalWorkflowSeeder`) — tanpa akun dummy staf agar tidak ikut ter-push ke Main SSO.
+- **Seeder bersih:** `php artisan db:seed` menyemai master RBAC (`RolePermissionSeeder`), data dokter (`database/data/doctors_master.json`), akun Admin utama RS Azra (`admin` / `admin@azra.com` yang otomatis *First Link* dengan Main SSO), dan workflow approval default (`ApprovalWorkflowSeeder`) — tanpa akun dummy staf lain.
 
 ### 1. Prasyarat di Main SSO
 1. Daftarkan aplikasi DokterAzra di menu **SSO Clients** (`https://mainsso.devbyrifai.my.id/sso/clients`) dan simpan **Client ID** & **Client Secret**.
@@ -165,20 +165,20 @@ SSO_DEFAULT_ROLE=
 
 *(Untuk Production, gunakan Client ID/Secret terpisah, pastikan `APP_ENV=production`, `APP_DEBUG=false`, serta `APP_URL` dan `SSO_REDIRECT_URI` memakai **HTTPS**.)*
 
-### 3. Setup Sinkronisasi Awal & Bootstrap Admin
+### 3. Setup Sinkronisasi Awal
 
 Jalankan di dalam folder `webapp/`:
 
 ```powershell
-# 1. Jalankan migrasi & seeder bersih (RBAC, master dokter, workflow)
+# 1. Jalankan migrasi & seeder (RBAC, master dokter, akun Admin utama, workflow)
 php artisan migrate --seed
 php artisan optimize:clear
 
 # 2. Sinkronisasi awal secara bertahap (ulangi hingga push_ok=0, pull_diterapkan=0, konflik=0, gagal=0)
 php artisan sso:sync --limit=25
 
-# 3. Tetapkan 1 akun Admin asli hasil sync SSO (tanpa tanda < >)
-php artisan sso:grant-admin username_admin_asli
+# 3. (Opsional) Jika perlu memberi role Admin ke akun SSO tambahan lewat CLI:
+php artisan sso:grant-admin username_admin_lain
 ```
 
 ### 4. Menjalankan Scheduler Sinkronisasi Otomatis (Wajib)

@@ -85,11 +85,14 @@ class UserAndDoctorSeeder extends Seeder
                 if ($user->trashed()) {
                     $user->restore();
                 }
-                $user->update([
+                $updateUser = [
                     'name' => $data['name'],
                     'email' => $data['email'],
-                    'password' => $hashedPassword,
-                ]);
+                ];
+                if ($user->sso_id === null) {
+                    $updateUser['password'] = $hashedPassword;
+                }
+                $user->update($updateUser);
             } else {
                 $user = User::create([
                     'name' => $data['name'],
@@ -148,5 +151,38 @@ class UserAndDoctorSeeder extends Seeder
                 $staleDoctor->user?->delete();
             }
         }
+
+        // Seed akun Admin asli Main SSO agar langsung memiliki role Admin setelah migrate --seed
+        // dan otomatis tertaut (First Link K4) saat sso:sync tanpa membuat akun dummy.
+        $adminUser = User::withTrashed()
+            ->where('username', 'admin')
+            ->orWhere('email', 'admin@azra.com')
+            ->first();
+
+        if ($adminUser) {
+            if ($adminUser->trashed()) {
+                $adminUser->restore();
+            }
+            $adminUpdate = [
+                'name' => 'Admin System',
+                'nik' => $adminUser->nik ?: '99999002',
+                'username' => 'admin',
+                'email' => 'admin@azra.com',
+            ];
+            if ($adminUser->sso_id === null) {
+                $adminUpdate['password'] = $hashedPassword;
+            }
+            $adminUser->update($adminUpdate);
+        } else {
+            $adminUser = User::create([
+                'name' => 'Admin System',
+                'nik' => '99999002',
+                'username' => 'admin',
+                'email' => 'admin@azra.com',
+                'password' => $hashedPassword,
+            ]);
+        }
+
+        $roles->get(UserRole::Admin->value)?->users()->syncWithoutDetaching([$adminUser->id]);
     }
 }
