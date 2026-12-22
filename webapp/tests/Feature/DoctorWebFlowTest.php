@@ -396,6 +396,7 @@ class DoctorWebFlowTest extends TestCase
         $doctorRole = \App\Models\Role::where('name', \App\Enums\UserRole::Doctor->value)->firstOrFail();
         $this->actingAs($this->adminUser)->post('/dashboard/users', [
             'name' => 'dr. Rina Kusuma, Sp.A',
+            'nik' => '3201010101018003',
             'specialty' => 'Spesialis Anak',
             'doctor_code' => 'DR-999',
             'username' => 'dr_rina_test',

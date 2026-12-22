@@ -24,6 +24,24 @@ class AuthService {
     return UserProfile.fromJson(userMap);
   }
 
+  /// Tukar access_token SSO menjadi Sanctum token lokal DokterAzra.
+  Future<UserProfile> loginWithSsoToken({
+    required String ssoAccessToken,
+    String deviceName = 'android-dokter-azra-sso',
+  }) async {
+    final res = await api.post('/auth/sso-login', body: {
+      'access_token': ssoAccessToken,
+      'device_name': deviceName,
+    });
+    final token = res['token']?.toString()
+        ?? (res['data'] is Map ? (res['data'] as Map)['access_token']?.toString() : null)
+        ?? '';
+    final userMap = (res['user'] ?? (res['data'] is Map ? (res['data'] as Map)['user'] : null))
+        as Map<String, dynamic>;
+    await api.setToken(token);
+    return UserProfile.fromJson(userMap);
+  }
+
   Future<void> logout() async {
     await FcmService(api).unregisterDeviceToken();
     try {

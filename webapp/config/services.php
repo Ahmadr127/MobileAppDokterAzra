@@ -40,4 +40,13 @@ return [
         'credentials' => env('FIREBASE_CREDENTIALS', storage_path('app/firebase/firebase-auth.json')),
     ],
 
+    'sso' => [
+        'base_url' => env('SSO_BASE_URL', 'https://mainsso.devbyrifai.my.id'),
+        'client_id' => env('SSO_CLIENT_ID'),
+        'client_secret' => env('SSO_CLIENT_SECRET'),
+        'redirect_uri' => env('SSO_REDIRECT_URI'),
+        'sync_enabled' => (bool) env('SSO_SYNC_ENABLED', false),
+        'default_role' => env('SSO_DEFAULT_ROLE'),
+    ],
+
 ];

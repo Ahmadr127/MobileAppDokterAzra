@@ -4,10 +4,15 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\DashboardApiController;
 use App\Http\Controllers\Api\V1\DeviceTokenController;
 use App\Http\Controllers\Api\V1\DoctorPortalController;
+use App\Http\Controllers\Api\V1\SsoController;
 use Illuminate\Support\Facades\Route;
+
+// Alias sesuai kontrak Panduan Integrasi Main SSO
+Route::post('/sso-login', [SsoController::class, 'loginViaToken'])->middleware('throttle:10,1');
 
 Route::prefix('v1')->group(function () {
     Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
+    Route::post('/auth/sso-login', [SsoController::class, 'loginViaToken'])->middleware('throttle:10,1');
 
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('/auth/me', [AuthController::class, 'me']);

@@ -71,6 +71,12 @@
                     class="w-full bg-slate-50 border border-slate-200 focus:bg-white focus:border-azra-pine focus:outline-none rounded-xl px-3 py-2.5 text-xs disabled:bg-slate-200 disabled:border-slate-300 disabled:text-slate-400 disabled:cursor-not-allowed transition">
             </div>
             <div>
+                <label for="userNik" class="block text-xs font-bold text-slate-700 mb-1.5">NIK <span class="text-rose-500">*</span></label>
+                <input id="userNik" type="text" name="nik" maxlength="32" value="{{ old('nik', $user->nik ?? '') }}" required {{ $initialHasRole ? '' : 'disabled' }}
+                    placeholder="Contoh: 3201010101010001"
+                    class="w-full bg-slate-50 border border-slate-200 focus:bg-white focus:border-azra-pine focus:outline-none rounded-xl px-3 py-2.5 text-xs font-mono disabled:bg-slate-200 disabled:border-slate-300 disabled:text-slate-400 disabled:cursor-not-allowed transition">
+            </div>
+            <div>
                 <label for="userPassword" class="block text-xs font-bold text-slate-700 mb-1.5">
                     {{ $isEdit ? 'Kata Sandi Baru (Opsional)' : 'Kata Sandi Awal' }}
                     @if(!$isEdit)<span class="text-rose-500">*</span>@endif
@@ -170,7 +176,7 @@
 
         if (!isEdit && identitySection) {
             identitySection.classList.toggle('opacity-50', !hasAnyRole);
-            ['userName', 'userUsername', 'userEmail', 'userPassword'].forEach((fieldId) => {
+            ['userName', 'userUsername', 'userEmail', 'userNik', 'userPassword'].forEach((fieldId) => {
                 const el = document.getElementById(fieldId);
                 if (el) el.disabled = !hasAnyRole;
             });

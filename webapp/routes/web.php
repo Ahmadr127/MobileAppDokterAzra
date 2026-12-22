@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Web\AuthController;
+use App\Http\Controllers\Web\SsoAuthController;
 use App\Http\Controllers\Web\HomeController;
 use App\Http\Controllers\Web\VisitController;
 use App\Http\Controllers\Web\JasmedController;
@@ -32,6 +33,11 @@ Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::get('/masuk', fn () => redirect()->route('login'));
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1')->name('login.post');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+// Autentikasi SSO (Main SSO OAuth2 Authorization Code)
+Route::get('/auth/sso/redirect', [SsoAuthController::class, 'redirect'])->middleware('web')->name('auth.sso.redirect');
+Route::get('/auth/sso/callback', [SsoAuthController::class, 'callback'])->middleware('web')->name('auth.sso.callback');
+Route::get('/auth/sso-callback', [SsoAuthController::class, 'callback'])->middleware('web');
 
 // Rute Portal Dokter (Khusus Permission: portal:doctor)
 Route::middleware(['web', 'auth', 'permission:portal:doctor'])->group(function () {

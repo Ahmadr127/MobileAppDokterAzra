@@ -28,9 +28,14 @@ class User extends Authenticatable
 
     protected $fillable = [
         'name',
+        'nik',
         'email',
         'username',
         'password',
+        'sso_id',
+        'sso_sync_version',
+        'sso_synced_at',
+        'organization_unit_code',
     ];
 
     protected $hidden = [
@@ -42,6 +47,8 @@ class User extends Authenticatable
     {
         return [
             'password' => 'hashed',
+            'sso_sync_version' => 'integer',
+            'sso_synced_at' => 'datetime',
         ];
     }
 

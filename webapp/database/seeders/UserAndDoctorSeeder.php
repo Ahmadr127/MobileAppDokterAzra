@@ -148,39 +148,5 @@ class UserAndDoctorSeeder extends Seeder
                 $staleDoctor->user?->delete();
             }
         }
-
-        $dashboardAccounts = [
-            [
-                'name' => 'Admin',
-                'email' => 'admin@rsazra.co.id',
-                'username' => 'admin.azra',
-                'role' => UserRole::Admin->value,
-            ],
-            [
-                'name' => 'Siti Rahmawati, S.Psi',
-                'email' => 'manajer@rsazra.co.id',
-                'username' => 'manajer.azra',
-                'role' => UserRole::Manajer->value,
-            ],
-            [
-                'name' => 'dr. H. Hendra Wijaya',
-                'email' => 'direktur@rsazra.co.id',
-                'username' => 'direktur.azra',
-                'role' => UserRole::Direktur->value,
-            ],
-        ];
-
-        foreach ($dashboardAccounts as $staff) {
-            $user = User::updateOrCreate(
-                ['username' => $staff['username']],
-                [
-                    'name' => $staff['name'],
-                    'email' => $staff['email'],
-                    'password' => $hashedPassword,
-                ]
-            );
-
-            $roles->get($staff['role'])?->users()->syncWithoutDetaching([$user->id]);
-        }
     }
 }

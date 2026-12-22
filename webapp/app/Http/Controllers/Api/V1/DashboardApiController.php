@@ -693,16 +693,25 @@ class DashboardApiController extends Controller
         $selectedRoleIds = array_map('intval', (array) $request->input('roles', []));
         $hasDoctorRole = !empty(array_intersect($doctorRoleIds, $selectedRoleIds));
 
+        $trashedUser = null;
+        foreach (['username', 'email', 'nik'] as $field) {
+            if (!$trashedUser && $request->filled($field)) {
+                $trashedUser = User::onlyTrashed()->where($field, trim((string) $request->input($field)))->first();
+            }
+        }
+
         $rules = [
             'name' => 'required|string|max:150',
-            'username' => 'required|string|max:50|unique:users,username',
-            'email' => 'required|email|max:150|unique:users,email',
+            'nik' => ['required', 'string', 'max:32', Rule::unique('users', 'nik')->ignore($trashedUser?->id)],
+            'username' => ['required', 'string', 'max:50', Rule::unique('users', 'username')->ignore($trashedUser?->id)],
+            'email' => ['required', 'email', 'max:150', Rule::unique('users', 'email')->ignore($trashedUser?->id)],
             'password' => 'required|string|min:6',
             'roles' => 'required|array|size:1',
             'roles.*' => 'integer|exists:roles,id',
         ];
         if ($hasDoctorRole) {
-            $rules['doctor_code'] = 'required|string|max:30|unique:doctors,doctor_code';
+            $existingDoctorId = $trashedUser ? Doctor::withTrashed()->where('user_id', $trashedUser->id)->value('id') : null;
+            $rules['doctor_code'] = ['required', 'string', 'max:30', Rule::unique('doctors', 'doctor_code')->ignore($existingDoctorId)];
             $rules['ksm_name'] = 'required_without:specialty|nullable|string|max:120';
             $rules['specialty'] = 'required_without:ksm_name|nullable|string|max:100';
             $rules['is_ksm_chair'] = 'nullable|boolean';
@@ -710,32 +719,64 @@ class DashboardApiController extends Controller
 
         $validated = $request->validate($rules);
 
-        DB::transaction(function () use ($validated, $selectedRoleIds, $hasDoctorRole) {
-            $user = User::create([
-                'name' => $validated['name'],
-                'username' => $validated['username'],
-                'email' => $validated['email'],
-                'password' => Hash::make($validated['password']),
-            ]);
+        DB::transaction(function () use ($validated, $selectedRoleIds, $hasDoctorRole, $trashedUser) {
+            if ($trashedUser) {
+                $trashedUser->restore();
+                $trashedUser->update([
+                    'name' => $validated['name'],
+                    'nik' => $validated['nik'] ?? $trashedUser->nik,
+                    'username' => $validated['username'],
+                    'email' => $validated['email'],
+                    'password' => Hash::make($validated['password']),
+                ]);
+                $user = $trashedUser;
+            } else {
+                $user = User::create([
+                    'name' => $validated['name'],
+                    'nik' => $validated['nik'] ?? null,
+                    'username' => $validated['username'],
+                    'email' => $validated['email'],
+                    'password' => Hash::make($validated['password']),
+                ]);
+            }
             $user->roles()->sync($selectedRoleIds);
 
             if ($hasDoctorRole) {
                 $ksmName = $validated['ksm_name'] ?? $validated['specialty'] ?? null;
                 $specialty = $validated['specialty'] ?? $ksmName ?? '-';
-                Doctor::create([
-                    'user_id' => $user->id,
-                    'doctor_code' => $validated['doctor_code'],
-                    'full_name' => $validated['name'],
-                    'specialty' => $specialty,
-                    'ksm_name' => $ksmName,
-                    'is_ksm_chair' => (bool) ($validated['is_ksm_chair'] ?? false),
-                    'annual_leave_quota' => 12,
-                    'is_active' => true,
-                ]);
+                $existingDoctor = Doctor::withTrashed()->where('user_id', $user->id)->first();
+                if ($existingDoctor) {
+                    if ($existingDoctor->trashed()) {
+                        $existingDoctor->restore();
+                    }
+                    $existingDoctor->update([
+                        'doctor_code' => $validated['doctor_code'],
+                        'full_name' => $validated['name'],
+                        'specialty' => $specialty,
+                        'ksm_name' => $ksmName,
+                        'is_ksm_chair' => (bool) ($validated['is_ksm_chair'] ?? false),
+                        'is_active' => true,
+                    ]);
+                } else {
+                    Doctor::create([
+                        'user_id' => $user->id,
+                        'doctor_code' => $validated['doctor_code'],
+                        'full_name' => $validated['name'],
+                        'specialty' => $specialty,
+                        'ksm_name' => $ksmName,
+                        'is_ksm_chair' => (bool) ($validated['is_ksm_chair'] ?? false),
+                        'annual_leave_quota' => 12,
+                        'is_active' => true,
+                    ]);
+                }
             }
         });
 
-        return response()->json(['message' => "Akun user \"{$validated['name']}\" berhasil dibuat."], 201);
+        $message = $trashedUser
+            ? "Akun user \"{$validated['name']}\" yang sebelumnya dihapus berhasil dipulihkan dan diperbarui."
+            : "Akun user \"{$validated['name']}\" berhasil dibuat.";
+
+        return response()->json(['message' => $message], $trashedUser ? 200 : 201);
     }
 
     public function updateUser(Request $request, int $id): JsonResponse
@@ -752,6 +793,7 @@ class DashboardApiController extends Controller
 
         $rules = [
             'name' => 'required|string|max:150',
+            'nik' => ['required', 'string', 'max:32', Rule::unique('users', 'nik')->ignore($user->id)],
             'username' => ['required', 'string', 'max:50', Rule::unique('users', 'username')->ignore($user->id)],
             'email' => ['required', 'email', 'max:150', Rule::unique('users', 'email')->ignore($user->id)],
             'password' => 'nullable|string|min:6',
@@ -771,6 +813,7 @@ class DashboardApiController extends Controller
         DB::transaction(function () use ($user, $validated, $selectedRoleIds, $hasDoctorRole) {
             $update = [
                 'name' => $validated['name'],
+                'nik' => array_key_exists('nik', $validated) ? ($validated['nik'] ?: null) : $user->nik,
                 'username' => $validated['username'],
                 'email' => $validated['email'],
             ];

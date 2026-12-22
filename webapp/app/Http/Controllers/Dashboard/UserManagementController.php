@@ -153,17 +153,26 @@ class UserManagementController extends Controller
         $hasDoctorRole = !empty(array_intersect($doctorRoleIds, $selectedRoleIds));
         $isKetuaKsm = $ketuaKsmRoleId && in_array((int) $ketuaKsmRoleId, $selectedRoleIds, true);
 
+        // Pola Gotcha #8: cek user soft-deleted sebelum validasi unique agar akun lama di-restore (tidak duplikat)
+        $trashedUser = $this->findTrashedUserByIdentity(
+            $request->input('username'),
+            $request->input('email'),
+            $request->input('nik')
+        );
+
         $rules = [
             'name' => 'required|string|max:150',
-            'username' => 'required|string|max:50|unique:users,username',
-            'email' => 'required|email|max:150|unique:users,email',
+            'nik' => ['required', 'string', 'max:32', Rule::unique('users', 'nik')->ignore($trashedUser?->id)],
+            'username' => ['required', 'string', 'max:50', Rule::unique('users', 'username')->ignore($trashedUser?->id)],
+            'email' => ['required', 'email', 'max:150', Rule::unique('users', 'email')->ignore($trashedUser?->id)],
             'password' => 'required|string|min:6',
             'roles' => 'required|array|size:1',
             'roles.*' => 'integer|exists:roles,id',
         ];
 
         if ($hasDoctorRole) {
-            $rules['doctor_code'] = 'required|string|max:30|unique:doctors,doctor_code';
+            $existingDoctorId = $trashedUser ? Doctor::withTrashed()->where('user_id', $trashedUser->id)->value('id') : null;
+            $rules['doctor_code'] = ['required', 'string', 'max:30', Rule::unique('doctors', 'doctor_code')->ignore($existingDoctorId)];
             $rules['ksm_name'] = 'required_without:specialty|nullable|string|max:120';
             $rules['specialty'] = 'required_without:ksm_name|nullable|string|max:100';
             $rules['annual_leave_quota'] = 'nullable|integer|min:0|max:60';
@@ -172,34 +181,63 @@ class UserManagementController extends Controller
 
         $validated = $request->validate($rules);
 
-        DB::transaction(function () use ($validated, $selectedRoleIds, $hasDoctorRole, $isKetuaKsm) {
-            $user = User::create([
-                'name' => $validated['name'],
-                'username' => $validated['username'],
-                'email' => $validated['email'],
-                'password' => Hash::make($validated['password']),
-            ]);
+        DB::transaction(function () use ($validated, $selectedRoleIds, $hasDoctorRole, $isKetuaKsm, $trashedUser) {
+            if ($trashedUser) {
+                $trashedUser->restore();
+                $trashedUser->update([
+                    'name' => $validated['name'],
+                    'nik' => $validated['nik'] ?? $trashedUser->nik,
+                    'username' => $validated['username'],
+                    'email' => $validated['email'],
+                    'password' => Hash::make($validated['password']),
+                ]);
+                $user = $trashedUser;
+            } else {
+                $user = User::create([
+                    'name' => $validated['name'],
+                    'nik' => $validated['nik'] ?? null,
+                    'username' => $validated['username'],
+                    'email' => $validated['email'],
+                    'password' => Hash::make($validated['password']),
+                ]);
+            }
 
             $user->roles()->sync($selectedRoleIds);
 
             if ($hasDoctorRole) {
                 $ksmName = $validated['ksm_name'] ?? $validated['specialty'] ?? null;
                 $specialty = $validated['specialty'] ?? $ksmName ?? '-';
-                Doctor::create([
-                    'user_id' => $user->id,
-                    'doctor_code' => $validated['doctor_code'],
-                    'full_name' => $validated['name'],
-                    'specialty' => $specialty,
-                    'ksm_name' => $ksmName,
-                    'is_ksm_chair' => (bool) $isKetuaKsm,
-                    'annual_leave_quota' => $validated['annual_leave_quota'] ?? 12,
-                    'is_active' => array_key_exists('is_active', $validated) ? (bool) $validated['is_active'] : true,
-                ]);
+                $existingDoctor = Doctor::withTrashed()->where('user_id', $user->id)->first();
+                if ($existingDoctor) {
+                    if ($existingDoctor->trashed()) {
+                        $existingDoctor->restore();
+                    }
+                    $existingDoctor->update([
+                        'doctor_code' => $validated['doctor_code'],
+                        'full_name' => $validated['name'],
+                        'specialty' => $specialty,
+                        'ksm_name' => $ksmName,
+                        'is_ksm_chair' => (bool) $isKetuaKsm,
+                        'annual_leave_quota' => $validated['annual_leave_quota'] ?? $existingDoctor->annual_leave_quota,
+                        'is_active' => array_key_exists('is_active', $validated) ? (bool) $validated['is_active'] : true,
+                    ]);
+                } else {
+                    Doctor::create([
+                        'user_id' => $user->id,
+                        'doctor_code' => $validated['doctor_code'],
+                        'full_name' => $validated['name'],
+                        'specialty' => $specialty,
+                        'ksm_name' => $ksmName,
+                        'is_ksm_chair' => (bool) $isKetuaKsm,
+                        'annual_leave_quota' => $validated['annual_leave_quota'] ?? 12,
+                        'is_active' => array_key_exists('is_active', $validated) ? (bool) $validated['is_active'] : true,
+                    ]);
+                }
             }
 
             AuditLog::create([
                 'actor_user_id' => Auth::id(),
-                'action' => 'USER_CREATED',
+                'action' => $trashedUser ? 'USER_RESTORED' : 'USER_CREATED',
                 'target_type' => 'User',
                 'target_id' => $user->id,
                 'new_values' => [
@@ -210,8 +248,37 @@ class UserManagementController extends Controller
             ]);
         });
 
-        return redirect()->route('dashboard.users.index')
-            ->with('success', "Akun user \"{$validated['name']}\" berhasil dibuat.");
+        $message = $trashedUser
+            ? "Akun user \"{$validated['name']}\" yang sebelumnya dihapus berhasil dipulihkan dan diperbarui."
+            : "Akun user \"{$validated['name']}\" berhasil dibuat.";
+
+        return redirect()->route('dashboard.users.index')->with('success', $message);
+    }
+
+    private function findTrashedUserByIdentity(mixed $username, mixed $email, mixed $nik): ?User
+    {
+        if (is_string($username) && trim($username) !== '') {
+            $found = User::onlyTrashed()->where('username', trim($username))->first();
+            if ($found) {
+                return $found;
+            }
+        }
+
+        if (is_string($email) && trim($email) !== '') {
+            $found = User::onlyTrashed()->where('email', trim($email))->first();
+            if ($found) {
+                return $found;
+            }
+        }
+
+        if (is_string($nik) && trim($nik) !== '') {
+            $found = User::onlyTrashed()->where('nik', trim($nik))->first();
+            if ($found) {
+                return $found;
+            }
+        }
+
+        return null;
     }
 
     public function update(Request $request, int $id)
@@ -231,6 +298,7 @@ class UserManagementController extends Controller
 
         $rules = [
             'name' => 'required|string|max:150',
+            'nik' => ['required', 'string', 'max:32', Rule::unique('users', 'nik')->ignore($user->id)],
             'username' => ['required', 'string', 'max:50', Rule::unique('users', 'username')->ignore($user->id)],
             'email' => ['required', 'email', 'max:150', Rule::unique('users', 'email')->ignore($user->id)],
             'password' => 'nullable|string|min:6',
@@ -259,6 +327,7 @@ class UserManagementController extends Controller
         DB::transaction(function () use ($user, $validated, $selectedRoleIds, $hasDoctorRole, $isKetuaKsm, $oldValues) {
             $updateData = [
                 'name' => $validated['name'],
+                'nik' => array_key_exists('nik', $validated) ? ($validated['nik'] ?: null) : $user->nik,
                 'username' => $validated['username'],
                 'email' => $validated['email'],
             ];

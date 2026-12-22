@@ -12,10 +12,6 @@ class DatabaseSeeder extends Seeder
             RolePermissionSeeder::class,
             UserAndDoctorSeeder::class,
             ApprovalWorkflowSeeder::class,
-            PatientAndVisitSeeder::class,
-            JasmedSeeder::class,
-            LeaveRequestSeeder::class,
-            NotificationSeeder::class,
         ]);
     }
 }

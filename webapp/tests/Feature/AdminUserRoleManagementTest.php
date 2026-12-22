@@ -88,6 +88,7 @@ class AdminUserRoleManagementTest extends TestCase
         // 2. Admin buat user baru dengan role custom read-only jasmed
         $this->actingAs($this->adminUser)->post('/dashboard/users', [
             'name' => 'Staf Keuangan Baru',
+            'nik' => '3201010101018001',
             'username' => 'keuangan_baru',
             'email' => 'keuangan_baru@rsazra.co.id',
             'password' => 'password123',
@@ -122,6 +123,7 @@ class AdminUserRoleManagementTest extends TestCase
 
         $this->actingAs($this->adminUser)->post('/dashboard/users', [
             'name' => 'dr. Maya Sari, Sp.OG',
+            'nik' => '3201010101018002',
             'username' => 'dr_maya_test',
             'email' => 'maya_test@rsazra.co.id',
             'password' => 'password123',

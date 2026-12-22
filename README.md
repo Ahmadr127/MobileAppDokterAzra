@@ -136,6 +136,64 @@ flutter pub get
 
 ---
 
+## Integrasi Main SSO & Sinkronisasi User
+
+DokterAzra terintegrasi dengan **Main SSO RS Azra** (`https://mainsso.devbyrifai.my.id`) untuk sinkronisasi user dua arah (`POST /api/sync/reconcile`) serta autentikasi SSO Web (`/auth/sso/*`) dan Mobile API (`POST /api/v1/auth/sso-login` & `POST /api/sso-login`).
+
+### Prinsip Penting
+- **Role tetap 100% lokal (RBAC DokterAzra):** Main SSO tidak pernah menimpa role lokal (`doctor`, `ketua_ksm`, `manajer`, `direktur`, `admin`). User baru dari SSO masuk tanpa role (`SSO_DEFAULT_ROLE=`) hingga Admin menetapkan role-nya di menu **Manajemen User (`/dashboard/users`)**.
+- **Password sinkron satu arah (SSO → DokterAzra):** Hash bcrypt ditarik otomatis dari Main SSO sehingga user tetap bisa login langsung lewat form `Username` & `Kata Sandi` di Web maupun Mobile Flutter.
+- **Seeder bersih:** `php artisan db:seed` hanya menyemai master RBAC (`RolePermissionSeeder`), data dokter (`database/data/doctors_master.json`), dan workflow approval default (`ApprovalWorkflowSeeder`) — tanpa akun dummy staf agar tidak ikut ter-push ke Main SSO.
+
+### 1. Prasyarat di Main SSO
+1. Daftarkan aplikasi DokterAzra di menu **SSO Clients** (`https://mainsso.devbyrifai.my.id/sso/clients`) dan simpan **Client ID** & **Client Secret**.
+2. Isi **Redirect URI** persis sama dengan `.env`:
+   - Lokal: `http://127.0.0.1:8000/auth/sso-callback`
+   - Production: `https://<domain-dokterazra-prod>/auth/sso-callback`
+3. Buka menu **Klien Sinkronisasi** (`https://mainsso.devbyrifai.my.id/sso/sync/clients`), aktifkan **Aktifkan Sinkronisasi**, lalu centang izin operasi (`can_create_users`, `can_update_users`, `can_delete_users`) sesuai kebijakan RS.
+
+### 2. Konfigurasi `webapp/.env`
+
+```env
+SSO_BASE_URL=https://mainsso.devbyrifai.my.id
+SSO_CLIENT_ID=<client_id_dari_sso>
+SSO_CLIENT_SECRET=<client_secret_dari_sso>
+SSO_REDIRECT_URI=http://127.0.0.1:8000/auth/sso-callback
+SSO_SYNC_ENABLED=true
+SSO_DEFAULT_ROLE=
+```
+
+*(Untuk Production, gunakan Client ID/Secret terpisah, pastikan `APP_ENV=production`, `APP_DEBUG=false`, serta `APP_URL` dan `SSO_REDIRECT_URI` memakai **HTTPS**.)*
+
+### 3. Setup Sinkronisasi Awal & Bootstrap Admin
+
+Jalankan di dalam folder `webapp/`:
+
+```powershell
+# 1. Jalankan migrasi & seeder bersih (RBAC, master dokter, workflow)
+php artisan migrate --seed
+php artisan optimize:clear
+
+# 2. Sinkronisasi awal secara bertahap (ulangi hingga push_ok=0, pull_diterapkan=0, konflik=0, gagal=0)
+php artisan sso:sync --limit=25
+
+# 3. Tetapkan 1 akun Admin asli hasil sync SSO (tanpa tanda < >)
+php artisan sso:grant-admin username_admin_asli
+```
+
+### 4. Menjalankan Scheduler Sinkronisasi Otomatis (Wajib)
+
+- **Lokal (Development):** buka terminal terpisah di dalam `webapp/`:
+  ```powershell
+  php artisan schedule:work
+  ```
+- **Server Linux (Production):** tambahkan cron job berikut agar `sso:sync` berjalan tiap menit:
+  ```cron
+  * * * * * cd /path/to/MobileAppDokterAzra/webapp && php artisan schedule:run >> /dev/null 2>&1
+  ```
+
+---
+
 ## Pengujian & Verifikasi
 
 - **Laravel (PHPUnit)**:
