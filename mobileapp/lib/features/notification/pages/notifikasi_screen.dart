@@ -176,22 +176,24 @@ class _NotifikasiScreenState extends State<NotifikasiScreen> {
             ),
           ),
           Expanded(
-            child: _loading
-                ? const Center(child: CircularProgressIndicator(color: AzraColors.pine))
-                : RefreshIndicator(
-                    onRefresh: _load,
-                    child: _items.isEmpty
-                        ? ListView(
-                            children: const [
-                              SizedBox(height: 80),
-                              Center(child: Text('Tidak ada notifikasi untuk kategori ini.', style: TextStyle(color: Color(0xFF94A3B8), fontSize: 12))),
-                            ],
-                          )
-                        : ListView.separated(
-                            padding: const EdgeInsets.all(16),
-                            itemCount: _items.length,
-                            separatorBuilder: (_, _) => const SizedBox(height: 10),
-                            itemBuilder: (_, idx) {
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 220),
+              child: _loading
+                  ? const AzraListSkeleton(key: ValueKey('notif-loading'))
+                  : RefreshIndicator(
+                      key: const ValueKey('notif-loaded'),
+                      onRefresh: _load,
+                      child: _items.isEmpty
+                          ? ListView(
+                              children: const [
+                                SizedBox(height: 80),
+                                Center(child: Text('Tidak ada notifikasi untuk kategori ini.', style: TextStyle(color: Color(0xFF94A3B8), fontSize: 12))),
+                              ],
+                            )
+                          : AzraLazyListView(
+                              padding: const EdgeInsets.all(16),
+                              totalCount: _items.length,
+                              itemBuilder: (_, idx) {
                               final n = _items[idx] as Map<String, dynamic>;
                               final id = (n['id'] as num).toInt();
                               final isRead = n['is_read'] == true;
@@ -271,7 +273,8 @@ class _NotifikasiScreenState extends State<NotifikasiScreen> {
                               );
                             },
                           ),
-                  ),
+                    ),
+            ),
           ),
         ],
       );

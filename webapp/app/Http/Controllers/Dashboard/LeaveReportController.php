@@ -20,7 +20,7 @@ class LeaveReportController extends Controller
     public function exportPdf(Request $request)
     {
         $data = $this->buildReportData($request);
-        $filePeriod = $data['period'] === 'all' ? 'semua-periode' : $data['period'];
+        $filePeriod = $data['filePeriod'];
 
         $pdf = Pdf::loadView('pdf.laporan-cuti', $data)
             ->setPaper('a4', 'portrait');
@@ -34,7 +34,7 @@ class LeaveReportController extends Controller
     public function exportExcel(Request $request)
     {
         $data = $this->buildReportData($request);
-        $filePeriod = $data['period'] === 'all' ? 'semua-periode' : $data['period'];
+        $filePeriod = $data['filePeriod'];
 
         $detailRows = [[
             'No',
@@ -73,12 +73,7 @@ class LeaveReportController extends Controller
             'No',
             'Nama Dokter',
             'Spesialisasi',
-            'Total Pengajuan',
-            'Disetujui',
-            'Proses',
-            'Ditolak',
-            'Dibatalkan',
-            'Total Hari Disetujui',
+            'Total Cuti (Hari)',
         ]];
 
         foreach ($data['doctorSummaries'] as $idx => $row) {
@@ -86,11 +81,6 @@ class LeaveReportController extends Controller
                 $idx + 1,
                 $row['doctor_name'],
                 $row['specialty'],
-                (int) $row['total_requests'],
-                (int) $row['approved_count'],
-                (int) $row['pending_count'],
-                (int) $row['rejected_count'],
-                (int) $row['cancelled_count'],
                 (int) $row['approved_days'],
             ];
         }
@@ -111,15 +101,25 @@ class LeaveReportController extends Controller
      */
     private function buildReportData(Request $request): array
     {
+        $rawStart = trim((string) $request->query('period_start', ''));
+        $rawEnd = trim((string) $request->query('period_end', ''));
         $rawPeriod = trim((string) $request->query('period', 'all'));
-        $isAllPeriods = $rawPeriod === 'all' || $rawPeriod === '';
 
-        if (!$isAllPeriods && !preg_match('/^\d{4}-\d{2}$/', $rawPeriod)) {
-            $rawPeriod = 'all';
-            $isAllPeriods = true;
+        $periodStart = preg_match('/^\d{4}-\d{2}$/', $rawStart) ? $rawStart : '';
+        $periodEnd = preg_match('/^\d{4}-\d{2}$/', $rawEnd) ? $rawEnd : '';
+
+        if ($periodStart === '' && $periodEnd === '' && preg_match('/^\d{4}-\d{2}$/', $rawPeriod)) {
+            $periodStart = $rawPeriod;
+            $periodEnd = $rawPeriod;
         }
 
-        $period = $isAllPeriods ? 'all' : $rawPeriod;
+        if ($periodStart !== '' && $periodEnd !== '' && $periodStart > $periodEnd) {
+            [$periodStart, $periodEnd] = [$periodEnd, $periodStart];
+        }
+
+        $period = ($periodStart === '' && $periodEnd === '')
+            ? 'all'
+            : ($periodStart === $periodEnd ? $periodStart : "{$periodStart}_{$periodEnd}");
         $statusFilter = trim((string) $request->query('status', ''));
         $ksmFilter = trim((string) $request->query('ksm', ''));
         $search = mb_substr(trim((string) $request->query('search', '')), 0, 80);
@@ -141,12 +141,17 @@ class LeaveReportController extends Controller
             'approvals.actor',
         ])->orderByDesc('submitted_at');
 
-        if ($period !== 'all') {
-            $monthStart = Carbon::createFromFormat('Y-m', $period)->startOfMonth()->toDateString();
-            $monthEnd = Carbon::createFromFormat('Y-m', $period)->endOfMonth()->toDateString();
-
-            $query->whereDate('start_date', '<=', $monthEnd)
-                ->whereDate('end_date', '>=', $monthStart);
+        if ($periodStart !== '' && $periodEnd !== '') {
+            $rangeStart = Carbon::createFromFormat('Y-m', $periodStart)->startOfMonth()->toDateString();
+            $rangeEnd = Carbon::createFromFormat('Y-m', $periodEnd)->endOfMonth()->toDateString();
+            $query->whereDate('start_date', '<=', $rangeEnd)
+                ->whereDate('end_date', '>=', $rangeStart);
+        } elseif ($periodStart !== '') {
+            $rangeStart = Carbon::createFromFormat('Y-m', $periodStart)->startOfMonth()->toDateString();
+            $query->whereDate('end_date', '>=', $rangeStart);
+        } elseif ($periodEnd !== '') {
+            $rangeEnd = Carbon::createFromFormat('Y-m', $periodEnd)->endOfMonth()->toDateString();
+            $query->whereDate('start_date', '<=', $rangeEnd);
         }
 
         if (in_array($statusFilter, ['pending', 'disetujui', 'ditolak', 'dibatalkan'], true)) {
@@ -186,14 +191,29 @@ class LeaveReportController extends Controller
             ];
         })->sortByDesc('approved_days')->values();
 
-        $periodLabel = $period === 'all'
-            ? 'Semua Periode'
-            : Carbon::createFromFormat('Y-m', $period)->translatedFormat('F Y');
+        if ($periodStart === '' && $periodEnd === '') {
+            $periodLabel = 'Semua Periode';
+            $filePeriod = 'semua-periode';
+        } elseif ($periodStart !== '' && $periodEnd !== '') {
+            $startLabel = Carbon::createFromFormat('Y-m', $periodStart)->translatedFormat('F Y');
+            $endLabel = Carbon::createFromFormat('Y-m', $periodEnd)->translatedFormat('F Y');
+            $periodLabel = $periodStart === $periodEnd ? $startLabel : "{$startLabel} - {$endLabel}";
+            $filePeriod = $periodStart === $periodEnd ? $periodStart : "{$periodStart}-sd-{$periodEnd}";
+        } elseif ($periodStart !== '') {
+            $periodLabel = 'Mulai ' . Carbon::createFromFormat('Y-m', $periodStart)->translatedFormat('F Y');
+            $filePeriod = "mulai-{$periodStart}";
+        } else {
+            $periodLabel = 'Sampai ' . Carbon::createFromFormat('Y-m', $periodEnd)->translatedFormat('F Y');
+            $filePeriod = "sampai-{$periodEnd}";
+        }
 
         return compact(
             'leaves',
             'period',
+            'periodStart',
+            'periodEnd',
             'periodLabel',
+            'filePeriod',
             'statusFilter',
             'ksmFilter',
             'ksmOptions',

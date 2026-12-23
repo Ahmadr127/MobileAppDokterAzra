@@ -141,7 +141,7 @@ class _BerandaTabState extends State<BerandaTab> {
   @override
   Widget build(BuildContext context) {
     if (_loading) {
-      return const Center(child: CircularProgressIndicator());
+      return const AzraBerandaSkeleton();
     }
     if (_error != null) {
       return Center(

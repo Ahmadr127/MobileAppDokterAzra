@@ -222,31 +222,34 @@ class CutiTabState extends State<CutiTab> {
               ),
             ),
             Expanded(
-              child: _loading
-                  ? const Center(child: CircularProgressIndicator())
-                  : RefreshIndicator(
-                      onRefresh: load,
-                      child: _items.isEmpty
-                          ? ListView(
-                              children: const [
-                                SizedBox(height: 80),
-                                Center(child: Text('Belum ada riwayat pengajuan cuti.', style: TextStyle(color: Color(0xFF94A3B8)))),
-                              ],
-                            )
-                          : ListView.separated(
-                              padding: const EdgeInsets.fromLTRB(16, 16, 16, 92),
-                              itemCount: _items.length,
-                              separatorBuilder: (_, _) => const SizedBox(height: 10),
-                              itemBuilder: (_, idx) {
-                                final l = _items[idx] as Map<String, dynamic>;
-                                final id = (l['id'] as num).toInt();
-                                final status = l['status']?.toString() ?? 'pending';
-                                final approvals = l['approvals'] as List<dynamic>? ?? [];
-                                final note = l['reviewer_note']?.toString();
-                                final canCancel = l['can_cancel'] == true;
-                                final canPrint = l['can_print_letter'] == true;
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 220),
+                child: _loading
+                    ? const AzraListSkeleton(key: ValueKey('cuti-loading'), padding: EdgeInsets.fromLTRB(16, 16, 16, 92))
+                    : RefreshIndicator(
+                        key: const ValueKey('cuti-loaded'),
+                        onRefresh: load,
+                        child: _items.isEmpty
+                            ? ListView(
+                                children: const [
+                                  SizedBox(height: 80),
+                                  Center(child: Text('Belum ada riwayat pengajuan cuti.', style: TextStyle(color: Color(0xFF94A3B8)))),
+                                ],
+                              )
+                            : AzraLazyListView(
+                                padding: const EdgeInsets.fromLTRB(16, 16, 16, 92),
+                                totalCount: _items.length,
+                                itemBuilder: (_, idx) {
+                                  final l = _items[idx] as Map<String, dynamic>;
+                                  final id = (l['id'] as num).toInt();
+                                  final status = l['status']?.toString() ?? 'pending';
+                                  final approvals = l['approvals'] as List<dynamic>? ?? [];
+                                  final note = l['reviewer_note']?.toString();
+                                  final canCancel = l['can_cancel'] == true;
+                                  final canPrint = l['can_print_letter'] == true;
 
-                                return AzraCard(
+                                  return AzraFadeIn(
+                                    child: AzraCard(
                                   padding: const EdgeInsets.all(16),
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -452,10 +455,12 @@ class CutiTabState extends State<CutiTab> {
                                       ],
                                     ],
                                   ),
+                                  ),
                                 );
                               },
                             ),
                     ),
+              ),
             ),
           ],
         ),

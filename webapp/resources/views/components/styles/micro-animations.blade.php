@@ -12,6 +12,21 @@
         animation: azraFadeSlideIn 180ms ease-out;
     }
 
+    @keyframes azraShimmer {
+        0% { background-position: 200% 0; }
+        100% { background-position: -200% 0; }
+    }
+
+    .azra-skeleton {
+        background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+        background-size: 200% 100%;
+        animation: azraShimmer 1.4s ease-in-out infinite;
+    }
+
+    .azra-fade-in {
+        animation: azraFadeSlideIn 200ms ease-out;
+    }
+
     /* Card elevation & subtle shader highlight */
     main .rounded-2xl.border,
     main .rounded-xl.border {
@@ -98,7 +113,9 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-        .azra-page-enter {
+        .azra-page-enter,
+        .azra-skeleton,
+        .azra-fade-in {
             animation: none !important;
         }
         main button,

@@ -95,18 +95,20 @@
     <!-- Filter Periode & Pencarian -->
     <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm print:hidden">
         <form id="leaveReportFilterForm" action="{{ route('dashboard.leave-reports.index') }}" method="GET" class="flex flex-col xl:flex-row xl:items-end justify-between gap-3">
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 flex-1">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 flex-1">
                 <div>
-                    <label for="reportPeriodInput" class="block text-[11px] font-bold text-slate-600 mb-1">Periode Bulan</label>
-                    <div class="flex items-center gap-1.5">
-                        <input type="month" id="reportPeriodInput" name="period"
-                            value="{{ $period !== 'all' ? $period : '' }}"
-                            class="w-full min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-700 focus:bg-white focus:outline-none focus:border-azra-pine transition">
-                        <button type="button" id="reportAllPeriodBtn"
-                            class="px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap border cursor-pointer transition {{ $period === 'all' ? 'bg-[#007774] hover:bg-[#094745] text-white border-[#007774] shadow-2xs' : 'bg-white border-slate-200 hover:border-azra-pine/40 text-slate-700' }}">
-                            Semua
-                        </button>
-                    </div>
+                    <label for="reportPeriodStartInput" class="block text-[11px] font-bold text-slate-600 mb-1">Dari Bulan</label>
+                    <input type="month" id="reportPeriodStartInput" name="period_start"
+                        value="{{ $periodStart ?? '' }}"
+                        @if(!empty($periodEnd)) max="{{ $periodEnd }}" @endif
+                        class="w-full min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-700 focus:bg-white focus:outline-none focus:border-azra-pine transition">
+                </div>
+                <div>
+                    <label for="reportPeriodEndInput" class="block text-[11px] font-bold text-slate-600 mb-1">Sampai Bulan</label>
+                    <input type="month" id="reportPeriodEndInput" name="period_end"
+                        value="{{ $periodEnd ?? '' }}"
+                        @if(!empty($periodStart)) min="{{ $periodStart }}" @endif
+                        class="w-full min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-700 focus:bg-white focus:outline-none focus:border-azra-pine transition">
                 </div>
                 <div>
                     <label for="reportStatusInput" class="block text-[11px] font-bold text-slate-600 mb-1">Status Pengajuan</label>
@@ -146,16 +148,13 @@
                 </div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
-                <button type="submit" class="px-4 py-2 bg-[#007774] hover:bg-[#094745] text-white font-bold rounded-xl text-xs shadow-2xs cursor-pointer transition">
-                    Tampilkan
-                </button>
-                <a id="leaveReportPdfBtn" href="{{ route('dashboard.leave-reports.pdf', array_filter(['period' => $period, 'status' => $statusFilter ?: null, 'ksm' => ($ksmFilter ?? '') ?: null, 'search' => $search ?: null])) }}"
+                <a id="leaveReportPdfBtn" href="{{ route('dashboard.leave-reports.pdf', array_filter(['period_start' => ($periodStart ?? '') ?: null, 'period_end' => ($periodEnd ?? '') ?: null, 'status' => $statusFilter ?: null, 'ksm' => ($ksmFilter ?? '') ?: null, 'search' => $search ?: null])) }}"
                     target="_blank" rel="noopener"
                     class="px-3.5 py-2 bg-white border border-slate-200 hover:border-azra-pine/40 text-slate-700 font-bold rounded-xl text-xs inline-flex items-center gap-1.5 transition">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
                     <span>Cetak PDF</span>
                 </a>
-                <a id="leaveReportExcelBtn" href="{{ route('dashboard.leave-reports.excel', array_filter(['period' => $period, 'status' => $statusFilter ?: null, 'ksm' => ($ksmFilter ?? '') ?: null, 'search' => $search ?: null])) }}"
+                <a id="leaveReportExcelBtn" href="{{ route('dashboard.leave-reports.excel', array_filter(['period_start' => ($periodStart ?? '') ?: null, 'period_end' => ($periodEnd ?? '') ?: null, 'status' => $statusFilter ?: null, 'ksm' => ($ksmFilter ?? '') ?: null, 'search' => $search ?: null])) }}"
                     class="px-3.5 py-2 bg-[#007774] hover:bg-[#094745] text-white font-bold rounded-xl text-xs inline-flex items-center gap-1.5 shadow-2xs transition">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                     <span>Export Excel</span>
@@ -164,48 +163,44 @@
         </form>
     </div>
 
+    <!-- Skeleton & Spinner Loading State (saat filter laporan) -->
+    <div id="leaveReportSkeleton" class="hidden space-y-4 print:hidden" aria-hidden="true">
+        <div class="flex items-center gap-2 text-xs font-semibold text-azra-pine px-1">
+            <svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+            </svg>
+            <span>Memuat data laporan...</span>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+            <div class="h-4 w-56 rounded azra-skeleton"></div>
+            <div class="h-3 w-72 rounded azra-skeleton"></div>
+            <div class="pt-2 space-y-2.5">
+                <div class="h-10 w-full rounded-xl azra-skeleton"></div>
+                <div class="h-10 w-full rounded-xl azra-skeleton"></div>
+                <div class="h-10 w-full rounded-xl azra-skeleton"></div>
+            </div>
+        </div>
+    </div>
+
     <div id="leaveReportResults" class="space-y-4 sm:space-y-6 transition-opacity duration-150">
     <!-- Rekapitulasi Per Dokter -->
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden print:shadow-none print:rounded-lg print:border-slate-300">
         <div class="p-4 sm:p-5 border-b border-slate-200 bg-slate-50/50 print:p-3 print:bg-slate-100 print:border-slate-300">
             <h3 class="font-bold text-sm text-slate-800 print:text-xs print:uppercase">Rekapitulasi Cuti Per Dokter ({{ $periodLabel }})</h3>
-            <p class="text-[11px] text-slate-500 mt-0.5 print:hidden">Jumlah pengajuan dan akumulasi hari cuti disetujui per dokter.</p>
+            <p class="text-[11px] text-slate-500 mt-0.5 print:hidden">Akumulasi total hari cuti disetujui per dokter.</p>
         </div>
         <!-- Mobile / Tablet Card View (Rekapitulasi) -->
         <div class="lg:hidden print:hidden divide-y divide-slate-100 max-h-[55vh] overflow-y-auto">
             @forelse($doctorSummaries as $row)
-            <div class="p-4 space-y-2.5">
-                <div class="flex items-start justify-between gap-2">
-                    <div class="min-w-0">
-                        <div class="font-bold text-sm text-slate-800 truncate">{{ $row['doctor_name'] }}</div>
-                        <div class="text-[11px] text-slate-500 truncate">{{ $row['specialty'] }}</div>
-                    </div>
-                    <span class="px-2.5 py-0.5 rounded-full bg-azra-mint text-azra-pine text-[11px] font-extrabold tabular-nums shrink-0">
-                        {{ $row['approved_days'] }} Hari
-                    </span>
+            <div class="p-4 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <div class="font-bold text-sm text-slate-800 truncate">{{ $row['doctor_name'] }}</div>
+                    <div class="text-[11px] text-slate-500 truncate">{{ $row['specialty'] }}</div>
                 </div>
-                <div class="grid grid-cols-5 gap-1.5 text-center text-[10px]">
-                    <div class="bg-slate-50 rounded-lg py-1.5 px-1">
-                        <div class="text-slate-400 font-semibold">Total</div>
-                        <div class="font-bold text-slate-800 tabular-nums">{{ $row['total_requests'] }}</div>
-                    </div>
-                    <div class="bg-emerald-50 rounded-lg py-1.5 px-1">
-                        <div class="text-emerald-600 font-semibold">Setuju</div>
-                        <div class="font-bold text-emerald-700 tabular-nums">{{ $row['approved_count'] }}</div>
-                    </div>
-                    <div class="bg-amber-50 rounded-lg py-1.5 px-1">
-                        <div class="text-amber-600 font-semibold">Proses</div>
-                        <div class="font-bold text-amber-700 tabular-nums">{{ $row['pending_count'] }}</div>
-                    </div>
-                    <div class="bg-rose-50 rounded-lg py-1.5 px-1">
-                        <div class="text-rose-600 font-semibold">Tolak</div>
-                        <div class="font-bold text-rose-700 tabular-nums">{{ $row['rejected_count'] }}</div>
-                    </div>
-                    <div class="bg-slate-100 rounded-lg py-1.5 px-1">
-                        <div class="text-slate-500 font-semibold">Batal</div>
-                        <div class="font-bold text-slate-700 tabular-nums">{{ $row['cancelled_count'] ?? 0 }}</div>
-                    </div>
-                </div>
+                <span class="px-2.5 py-1 rounded-full bg-azra-mint text-azra-pine text-xs font-extrabold tabular-nums shrink-0">
+                    {{ $row['approved_days'] }} Hari
+                </span>
             </div>
             @empty
             <div class="p-8 text-center text-xs text-slate-400">Tidak ada data cuti pada periode ini.</div>
@@ -217,12 +212,7 @@
                 <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase tracking-wider text-[11px]">
                     <tr>
                         <th class="py-3 px-4">Dokter</th>
-                        <th class="py-3 px-4 text-center">Total Pengajuan</th>
-                        <th class="py-3 px-4 text-center">Disetujui</th>
-                        <th class="py-3 px-4 text-center">Proses</th>
-                        <th class="py-3 px-4 text-center">Ditolak</th>
-                        <th class="py-3 px-4 text-center">Dibatalkan</th>
-                        <th class="py-3 px-4 text-right">Total Hari Cuti Disetujui</th>
+                        <th class="py-3 px-4 text-right">Total Cuti</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -232,16 +222,11 @@
                             <div class="font-bold text-slate-800">{{ $row['doctor_name'] }}</div>
                             <div class="text-[11px] text-slate-500">{{ $row['specialty'] }}</div>
                         </td>
-                        <td class="py-3 px-4 text-center font-bold tabular-nums">{{ $row['total_requests'] }}</td>
-                        <td class="py-3 px-4 text-center text-emerald-700 font-bold tabular-nums">{{ $row['approved_count'] }}</td>
-                        <td class="py-3 px-4 text-center text-amber-700 font-bold tabular-nums">{{ $row['pending_count'] }}</td>
-                        <td class="py-3 px-4 text-center text-rose-700 font-bold tabular-nums">{{ $row['rejected_count'] }}</td>
-                        <td class="py-3 px-4 text-center text-slate-600 font-bold tabular-nums">{{ $row['cancelled_count'] ?? 0 }}</td>
                         <td class="py-3 px-4 text-right font-extrabold text-azra-pine tabular-nums">{{ $row['approved_days'] }} Hari</td>
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="7" class="py-8 text-center text-slate-400">Tidak ada data cuti pada periode ini.</td>
+                        <td colspan="2" class="py-8 text-center text-slate-400">Tidak ada data cuti pada periode ini.</td>
                     </tr>
                     @endforelse
                 </tbody>
@@ -351,8 +336,8 @@
 <script>
     (function () {
         const form = document.getElementById('leaveReportFilterForm');
-        const periodInput = document.getElementById('reportPeriodInput');
-        const allPeriodBtn = document.getElementById('reportAllPeriodBtn');
+        const periodStartInput = document.getElementById('reportPeriodStartInput');
+        const periodEndInput = document.getElementById('reportPeriodEndInput');
         const statusInput = document.getElementById('reportStatusInput');
         const ksmInput = document.getElementById('reportKsmInput');
         const searchInput = document.getElementById('reportSearchInput');
@@ -370,23 +355,19 @@
 
         function buildParams() {
             const params = new URLSearchParams();
-            const periodVal = periodInput?.value.trim() || '';
+            const startVal = periodStartInput?.value.trim() || '';
+            const endVal = periodEndInput?.value.trim() || '';
             const statusVal = statusInput?.value.trim() || '';
             const ksmVal = ksmInput?.value.trim() || '';
             const searchVal = searchInput?.value.trim() || '';
 
-            params.set('period', periodVal || 'all');
+            if (startVal) params.set('period_start', startVal);
+            if (endVal) params.set('period_end', endVal);
             if (statusVal) params.set('status', statusVal);
             if (ksmVal) params.set('ksm', ksmVal);
             if (searchVal.length >= 2) params.set('search', searchVal);
 
             return params;
-        }
-
-        function syncAllPeriodButton() {
-            if (!allPeriodBtn || !periodInput) return;
-            const isAll = periodInput.value.trim() === '';
-            allPeriodBtn.className = `px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap border cursor-pointer transition ${isAll ? 'bg-[#007774] hover:bg-[#094745] text-white border-[#007774] shadow-2xs' : 'bg-white border-slate-200 hover:border-azra-pine/40 text-slate-700'}`;
         }
 
         function syncClearButton() {
@@ -404,9 +385,11 @@
                 excelBtn.href = `${baseExcelUrl}?${params.toString()}`;
             }
 
+            const skeletonEl = document.getElementById('leaveReportSkeleton');
             if (abortController) abortController.abort();
             abortController = new AbortController();
-            resultsEl.classList.add('opacity-50');
+            resultsEl.classList.add('hidden');
+            if (skeletonEl) skeletonEl.classList.remove('hidden');
 
             try {
                 const res = await fetch(targetUrl, {
@@ -423,6 +406,9 @@
                 const nextResults = doc.getElementById('leaveReportResults');
                 if (nextResults) {
                     resultsEl.innerHTML = nextResults.innerHTML;
+                    resultsEl.classList.remove('azra-fade-in');
+                    void resultsEl.offsetWidth;
+                    resultsEl.classList.add('azra-fade-in');
                     if (typeof initDashboardSummary === 'function') {
                         initDashboardSummary('azra_leave_reports_stats_collapsed');
                     }
@@ -433,20 +419,46 @@
                     form.submit();
                 }
             } finally {
-                resultsEl.classList.remove('opacity-50');
+                if (skeletonEl) skeletonEl.classList.add('hidden');
+                resultsEl.classList.remove('hidden');
             }
         }
 
-        periodInput?.addEventListener('change', () => {
-            syncAllPeriodButton();
+        function syncMonthRangeBounds() {
+            if (!periodStartInput || !periodEndInput) return;
+            const startVal = periodStartInput.value.trim();
+            const endVal = periodEndInput.value.trim();
+
+            if (startVal) {
+                periodEndInput.min = startVal;
+            } else {
+                periodEndInput.removeAttribute('min');
+            }
+
+            if (endVal) {
+                periodStartInput.max = endVal;
+            } else {
+                periodStartInput.removeAttribute('max');
+            }
+        }
+
+        periodStartInput?.addEventListener('change', () => {
+            if (periodStartInput.value && periodEndInput?.value && periodStartInput.value > periodEndInput.value) {
+                periodEndInput.value = periodStartInput.value;
+            }
+            syncMonthRangeBounds();
             fetchReport();
         });
 
-        allPeriodBtn?.addEventListener('click', () => {
-            if (periodInput) periodInput.value = '';
-            syncAllPeriodButton();
+        periodEndInput?.addEventListener('change', () => {
+            if (periodEndInput.value && periodStartInput?.value && periodEndInput.value < periodStartInput.value) {
+                periodStartInput.value = periodEndInput.value;
+            }
+            syncMonthRangeBounds();
             fetchReport();
         });
+
+        syncMonthRangeBounds();
 
         statusInput?.addEventListener('change', fetchReport);
         ksmInput?.addEventListener('change', fetchReport);

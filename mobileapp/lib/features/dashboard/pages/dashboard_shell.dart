@@ -45,7 +45,8 @@ class _DashboardShellState extends State<DashboardShell> {
   List<String> _ksmOptions = [];
   List<String> _auditActions = [];
   String _searchQuery = '';
-  final String _reportPeriod = 'all';
+  String _reportPeriodStart = '';
+  String _reportPeriodEnd = '';
   int? _busyId;
   Timer? _searchDebounce;
   final _searchCtrl = TextEditingController();
@@ -122,7 +123,8 @@ class _DashboardShellState extends State<DashboardShell> {
         _items = res['data'] as List<dynamic>? ?? [];
       } else if (_section == 'leave_reports') {
         final res = await widget.api.get('/dashboard/leave-reports', query: {
-          'period': _reportPeriod,
+          if (_reportPeriodStart.isNotEmpty) 'period_start': _reportPeriodStart,
+          if (_reportPeriodEnd.isNotEmpty) 'period_end': _reportPeriodEnd,
           if (_statusFilter.isNotEmpty) 'status': _statusFilter,
           if (_ksmFilter.isNotEmpty) 'ksm': _ksmFilter,
           if (_searchQuery.length >= 2) 'search': _searchQuery,
@@ -554,12 +556,16 @@ class _DashboardShellState extends State<DashboardShell> {
       ),
       body: RefreshIndicator(
         onRefresh: _loadCurrentSection,
-        child: _loading
-            ? const Center(child: CircularProgressIndicator(color: AzraColors.pine))
-            : ListView(
-                padding: const EdgeInsets.all(16),
-                children: _buildBody(),
-              ),
+        child: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 220),
+          child: _loading
+              ? const AzraDashboardSkeleton(key: ValueKey('dash-loading'))
+              : ListView(
+                  key: ValueKey('dash-$_section'),
+                  padding: const EdgeInsets.all(16),
+                  children: _buildBody(),
+                ),
+        ),
       ),
     );
   }
@@ -682,6 +688,7 @@ class _DashboardShellState extends State<DashboardShell> {
         );
       case 'leave_reports':
         return buildDashboardLeaveReportsSection(
+          context: context,
           api: widget.api,
           summaryExpanded: _isSectionSummaryExpanded('azra_leave_reports_stats_collapsed'),
           onToggleSummary: () => _toggleSectionSummary('azra_leave_reports_stats_collapsed'),
@@ -692,12 +699,30 @@ class _DashboardShellState extends State<DashboardShell> {
           ksmFilter: _ksmFilter,
           statusFilter: _statusFilter,
           searchQuery: _searchQuery,
-          reportPeriod: _reportPeriod,
+          reportPeriodStart: _reportPeriodStart,
+          reportPeriodEnd: _reportPeriodEnd,
+          onPeriodStartChanged: (v) {
+            setState(() {
+              _reportPeriodStart = v;
+              if (v.isNotEmpty && _reportPeriodEnd.isNotEmpty && v.compareTo(_reportPeriodEnd) > 0) {
+                _reportPeriodEnd = v;
+              }
+            });
+            _loadCurrentSection();
+          },
+          onPeriodEndChanged: (v) {
+            setState(() {
+              _reportPeriodEnd = v;
+              if (v.isNotEmpty && _reportPeriodStart.isNotEmpty && v.compareTo(_reportPeriodStart) < 0) {
+                _reportPeriodStart = v;
+              }
+            });
+            _loadCurrentSection();
+          },
           onKsmChanged: _onKsmChanged,
           onStatusChanged: _onStatusChanged,
           searchController: _searchCtrl,
           onSearchChanged: _onSearchChanged,
-          onReload: _loadCurrentSection,
         );
       case 'jasmed':
         return buildDashboardJasmedSection(

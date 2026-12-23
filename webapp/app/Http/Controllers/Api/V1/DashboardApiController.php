@@ -268,7 +268,18 @@ class DashboardApiController extends Controller
 
     public function leaveReports(Request $request): JsonResponse
     {
+        $rawStart = trim((string) $request->query('period_start', ''));
+        $rawEnd = trim((string) $request->query('period_end', ''));
         $period = trim((string) $request->query('period', 'all'));
+        $periodStart = preg_match('/^\d{4}-\d{2}$/', $rawStart) ? $rawStart : '';
+        $periodEnd = preg_match('/^\d{4}-\d{2}$/', $rawEnd) ? $rawEnd : '';
+        if ($periodStart === '' && $periodEnd === '' && preg_match('/^\d{4}-\d{2}$/', $period)) {
+            $periodStart = $period;
+            $periodEnd = $period;
+        }
+        if ($periodStart !== '' && $periodEnd !== '' && $periodStart > $periodEnd) {
+            [$periodStart, $periodEnd] = [$periodEnd, $periodStart];
+        }
         $status = trim((string) $request->query('status', ''));
         $ksm = trim((string) $request->query('ksm', ''));
         $search = mb_substr(trim((string) $request->query('search', '')), 0, 80);
@@ -289,10 +300,16 @@ class DashboardApiController extends Controller
             'igdVisiteReplacementDoctor',
         ])->orderByDesc('submitted_at');
 
-        if ($period !== 'all' && $period !== '' && preg_match('/^\d{4}-\d{2}$/', $period)) {
-            $monthStart = Carbon::createFromFormat('Y-m', $period)->startOfMonth()->toDateString();
-            $monthEnd = Carbon::createFromFormat('Y-m', $period)->endOfMonth()->toDateString();
-            $query->whereDate('start_date', '<=', $monthEnd)->whereDate('end_date', '>=', $monthStart);
+        if ($periodStart !== '' && $periodEnd !== '') {
+            $rangeStart = Carbon::createFromFormat('Y-m', $periodStart)->startOfMonth()->toDateString();
+            $rangeEnd = Carbon::createFromFormat('Y-m', $periodEnd)->endOfMonth()->toDateString();
+            $query->whereDate('start_date', '<=', $rangeEnd)->whereDate('end_date', '>=', $rangeStart);
+        } elseif ($periodStart !== '') {
+            $rangeStart = Carbon::createFromFormat('Y-m', $periodStart)->startOfMonth()->toDateString();
+            $query->whereDate('end_date', '>=', $rangeStart);
+        } elseif ($periodEnd !== '') {
+            $rangeEnd = Carbon::createFromFormat('Y-m', $periodEnd)->endOfMonth()->toDateString();
+            $query->whereDate('start_date', '<=', $rangeEnd);
         }
 
         if ($ksm !== '') {

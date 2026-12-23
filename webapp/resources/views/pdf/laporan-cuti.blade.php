@@ -93,11 +93,7 @@
         <thead>
             <tr>
                 <th>Dokter</th>
-                <th class="text-center" style="width: 55px;">Total</th>
-                <th class="text-center" style="width: 55px;">Disetujui</th>
-                <th class="text-center" style="width: 50px;">Proses</th>
-                <th class="text-center" style="width: 50px;">Ditolak</th>
-                <th class="text-right" style="width: 75px;">Hari Disetujui</th>
+                <th class="text-right" style="width: 90px;">Total Cuti</th>
             </tr>
         </thead>
         <tbody>
@@ -107,15 +103,11 @@
                     <strong>{{ $row['doctor_name'] }}</strong><br>
                     <span style="color: #64748b; font-size: 8.5px;">{{ $row['specialty'] }}</span>
                 </td>
-                <td class="text-center">{{ $row['total_requests'] }}</td>
-                <td class="text-center">{{ $row['approved_count'] }}</td>
-                <td class="text-center">{{ $row['pending_count'] }}</td>
-                <td class="text-center">{{ $row['rejected_count'] }}</td>
                 <td class="text-right"><strong>{{ $row['approved_days'] }} Hari</strong></td>
             </tr>
             @empty
             <tr>
-                <td colspan="6" class="text-center" style="color: #64748b; padding: 12px;">Tidak ada data cuti pada periode ini.</td>
+                <td colspan="2" class="text-center" style="color: #64748b; padding: 12px;">Tidak ada data cuti pada periode ini.</td>
             </tr>
             @endforelse
         </tbody>

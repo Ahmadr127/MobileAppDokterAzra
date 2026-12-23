@@ -127,9 +127,11 @@ class _JasmedTabState extends State<JasmedTab> {
           ),
         ),
         Expanded(
-          child: _loading
-              ? const Center(child: CircularProgressIndicator())
-              : RefreshIndicator(
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 220),
+            child: _loading
+                ? const AzraListSkeleton(key: ValueKey('jasmed-loading'))
+                : RefreshIndicator(
                   onRefresh: _load,
                   child: _items.isEmpty
                       ? ListView(
@@ -263,6 +265,7 @@ class _JasmedTabState extends State<JasmedTab> {
                           },
                         ),
                 ),
+          ),
         ),
       ],
     );

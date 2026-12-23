@@ -344,6 +344,7 @@ List<Widget> buildDashboardLeavesSection({
 }
 
 List<Widget> buildDashboardLeaveReportsSection({
+  required BuildContext context,
   required ApiClient api,
   required bool summaryExpanded,
   required VoidCallback onToggleSummary,
@@ -354,13 +355,22 @@ List<Widget> buildDashboardLeaveReportsSection({
   required String ksmFilter,
   required String statusFilter,
   required String searchQuery,
-  required String reportPeriod,
+  required String reportPeriodStart,
+  required String reportPeriodEnd,
+  required ValueChanged<String> onPeriodStartChanged,
+  required ValueChanged<String> onPeriodEndChanged,
   required ValueChanged<String> onKsmChanged,
   required ValueChanged<String> onStatusChanged,
   required TextEditingController searchController,
   required ValueChanged<String> onSearchChanged,
-  required VoidCallback onReload,
 }) {
+  final reportQuery = [
+    if (reportPeriodStart.isNotEmpty) 'period_start=$reportPeriodStart',
+    if (reportPeriodEnd.isNotEmpty) 'period_end=$reportPeriodEnd',
+    if (statusFilter.isNotEmpty) 'status=$statusFilter',
+    if (ksmFilter.isNotEmpty) 'ksm=${Uri.encodeComponent(ksmFilter)}',
+    if (searchQuery.trim().length >= 2) 'search=${Uri.encodeComponent(searchQuery.trim())}',
+  ].join('&');
   return [
     DashboardSummaryToggleHeader(
       expanded: summaryExpanded,
@@ -395,6 +405,28 @@ List<Widget> buildDashboardLeaveReportsSection({
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Row(
+            children: [
+              Expanded(
+                child: _ReportMonthPickerField(
+                  label: 'Dari Bulan',
+                  value: reportPeriodStart,
+                  maxValue: reportPeriodEnd,
+                  onChanged: onPeriodStartChanged,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _ReportMonthPickerField(
+                  label: 'Sampai Bulan',
+                  value: reportPeriodEnd,
+                  minValue: reportPeriodStart,
+                  onChanged: onPeriodEndChanged,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
           const Text('Status Pengajuan', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF475569))),
           const SizedBox(height: 6),
           Wrap(
@@ -442,20 +474,6 @@ List<Widget> buildDashboardLeaveReportsSection({
           Row(
             children: [
               Expanded(
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AzraColors.pine,
-                    foregroundColor: Colors.white,
-                    elevation: 0,
-                    padding: const EdgeInsets.symmetric(vertical: 10),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  ),
-                  onPressed: onReload,
-                  child: const Text('Tampilkan', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
                 child: OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(
                     foregroundColor: const Color(0xFF334155),
@@ -464,10 +482,10 @@ List<Widget> buildDashboardLeaveReportsSection({
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                   onPressed: () => api.openExternalUrl(
-                    '${api.webRootUrl}/dashboard/laporan-cuti/pdf?period=$reportPeriod&status=$statusFilter&ksm=${Uri.encodeComponent(ksmFilter)}&search=${Uri.encodeComponent(searchQuery)}',
+                    '${api.webRootUrl}/dashboard/laporan-cuti/pdf${reportQuery.isNotEmpty ? '?$reportQuery' : ''}',
                   ),
                   icon: const Icon(Icons.print_outlined, size: 16),
-                  label: const Text('PDF', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                  label: const Text('Cetak PDF', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
                 ),
               ),
               const SizedBox(width: 8),
@@ -481,10 +499,10 @@ List<Widget> buildDashboardLeaveReportsSection({
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                   onPressed: () => api.openExternalUrl(
-                    '${api.webRootUrl}/dashboard/laporan-cuti/excel?period=$reportPeriod&status=$statusFilter&ksm=${Uri.encodeComponent(ksmFilter)}&search=${Uri.encodeComponent(searchQuery)}',
+                    '${api.webRootUrl}/dashboard/laporan-cuti/excel${reportQuery.isNotEmpty ? '?$reportQuery' : ''}',
                   ),
                   icon: const Icon(Icons.table_view_outlined, size: 16),
-                  label: const Text('Excel', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                  label: const Text('Export Excel', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
                 ),
               ),
             ],
@@ -527,4 +545,183 @@ List<Widget> buildDashboardLeaveReportsSection({
       }).toList(),
     ),
   ];
+}
+
+class _ReportMonthPickerField extends StatelessWidget {
+  final String label;
+  final String value;
+  final String minValue;
+  final String maxValue;
+  final ValueChanged<String> onChanged;
+
+  const _ReportMonthPickerField({
+    required this.label,
+    required this.value,
+    this.minValue = '',
+    this.maxValue = '',
+    required this.onChanged,
+  });
+
+  static const _months = [
+    'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+  ];
+  static const _shortMonths = [
+    'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
+    'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
+  ];
+
+  String _displayValue() {
+    if (!RegExp(r'^\d{4}-\d{2}$').hasMatch(value)) return 'Semua';
+    final parts = value.split('-');
+    final y = parts[0];
+    final m = int.tryParse(parts[1]) ?? 1;
+    return '${_shortMonths[(m - 1).clamp(0, 11)]} $y';
+  }
+
+  Future<void> _pickMonth(BuildContext context) async {
+    final now = DateTime.now();
+    int year = now.year;
+    int month = now.month;
+    if (RegExp(r'^\d{4}-\d{2}$').hasMatch(value)) {
+      final parts = value.split('-');
+      year = int.tryParse(parts[0]) ?? now.year;
+      month = int.tryParse(parts[1]) ?? now.month;
+    }
+
+    final picked = await showDialog<String>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          title: Text(label, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+          content: SizedBox(
+            width: 300,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    IconButton(
+                      onPressed: () => setDialogState(() => year--),
+                      icon: const Icon(Icons.chevron_left),
+                    ),
+                    Text('$year', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+                    IconButton(
+                      onPressed: () => setDialogState(() => year++),
+                      icon: const Icon(Icons.chevron_right),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                GridView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 3,
+                    mainAxisSpacing: 6,
+                    crossAxisSpacing: 6,
+                    childAspectRatio: 2.2,
+                  ),
+                  itemCount: 12,
+                  itemBuilder: (_, idx) {
+                    final mNum = idx + 1;
+                    final ym = '$year-${mNum.toString().padLeft(2, '0')}';
+                    final selected = mNum == month && value.startsWith('$year-');
+                    final disabled = (minValue.isNotEmpty && ym.compareTo(minValue) < 0) ||
+                        (maxValue.isNotEmpty && ym.compareTo(maxValue) > 0);
+                    return InkWell(
+                      borderRadius: BorderRadius.circular(10),
+                      onTap: disabled ? null : () => Navigator.of(ctx).pop(ym),
+                      child: Container(
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: selected
+                              ? AzraColors.pine
+                              : (disabled ? const Color(0xFFF1F5F9) : const Color(0xFFF8FAFC)),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: selected
+                                ? AzraColors.pine
+                                : (disabled ? const Color(0xFFE2E8F0) : const Color(0xFFCBD5E1)),
+                          ),
+                        ),
+                        child: Text(
+                          _months[idx].substring(0, 3),
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: selected
+                                ? Colors.white
+                                : (disabled ? const Color(0xFFCBD5E1) : const Color(0xFF334155)),
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            if (value.isNotEmpty)
+              TextButton(
+                onPressed: () => Navigator.of(ctx).pop(''),
+                child: const Text('Hapus'),
+              ),
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text('Batal'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (picked != null) onChanged(picked);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF475569))),
+        const SizedBox(height: 6),
+        InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: () => _pickMonth(context),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF8FAFC),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: const Color(0xFFE2E8F0)),
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.calendar_month_outlined, size: 15, color: Color(0xFF64748B)),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    _displayValue(),
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: value.isEmpty ? const Color(0xFF94A3B8) : const Color(0xFF1E293B),
+                    ),
+                  ),
+                ),
+                if (value.isNotEmpty)
+                  GestureDetector(
+                    onTap: () => onChanged(''),
+                    child: const Icon(Icons.close, size: 15, color: Color(0xFF94A3B8)),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 }

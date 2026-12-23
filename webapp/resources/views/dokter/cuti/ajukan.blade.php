@@ -38,7 +38,7 @@
         </div>
     @endif
 
-    <form action="{{ route('leaves.store') }}" method="POST" class="flex-1 flex flex-col justify-between gap-4"
+    <form action="{{ route('leaves.store') }}" method="POST" class="flex-1 flex flex-col gap-4 pb-24"
         data-confirm="Apakah Anda yakin data pengajuan cuti sudah benar?"
         data-confirm-title="Konfirmasi Pengajuan Cuti"
         data-confirm-btn="Ya, Kirim"
@@ -169,11 +169,13 @@
             </div>
         </div>
 
-        <button type="submit" id="submitLeaveBtn" disabled
-            class="w-full bg-slate-300 text-slate-500 cursor-not-allowed font-bold py-3.5 rounded-xl transition flex items-center justify-center space-x-2 text-sm mt-auto">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
-            <span>Kirim Pengajuan Cuti</span>
-        </button>
+        <div class="fixed bottom-0 left-1/2 -translate-x-1/2 max-w-2xl w-full bg-[#F8FAFC]/95 backdrop-blur-md border-t border-slate-200/80 px-4 sm:px-6 py-3 z-30 shadow-[0_-4px_20px_rgba(15,23,42,0.05)]">
+            <button type="submit" id="submitLeaveBtn" disabled
+                class="w-full bg-slate-300 text-slate-500 cursor-not-allowed font-bold py-3.5 rounded-xl transition flex items-center justify-center space-x-2 text-sm">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M4.01 6.03l7.51 3.22-7.52-1 .01-2.22m7.5 8.72L4 17.97v-2.22l7.51-1M2.01 3L2 10l15 2-15 2 .01 7L23 12 2.01 3z"/></svg>
+                <span>Kirim Pengajuan Cuti</span>
+            </button>
+        </div>
     </form>
 </div>
 
@@ -681,10 +683,10 @@
         if (submitLeaveBtn) {
             if (hasValidReason) {
                 submitLeaveBtn.disabled = false;
-                submitLeaveBtn.className = 'w-full bg-azra-pine hover:bg-azra-dark text-white font-bold py-3.5 rounded-xl transition shadow-md shadow-azra-pine/20 flex items-center justify-center space-x-2 cursor-pointer text-sm mt-auto';
+                submitLeaveBtn.className = 'w-full bg-azra-pine hover:bg-azra-dark text-white font-bold py-3.5 rounded-xl transition shadow-md shadow-azra-pine/20 flex items-center justify-center space-x-2 cursor-pointer text-sm';
             } else {
                 submitLeaveBtn.disabled = true;
-                submitLeaveBtn.className = 'w-full bg-slate-300 text-slate-500 cursor-not-allowed font-bold py-3.5 rounded-xl transition flex items-center justify-center space-x-2 text-sm mt-auto';
+                submitLeaveBtn.className = 'w-full bg-slate-300 text-slate-500 cursor-not-allowed font-bold py-3.5 rounded-xl transition flex items-center justify-center space-x-2 text-sm';
             }
         }
     }

@@ -134,9 +134,11 @@ class _PasienTabState extends State<PasienTab> {
           ),
         ),
         Expanded(
-          child: _loading
-              ? const Center(child: CircularProgressIndicator())
-              : RefreshIndicator(
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 220),
+            child: _loading
+                ? const AzraListSkeleton(key: ValueKey('pasien-loading'))
+                : RefreshIndicator(
                   onRefresh: _load,
                   child: _items.isEmpty
                       ? ListView(
@@ -348,6 +350,7 @@ class _PasienTabState extends State<PasienTab> {
                           },
                         ),
                 ),
+          ),
         ),
       ],
     );
